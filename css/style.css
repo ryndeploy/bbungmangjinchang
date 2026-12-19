@@ -614,3 +614,21 @@ html.mob .nick-card .btn{margin-top:8px}
 .guide-modal{overflow:hidden}
 .guide-modal .guide-body{overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
 html.mob .guide-modal{height:100%;max-height:100%}
+
+/* 가이드: 하는 법 순서 목록 */
+.guide-modal .guide-list li ol.g-steps{display:block;margin:0;padding:0 0 0 1.3em;border:0;background:none;list-style:decimal}
+.guide-modal .guide-list li ol.g-steps li{display:list-item;padding:0 0 4px;border:0;background:none;font-size:inherit;line-height:1.5}
+.guide-modal .guide-list li .g-k{padding-top:1px}
+
+/* 게임 선택: 키워드 탭 */
+.mode-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.mode-tabs button{font-family:var(--font);font-weight:800;font-size:15px;padding:6px 12px;background:#fff;color:var(--ink);border:3px solid var(--line);cursor:pointer;white-space:nowrap;position:relative}
+.mode-tabs button b{font-size:12px;opacity:.6}
+.mode-tabs button.on{background:var(--ink);color:#fff}
+.mode-tabs button.has::after{content:"";position:absolute;top:-5px;right:-5px;width:10px;height:10px;background:var(--mint);border:2px solid var(--line)}
+html.mob .mode-tabs{gap:5px}
+html.mob .mode-tabs button{font-size:13px;padding:5px 9px;border-width:2px}
+
+/* 채팅: 스크롤바는 숨기고 휠·터치로 스크롤 */
+.chat-log{scrollbar-width:none;-ms-overflow-style:none;padding-right:0}
+.chat-log::-webkit-scrollbar{display:none;width:0;height:0}

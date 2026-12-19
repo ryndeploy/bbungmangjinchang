@@ -186,7 +186,7 @@ window.makePeerNet = function (joinRoom, opt) {
       else if (d.t === 'act' && typeof d.type === 'string') Game.act(room, pid, d.type, d.data, now);
       else if (d.t === 'ready') p.ready = !!d.v;
       else if (d.t === 'nick' && typeof d.n === 'string' && d.n.trim()) { const old = p.nick; p.nick = d.n.trim().slice(0, 10); sys(room, old + ' 님이 이름을 ' + p.nick + ro(p.nick) + ' 바꿨어요'); }
-      else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'fart', pid);
+      else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'bbung', pid);
       else if (d.t === 'leave') { removePlayer(pid); }
       else return;
       broadcast();
@@ -321,7 +321,7 @@ window.makePeerNet = function (joinRoom, opt) {
     const bots = Object.values(room.players).filter(p => p.bot);
     if (!bots.length || Math.random() > 0.35) return;
     const b = bots[Math.floor(Math.random() * bots.length)];
-    if (Math.random() < 0.05) sys(room, b.nick + ' 님이 뿡!', 'fart', b.id);
+    if (Math.random() < 0.05) sys(room, b.nick + ' 님이 뿡!', 'bbung', b.id);
     else Game.chatAs(room, b, Game.botLine(room, BOT_LINES[Math.floor(Math.random() * BOT_LINES.length)]), Date.now());
     trim(room); broadcast();
   }, 4000);
@@ -400,7 +400,7 @@ window.makePeerNet = function (joinRoom, opt) {
     },
     fart() {
       if (!room) return;
-      if (isHost()) { sys(room, me.nick + ' 님이 뿡!', 'fart', myId); broadcast(); } else send({ t: 'fart' }, hostPeer);
+      if (isHost()) { sys(room, me.nick + ' 님이 뿡!', 'bbung', myId); broadcast(); } else send({ t: 'fart' }, hostPeer);
     },
     act(type, data) {
       if (!room) return;

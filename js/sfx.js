@@ -16,35 +16,71 @@ window.SFX = (() => {
     return ctx;
   }
 
-  // 뿡: 짧고 가볍게 "뿡" 하는 소리. 음이 살짝 올랐다 내려가요
+  // 뿡: 진짜 방구처럼 "뿌르르웅". 낮은 떨림 소리 + 바람 소리, 소리가 툭툭 끊기며 떨려요(이게 방구 느낌의 핵심).
+  // 매번 길이와 높이가 조금씩 달라요
+  let noiseBuf = null;
+  function noise(c) {
+    if (noiseBuf) return noiseBuf;
+    noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const d = noiseBuf.getChannelData(0); let last = 0;
+    for (let i = 0; i < d.length; i++) { last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04; d[i] = last * 3.2; }   // 낮게 웅웅대는 갈색 잡음
+    return noiseBuf;
+  }
   function fart() {
     const c = ac(); if (!c || fvol <= 0) return;
-    const t = c.currentTime, d = 0.22 + Math.random() * 0.12;
-    const base = 210 + Math.random() * 70;
-    const out = c.createGain(); out.gain.value = fvol / 100; out.connect(master);
+    const R = (a, b) => a + Math.random() * (b - a);
+    const kind = Math.random();                                   // 짧은 뿡 / 뿌웅 / 뿌르르륵
+    const d = kind < 0.35 ? R(0.22, 0.32) : kind < 0.8 ? R(0.38, 0.55) : R(0.6, 0.85);
+    const f0 = R(78, 120), t = c.currentTime + 0.01;
+    const out = c.createGain(); out.gain.value = fvol / 100 * 0.9; out.connect(master);
 
-    const osc = c.createOscillator();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(base * 0.85, t);
-    osc.frequency.linearRampToValueAtTime(base * 1.08, t + d * 0.25);
-    osc.frequency.exponentialRampToValueAtTime(base * 0.62, t + d);
+    // 1) 떨리는 소리: 톱니파, 높이가 불규칙하게 흔들리다 끝에서 내려가요
+    const osc = c.createOscillator(); osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(f0 * 1.15, t);
+    for (let x = 0.03; x < d; x += 0.025) osc.frequency.setValueAtTime(f0 * R(0.88, 1.12) * (1 - 0.25 * x / d), t + x);
+    osc.frequency.exponentialRampToValueAtTime(f0 * 0.7, t + d);
 
-    // 살짝 떨림
-    const lfo = c.createOscillator(), lfoG = c.createGain();
-    lfo.frequency.value = 26 + Math.random() * 10;
-    lfoG.gain.value = base * 0.08;
-    lfo.connect(lfoG).connect(osc.frequency);
+    // 2) 바람 소리
+    const nz = c.createBufferSource(); nz.buffer = noise(c); nz.loop = true;
+    const nbp = c.createBiquadFilter(); nbp.type = 'bandpass'; nbp.frequency.value = R(180, 320); nbp.Q.value = 0.9;
+    const ng = c.createGain(); ng.gain.value = 0.55;
+    nz.connect(nbp).connect(ng);
 
-    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = base * 3; bp.Q.value = 1.2;
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.32, t + 0.015);
-    g.gain.setValueAtTime(0.28, t + d * 0.55);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    // 3) 툭툭 끊기는 떨림(20~35번/초). 끝으로 갈수록 느려져요
+    const gate = c.createGain(); gate.gain.value = 0.5;
+    const flut = c.createOscillator(); flut.type = 'triangle';
+    const fr = R(20, 34);
+    flut.frequency.setValueAtTime(fr, t);
+    flut.frequency.linearRampToValueAtTime(fr * 0.6, t + d);
+    const depth = c.createGain(); depth.gain.value = 0.5;
+    flut.connect(depth).connect(gate.gain);
 
-    osc.connect(bp).connect(lp).connect(g).connect(out);
-    osc.start(t); lfo.start(t); osc.stop(t + d); lfo.stop(t + d);
+    // 축축하고 둥근 소리: 낮은 쪽 키우고 높은 쪽 깎기
+    const low = c.createBiquadFilter(); low.type = 'peaking'; low.frequency.value = 160; low.gain.value = 8; low.Q.value = 1;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 5;
+    lp.frequency.setValueAtTime(R(650, 900), t);
+    lp.frequency.linearRampToValueAtTime(R(380, 520), t + d);
+
+    const env = c.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(0.9, t + 0.02);
+    env.gain.linearRampToValueAtTime(R(0.55, 0.8), t + d * 0.5);
+    env.gain.linearRampToValueAtTime(0.45, t + d * 0.85);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + d);
+
+    const og = c.createGain(); og.gain.value = 0.5;
+    osc.connect(og).connect(gate); ng.connect(gate);
+    gate.connect(low).connect(lp).connect(env).connect(out);
+
+    // 시작할 때 "푸" 하고 터지는 짧은 바람
+    const puff = c.createBufferSource(); puff.buffer = noise(c);
+    const php = c.createBiquadFilter(); php.type = 'bandpass'; php.frequency.value = 420; php.Q.value = 0.7;
+    const pg = c.createGain();
+    pg.gain.setValueAtTime(0.0001, t); pg.gain.exponentialRampToValueAtTime(0.7, t + 0.008); pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    puff.connect(php).connect(pg).connect(out);
+
+    [osc, nz, flut].forEach(n => { n.start(t); n.stop(t + d + 0.02); });
+    puff.start(t); puff.stop(t + 0.08);
   }
 
   function blip(freq, dur, type) {

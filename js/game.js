@@ -231,8 +231,8 @@ window.Game = (() => {
 
   const EVENTS = {
     mask: { name: '검열', text: '20초 동안 모든 메시지 일부가 가려져요' },
-    anon: { name: '익명', text: '20초 동안 누가 보냈는지 안 보여요' },
-    delay: { name: '지연 전송', text: '20초 동안 메시지가 3초 늦게 도착해요' }
+    anon: { name: '익명', text: '20초 동안 누가 보냈는지 안 보여요' }
+    // 지연 전송은 룡 요청으로 뺐어요 (메시지는 늘 바로 가요)
   };
 
   const BOT_TALK = {
@@ -815,7 +815,6 @@ window.Game = (() => {
     if (g.event && now < g.event.ends) {
       if (g.event.type === 'mask') msg.mask = true;
       if (g.event.type === 'anon') msg.anon = true;
-      if (g.event.type === 'delay') msg.showAt = now + 3 * S;
     }
     if (room.mode === 'ban') banCheck(room, g, msg, now);
     if (room.mode === 'mission') missionCheck(room, g, msg);

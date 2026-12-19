@@ -207,7 +207,7 @@ window.Net = (() => {
       mutate(() => {
         const r = store.rooms[myRoom]; if (!r) return;
         const p = r.players[fromId || myId]; if (!p) return;
-        sys(r, p.nick + ' 님이 뿡!', 'fart', p.id);
+        sys(r, p.nick + ' 님이 뿡!', 'bbung', p.id);
       });
     },
 
