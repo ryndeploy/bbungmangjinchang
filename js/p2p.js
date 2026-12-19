@@ -408,8 +408,7 @@ window.makePeerNet = function (joinRoom, opt) {
       });
     },
     setVoteAnon(v) { hostDo(r => { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); }); },
-    setTime(v) { hostDo(r => { if (Game.TIME_SET[v]) { r.timeSet = v; sys(r, '시간: ' + { short: '짧게', normal: '보통', long: '길게' }[v]); } }); },
-    setTurn(v) { hostDo(r => { if (Game.TURN_SECS.includes(v)) { r.turnSecs = v; sys(r, '소설 한 차례 ' + v + '초'); } }); },
+    setSecs(n) { hostDo(r => { const o = Game.TIME_OPTS[r.mode]; if (o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },
     start() { hostDo(r => { r.status = 'play'; Game.start(r, Date.now()); }); },
     end() {
       hostDo(r => {

@@ -233,8 +233,7 @@ window.Net = (() => {
     },
     act(type, data) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.players[myId]) Game.act(r, myId, type, data, Date.now()); }); },
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); } }); },
-    setTime(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && Game.TIME_SET[v]) { r.timeSet = v; sys(r, '시간: ' + { short: '짧게', normal: '보통', long: '길게' }[v]); } }); },
-    setTurn(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && Game.TURN_SECS.includes(v)) { r.turnSecs = v; sys(r, '소설 한 차례 ' + v + '초'); } }); },
+    setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },
     setReady(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.players[myId]) r.players[myId].ready = v; }); },
     start() {
       mutate(() => {

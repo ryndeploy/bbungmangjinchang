@@ -159,11 +159,27 @@ window.Game = (() => {
     t => josa(t, '은', '는') + ' 방구로 대화한다', t => josa(t, '은', '는') + ' 옛날에 돈으로 쓰였다', t => josa(t, '은', '는') + ' 하루에 18시간을 잔다',
     t => josa(t, '은', '는') + ' 보름달이 뜨면 조금 커진다'];
 
-  // 방장이 고르는 시간: 짧게 0.6배, 보통 1배, 길게 1.5배 (투표·공개 시간은 그대로)
-  const TIME_SET = { short: 0.6, normal: 1, long: 1.5 };
-  const TURN_SECS = [20, 30, 40, 60, 90];
-  const T = (room, base) => Math.max(10, Math.round(base * (TIME_SET[room.timeSet] || 1) / 10) * 10);
-  const turnSecs = room => TURN_SECS.includes(room.turnSecs) ? room.turnSecs : 40;
+  // 방장이 모드마다 고르는 시간(초). 투표·공개 시간은 그대로예요
+  const TIME_OPTS = {
+    ban: { label: '게임 시간', opts: [60, 120, 180, 240, 300], def: 180 },
+    tele: { label: '답 쓰는 시간', opts: [15, 20, 30, 45, 60], def: 30 },
+    court: { label: '변론 시간', opts: [60, 80, 100, 120, 150], def: 100 },
+    mission: { label: '게임 시간', opts: [60, 120, 180, 240, 300], def: 180 },
+    alibi: { label: '대화 시간', opts: [60, 90, 120, 150, 180], def: 150 },
+    novel: { label: '한 차례 시간', opts: [20, 30, 40, 60, 90], def: 40 },
+    worst: { label: '답 쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 },
+    minor: { label: '고르는 시간', opts: [10, 15, 20, 30], def: 20 },
+    taboo: { label: '설명 시간', opts: [30, 45, 60, 90, 120], def: 60 },
+    fake: { label: '쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 }
+  };
+  function secsFor(room, mode) {
+    const o = TIME_OPTS[mode || room.mode]; if (!o) return 60;
+    let v = room.secs && room.secs[mode || room.mode];
+    if ((mode || room.mode) === 'novel' && v == null) v = room.turnSecs;   // 예전 설정
+    return o.opts.includes(v) ? v : o.def;
+  }
+  const T = (room, base) => TIME_OPTS[room.mode] ? secsFor(room) : base;
+  const turnSecs = room => secsFor(room, 'novel');
   const fmtS = n => (n >= 60 ? Math.floor(n / 60) + '분' + (n % 60 ? ' ' : '') : '') + (n % 60 ? (n % 60) + '초' : '');
 
   const MODES = [
@@ -793,5 +809,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length };
   }
 
-  return { MODES, EVENTS, TIME_SET, TURN_SECS, turnSecs, novelInfo, worstQ, minorQ, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
+  return { MODES, EVENTS, TIME_OPTS, secsFor, turnSecs, novelInfo, worstQ, minorQ, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
 })();

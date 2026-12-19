@@ -319,9 +319,7 @@
       ${isHost ? '' : '<p class="muted small">모드는 방장이 골라요</p>'}
       <div class="opt-row"><span>투표 방식</span>
         <div class="seg2"><button type="button" data-anon="1" class="${anon ? 'on' : ''}" ${isHost ? '' : 'disabled'}>익명</button><button type="button" data-anon="0" class="${anon ? '' : 'on'}" ${isHost ? '' : 'disabled'}>공개</button></div></div>
-      ${r.mode === 'novel'
-        ? `<div class="opt-row"><span>한 차례 시간</span><div class="seg2">${Game.TURN_SECS.map(n => `<button type="button" data-turn="${n}" class="${Game.turnSecs(r) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div></div>`
-        : `<div class="opt-row"><span>게임 시간</span><div class="seg2">${[['short', '짧게'], ['normal', '보통'], ['long', '길게']].map(([k, t]) => `<button type="button" data-time="${k}" class="${(r.timeSet || 'normal') === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${t}</button>`).join('')}</div></div>`}
+      ${Game.TIME_OPTS[r.mode] ? `<div class="opt-row"><span>${Game.TIME_OPTS[r.mode].label}</span><div class="seg2">${Game.TIME_OPTS[r.mode].opts.map(n => `<button type="button" data-secs="${n}" class="${Game.secsFor(r) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div></div>` : ''}
       <div class="start-row">
         ${isHost ? `<button class="btn big" data-act="start" type="button" ${enough && allReady ? '' : 'disabled'}>게임 시작</button>`
           : `<button class="btn big ready ${me && me.ready ? 'on' : ''}" data-act="ready" type="button">${me && me.ready ? '준비 완료!' : '준비'}</button>`}
@@ -446,9 +444,8 @@
     SFX.click();
     if (b.dataset.mode) Net.setMode(b.dataset.mode);
     else if (b.dataset.anon) Net.setVoteAnon(b.dataset.anon === '1');
-    else if (b.dataset.time) Net.setTime(b.dataset.time);
+    else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
     else if (b.dataset.pick) Net.act('pick', b.dataset.pick);
-    else if (b.dataset.turn) Net.setTurn(+b.dataset.turn);
     else if (['copyStory', 'saveImg', 'keepStory'].includes(b.dataset.act)) {
       const r = Net.room(), rec = r && r.game && r.game.record; if (!rec) return;
       const st = Object.assign({}, rec, { id: r.code + '-' + r.game.startedAt });
