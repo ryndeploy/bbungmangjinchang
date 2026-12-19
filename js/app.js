@@ -101,6 +101,19 @@
     const el = $('toast'); el.textContent = t; el.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2200);
   }
+  // 뿡: 뀐 사람 프로필 위로 작은 "뿡"이 떠올라요 (화면 흔들림 없음)
+  function shakeProfile(pid) {
+    const els = [...document.querySelectorAll(`#playerList li[data-pid="${pid}"] .av`)];
+    const msgs = document.querySelectorAll(`#chatLog .msg[data-pid="${pid}"] .av`); if (msgs.length) els.push(msgs[msgs.length - 1]);
+    els.forEach(av => {
+      const r = av.getBoundingClientRect(); if (!r.width) return;
+      const pop = document.createElement('span');
+      pop.className = 'bbung-pop'; pop.textContent = '뿡';
+      pop.style.left = (r.left + r.width / 2) + 'px'; pop.style.top = r.top + 'px';
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 1000);
+    });
+  }
   function fartFx() {
     const fx = $('fartFx'); fx.hidden = true; void fx.offsetWidth; fx.hidden = false;
     stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
@@ -125,26 +138,77 @@
   });
 
   /* ---------- 로비 ---------- */
-  $('modeHelp').innerHTML = MODES.map(m => `<li><b>${m.name}</b>${m.desc}</li>`).join('');
   const modeName = id => (MODES.find(m => m.id === id) || {}).name || '';
 
+  let roomTab = 'pub';
   function renderLobby() {
-    const rooms = Net.listRooms();
-    $('roomCount').textContent = rooms.length + '개';
+    const q = ($('searchInput').value || '').trim().toLowerCase().replace(/\s+/g, '');
+    const all = Net.listRooms();
+    const pub = all.filter(r => r.isPublic), priv = all.filter(r => !r.isPublic);
+    $('pubCount').textContent = pub.length; $('privCount').textContent = priv.length;
+    const rooms = (roomTab === 'pub' ? pub : priv).filter(r => !q || r.name.toLowerCase().replace(/\s+/g, '').includes(q));
     $('roomList').innerHTML = rooms.length ? rooms.map(r => {
       const n = Object.keys(r.players).length, full = n >= r.max, play = r.status === 'play';
       const dots = Array.from({ length: r.max }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('');
-      return `<button class="room ${full ? 'full' : ''} ${play ? 'playing' : ''}" data-code="${esc(r.code)}" type="button">
-        <span class="r-name">${esc(r.name)}${r.pass ? '<span class="tag lock">잠금</span>' : ''}</span>
+      return `<button class="room ${full ? 'full' : ''} ${play ? 'playing' : ''}" ${r.isPublic ? `data-code="${esc(r.code)}"` : `data-priv="1" data-name="${esc(r.name)}"`} type="button">
+        <span class="r-name">${esc(r.name)}${r.isPublic ? '' : '<span class="tag lock">코드 필요</span>'}</span>
         <span class="r-meta"><span class="tag ${play ? 'play' : ''}">${play ? '게임 중' : full ? '꽉 참' : '대기 중'}</span>
-          <span>${esc(modeName(r.mode))}</span><span class="dots">${dots}</span><span>${n}/${r.max}</span></span>
+          <span class="r-mode">${esc(modeName(r.mode))}</span><span class="dots">${dots}</span><span>${n}/${r.max}</span></span>
       </button>`;
-    }).join('') : `<div class="empty">아직 공개방이 없어요. 첫 방을 만들어 보세요!${Net.p2p ? '<br><span class="muted">다른 사람 방이 목록에 뜨기까지 몇 초 걸려요</span>' : ''}</div>`;
+    }).join('') : `<div class="empty">${q ? '찾는 이름의 방이 없어요' : roomTab === 'pub' ? '아직 공개방이 없어요. 첫 방을 만들어 보세요!' : '아직 비공개방이 없어요'}${Net.p2p && !q ? '<br><span class="muted">다른 사람 방이 목록에 뜨기까지 몇 초 걸려요</span>' : ''}</div>`;
   }
   $('roomList').addEventListener('click', e => {
     const b = e.target.closest('.room'); if (!b) return;
-    SFX.click(); tryJoin(b.dataset.code);
+    SFX.click();
+    if (b.dataset.priv) { $('privName').textContent = b.dataset.name + ' · 코드를 아는 사람만 들어와요'; $('privCode').value = ''; $('privModal').hidden = false; $('privCode').focus(); return; }
+    tryJoin(b.dataset.code);
   });
+  document.querySelector('.room-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-rtab]'); if (!b) return;
+    roomTab = b.dataset.rtab;
+    document.querySelectorAll('.room-tabs button').forEach(x => x.classList.toggle('on', x === b));
+    SFX.click(); renderLobby();
+  });
+  $('searchInput').addEventListener('input', () => renderLobby());
+  $('privForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const c = $('privCode').value.trim().toUpperCase();
+    if (c.length !== 6) { toast('코드는 6자리예요'); return; }
+    $('privModal').hidden = true; tryJoin(c);
+  });
+  $('cancelPriv').addEventListener('click', () => $('privModal').hidden = true);
+
+  /* ---------- 가이드 ---------- */
+  const GUIDE_BASIC = [
+    ['방 만들기', '공개방은 목록에 보이고 누르면 바로 들어와요. 비공개방은 이름만 보이고, 방 코드를 알아야 들어와요.'],
+    ['시작', '3명부터 할 수 있어요. 방장이 모드와 시간(초)을 고르고, 나머지가 준비를 누르면 시작해요.'],
+    ['채팅과 내 카드', '게임 중에도 채팅은 언제나 돼요. 내 카드(비밀 정보)는 나만 봐요. 휴대폰은 내 카드 탭에 있어요.'],
+    ['방해 이벤트', '가끔 검열(글자 가림), 익명(이름 숨김), 지연 전송(3초 늦게 도착) 이벤트가 20초 동안 생겨요.'],
+    ['뿡과 흑역사', '뿡! 버튼은 방구 소리를 내요. 웃긴 말풍선은 눌러서 박제하면 흑역사로 남아요.'],
+    ['결과', '판이 끝나면 자세한 기록이 나와요. 판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 기록은 글 복사, 이미지 저장, 보관함 저장이 돼요.'],
+    ['방장', '방장은 게임 중에도 모드를 바꾸거나 게임을 끝낼 수 있고, 참가자 목록에서 방장을 넘길 수 있어요.']];
+  const GUIDE_MODE = {
+    ban: '남의 금칙어는 보이고 내 건 안 보여요. 내 금칙어를 말하면 -30, 말하게 만든 사람 +30. 금칙어 바꾸기 1번, 가짜 뿡 1번.',
+    tele: '질문 5개에 몰래 답을 내요. 나와 같은 답을 낸 사람 수만큼 +10씩.',
+    court: '피고인, 검사, 변호사, 판사, 배심원 역할이 랜덤. 변론 뒤 투표해서 유죄면 검사 +50, 무죄면 피고인과 변호사 +50. 이긴 쪽에 투표하면 +10.',
+    mission: '각자 몰래 받은 미션을 다른 사람 말로 달성해요. 판정은 자동, 성공하면 +100.',
+    alibi: '한 명이 범인. 공개된 사실과 안 맞는 알리바이를 찾아 투표해요. 범인을 맞히면 +50, 범인이 안 잡히면 범인 +100.',
+    novel: '바로 앞 문장 하나만 보고 다음 문장을 써요. 끝나면 소설이 한 문장씩 공개되고, 베스트 문장 +50.',
+    worst: '질문에 일부러 황당한 답을 써요. 이름을 가리고 투표해서 최악의 답 +50.',
+    minor: '둘 중 하나를 골라요. 적은 쪽을 고른 사람만 +30. 동점이면 아무도 없어요.',
+    taboo: '한 명씩 제시어를 금지어 없이 설명해요. 맞힌 사람과 설명한 사람 +30. 제시어나 금지어를 말하면 -20.',
+    fake: '한 명만 진짜 사실을 받고 나머지는 가짜를 써요. 진짜를 맞히면 +30, 내 가짜에 속은 표마다 +20, 진짜 받은 사람은 속인 표마다 +10.',
+    spy: '한 명만 비슷한 다른 단어를 받아요(본인도 몰라요). 자기 단어를 말하면 -10. 잠입자를 맞히면 +30, 안 잡히면 잠입자 +80, 잡혀도 다수 단어를 맞히면 +50.',
+    plead: '황당한 상황에서 한 명씩 나를 살려야 하는 이유를 말해요. 생존자 투표 1등 +50, 1등에게 투표한 사람 +10.',
+    debate: '두 명이 찬성과 반대로 설득하고 나머지가 투표해요. 이긴 쪽 +50, 동점이면 둘 다 +20.',
+    who: '남의 정체는 보이고 내 것만 안 보여요. 질문으로 내 정체를 맞혀요. 처음 맞히면 +50, 그다음 +30, 틀리면 -10.',
+    bid: '300코인으로 물건 5개에 몰래 입찰해요. 제일 높게 쓴 사람이 사요. 끝에 남은 코인과 산 물건 가치를 합쳐 점수.' };
+  function renderGuide() {
+    $('guideBody').innerHTML = `<span class="rec-h">기본 규칙</span><ul class="guide-list">${GUIDE_BASIC.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul>
+      <span class="rec-h">모드 ${MODES.length}가지</span><ul class="guide-list">${MODES.map(m => `<li><b>${m.name}</b><span>${GUIDE_MODE[m.id] || m.desc}</span></li>`).join('')}</ul>`;
+  }
+  $('openGuide').addEventListener('click', () => { SFX.click(); renderGuide(); $('guideModal').hidden = false; });
+  $('closeGuide').addEventListener('click', () => $('guideModal').hidden = true);
   $('refreshBtn').addEventListener('click', () => { SFX.click(); renderLobby(); });
   $('codeForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -153,7 +217,7 @@
     tryJoin(c);
   });
   $('quickJoin').addEventListener('click', () => {
-    const r = Net.listRooms().find(r => r.status !== 'play' && !r.pass && Object.keys(r.players).length < r.max);
+    const r = Net.listRooms().find(r => r.isPublic && r.status !== 'play' && !r.pass && Object.keys(r.players).length < r.max);
     if (r) tryJoin(r.code); else toast('들어갈 수 있는 방이 없어요. 방을 만들어 보세요');
   });
 
@@ -285,7 +349,7 @@
       if (!playing && p.id !== r.host) sub.push(`<span class="st ${p.ready ? 'ok' : ''}">${p.ready ? '준비 완료' : '대기'}</span>`);
       if (p.bot) sub.push('<span class="st">봇</span>');
       if (isHost && p.id !== myId && !p.bot) sub.push(`<button class="linkbtn give-host" data-id="${p.id}" type="button">방장 넘기기</button>`);
-      return `<li class="${p.id === myId ? 'me' : ''}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile')}
+      return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile')}
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span></div>
         <b class="pt">${score(r, p.id)} P</b></li>`;
     }).join('') + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length) }, () => '<li class="slot">빈 자리</li>').join(''));
@@ -557,7 +621,7 @@
       const mine = m.from === Net.myId;
       const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
       const pin = playing && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
-      return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}">${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile')}
+      return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile')}
         <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}${m.showAt ? ' <i class="role-i">지연</i>' : ''}</span>${esc(m.mask ? masked(m) : m.text)}${pin}</div></div>`;
     }).join('');
     if (nearBottom || firstRender) log.scrollTop = log.scrollHeight;
@@ -566,7 +630,7 @@
       if (seenMsgs.has(m.id)) return;
       seenMsgs.add(m.id);
       if (firstRender) return;
-      if (m.kind === 'fart') { SFX.fart(); fartFx(); }
+      if (m.kind === 'fart') { SFX.fart(); if (m.pid) shakeProfile(m.pid); }
       else if (m.kind === 'join') SFX.join();
       else if (m.kind === 'leave') SFX.leave();
       else if (m.kind === 'event' || m.kind === 'vote' || m.kind === 'q') SFX.click();

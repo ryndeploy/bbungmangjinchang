@@ -37,9 +37,11 @@ window.makePeerNet = function (joinRoom, opt) {
     annAct.onMessage((d, ctx) => {
       if (!d || typeof d !== 'object') return;
       if (d.gone) { delete ads[d.gone]; emit(); return; }
-      if (typeof d.code !== 'string' || !/^[A-Z0-9]{6}$/.test(d.code)) return;
-      ads[d.code] = {
-        code: d.code, name: String(d.name || '').slice(0, 20), pass: !!d.pass, max: Math.min(8, Math.max(3, +d.max || 6)),
+      const priv = !!d.priv;
+      const key = priv ? d.aid : d.code;
+      if (typeof key !== 'string' || !(priv ? /^a[a-z0-9]{4,12}$/ : /^[A-Z0-9]{6}$/).test(key)) return;
+      ads[key] = {
+        code: priv ? '' : d.code, aid: priv ? key : '', priv, name: String(d.name || '').slice(0, 20), pass: !!d.pass, max: Math.min(8, Math.max(3, +d.max || 6)),
         n: Math.min(8, Math.max(0, +d.n || 0)), mode: String(d.mode || ''), status: d.status === 'play' ? 'play' : 'wait',
         created: +d.created || 0, seen: Date.now(), peer: ctx.peerId
       };
@@ -48,14 +50,17 @@ window.makePeerNet = function (joinRoom, opt) {
     lobby.onPeerJoin(({ peerId }) => announce(peerId));
   }
   function summary(r) {
-    return { code: r.code, name: r.name, pass: !!r.pass, max: r.max, n: Object.keys(r.players).length,
-      mode: r.mode, status: r.status, created: r.created };
+    // 비공개방은 코드를 빼고 이름만 알려요. 코드를 아는 사람만 들어와요
+    const base = { name: r.name, max: r.max, n: Object.keys(r.players).length, mode: r.mode, status: r.status, created: r.created };
+    return r.isPublic ? Object.assign(base, { code: r.code }) : Object.assign(base, { priv: true, aid: r.aid });
   }
   function announce(target) {
-    if (!annAct || !room || !isHost() || !room.isPublic) return;
+    if (!annAct || !room || !isHost()) return;
+    if (!room.isPublic && !room.aid) room.aid = 'a' + rid();
     try { annAct.send(summary(room), target ? { target } : undefined); } catch (e) {}
   }
   function unannounce(c) { if (annAct && c) { try { annAct.send({ gone: c }); } catch (e) {} } }
+  const adKey = r => r.isPublic ? r.code : r.aid;
   setInterval(() => {
     const now = Date.now();
     let changed = false;
@@ -102,8 +107,8 @@ window.makePeerNet = function (joinRoom, opt) {
     const used = Object.values(r.players).map(p => p.color);
     return COLORS.find(c => !used.includes(c)) || COLORS[Math.floor(Math.random() * COLORS.length)];
   }
-  function sys(r, text, kind) {
-    r.chat.push({ id: rid(), sys: true, text, kind: kind || 'sys', t: Date.now() });
+  function sys(r, text, kind, pid) {
+    r.chat.push({ id: rid(), sys: true, text, kind: kind || 'sys', t: Date.now(), pid: pid || '' });
     trim(r);
   }
   function trim(r) { if (r.chat.length > 250) r.chat.splice(0, r.chat.length - 250); }
@@ -179,7 +184,7 @@ window.makePeerNet = function (joinRoom, opt) {
       if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 120), now); trim(room); }
       else if (d.t === 'act' && typeof d.type === 'string') Game.act(room, pid, d.type, d.data, now);
       else if (d.t === 'ready') p.ready = !!d.v;
-      else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'fart');
+      else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'fart', pid);
       else if (d.t === 'leave') { removePlayer(pid); }
       else return;
       broadcast();
@@ -314,7 +319,7 @@ window.makePeerNet = function (joinRoom, opt) {
     const bots = Object.values(room.players).filter(p => p.bot);
     if (!bots.length || Math.random() > 0.35) return;
     const b = bots[Math.floor(Math.random() * bots.length)];
-    if (Math.random() < 0.05) sys(room, b.nick + ' 님이 뿡!', 'fart');
+    if (Math.random() < 0.05) sys(room, b.nick + ' 님이 뿡!', 'fart', b.id);
     else Game.chatAs(room, b, Game.botLine(room, BOT_LINES[Math.floor(Math.random() * BOT_LINES.length)]), Date.now());
     trim(room); broadcast();
   }, 4000);
@@ -323,7 +328,7 @@ window.makePeerNet = function (joinRoom, opt) {
     if (!silent && room) {
       if (isHost()) {
         Object.values(room.players).forEach(p => { if (p.peer && p.id !== myId) send({ t: 'bye' }, p.peer); });
-        unannounce(room.code);
+        unannounce(adKey(room));
       } else send({ t: 'leave' }, hostPeer);
     }
     const r = rt;
@@ -343,9 +348,9 @@ window.makePeerNet = function (joinRoom, opt) {
     subscribe(f) { subs.push(f); },
 
     listRooms() {
-      const list = Object.values(ads).map(a => ({ code: a.code, name: a.name, pass: a.pass ? '1' : '', max: a.max, mode: a.mode,
-        status: a.status, created: a.created, isPublic: true, players: Object.fromEntries(Array.from({ length: a.n }, (_, i) => ['x' + i, 1])) }));
-      if (room && room.isPublic && !ads[room.code]) list.push(Object.assign({}, room));
+      const list = Object.values(ads).map(a => ({ code: a.code, aid: a.aid, name: a.name, pass: '', max: a.max, mode: a.mode,
+        status: a.status, created: a.created, isPublic: !a.priv, players: Object.fromEntries(Array.from({ length: a.n }, (_, i) => ['x' + i, 1])) }));
+      if (room && !ads[adKey(room)]) list.push(Object.assign({}, room));
       return list.sort((a, b) => (a.status === 'play') - (b.status === 'play') || b.created - a.created);
     },
     room() { return room; },
@@ -354,7 +359,7 @@ window.makePeerNet = function (joinRoom, opt) {
     create({ name, isPublic, pass, max }) {
       if (room) leaveRoom();
       code = newCode();
-      room = { code, name, isPublic, pass: pass || '', max, host: myId, mode: 'ban', status: 'wait',
+      room = { code, aid: isPublic ? '' : 'a' + rid(), name, isPublic, pass: pass || '', max, host: myId, mode: 'ban', status: 'wait',
         players: {}, chat: [], created: Date.now(), voteAnon: true, total: {} };
       room.players[myId] = { id: myId, nick: me.nick, ready: false, color: COLORS[0], joined: Date.now(), seen: Date.now(), peer: myPeer };
       sys(room, me.nick + ' 님이 방을 만들었어요');
@@ -392,7 +397,7 @@ window.makePeerNet = function (joinRoom, opt) {
     },
     fart() {
       if (!room) return;
-      if (isHost()) { sys(room, me.nick + ' 님이 뿡!', 'fart'); broadcast(); } else send({ t: 'fart' }, hostPeer);
+      if (isHost()) { sys(room, me.nick + ' 님이 뿡!', 'fart', myId); broadcast(); } else send({ t: 'fart' }, hostPeer);
     },
     act(type, data) {
       if (!room) return;

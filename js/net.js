@@ -45,8 +45,8 @@ window.Net = (() => {
     const used = Object.values(room.players).map(p => p.color);
     return COLORS.find(c => !used.includes(c)) || COLORS[Math.floor(Math.random() * COLORS.length)];
   }
-  function sys(room, text, kind) {
-    room.chat.push({ id: Math.random().toString(36).slice(2), sys: true, text, kind: kind || 'sys', t: Date.now() });
+  function sys(room, text, kind, pid) {
+    room.chat.push({ id: Math.random().toString(36).slice(2), sys: true, text, kind: kind || 'sys', t: Date.now(), pid: pid || '' });
     if (room.chat.length > 200) room.chat.splice(0, room.chat.length - 200);
   }
   function mkBot(room) {
@@ -139,7 +139,7 @@ window.Net = (() => {
     subscribe(f) { subs.push(f); },
 
     listRooms() {
-      return Object.values(store.rooms).filter(r => r.isPublic)
+      return Object.values(store.rooms)
         .sort((a, b) => (a.status === 'play') - (b.status === 'play') || b.created - a.created);
     },
     room() { return myRoom ? store.rooms[myRoom] || null : null; },
@@ -207,7 +207,7 @@ window.Net = (() => {
       mutate(() => {
         const r = store.rooms[myRoom]; if (!r) return;
         const p = r.players[fromId || myId]; if (!p) return;
-        sys(r, p.nick + ' 님이 뿡!', 'fart');
+        sys(r, p.nick + ' 님이 뿡!', 'fart', p.id);
       });
     },
 

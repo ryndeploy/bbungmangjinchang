@@ -488,3 +488,48 @@ html.mob .title-view{font-size:14px;margin-top:14px}
 .pick-row{display:flex;gap:12px}
 .pick-row .btn{flex:1}
 html.mob .rec-h{font-size:14px}
+
+/* 뿡: 그 사람 프로필만 흔들리게 (화면 전체 흔들림·큰 글자 없음) */
+.farting > .av,.farting > svg{animation:pshake .6s}
+@keyframes pshake{15%{transform:translateX(-6px) rotate(-8deg)}30%{transform:translateX(6px) rotate(8deg)}45%{transform:translateX(-5px) rotate(-6deg)}60%{transform:translateX(4px) rotate(4deg)}80%{transform:translateX(-2px)}}
+.fart-fx{display:none!important}
+
+/* 로비: 위쪽 검색칸과 코드 입장칸 한 줄 */
+.find-row{display:flex;gap:16px;align-items:stretch;margin-bottom:18px}
+.find-row #searchInput{flex:1;font-size:19px;padding:12px 16px}
+.find-row .codebox{margin:0;flex:none}
+.find-row .codebox input{width:260px;border-color:var(--line);border-right:0;font-size:19px;padding:12px 16px}
+.find-row .codebox input:focus,.find-row .codebox input:focus-visible{border-color:var(--line)}
+.find-row .codebox .btn{border-color:var(--line);font-size:19px;padding:10px 20px;white-space:nowrap}
+.room-tabs{display:flex}
+.room-tabs button{font:inherit;font-size:20px;font-weight:800;padding:10px 22px;border:4px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.room-tabs button+button{border-left:0}
+.room-tabs button.on{background:var(--ink);color:var(--mint)}
+.room-tabs b{font-size:16px;margin-left:4px}
+/* 방 카드 글자가 중간에서 두 줄로 끊기지 않게 */
+.tag{white-space:nowrap}
+.room .r-meta{flex-wrap:wrap;row-gap:8px}
+.room .r-meta>span{white-space:nowrap}
+.room .r-name{flex-wrap:wrap}
+/* 가이드 */
+.guide-modal{width:980px;max-height:90%;display:flex;flex-direction:column}
+.guide-body{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:8px;margin-top:10px;user-select:text}
+.guide-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.guide-list li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:var(--dim);font-size:16px;line-height:1.45}
+.guide-list li b{font-size:18px}
+html.mob .find-row{flex-direction:column;gap:8px;margin-bottom:10px}
+html.mob .find-row #searchInput{font-size:16px;padding:9px 12px}
+html.mob .find-row .codebox input{width:auto;flex:1;font-size:16px;padding:9px 12px}
+html.mob .find-row .codebox .btn{font-size:15px;padding:8px 12px}
+html.mob .room-tabs button{font-size:15px;padding:7px 12px;border-width:3px}
+html.mob .room-tabs b{font-size:13px}
+html.mob .guide-modal{width:100%;max-height:100%}
+html.mob .guide-list li{font-size:14px}
+html.mob .guide-list li b{font-size:15px}
+html.mob .topbar .btn.tiny{font-size:13px;padding:5px 10px}
+
+/* 뿡: 프로필 위로 작게 떠오르기 */
+.farting > .av,.farting > svg{animation:none}
+.bbung-pop{position:fixed;z-index:30;transform:translate(-50%,-30%);pointer-events:none;font-family:var(--font);font-weight:800;font-size:18px;
+  color:var(--pink);text-shadow:1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff;animation:bbungUp .95s ease-out forwards}
+@keyframes bbungUp{0%{opacity:0;transform:translate(-50%,-10%) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}

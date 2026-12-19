@@ -32,19 +32,25 @@
     <section id="s-lobby" class="screen">
       <header class="topbar">
         <span class="logo small">뿡망진창</span>
-        <form id="codeForm" class="codebox" autocomplete="off">
-          <input id="codeInput" maxlength="6" placeholder="친구가 준 방 코드 6자리" aria-label="친구가 준 방 코드 6자리">
-          <button class="btn" type="submit">입장</button>
-        </form>
         <span class="me" id="lobbyMe"></span>
+        <button class="btn tiny ghost" id="openGuide" type="button">가이드</button>
         <button class="linkbtn viewbtn" type="button">모바일 화면으로</button>
       </header>
       <div class="lobby-body">
         <div class="room-list-wrap">
+          <div class="find-row">
+            <input id="searchInput" maxlength="20" placeholder="방 이름 검색" aria-label="방 이름 검색">
+            <form id="codeForm" class="codebox" autocomplete="off">
+              <input id="codeInput" maxlength="6" placeholder="방 코드 6자리" aria-label="방 코드 6자리">
+              <button class="btn" type="submit">코드로 입장</button>
+            </form>
+          </div>
           <div class="list-head">
-            <h2>공개방</h2>
-            <span class="muted" id="roomCount"></span>
-            <button class="btn ghost" id="refreshBtn" type="button">새로고침</button>
+            <div class="room-tabs" role="tablist">
+              <button type="button" data-rtab="pub" class="on">공개방 <b id="pubCount">0</b></button>
+              <button type="button" data-rtab="priv">비공개방 <b id="privCount">0</b></button>
+            </div>
+            <button class="btn ghost tiny" id="refreshBtn" type="button">새로고침</button>
           </div>
           <div class="room-list" id="roomList"></div>
         </div>
@@ -52,10 +58,6 @@
           <button class="btn huge" id="openCreate" type="button">+ 방 만들기</button>
           <button class="btn alt" id="quickJoin" type="button">빠른 입장</button>
           <button class="btn ghost" id="openStories" type="button">게임 기록 보관함</button>
-          <div class="card howto">
-            <h3>모드 15가지</h3>
-            <ul id="modeHelp"></ul>
-          </div>
         </aside>
       </div>
     </section>
@@ -130,6 +132,29 @@
       </form>
     </div>
 
+
+    <!-- 비공개방 코드 입력 -->
+    <div class="modal" id="privModal" hidden>
+      <form class="card modal-card small" id="privForm" autocomplete="off">
+        <h2>비공개방이에요</h2>
+        <p class="muted" id="privName"></p>
+        <label for="privCode">방 코드 6자리</label>
+        <input id="privCode" maxlength="6" placeholder="친구에게 받은 코드">
+        <div class="modal-btns">
+          <button class="btn ghost" type="button" id="cancelPriv">취소</button>
+          <button class="btn big" type="submit">입장</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 가이드 -->
+    <div class="modal" id="guideModal" hidden>
+      <div class="card modal-card guide-modal">
+        <h2>가이드</h2>
+        <div class="guide-body" id="guideBody"></div>
+        <div class="modal-btns"><button class="btn ghost" type="button" id="closeGuide">닫기</button></div>
+      </div>
+    </div>
 
     <!-- 게임 기록 보관함 (이 기기에 저장) -->
     <div class="modal" id="storyModal" hidden>

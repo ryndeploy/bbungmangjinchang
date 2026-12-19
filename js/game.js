@@ -9,8 +9,8 @@ window.Game = (() => {
   const norm = s => String(s).replace(/\s+/g, '').toLowerCase();
   const S = 1000;
 
-  function sys(room, text, kind) {
-    room.chat.push({ id: uid(), sys: true, text, kind: kind || 'sys', t: Date.now() });
+  function sys(room, text, kind, pid) {
+    room.chat.push({ id: uid(), sys: true, text, kind: kind || 'sys', t: Date.now(), pid: pid || '' });
     if (room.chat.length > 250) room.chat.splice(0, room.chat.length - 250);
   }
   const players = room => Object.values(room.players).sort((a, b) => a.joined - b.joined);
@@ -509,7 +509,7 @@ window.Game = (() => {
       addPts(g, desc, -20);
       room.chat.push(msg); msg.pushed = true; msg.caught = true;
       g.log.push({ who: msg.nick, text: msg.text, why: `설명 금지 '${bad}'` });
-      sys(room, `뿡! ${msg.nick} 님이 금지어 '${bad}'를 말했어요 (-20). 제시어는 '${w[0]}'였어요`, 'fart');
+      sys(room, `뿡! ${msg.nick} 님이 금지어 '${bad}'를 말했어요 (-20). 제시어는 '${w[0]}'였어요`, 'fart', msg.from);
       tabooEnd(room, g, now, '금지어를 말해서 실패', `'${bad}' 말함 · -20`, false);
     } else if (t.includes(norm(w[0]))) {
       addPts(g, msg.from, 30); addPts(g, desc, 30);
@@ -574,7 +574,7 @@ window.Game = (() => {
     const s = g.sec[msg.from]; if (!s || !norm(msg.text).includes(norm(s.word))) return;
     addPts(g, msg.from, -10);
     room.chat.push(msg); msg.pushed = true; msg.caught = true;
-    sys(room, `뿡! ${msg.nick} 님이 자기 단어를 말했어요 (-10)`, 'fart');
+    sys(room, `뿡! ${msg.nick} 님이 자기 단어를 말했어요 (-10)`, 'fart', msg.from);
     g.log.push({ who: msg.nick, text: msg.text, why: '자기 단어 말함' });
   }
   function spyVerdict(room, g, now) {
@@ -677,7 +677,7 @@ window.Game = (() => {
       sys(room, `정답! ${nick(room, pid)} 님의 정체는 '${s.who}' (${s.rank}등, +${s.rank === 1 ? 50 : 30})`, 'verdict');
     } else {
       s.wrong++; addPts(g, pid, -10);
-      sys(room, `${nick(room, pid)} 님이 '${String(text).slice(0, 20)}'라고 했지만 땡! (-10)`, 'fart');
+      sys(room, `${nick(room, pid)} 님이 '${String(text).slice(0, 20)}'라고 했지만 땡! (-10)`, 'fart', pid);
       g.log.push({ who: nick(room, pid), text: String(text).slice(0, 20), why: '나는 누구일까 오답' });
     }
   }
@@ -819,7 +819,7 @@ window.Game = (() => {
     msg.caught = true;
     g.log.push({ who: msg.nick, text: msg.text, why: `금칙어 '${said}'` });
     room.chat.push(msg); msg.pushed = true;
-    sys(room, `뿡! ${msg.nick} 님 금칙어는 '${said}'였어요 (벌금 -30${lure ? `, ${nick(room, lure)} 님 +30` : ''}). 새 금칙어가 배정됐어요`, 'fart');
+    sys(room, `뿡! ${msg.nick} 님 금칙어는 '${said}'였어요 (벌금 -30${lure ? `, ${nick(room, lure)} 님 +30` : ''}). 새 금칙어가 배정됐어요`, 'fart', msg.from);
   }
 
   function missionCheck(room, g, msg) {
@@ -858,7 +858,7 @@ window.Game = (() => {
     if (type === 'fake' && s && s.fake > 0 && room.mode === 'ban' && room.players[data] && data !== pid) {
       s.fake--;
       g.log.push({ who: nick(room, pid), text: nick(room, data) + ' 님에게 가짜 뿡', why: '페이크' });
-      sys(room, `뿡! ${nick(room, data)} 님이 금칙어를 말했어요!`, 'fart');
+      sys(room, `뿡! ${nick(room, data)} 님이 금칙어를 말했어요!`, 'fart', data);
     }
     if (type === 'answer' && room.mode === 'tele' && g.phase === 'answer') {
       const a = String(data || '').trim().slice(0, 30); if (!a) return;
