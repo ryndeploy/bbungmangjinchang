@@ -1,0 +1,265 @@
+/* 네트워크 층
+   지금은 테스트용 MockNet: 같은 브라우저의 탭끼리만 공유돼요(탭 여러 개로 여러 명 흉내).
+   2단계에서 같은 함수 이름을 가진 진짜 서버 버전으로 바꿔 끼웁니다.
+   app.js는 Net.* 함수만 부르니 화면 코드는 그대로 둬도 돼요. */
+window.Net = (() => {
+  const KEY = 'bbungparty-mock-v1';
+  const COLORS = ['#ff4f8b', '#3ddc97', '#5b8cff', '#ff9f1c', '#b26bff', '#00c2d1', '#ff6b4a', '#8bd346'];
+  const BOT_NAMES = ['감자도리', '방구대장', '눈치백단', '라면왕', '말많은곰', '졸린판다', '킹받는오리', '조용한척'];
+  const BOT_LINES = ['ㅋㅋㅋㅋㅋ', '아 진짜 웃기다', '나 이번엔 안 걸림', '누가 방금 뿡했어', '빨리 시작하자', '나 화장실 좀',
+    '이거 무슨 게임이야', '오늘 MVP 내 거', '헐 대박', '배고프다', '조용히 해 봐', '아니 그게 아니라'];
+
+  const myId = 'p' + Math.random().toString(36).slice(2, 9);
+  let me = null, myRoom = null, subs = [];
+  let store = { rooms: {} };
+
+  // 저장소: localStorage가 막혀 있으면 메모리만 씀
+  let canLS = false;
+  try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); canLS = true; } catch (e) {}
+  let bc = null;
+  try { bc = new BroadcastChannel('bbungparty'); } catch (e) {}
+
+  function load() {
+    if (!canLS) return;
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.rooms) store = s; } catch (e) {}
+  }
+  function save() {
+    if (canLS) { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+    if (bc) { try { bc.postMessage(store); } catch (e) {} }
+    emit();
+  }
+  function emit() { subs.forEach(f => f()); }
+  function mutate(fn) { load(); fn(); save(); }
+
+  if (bc) bc.onmessage = e => { if (e.data && e.data.rooms) { store = e.data; emit(); } };
+  addEventListener('storage', e => { if (e.key === KEY) { load(); emit(); } });
+
+  // 6자리 코드: 헷갈리는 글자(0 O 1 I L) 뺌
+  function newCode() {
+    const ch = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let c;
+    do { c = Array.from({ length: 6 }, () => ch[Math.floor(Math.random() * ch.length)]).join(''); } while (store.rooms[c]);
+    return c;
+  }
+  function pickColor(room) {
+    const used = Object.values(room.players).map(p => p.color);
+    return COLORS.find(c => !used.includes(c)) || COLORS[Math.floor(Math.random() * COLORS.length)];
+  }
+  function sys(room, text, kind) {
+    room.chat.push({ id: Math.random().toString(36).slice(2), sys: true, text, kind: kind || 'sys', t: Date.now() });
+    if (room.chat.length > 200) room.chat.splice(0, room.chat.length - 200);
+  }
+  function mkBot(room) {
+    const used = Object.values(room.players).map(p => p.nick);
+    const nick = BOT_NAMES.find(n => !used.includes(n)) || ('봇' + Math.floor(Math.random() * 99));
+    const id = 'b' + Math.random().toString(36).slice(2, 8);
+    room.players[id] = { id, nick, bot: true, ready: true, color: pickColor(room), joined: Date.now(), seen: Date.now() };
+    return room.players[id];
+  }
+
+  // 로비 샘플 방 (테스트용, 처음 한 번만)
+  function seed() {
+    mutate(() => {
+      if (Object.values(store.rooms).some(r => r.sample)) return;
+      const samples = [
+        { name: '금칙어 지옥 들어올 사람', mode: 'ban', n: 4, max: 6 },
+        { name: '텔레파시 통하는 사람만', mode: 'tele', n: 3, max: 8 },
+        { name: '친구 재판소 개정', mode: 'court', n: 5, max: 6, status: 'play' },
+        { name: '심심한 사람 아무나', mode: 'mission', n: 2, max: 8 },
+        { name: '꽉 찬 알리바이 방', mode: 'alibi', n: 4, max: 4 }
+      ];
+      samples.forEach(s => {
+        const code = newCode();
+        const room = { code, name: s.name, isPublic: true, pass: s.pass || '', max: s.max, host: null, mode: s.mode,
+          status: s.status || 'wait', players: {}, chat: [], sample: true, created: Date.now(), voteAnon: true };
+        for (let i = 0; i < s.n; i++) mkBot(room);
+        room.host = Object.keys(room.players)[0];
+        store.rooms[code] = room;
+      });
+    });
+  }
+
+  function heartbeat() {
+    if (!me || !myRoom) return;
+    mutate(() => {
+      const r = store.rooms[myRoom];
+      if (!r || !r.players[myId]) { myRoom = null; return; }
+      r.players[myId].seen = Date.now();
+      // 오래 응답 없는 사람(창 닫은 탭) 정리
+      Object.values(r.players).forEach(p => {
+        if (!p.bot && p.id !== myId && Date.now() - p.seen > 20000) {
+          delete r.players[p.id]; sys(r, p.nick + ' 님이 나갔어요');
+          if (r.host === p.id) passHost(r);
+        }
+      });
+    });
+  }
+  setInterval(heartbeat, 5000);
+
+  // 봇 수다 (테스트용)
+  setInterval(() => {
+    if (!myRoom) return;
+    const r = store.rooms[myRoom]; if (!r) return;
+    const bots = Object.values(r.players).filter(p => p.bot);
+    if (!bots.length || Math.random() > 0.35) return;
+    const b = bots[Math.floor(Math.random() * bots.length)];
+    if (Math.random() < 0.05) { api.fart(b.id); return; }
+    mutate(() => {
+      const rr = store.rooms[myRoom]; if (!rr || !rr.players[b.id]) return;
+      Game.chatAs(rr, b, Game.botLine(rr, BOT_LINES[Math.floor(Math.random() * BOT_LINES.length)]), Date.now());
+      trim(rr);
+    });
+  }, 4000);
+
+  // 게임 시간 흐름: 방장 탭만 1초마다 규칙을 돌려요
+  setInterval(() => {
+    if (!myRoom) return;
+    load();
+    const r = store.rooms[myRoom];
+    if (!r || r.host !== myId || r.status !== 'play') return;
+    if (Game.tick(r, Date.now())) { trim(r); save(); }
+  }, 1000);
+  function trim(r) { if (r.chat.length > 250) r.chat.splice(0, r.chat.length - 250); }
+  const ro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };
+
+  function passHost(r) {
+    const humans = Object.values(r.players).filter(p => !p.bot).sort((a, b) => a.joined - b.joined);
+    const next = humans[0] || Object.values(r.players)[0];
+    r.host = next ? next.id : null;
+    if (next) sys(r, next.nick + ' 님이 방장이 됐어요');
+  }
+
+  const api = {
+    get me() { return me; },
+    get myId() { return myId; },
+    mock: true,
+    shared: canLS || !!bc,
+
+    login(nick) { me = { id: myId, nick }; load(); seed(); },
+    subscribe(f) { subs.push(f); },
+
+    listRooms() {
+      return Object.values(store.rooms).filter(r => r.isPublic)
+        .sort((a, b) => (a.status === 'play') - (b.status === 'play') || b.created - a.created);
+    },
+    room() { return myRoom ? store.rooms[myRoom] || null : null; },
+    findRoom(code) { return store.rooms[(code || '').toUpperCase()] || null; },
+
+    create({ name, isPublic, pass, max }) {
+      let code;
+      mutate(() => {
+        code = newCode();
+        const room = { code, name, isPublic, pass: pass || '', max, host: myId, mode: 'ban', status: 'wait',
+          players: {}, chat: [], created: Date.now(), voteAnon: true, total: {} };
+        room.players[myId] = { id: myId, nick: me.nick, ready: false, color: COLORS[0], joined: Date.now(), seen: Date.now() };
+        sys(room, me.nick + ' 님이 방을 만들었어요');
+        store.rooms[code] = room;
+      });
+      myRoom = code; emit();
+      return code;
+    },
+
+    join(code, pass) {
+      code = (code || '').toUpperCase();
+      load();
+      const r = store.rooms[code];
+      if (!r) return { ok: false, err: '그런 코드의 방이 없어요' };
+      if (r.players[myId]) { myRoom = code; emit(); return { ok: true }; }
+      if (r.status === 'play') return { ok: false, err: '이미 게임 중인 방이에요' };
+      if (Object.keys(r.players).length >= r.max) return { ok: false, err: '방이 꽉 찼어요' };
+      if (r.pass && r.pass !== pass) return { ok: false, err: pass ? '비밀번호가 달라요' : 'pass' };
+      mutate(() => {
+        const rr = store.rooms[code];
+        rr.players[myId] = { id: myId, nick: me.nick, ready: false, color: pickColor(rr), joined: Date.now(), seen: Date.now() };
+        if (!rr.host || !rr.players[rr.host]) rr.host = myId;
+        sys(rr, me.nick + ' 님이 들어왔어요', 'join');
+      });
+      myRoom = code; emit();
+      return { ok: true };
+    },
+
+    leave() {
+      if (!myRoom) return;
+      const code = myRoom;
+      mutate(() => {
+        const r = store.rooms[code]; if (!r) return;
+        delete r.players[myId];
+        const humans = Object.values(r.players).filter(p => !p.bot);
+        if (!humans.length && !r.sample) { delete store.rooms[code]; return; }
+        sys(r, me.nick + ' 님이 나갔어요', 'leave');
+        if (r.host === myId) passHost(r);
+      });
+      myRoom = null; emit();
+    },
+
+    chat(text) {
+      if (!myRoom) return;
+      mutate(() => {
+        const r = store.rooms[myRoom]; if (!r) return;
+        const p = r.players[myId]; if (!p) return;
+        Game.chatAs(r, p, text, Date.now());
+        trim(r);
+      });
+    },
+
+    fart(fromId) {
+      if (!myRoom) return;
+      mutate(() => {
+        const r = store.rooms[myRoom]; if (!r) return;
+        const p = r.players[fromId || myId]; if (!p) return;
+        sys(r, p.nick + ' 님이 뿡!', 'fart');
+      });
+    },
+
+    setMode(m) {
+      mutate(() => {
+        const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.mode === m) return;
+        r.mode = m;
+        const name = Game.MODES.find(x => x.id === m).name;
+        if (r.status === 'play') {
+          sys(r, '방장이 모드를 ' + name + ro(name) + ' 바꿨어요. 새 판 시작!');
+          Game.start(r, Date.now());
+        } else sys(r, '모드를 ' + name + ro(name) + ' 골랐어요');
+      });
+    },
+    giveHost(id) {
+      mutate(() => {
+        const r = store.rooms[myRoom]; if (!r || r.host !== myId) return;
+        const p = r.players[id]; if (!p || p.bot || id === myId) return;
+        r.host = id; p.ready = false;
+        if (r.players[myId]) r.players[myId].ready = false;
+        sys(r, p.nick + ' 님이 방장이 됐어요');
+      });
+    },
+    act(type, data) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.players[myId]) Game.act(r, myId, type, data, Date.now()); }); },
+    setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); } }); },
+    setTime(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && Game.TIME_SET[v]) { r.timeSet = v; sys(r, '시간: ' + { short: '짧게', normal: '보통', long: '길게' }[v]); } }); },
+    setTurn(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && Game.TURN_SECS.includes(v)) { r.turnSecs = v; sys(r, '소설 한 차례 ' + v + '초'); } }); },
+    setReady(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.players[myId]) r.players[myId].ready = v; }); },
+    start() {
+      mutate(() => {
+        const r = store.rooms[myRoom]; if (!r || r.host !== myId) return;
+        r.status = 'play'; Game.start(r, Date.now());
+      });
+    },
+    end() {
+      mutate(() => {
+        const r = store.rooms[myRoom]; if (!r) return;
+        if (r.game && r.game.phase !== 'done') Game.finish(r, r.game, Date.now());
+        r.status = 'wait'; r.lastGame = r.game; r.game = null;
+        Object.values(r.players).forEach(p => { if (!p.bot) p.ready = false; p.out = false; });
+        sys(r, '대기실로 돌아왔어요');
+      });
+    },
+    addBot() {
+      mutate(() => {
+        const r = store.rooms[myRoom]; if (!r) return;
+        if (Object.keys(r.players).length >= r.max) return;
+        const b = mkBot(r); sys(r, b.nick + ' 님이 들어왔어요 (봇)', 'join');
+      });
+    }
+  };
+
+  addEventListener('beforeunload', () => api.leave());
+  return api;
+})();

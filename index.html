@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뿡망진창</title>
+<meta name="claude:search" content="친구들과 링크로 방에 모여 채팅으로 즐기는 웃긴 파티 웹게임의 화면 틀입니다. 닉네임을 정하고 로비에서 공개방을 고르거나 비공개 코드방을 만들고, 대기실에서 모드를 골라 자유 채팅을 합니다. 푸른 바탕에 각진 카드와 버튼, 동그란 캐릭터가 있는 PC에서는 16:9 화면, 휴대폰에서는 채팅·참가자·내 카드 탭이 있는 세로 화면이며, 금칙어 사냥, 텔레파시, 친구 재판소, 비밀 미션, 알리바이, 소설 이어쓰기 모드가 있는 채팅 파티 게임입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="frame">
+  <div id="stage">
+
+    <!-- 첫 화면 -->
+    <section id="s-title" class="screen">
+      <div class="title-art" id="titleArt"></div>
+      <div class="title-side">
+        <h1 class="logo">뿡망진창</h1>
+        <p class="tagline">말 한마디 잘못하면 뿡. 친구들이랑 채팅으로 노는 파티 게임</p>
+        <form id="nickForm" class="card nick-card" autocomplete="off">
+          <label for="nickInput">닉네임</label>
+          <input id="nickInput" maxlength="10" placeholder="10글자까지">
+          <button class="btn big" type="submit">입장하기</button>
+          <p class="err" id="nickErr"></p>
+        </form>
+        <button class="linkbtn viewbtn title-view" type="button">모바일 화면으로</button>
+      </div>
+    </section>
+
+    <!-- 로비 -->
+    <section id="s-lobby" class="screen">
+      <header class="topbar">
+        <span class="logo small">뿡망진창</span>
+        <form id="codeForm" class="codebox" autocomplete="off">
+          <input id="codeInput" maxlength="6" placeholder="친구가 준 방 코드 6자리" aria-label="친구가 준 방 코드 6자리">
+          <button class="btn" type="submit">입장</button>
+        </form>
+        <span class="me" id="lobbyMe"></span>
+        <button class="linkbtn viewbtn" type="button">모바일 화면으로</button>
+      </header>
+      <div class="lobby-body">
+        <div class="room-list-wrap">
+          <div class="list-head">
+            <h2>공개방</h2>
+            <span class="muted" id="roomCount"></span>
+            <button class="btn ghost" id="refreshBtn" type="button">새로고침</button>
+          </div>
+          <div class="room-list" id="roomList"></div>
+        </div>
+        <aside class="lobby-side">
+          <button class="btn huge" id="openCreate" type="button">+ 방 만들기</button>
+          <button class="btn alt" id="quickJoin" type="button">빠른 입장</button>
+          <button class="btn ghost" id="openStories" type="button">소설 보관함</button>
+          <div class="card howto">
+            <h3>모드 6가지</h3>
+            <ul id="modeHelp"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 방 (디스코드식: 위 방 정보 / 왼쪽 참가자·점수 / 가운데 전체 채팅 / 오른쪽 내 카드) -->
+    <section id="s-room" class="screen">
+      <header class="roomhead">
+        <button class="btn ghost tiny" id="leaveBtn" type="button">← 나가기</button>
+        <div class="rh-name">
+          <h1 id="roomTitle"></h1>
+          <p><span class="tag" id="roomState"></span><span id="roomVis"></span> · 코드 <b id="roomCode"></b>
+            <button class="linkbtn" id="copyLink" type="button">초대 링크 복사</button>
+            <button class="linkbtn viewbtn" type="button">모바일 화면으로</button></p>
+        </div>
+        <div class="rh-game">
+          <span class="rh-label">지금 게임</span>
+          <b id="gameName"></b>
+          <span id="gamePhase"></span>
+        </div>
+        <div class="rh-time">
+          <b id="timer">--:--</b>
+          <span id="roundInfo"></span>
+        </div>
+      </header>
+      <nav class="mtabs" id="mTabs" aria-label="방 화면 탭">
+        <button type="button" data-tab="chat" class="on">채팅<i id="dotChat" hidden></i></button>
+        <button type="button" data-tab="players">참가자</button>
+        <button type="button" data-tab="side">내 카드<i id="dotSide" hidden></i></button>
+      </nav>
+      <button class="mstrip" id="mStrip" type="button"></button>
+      <div class="room-body">
+        <aside class="panel players" data-pane="players">
+          <div class="panel-head"><h3>참가자</h3><span class="muted">현재 점수</span></div>
+          <ul id="playerList"></ul>
+          <button class="btn ghost tiny" id="addBot" type="button">테스트용 봇 추가</button>
+        </aside>
+        <section class="panel chat" data-pane="chat">
+          <div class="chat-head">
+            <h3>전체 채팅</h3>
+            <span class="event-chip" id="eventChip" hidden></span>
+            <button class="btn bbung" id="bbungBtn" type="button" title="방구 소리 보내기">뿡!</button>
+          </div>
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+          <form class="chat-form" id="chatForm" autocomplete="off">
+            <input id="chatInput" maxlength="120" placeholder="메시지를 입력해..." aria-label="메시지 입력">
+            <button class="btn" type="submit">전송</button>
+          </form>
+        </section>
+        <aside class="panel side" id="sidePanel" data-pane="side"></aside>
+      </div>
+      <div class="msheet" id="mVote" hidden></div>
+    </section>
+
+    <!-- 방 만들기 모달 -->
+    <div class="modal" id="createModal" hidden>
+      <form class="card modal-card" id="createForm" autocomplete="off">
+        <h2>방 만들기</h2>
+        <label for="cName">방 이름</label>
+        <input id="cName" maxlength="20">
+        <span class="lbl">공개 설정</span>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="vis" id="visPub" value="pub" checked><span>공개방</span></label>
+          <label><input type="radio" name="vis" id="visPriv" value="priv"><span>비공개방</span></label>
+        </div>
+        <p class="muted" id="visHelp">로비 목록에 보여요.</p>
+        <label for="cMax">최대 인원 <b id="cMaxVal">6</b>명</label>
+        <input id="cMax" type="range" min="3" max="8" value="6">
+        <div class="modal-btns">
+          <button class="btn ghost" type="button" id="cancelCreate">취소</button>
+          <button class="btn big" type="submit">만들기</button>
+        </div>
+      </form>
+    </div>
+
+
+    <!-- 소설 보관함 (이 기기에 저장) -->
+    <div class="modal" id="storyModal" hidden>
+      <div class="card modal-card story-modal">
+        <h2>소설 보관함</h2>
+        <p class="muted">이 기기 브라우저에만 저장돼요</p>
+        <ul class="story-list" id="storyList"></ul>
+        <div class="modal-btns"><button class="btn ghost" type="button" id="closeStories">닫기</button></div>
+      </div>
+    </div>
+
+    <!-- 확인 창 (브라우저 확인창 대신) -->
+    <div class="modal" id="askModal" hidden>
+      <div class="card modal-card small">
+        <h2 id="askText"></h2>
+        <div class="modal-btns">
+          <button class="btn ghost" type="button" id="askNo">취소</button>
+          <button class="btn big" type="button" id="askYes">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+    <div class="fart-fx" id="fartFx" hidden>뿡</div>
+  </div>
+</div>
+
+<script src="js/sfx.js"></script>
+<script src="js/game.js"></script>
+<script src="js/net.js"></script>
+<script src="js/p2p.js"></script>
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>
