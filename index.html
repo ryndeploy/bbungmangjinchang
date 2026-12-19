@@ -156,6 +156,11 @@
           <div class="seg2"><button type="button" data-snd="1">켜기</button><button type="button" data-snd="0">끄기</button></div>
           <input id="sndVol" type="range" min="0" max="100" aria-label="소리 크기"><b id="sndVal"></b>
         </div>
+        <span class="lbl">뿡 소리 크기</span>
+        <div class="set-row">
+          <input id="fartVol" type="range" min="0" max="100" aria-label="뿡 소리 크기"><b id="fartVal"></b>
+          <button class="btn tiny ghost" type="button" id="fartTest">들어 보기</button>
+        </div>
         <span class="lbl">닉네임</span>
         <form class="set-row" id="nickSetForm" autocomplete="off">
           <input id="nickSet" maxlength="10" aria-label="새 닉네임">
@@ -173,9 +178,9 @@
     <!-- 가이드 -->
     <div class="modal" id="guideModal" hidden>
       <div class="card modal-card guide-modal">
-        <h2>가이드</h2>
+        <div class="modal-head"><h2>가이드</h2><button class="xbtn" type="button" id="closeGuide" aria-label="닫기">✕</button></div>
+        <div class="guide-tabs" id="guideTabs" role="tablist"></div>
         <div class="guide-body" id="guideBody"></div>
-        <div class="modal-btns"><button class="btn ghost" type="button" id="closeGuide">닫기</button></div>
       </div>
     </div>
 

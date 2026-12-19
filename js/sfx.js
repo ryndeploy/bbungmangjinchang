@@ -2,9 +2,9 @@
 window.SFX = (() => {
   let ctx = null, master = null;
   // 설정: 켜기/끄기, 크기(0~100). 이 기기에 기억해요
-  let on = true, vol = 70;
-  try { const s = JSON.parse(localStorage.getItem('bbung-sound') || 'null'); if (s) { on = s.on !== false; vol = Math.max(0, Math.min(100, +s.vol || 0)); } } catch (e) {}
-  const save = () => { try { localStorage.setItem('bbung-sound', JSON.stringify({ on, vol })); } catch (e) {} };
+  let on = true, vol = 70, fvol = 60;
+  try { const s = JSON.parse(localStorage.getItem('bbung-sound') || 'null'); if (s) { on = s.on !== false; vol = Math.max(0, Math.min(100, +s.vol || 0)); if (s.fvol != null) fvol = Math.max(0, Math.min(100, +s.fvol || 0)); } } catch (e) {}
+  const save = () => { try { localStorage.setItem('bbung-sound', JSON.stringify({ on, vol, fvol })); } catch (e) {} };
   function ac() {
     if (!on) return null;
     if (!ctx) {
@@ -16,39 +16,35 @@ window.SFX = (() => {
     return ctx;
   }
 
-  // 방구: 낮게 떨리는 톱니파 + 노이즈, 끝으로 갈수록 음이 떨어짐
-  function fart(len) {
-    const c = ac(); if (!c) return;
-    const t = c.currentTime, d = len || (0.45 + Math.random() * 0.5);
-    const base = 70 + Math.random() * 50;
+  // 뿡: 짧고 가볍게 "뿡" 하는 소리. 음이 살짝 올랐다 내려가요
+  function fart() {
+    const c = ac(); if (!c || fvol <= 0) return;
+    const t = c.currentTime, d = 0.22 + Math.random() * 0.12;
+    const base = 210 + Math.random() * 70;
+    const out = c.createGain(); out.gain.value = fvol / 100; out.connect(master);
 
     const osc = c.createOscillator();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(base * 1.4, t);
-    osc.frequency.exponentialRampToValueAtTime(base * 0.7, t + d);
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(base * 0.85, t);
+    osc.frequency.linearRampToValueAtTime(base * 1.08, t + d * 0.25);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.62, t + d);
 
-    // 부르르 떨림
+    // 살짝 떨림
     const lfo = c.createOscillator(), lfoG = c.createGain();
-    lfo.frequency.value = 18 + Math.random() * 14;
-    lfoG.gain.value = base * 0.5;
+    lfo.frequency.value = 26 + Math.random() * 10;
+    lfoG.gain.value = base * 0.08;
     lfo.connect(lfoG).connect(osc.frequency);
 
-    // 노이즈
-    const nb = c.createBuffer(1, c.sampleRate * d, c.sampleRate);
-    const ch = nb.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * 0.35;
-    const noise = c.createBufferSource(); noise.buffer = nb;
-
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 6;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = base * 3; bp.Q.value = 1.2;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.9, t + 0.03);
-    g.gain.setValueAtTime(0.8, t + d * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.32, t + 0.015);
+    g.gain.setValueAtTime(0.28, t + d * 0.55);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
 
-    osc.connect(lp); noise.connect(lp); lp.connect(g).connect(master);
-    osc.start(t); lfo.start(t); noise.start(t);
-    osc.stop(t + d); lfo.stop(t + d); noise.stop(t + d);
+    osc.connect(bp).connect(lp).connect(g).connect(out);
+    osc.start(t); lfo.start(t); osc.stop(t + d); lfo.stop(t + d);
   }
 
   function blip(freq, dur, type) {
@@ -61,7 +57,8 @@ window.SFX = (() => {
 
   return {
     unlock: ac,
-    get on() { return on; }, get vol() { return vol; },
+    get on() { return on; }, get vol() { return vol; }, get fvol() { return fvol; },
+    setFvol(v) { fvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); },
     setOn(v) { on = !!v; save(); },
     setVol(v) { vol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (master) master.gain.value = vol / 70; },
     fart,

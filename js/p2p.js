@@ -41,7 +41,7 @@ window.makePeerNet = function (joinRoom, opt) {
       const key = priv ? d.aid : d.code;
       if (typeof key !== 'string' || !(priv ? /^a[a-z0-9]{4,12}$/ : /^[A-Z0-9]{6}$/).test(key)) return;
       ads[key] = {
-        code: priv ? '' : d.code, aid: priv ? key : '', priv, name: String(d.name || '').slice(0, 20), pass: !!d.pass, max: Math.min(8, Math.max(3, +d.max || 6)),
+        code: priv ? '' : d.code, aid: priv ? key : '', priv, name: String(d.name || '').slice(0, 20), hostNick: String(d.host || '').slice(0, 10), pass: !!d.pass, max: Math.min(8, Math.max(3, +d.max || 6)),
         n: Math.min(8, Math.max(0, +d.n || 0)), mode: String(d.mode || ''), status: d.status === 'play' ? 'play' : 'wait',
         created: +d.created || 0, seen: Date.now(), peer: ctx.peerId
       };
@@ -51,7 +51,8 @@ window.makePeerNet = function (joinRoom, opt) {
   }
   function summary(r) {
     // 비공개방은 코드를 빼고 이름만 알려요. 코드를 아는 사람만 들어와요
-    const base = { name: r.name, max: r.max, n: Object.keys(r.players).length, mode: r.mode, status: r.status, created: r.created };
+    const h = r.players[r.host];
+    const base = { name: r.name, host: h ? h.nick : '', max: r.max, n: Object.keys(r.players).length, mode: r.mode, status: r.status, created: r.created };
     return r.isPublic ? Object.assign(base, { code: r.code }) : Object.assign(base, { priv: true, aid: r.aid });
   }
   function announce(target) {
@@ -349,7 +350,7 @@ window.makePeerNet = function (joinRoom, opt) {
     subscribe(f) { subs.push(f); },
 
     listRooms() {
-      const list = Object.values(ads).map(a => ({ code: a.code, aid: a.aid, name: a.name, pass: '', max: a.max, mode: a.mode,
+      const list = Object.values(ads).map(a => ({ code: a.code, aid: a.aid, name: a.name, hostNick: a.hostNick, pass: '', max: a.max, mode: a.mode,
         status: a.status, created: a.created, isPublic: !a.priv, players: Object.fromEntries(Array.from({ length: a.n }, (_, i) => ['x' + i, 1])) }));
       if (room && !ads[adKey(room)]) list.push(Object.assign({}, room));
       return list.sort((a, b) => (a.status === 'play') - (b.status === 'play') || b.created - a.created);
@@ -418,7 +419,7 @@ window.makePeerNet = function (joinRoom, opt) {
 
     setMode(m) {
       hostDo(r => {
-        if (r.mode === m) return;
+        if (r.mode === m || r.status === 'play') return;
         r.mode = m;
         const name = Game.MODES.find(x => x.id === m).name;
         if (r.status === 'play') { sys(r, '방장이 모드를 ' + name + ro(name) + ' 바꿨어요. 새 판 시작!'); Game.start(r, Date.now()); }

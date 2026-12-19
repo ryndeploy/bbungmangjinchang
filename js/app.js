@@ -96,6 +96,7 @@
     if (!$('setModal')) return;
     $('setModal').querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', (b.dataset.snd === '1') === SFX.on));
     $('sndVol').value = SFX.vol; $('sndVal').textContent = SFX.vol; $('sndVol').disabled = !SFX.on;
+    $('fartVol').value = SFX.fvol; $('fartVal').textContent = SFX.fvol; $('fartVol').disabled = $('fartTest').disabled = !SFX.on;
     $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
     $('setModal').querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('on', b.dataset.fs === fs));
     const logged = !!Net.me;
@@ -109,10 +110,13 @@
     if (b.dataset.snd) { SFX.setOn(b.dataset.snd === '1'); renderSettings(); SFX.click(); }
     else if (b.dataset.view) setView(b.dataset.view);
     else if (b.dataset.fs) setFs(b.dataset.fs);
+    else if (b.id === 'fartTest') SFX.fart();
     else if (b.id === 'closeSet') $('setModal').hidden = true;
   });
   $('sndVol').addEventListener('input', () => { SFX.setVol($('sndVol').value); $('sndVal').textContent = SFX.vol; });
   $('sndVol').addEventListener('change', () => SFX.click());
+  $('fartVol').addEventListener('input', () => { SFX.setFvol($('fartVol').value); $('fartVal').textContent = SFX.fvol; });
+  $('fartVol').addEventListener('change', () => SFX.fart());
   $('nickSetForm').addEventListener('submit', e => {
     e.preventDefault();
     const n = $('nickSet').value.trim();
@@ -178,6 +182,7 @@
   const modeName = id => (MODES.find(m => m.id === id) || {}).name || '';
 
   let roomTab = 'pub';
+  const hostOf = r => r.hostNick || ((r.players || {})[r.host] || {}).nick || '';
   function renderLobby() {
     const q = ($('searchInput').value || '').trim().toLowerCase().replace(/\s+/g, '');
     const all = Net.listRooms();
@@ -188,9 +193,9 @@
       const n = Object.keys(r.players).length, full = n >= r.max, play = r.status === 'play';
       const dots = Array.from({ length: r.max }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('');
       return `<button class="room ${full ? 'full' : ''} ${play ? 'playing' : ''}" ${r.isPublic ? `data-code="${esc(r.code)}"` : `data-priv="1" data-name="${esc(r.name)}"`} type="button">
-        <span class="r-name">${esc(r.name)}${r.isPublic ? '' : '<span class="tag lock">코드 필요</span>'}</span>
-        <span class="r-meta"><span class="tag ${play ? 'play' : ''}">${play ? '게임 중' : full ? '꽉 참' : '대기 중'}</span>
-          <span class="r-mode">${esc(modeName(r.mode))}</span><span class="dots">${dots}</span><span>${n}/${r.max}</span></span>
+        <span class="r-name">${esc(r.name)}${play ? '<span class="tag play">게임 중</span>' : ''}</span>
+        <span class="r-host">방장 ${esc(hostOf(r) || '?')}</span>
+        <span class="r-meta"><span class="r-mode">${esc(modeName(r.mode))}</span><span class="dots">${dots}</span><span class="r-n">${n}/${r.max}${full ? ' 꽉 참' : ''}</span></span>
       </button>`;
     }).join('') : `<div class="empty">${q ? '찾는 이름의 방이 없어요' : roomTab === 'pub' ? '아직 공개방이 없어요. 첫 방을 만들어 보세요!' : '아직 비공개방이 없어요'}${Net.p2p && !q ? '<br><span class="muted">다른 사람 방이 목록에 뜨기까지 몇 초 걸려요</span>' : ''}</div>`;
   }
@@ -216,36 +221,51 @@
   $('cancelPriv').addEventListener('click', () => $('privModal').hidden = true);
 
   /* ---------- 가이드 ---------- */
+  // 가이드: 키워드별 탭으로 나눠 보여 줘요
   const GUIDE_BASIC = [
     ['방 만들기', '공개방은 목록에 보이고 누르면 바로 들어와요. 비공개방은 이름만 보이고, 방 코드를 알아야 들어와요.'],
-    ['시작', '3명부터 할 수 있어요. 방장이 모드와 시간(초)을 고르고, 나머지가 준비를 누르면 시작해요.'],
-    ['채팅과 내 카드', '게임 중에도 채팅은 언제나 돼요. 내 카드(비밀 정보)는 나만 봐요. 휴대폰은 내 카드 탭에 있어요.'],
-    ['방해 이벤트', '가끔 검열(글자 가림), 익명(이름 숨김), 지연 전송(3초 늦게 도착) 이벤트가 20초 동안 생겨요.'],
-    ['뿡과 흑역사', '뿡! 버튼은 방구 소리를 내요. 웃긴 말풍선은 눌러서 박제하면 흑역사로 남아요.'],
-    ['결과', '판이 끝나면 자세한 기록이 나와요. 판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 기록은 글 복사, 이미지 저장, 보관함 저장이 돼요.'],
-    ['방장', '방장은 게임 중에도 모드를 바꾸거나 게임을 끝낼 수 있고, 참가자 목록에서 방장을 넘길 수 있어요.']];
+    ['시작하기', '3명부터 할 수 있어요. 방장이 모드와 시간(초)을 고르고, 나머지가 준비를 누르면 시작해요.'],
+    ['채팅과 내 카드', '게임 중에도 채팅은 언제나 돼요. 내 카드(비밀 정보)는 나만 봐요. 휴대폰에서는 내 카드 탭에 있어요.'],
+    ['방해 이벤트', '가끔 20초 동안 검열(글자 가림), 익명(이름 숨김), 지연 전송(3초 늦게 도착)이 생겨요.'],
+    ['뿡과 흑역사', '뿡! 버튼을 누르면 내 프로필 위로 뿡이 떠요. 웃긴 말풍선을 눌러 박제하면 흑역사로 남아요.'],
+    ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 기록은 글 복사, 이미지 저장, 게임 기록 보관함 저장이 돼요.'],
+    ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요.'],
+    ['설정', '소리, 뿡 소리 크기, 닉네임, 화면 방식(자동, PC, 모바일), 글자 크기를 바꿀 수 있어요.']];
+  const GUIDE_TABS = [['basic', '기본 규칙'], ['mind', '추리'], ['word', '말장난'], ['nunchi', '눈치'], ['make', '창작'], ['talk', '토론'], ['plan', '전략']];
   const GUIDE_MODE = {
-    ban: '남의 금칙어는 보이고 내 건 안 보여요. 내 금칙어를 말하면 -30, 말하게 만든 사람 +30. 금칙어 바꾸기 1번, 가짜 뿡 1번.',
-    tele: '질문 5개에 몰래 답을 내요. 나와 같은 답을 낸 사람 수만큼 +10씩.',
-    court: '피고인, 검사, 변호사, 판사, 배심원 역할이 랜덤. 변론 뒤 투표해서 유죄면 검사 +50, 무죄면 피고인과 변호사 +50. 이긴 쪽에 투표하면 +10.',
-    mission: '각자 몰래 받은 미션을 다른 사람 말로 달성해요. 판정은 자동, 성공하면 +100.',
-    alibi: '한 명이 범인. 공개된 사실과 안 맞는 알리바이를 찾아 투표해요. 범인을 맞히면 +50, 범인이 안 잡히면 범인 +100.',
-    novel: '바로 앞 문장 하나만 보고 다음 문장을 써요. 끝나면 소설이 한 문장씩 공개되고, 베스트 문장 +50.',
-    worst: '질문에 일부러 황당한 답을 써요. 이름을 가리고 투표해서 최악의 답 +50.',
-    minor: '둘 중 하나를 골라요. 적은 쪽을 고른 사람만 +30. 동점이면 아무도 없어요.',
-    taboo: '한 명씩 제시어를 금지어 없이 설명해요. 맞힌 사람과 설명한 사람 +30. 제시어나 금지어를 말하면 -20.',
-    fake: '한 명만 진짜 사실을 받고 나머지는 가짜를 써요. 진짜를 맞히면 +30, 내 가짜에 속은 표마다 +20, 진짜 받은 사람은 속인 표마다 +10.',
-    spy: '한 명만 비슷한 다른 단어를 받아요(본인도 몰라요). 자기 단어를 말하면 -10. 잠입자를 맞히면 +30, 안 잡히면 잠입자 +80, 잡혀도 다수 단어를 맞히면 +50.',
-    plead: '황당한 상황에서 한 명씩 나를 살려야 하는 이유를 말해요. 생존자 투표 1등 +50, 1등에게 투표한 사람 +10.',
-    debate: '두 명이 찬성과 반대로 설득하고 나머지가 투표해요. 이긴 쪽 +50, 동점이면 둘 다 +20.',
-    who: '남의 정체는 보이고 내 것만 안 보여요. 질문으로 내 정체를 맞혀요. 처음 맞히면 +50, 그다음 +30, 틀리면 -10.',
-    bid: '300코인으로 물건 5개에 몰래 입찰해요. 제일 높게 쓴 사람이 사요. 끝에 남은 코인과 산 물건 가치를 합쳐 점수.' };
+    ban: ['word', '남의 금칙어는 보이고 내 건 안 보여요. 대화로 남이 금칙어를 말하게 만들어요.', '내 금칙어를 말하면 -30, 말하게 만든 사람 +30. 금칙어 바꾸기 1번, 가짜 뿡 1번.'],
+    taboo: ['word', '한 명씩 제시어를 금지어 없이 설명하고, 나머지는 채팅으로 맞혀요.', '맞힌 사람과 설명한 사람 +30. 제시어나 금지어를 말하면 -20.'],
+    alibi: ['mind', '한 명이 범인이에요. 각자 받은 알리바이를 말하고, 공개된 사실과 안 맞는 사람을 찾아 투표해요.', '범인을 맞히면 +50, 범인이 안 잡히면 범인 +100.'],
+    spy: ['mind', '한 명만 비슷한 다른 단어를 받아요. 본인도 몰라요. 단어를 직접 말하지 않고 대화해요.', '잠입자를 맞히면 +30, 안 잡히면 잠입자 +80, 잡혀도 다수 단어를 맞히면 +50. 자기 단어를 말하면 -10.'],
+    who: ['mind', '남의 정체는 보이고 내 것만 안 보여요. 예/아니오 질문으로 내 정체를 맞혀요.', '처음 맞히면 +50, 그다음 +30, 틀리면 -10.'],
+    tele: ['nunchi', '질문 5개에 몰래 답을 내요. 남들이 쓸 것 같은 답을 노려요.', '나와 같은 답을 낸 사람 수만큼 +10씩.'],
+    minor: ['nunchi', '둘 중 하나를 골라요. 남들이 덜 고를 것 같은 쪽을 노려요.', '적은 쪽을 고른 사람만 +30. 동점이면 아무도 없어요.'],
+    mission: ['nunchi', '각자 몰래 받은 미션을 다른 사람 말로 달성해요. 판정은 자동이에요.', '성공하면 +100.'],
+    novel: ['make', '바로 앞 문장 하나만 보고 다음 문장을 이어 써요. 끝나면 소설이 한 문장씩 공개돼요.', '베스트 문장 투표 1등 +50.'],
+    worst: ['make', '질문에 일부러 제일 황당한 답을 써요. 이름을 가리고 투표해요.', '최악의 답으로 뽑히면 +50.'],
+    fake: ['make', '한 명만 진짜 사실을 받고 나머지는 그럴듯한 가짜를 써요. 진짜를 찾아 투표해요.', '진짜를 맞히면 +30, 내 가짜에 속은 표마다 +20, 진짜 받은 사람은 속인 표마다 +10.'],
+    court: ['talk', '피고인, 검사, 변호사, 판사, 배심원 역할이 랜덤이에요. 황당한 죄목으로 변론하고 판결해요.', '유죄면 검사 +50, 무죄면 피고인과 변호사 +50. 이긴 쪽에 투표하면 +10.'],
+    plead: ['talk', '황당한 상황에서 한 명씩 나를 살려야 하는 이유를 말하고, 살릴 사람에게 투표해요.', '1등 +50, 1등에게 투표한 사람 +10.'],
+    debate: ['talk', '두 명이 찬성과 반대로 설득하고 나머지가 투표해요.', '이긴 쪽 +50, 동점이면 둘 다 +20.'],
+    bid: ['plan', '300코인으로 가치를 모르는 물건 5개에 몰래 값을 써요. 제일 높게 쓴 사람이 사요.', '끝에 남은 코인과 산 물건 가치를 합쳐 점수.'] };
+  let guideTab = 'basic';
   function renderGuide() {
-    $('guideBody').innerHTML = `<span class="rec-h">기본 규칙</span><ul class="guide-list">${GUIDE_BASIC.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul>
-      <span class="rec-h">모드 ${MODES.length}가지</span><ul class="guide-list">${MODES.map(m => `<li><b>${m.name}</b><span>${GUIDE_MODE[m.id] || m.desc}</span></li>`).join('')}</ul>`;
+    $('guideTabs').innerHTML = GUIDE_TABS.map(([id, t]) => {
+      const n = id === 'basic' ? '' : MODES.filter(m => (GUIDE_MODE[m.id] || [])[0] === id).length;
+      return `<button type="button" data-gtab="${id}" class="${guideTab === id ? 'on' : ''}">${t}${n ? ` <b>${n}</b>` : ''}</button>`;
+    }).join('');
+    $('guideBody').innerHTML = guideTab === 'basic'
+      ? `<ul class="guide-list">${GUIDE_BASIC.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul>`
+      : `<ul class="guide-list">${MODES.filter(m => (GUIDE_MODE[m.id] || [])[0] === guideTab).map(m => {
+          const [, how, pts] = GUIDE_MODE[m.id];
+          return `<li><b>${m.name}</b><span class="g-k">하는 법</span><span>${how}</span><span class="g-k">점수</span><span>${pts}</span></li>`;
+        }).join('')}</ul>`;
+    $('guideBody').scrollTop = 0;
   }
+  $('guideTabs').addEventListener('click', e => { const b = e.target.closest('[data-gtab]'); if (!b) return; SFX.click(); guideTab = b.dataset.gtab; renderGuide(); });
   $('openGuide').addEventListener('click', () => { SFX.click(); renderGuide(); $('guideModal').hidden = false; });
   $('closeGuide').addEventListener('click', () => $('guideModal').hidden = true);
+  $('guideModal').addEventListener('click', e => { if (e.target === $('guideModal')) $('guideModal').hidden = true; });
   $('refreshBtn').addEventListener('click', () => { SFX.click(); renderLobby(); });
   $('codeForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -558,8 +578,7 @@
         <span class="lbl">공개된 사실</span><ul class="facts">${sc.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
     }
     return `<h3>내 비밀 카드</h3>${card}${voteBlock(r, g)}
-      ${isHost ? `<div class="host-box"><span class="lbl">방장: 모드 바꾸기</span>
-        <div class="mode-chips">${Game.MODES.map(m => `<button class="btn tiny ${m.id === r.mode ? 'on' : 'ghost'}" data-mode="${m.id}" type="button" ${m.id === r.mode ? 'disabled' : ''}>${m.name}</button>`).join('')}</div>
+      ${isHost ? `<div class="host-box"><span class="lbl">방장</span><p class="small">모드는 게임을 끝낸 뒤 대기실에서 바꿀 수 있어요</p>
         <button class="btn tiny ghost" data-act="end" type="button">게임 끝내기</button></div>` : ''}`;
   }
 

@@ -213,7 +213,7 @@ window.Net = (() => {
 
     setMode(m) {
       mutate(() => {
-        const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.mode === m) return;
+        const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.mode === m || r.status === 'play') return;
         r.mode = m;
         const name = Game.MODES.find(x => x.id === m).name;
         if (r.status === 'play') {
