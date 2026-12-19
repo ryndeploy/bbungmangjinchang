@@ -118,7 +118,7 @@ window.makePeerNet = function (joinRoom, opt) {
   /* ---------- 방장: 각자에게 보여도 되는 것만 골라 보내기 ---------- */
   function viewFor(pid) {
     const v = clone(room);
-    v.chat = v.chat.slice(-150);
+    v.chat = v.chat.slice(-200);
     if (v.lastGame) v.lastGame = { result: v.lastGame.result || null };
     const g = v.game;
     if (g) {
@@ -182,7 +182,7 @@ window.makePeerNet = function (joinRoom, opt) {
       const p = pid && room.players[pid];
       if (!p) return;
       const now = Date.now();
-      if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 120), now); trim(room); }
+      if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 120), now, d.ch === 'game' ? 'game' : 'free'); trim(room); }
       else if (d.t === 'act' && typeof d.type === 'string') Game.act(room, pid, d.type, d.data, now);
       else if (d.t === 'ready') p.ready = !!d.v;
       else if (d.t === 'nick' && typeof d.n === 'string' && d.n.trim()) { const old = p.nick; p.nick = d.n.trim().slice(0, 10); sys(room, old + ' 님이 이름을 ' + p.nick + ro(p.nick) + ' 바꿨어요'); }
@@ -392,10 +392,11 @@ window.makePeerNet = function (joinRoom, opt) {
 
     leave() { if (!room && !pending) return; if (pending) { clearTimeout(pending.timer); pending = null; } leaveRoom(); emit(); },
 
-    chat(text) {
+    chat(text, ch) {
       if (!room) return;
-      if (isHost()) { const p = room.players[myId]; if (!p) return; Game.chatAs(room, p, text, Date.now()); trim(room); broadcast(); }
-      else send({ t: 'chat', text }, hostPeer);
+      ch = ch === 'game' ? 'game' : 'free';
+      if (isHost()) { const p = room.players[myId]; if (!p) return; Game.chatAs(room, p, text, Date.now(), ch); trim(room); broadcast(); }
+      else send({ t: 'chat', text, ch }, hostPeer);
     },
     fart() {
       if (!room) return;
@@ -426,6 +427,7 @@ window.makePeerNet = function (joinRoom, opt) {
         else sys(r, '모드를 ' + name + ro(name) + ' 골랐어요');
       });
     },
+    setBanPick(v) { hostDo(r => { if (r.status === 'play') return; r.banPick = !!v; sys(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); }); },
     setVoteAnon(v) { hostDo(r => { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); }); },
     setSecs(n) { hostDo(r => { const o = Game.TIME_OPTS[r.mode]; if (o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },
     start() { hostDo(r => { r.status = 'play'; Game.start(r, Date.now()); }); },

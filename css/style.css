@@ -575,3 +575,28 @@ html.mob .guide-modal .guide-list li b{font-size:18px}
 
 .set-row #fartVal{width:48px;text-align:right;font-size:20px}
 html.mob .set-row #fartVal{font-size:15px;width:34px}
+
+/* ---------- 채팅 2개: 게임 채팅 / 기본 채팅 ---------- */
+.chat-cols{flex:1;display:flex;gap:20px;min-height:0;margin-top:12px}
+.chatcol{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.chatcol[data-col=game]{flex:1.35}
+.chatcol .chat-log{margin:12px 0}
+.col-h{margin:0;display:flex;align-items:baseline;gap:10px;padding-bottom:6px;border-bottom:3px solid var(--line)}
+.col-h b{font-size:18px;font-weight:800}
+.col-h span{font-size:13px;font-weight:700;color:var(--muted)}
+.chat[data-mode=one] .col-h{display:none}
+.chat[data-mode=two] .chatcol[data-col=free]{border-left:3px dashed var(--dim);padding-left:20px}
+.chat-form input:disabled{background:var(--dim);color:var(--muted)}
+.ctabs{display:none}
+html.mob .chat[data-mode=two] .ctabs{display:flex;gap:0;margin-right:auto}
+.ctabs button{font:inherit;font-weight:800;font-size:15px;padding:6px 12px;border:3px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;position:relative}
+.ctabs button+button{border-left:0}
+.ctabs button.on{background:var(--ink);color:#fff}
+.ctabs i{display:inline-block;width:8px;height:8px;background:#ff6b6b;margin-left:5px;vertical-align:top}
+html.mob .col-h{display:none}
+html.mob .chat-cols{margin-top:4px;gap:0}
+html.mob .chatcol .chat-log{margin:8px 0}
+html.mob .chat[data-mode=two] .chatcol[data-col=free]{border-left:0;padding-left:0}
+html.mob .chat[data-mode=two][data-ch=game] .chatcol[data-col=free],
+html.mob .chat[data-mode=two][data-ch=free] .chatcol[data-col=game]{display:none}
+html.mob .chat[data-mode=two] .event-chip{margin-right:0}

@@ -145,7 +145,7 @@
   // 뿡: 뀐 사람 프로필 위로 작은 "뿡"이 떠올라요 (화면 흔들림 없음)
   function shakeProfile(pid) {
     const els = [...document.querySelectorAll(`#playerList li[data-pid="${pid}"] .av`)];
-    const msgs = document.querySelectorAll(`#chatLog .msg[data-pid="${pid}"] .av`); if (msgs.length) els.push(msgs[msgs.length - 1]);
+    const msgs = document.querySelectorAll(`.chatcol:not([hidden]) .msg[data-pid="${pid}"] .av`); if (msgs.length) els.push(msgs[msgs.length - 1]);
     els.forEach(av => {
       const r = av.getBoundingClientRect(); if (!r.width) return;
       const pop = document.createElement('span');
@@ -225,15 +225,16 @@
   const GUIDE_BASIC = [
     ['방 만들기', '공개방은 목록에 보이고 누르면 바로 들어와요. 비공개방은 이름만 보이고, 방 코드를 알아야 들어와요.'],
     ['시작하기', '3명부터 할 수 있어요. 방장이 모드와 시간(초)을 고르고, 나머지가 준비를 누르면 시작해요.'],
-    ['채팅과 내 카드', '게임 중에도 채팅은 언제나 돼요. 내 카드(비밀 정보)는 나만 봐요. 휴대폰에서는 내 카드 탭에 있어요.'],
+    ['채팅 2개', '게임 채팅은 게임 판정과 금칙어 검사를 해요. 이번 판 참가자만 쓸 수 있어요. 기본 채팅은 판정이 없고, 탈락해도 쓸 수 있어요. 대기실에서는 기본 채팅만 보여요.'],
+    ['내 카드', '내 카드(비밀 정보)는 나만 봐요. 휴대폰에서는 내 카드 탭에 있어요.'],
     ['방해 이벤트', '가끔 20초 동안 검열(글자 가림), 익명(이름 숨김), 지연 전송(3초 늦게 도착)이 생겨요.'],
     ['뿡과 흑역사', '뿡! 버튼을 누르면 내 프로필 위로 뿡이 떠요. 웃긴 말풍선을 눌러 박제하면 흑역사로 남아요.'],
-    ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 기록은 글 복사, 이미지 저장, 게임 기록 보관함 저장이 돼요.'],
+    ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 결과 화면에 이번 판 기록이 나와요. 소설 이어쓰기는 완성된 소설을 이미지로 저장할 수 있어요.'],
     ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요.'],
     ['설정', '소리, 뿡 소리 크기, 닉네임, 화면 방식(자동, PC, 모바일), 글자 크기를 바꿀 수 있어요.']];
   const GUIDE_TABS = [['basic', '기본 규칙'], ['mind', '추리'], ['word', '말장난'], ['nunchi', '눈치'], ['make', '창작'], ['talk', '토론'], ['plan', '전략']];
   const GUIDE_MODE = {
-    ban: ['word', '남의 금칙어는 보이고 내 건 안 보여요. 대화로 남이 금칙어를 말하게 만들어요.', '내 금칙어를 말하면 -30, 말하게 만든 사람 +30. 금칙어 바꾸기 1번, 가짜 뿡 1번.'],
+    ban: ['word', '남의 금칙어는 보이고 내 건 안 보여요. 대화로 남이 금칙어를 말하게 만들어요. 방장이 "우리가 정하기"를 고르면 시작할 때 각자 다른 사람 금칙어를 직접 써 줘요(45초, 못 쓰면 랜덤).', '내 금칙어를 말하면 -30, 말하게 만든 사람 +30. 금칙어 바꾸기 1번, 가짜 뿡 1번.'],
     taboo: ['word', '한 명씩 제시어를 금지어 없이 설명하고, 나머지는 채팅으로 맞혀요.', '맞힌 사람과 설명한 사람 +30. 제시어나 금지어를 말하면 -20.'],
     alibi: ['mind', '한 명이 범인이에요. 각자 받은 알리바이를 말하고, 공개된 사실과 안 맞는 사람을 찾아 투표해요.', '범인을 맞히면 +50, 범인이 안 잡히면 범인 +100.'],
     spy: ['mind', '한 명만 비슷한 다른 단어를 받아요. 본인도 몰라요. 단어를 직접 말하지 않고 대화해요.', '잠입자를 맞히면 +30, 안 잡히면 잠입자 +80, 잡혀도 다수 단어를 맞히면 +50. 자기 단어를 말하면 -10.'],
@@ -313,17 +314,26 @@
 
   /* ---------- 방 ---------- */
   let seenMsgs = new Set(), firstRender = true, sideHtml = '', pendingDelay = false, tapped = '';
-  function enterRoom() { seenMsgs = new Set(); firstRender = true; sideHtml = ''; voteHtml = ''; setTab('chat'); show('s-room'); SFX.join(); renderRoom(); }
+  function enterRoom() { seenMsgs = new Set(); firstRender = true; wasPlaying = false; ['chatLog', 'freeLog'].forEach(id => { $(id)._html = null; }); sideHtml = ''; voteHtml = ''; setTab('chat'); show('s-room'); SFX.join(); renderRoom(); }
 
   /* 휴대폰 탭: 채팅 / 참가자 / 내 카드 */
   let tab = 'chat', voteHtml = '';
   function setTab(t) {
     tab = t; $('s-room').dataset.tab = t;
     $('mTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-    if (t === 'chat') { $('dotChat').hidden = true; const log = $('chatLog'); log.scrollTop = log.scrollHeight; }
+    if (t === 'chat') { $('dotChat').hidden = true; ['chatLog', 'freeLog'].forEach(id => { const log = $(id); log.scrollTop = log.scrollHeight; }); }
     if (t === 'side') $('dotSide').hidden = true;
     const r = Net.room(); if (r) renderVoteSheet(r);
   }
+  // 휴대폰 채팅 안의 탭: 게임 채팅 / 기본 채팅
+  let chatCh = 'game';
+  function setCh(c) {
+    chatCh = c; $('chatPanel').dataset.ch = c;
+    $('cTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.ch === c));
+    $(c === 'game' ? 'dotGame' : 'dotFree').hidden = true;
+    const log = $(c === 'game' ? 'chatLog' : 'freeLog'); log.scrollTop = log.scrollHeight;
+  }
+  $('cTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SFX.click(); setCh(b.dataset.ch); } });
   $('mTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SFX.click(); setTab(b.dataset.tab); } });
   $('mStrip').addEventListener('click', () => setTab('side'));
 
@@ -333,6 +343,7 @@
     if (!isPlaying(r)) return `대기 중 · ${modeName(r.mode)} · 내 카드 탭에서 ${r.host === my ? '모드 고르고 시작' : '준비'}`;
     if (g.phase === 'done') return '게임 끝! 내 카드 탭에서 결과 보기';
     const s = g.sec[my] || {};
+    if (r.mode === 'ban' && g.phase === 'pick') { const tg = g.d.pickFor && g.d.pickFor[my]; return tg ? `${nick(r, tg)} 님의 금칙어를 정해 주세요 · 내 카드에서 쓰기` + (g.sec[tg] && g.sec[tg].word ? ' · 제출함' : '') : '금칙어 정하는 중'; }
     if (r.mode === 'ban') return '남의 금칙어: ' + Object.keys(g.sec).filter(id => id !== my && r.players[id]).map(id => r.players[id].nick + '=' + g.sec[id].word).join(', ');
     if (r.mode === 'tele') return `질문 ${g.round}. ${Game.teleQ(g)}` + (g.d.ans && g.d.ans[my] ? ' · 제출함' : ' · 내 카드에서 답 쓰기');
     if (r.mode === 'court') return '내 역할: ' + ((g.d.roles || {})[my] || '방청객') + ' · 피고인 ' + ((r.players[g.d.def] || {}).nick || '');
@@ -368,7 +379,7 @@
   });
 
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중' };
+  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중' };
   const score = (r, id) => ((r.total || {})[id] || 0) + (r.game && r.game.phase !== 'done' ? (r.game.pts[id] || 0) : 0);
   const isPlaying = r => r.status === 'play' && !!r.game;
 
@@ -422,7 +433,7 @@
   function renderSide(r) {
     const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
-    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput') ? ae.id : '', keep = kid ? ae.value : null;
+    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); }
@@ -444,6 +455,9 @@
       ${isHost ? '' : '<p class="muted small">모드는 방장이 골라요</p>'}
       <div class="opt-row"><span>투표 방식</span>
         <div class="seg2"><button type="button" data-anon="1" class="${anon ? 'on' : ''}" ${isHost ? '' : 'disabled'}>익명</button><button type="button" data-anon="0" class="${anon ? '' : 'on'}" ${isHost ? '' : 'disabled'}>공개</button></div></div>
+      ${r.mode === 'ban' ? `<div class="opt-row"><span>금칙어</span>
+        <div class="seg2"><button type="button" data-banpick="0" class="${r.banPick ? '' : 'on'}" ${isHost ? '' : 'disabled'}>랜덤</button><button type="button" data-banpick="1" class="${r.banPick ? 'on' : ''}" ${isHost ? '' : 'disabled'}>우리가 정하기</button></div></div>
+        ${r.banPick ? '<p class="muted small">시작하면 각자 다른 한 사람의 금칙어를 직접 써 줘요. 내 건 누가 정했는지 몰라요</p>' : ''}` : ''}
       ${Game.TIME_OPTS[r.mode] ? `<div class="opt-row"><span>${Game.TIME_OPTS[r.mode].label}</span><div class="seg2">${Game.TIME_OPTS[r.mode].opts.map(n => `<button type="button" data-secs="${n}" class="${Game.secsFor(r) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div></div>` : ''}
       <div class="start-row">
         ${isHost ? `<button class="btn big" data-act="start" type="button" ${enough && allReady ? '' : 'disabled'}>게임 시작</button>`
@@ -466,7 +480,18 @@
   function sideGame(r, g) {
     const myId = Net.myId, s = g.sec[myId] || {}, isHost = r.host === myId;
     let card = '';
-    if (r.mode === 'ban') {
+    if (r.mode === 'ban' && g.phase === 'pick') {
+      const tg = g.d.pickFor && g.d.pickFor[myId], tw = tg && g.sec[tg] ? g.sec[tg].word : '';
+      const total = Object.keys(g.sec).filter(id => r.players[id]).length, done = Object.keys(g.sec).filter(id => r.players[id] && g.sec[id].word).length;
+      card = tg ? `<div class="secret"><span class="lbl">금칙어 정하기</span><b class="q">${esc(nick(r, tg))} 님의 금칙어</b>
+          <p class="muted small">${esc(nick(r, tg))} 님이 대화하다 말할 것 같은 말을 써 주세요. 10글자까지</p></div>
+        <form class="tele-form" id="banForm" autocomplete="off">
+          <input id="banInput" maxlength="10" placeholder="예: 진짜" aria-label="금칙어">
+          <button class="btn" type="submit">${tw ? '바꾸기' : '제출'}</button></form>
+        ${tw ? `<p class="small">내가 정한 금칙어: <b>${esc(tw)}</b></p>` : ''}
+        <p class="muted small">${done}/${total}명 정함. 시간 안에 못 쓰면 랜덤으로 들어가요</p>`
+        : '<p class="muted small">다른 사람들이 금칙어를 정하는 중이에요</p>';
+    } else if (r.mode === 'ban') {
       const others = Object.keys(g.sec).filter(id => id !== myId && r.players[id]);
       card = `<div class="secret"><span class="lbl">내 금칙어</span><b class="big">???</b><p class="muted small">나만 몰라요. 말하면 벌금 -30</p></div>
         <span class="lbl">다른 사람 금칙어</span>
@@ -585,10 +610,10 @@
   function sideResult(r, g) {
     const res = g.result || { rows: [], titles: [] }, isHost = r.host === Net.myId;
     const title = id => res.titles.filter(t => t.id === id).map(t => `<span class="tag ${t.t.includes('MVP') ? 'mvp' : 'low'}">${t.t}</span>`).join('');
+    // 이미지로 저장은 남길 거리가 있는 모드에만 (지금은 소설 이어쓰기)
+    const img = g.record && IMG_MODES.includes(g.record.mode);
     const story = g.record ? `<div class="story-box">${recordBody(g.record, ['점수', '흑역사'])}
-        <div class="story-btns"><button class="btn tiny" data-act="copyStory" type="button">글로 복사</button>
-          <button class="btn tiny" data-act="saveImg" type="button">이미지로 저장</button>
-          <button class="btn tiny ghost" data-act="keepStory" type="button">보관함에 저장</button></div></div>` : '';
+        ${img ? '<div class="story-btns"><button class="btn tiny" data-act="saveImg" type="button">이미지로 저장</button></div>' : ''}</div>` : '';
     return `<h3>결과</h3>${story}
       <ol class="rank">${res.rows.map(x => `<li><span class="nm">${esc(x.nick)}</span>${title(x.id)}<b>${x.pts > 0 ? '+' : ''}${x.pts}</b><span class="muted small">누적 ${x.total}</span></li>`).join('')}</ol>
       <span class="lbl">흑역사 기록</span>
@@ -603,13 +628,10 @@
     if (b.dataset.mode) Net.setMode(b.dataset.mode);
     else if (b.dataset.anon) Net.setVoteAnon(b.dataset.anon === '1');
     else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
+    else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
     else if (b.dataset.pick) Net.act('pick', b.dataset.pick);
-    else if (['copyStory', 'saveImg', 'keepStory'].includes(b.dataset.act)) {
-      const r = Net.room(), rec = r && r.game && r.game.record; if (!rec) return;
-      const st = Object.assign({}, rec, { id: r.code + '-' + r.game.startedAt });
-      if (b.dataset.act === 'copyStory') copyStory(st);
-      else if (b.dataset.act === 'saveImg') saveStoryImage(st);
-      else { keepStory(st); toast('게임 기록 보관함에 저장했어요'); }
+    else if (b.dataset.act === 'saveImg') {
+      const r = Net.room(), rec = r && r.game && r.game.record; if (rec) saveStoryImage(rec);
     }
     else if (b.dataset.vote) Net.act('vote', b.dataset.vote);
     else if (b.dataset.act === 'start') Net.start();
@@ -620,6 +642,11 @@
     else if (b.dataset.act === 'fake') { const t = $('fakeTarget'); if (t && t.value) Net.act('fake', t.value); }
   });
   $('sidePanel').addEventListener('submit', e => {
+    if (e.target.id === 'banForm') {
+      e.preventDefault();
+      const inp = $('banInput'), v = inp.value.trim(); if (!v) return;
+      inp.value = ''; SFX.click(); Net.act('banword', v); return;
+    }
     if (e.target.id === 'guessForm' || e.target.id === 'bidForm') {
       e.preventDefault();
       const inp = $(e.target.id === 'guessForm' ? 'guessInput' : 'bidInput'), v = inp.value.trim(); if (!v) return;
@@ -666,22 +693,48 @@
     return [...m.text].map((c, i) => (c.trim() && ((h >>> (i % 16)) & 1) ? '■' : c)).join('');
   }
 
-  function renderChat(r) {
-    const log = $('chatLog'), now = Date.now(), g = r.game, playing = isPlaying(r);
-    const roles = playing && r.mode === 'court' && g.d.roles ? g.d.roles : {};
+  // 채팅 2개: 게임 채팅(판정, 이번 판 참가자만) / 기본 채팅(판정 없음, 누구나)
+  // 대기실에서는 기본 채팅만 보여요
+  const isFree = m => m.ch === 'free' || (m.sys && m.ch !== 'game');
+  function msgHtml(m, roles, canPin) {
+    if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')}">${esc(m.text)}</div>`;
+    const mine = m.from === Net.myId;
+    const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
+    const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
+    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile')}
+        <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}${m.showAt ? ' <i class="role-i">지연</i>' : ''}</span>${esc(m.mask ? masked(m) : m.text)}${pin}</div></div>`;
+  }
+  function fillLog(log, list, roles, canPin) {
+    const html = list.map(m => msgHtml(m, roles, canPin)).join('');
+    if (log._html === html) return;
     const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+    log._html = html; log.innerHTML = html;
+    if (nearBottom || firstRender) log.scrollTop = log.scrollHeight;
+  }
+  let wasPlaying = false;
+  function renderChat(r) {
+    const now = Date.now(), g = r.game, playing = isPlaying(r);
+    const roles = playing && r.mode === 'court' && g.d.roles ? g.d.roles : {};
     const vis = r.chat.filter(m => !m.showAt || m.showAt <= now);
     pendingDelay = vis.length !== r.chat.length;
-    log.innerHTML = vis.map(m => {
-      if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')}">${esc(m.text)}</div>`;
-      const mine = m.from === Net.myId;
-      const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
-      const pin = playing && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
-      return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile')}
-        <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}${m.showAt ? ' <i class="role-i">지연</i>' : ''}</span>${esc(m.mask ? masked(m) : m.text)}${pin}</div></div>`;
-    }).join('');
-    if (nearBottom || firstRender) log.scrollTop = log.scrollHeight;
+    const gameList = playing ? vis.filter(m => !isFree(m) && m.t >= g.startedAt - 1000) : [];
+    const freeList = vis.filter(isFree);
 
+    // 화면 모양: 대기실은 기본 채팅 하나, 게임 중엔 두 개 (PC는 나란히, 휴대폰은 탭)
+    const panel = $('chatPanel');
+    panel.dataset.mode = playing ? 'two' : 'one';
+    $('cTabs').hidden = !playing; $('chatTitle').hidden = playing;
+    document.querySelector('.chatcol[data-col=game]').hidden = !playing;
+    if (playing && !wasPlaying) setCh('game');
+    wasPlaying = playing;
+    const can = playing && Game.gameChatOk(r, Net.myId);
+    $('chatInput').disabled = !can;
+    $('chatInput').placeholder = can ? (r.mode === 'ban' ? '게임 채팅 (금칙어 조심!)' : '게임 채팅...') : '이번 판 참가자만 쓸 수 있어요. 기본 채팅을 써 주세요';
+
+    fillLog($('chatLog'), gameList, roles, playing);
+    fillLog($('freeLog'), freeList, {}, false);
+
+    const inGame = new Set(gameList.map(m => m.id));
     vis.forEach(m => {
       if (seenMsgs.has(m.id)) return;
       seenMsgs.add(m.id);
@@ -692,6 +745,10 @@
       else if (m.kind === 'event' || m.kind === 'vote' || m.kind === 'q') SFX.click();
       else if (!m.sys && m.from !== Net.myId) SFX.msg();
       if (!m.sys && isMob() && tab !== 'chat') $('dotChat').hidden = false;
+      if (!m.sys && playing && isMob()) {
+        const c = inGame.has(m.id) ? 'game' : 'free';
+        if (c !== chatCh) $(c === 'game' ? 'dotGame' : 'dotFree').hidden = false;
+      }
     });
     firstRender = false;
   }
@@ -705,8 +762,13 @@
 
   $('chatForm').addEventListener('submit', e => {
     e.preventDefault();
-    const t = $('chatInput').value.trim(); if (!t) return;
-    Net.chat(t); $('chatInput').value = '';
+    const t = $('chatInput').value.trim(); if (!t || $('chatInput').disabled) return;
+    Net.chat(t, 'game'); $('chatInput').value = '';
+  });
+  $('freeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = $('freeInput').value.trim(); if (!t) return;
+    Net.chat(t, 'free'); $('freeInput').value = '';
   });
   $('bbungBtn').addEventListener('click', () => { SFX.unlock(); Net.fart(); });
   $('addBot').addEventListener('click', () => Net.addBot());
@@ -718,36 +780,13 @@
     catch (e) { toast('복사가 막혀 있어요. 코드 ' + r.code + ' 를 알려 주세요'); }
   });
 
-  /* ---------- 소설: 복사, 이미지 저장, 보관함 ---------- */
+  /* ---------- 결과 기록, 이미지 저장 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
-  const STORE_KEY = 'bbung-records-v1', OLD_KEY = 'bbung-stories-v1';
-  // 예전 소설 보관함을 게임 기록 형식으로 옮겨요
-  function fromOld(st) {
-    return { id: st.id, title: st.title, mode: 'novel', date: st.date,
-      sections: [{ h: '완성된 소설', rows: st.lines.map((l, i) => ({ t: l.text, s: (l.nick || '첫 문장') + (i === st.best ? ' · 베스트 문장' : ''), hl: i === st.best, dim: l.skipped })) }] };
-  }
-  const loadStories = () => {
-    try {
-      const a = JSON.parse(localStorage.getItem(STORE_KEY)) || [];
-      const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
-      if (old && old.length) { const m = a.concat(old.filter(o => !a.some(x => x.id === o.id)).map(fromOld)); localStorage.setItem(STORE_KEY, JSON.stringify(m)); localStorage.removeItem(OLD_KEY); return m; }
-      return a;
-    } catch (e) { return []; }
-  };
-  const saveStories = a => { try { localStorage.setItem(STORE_KEY, JSON.stringify(a.slice(0, 40))); return true; } catch (e) { return false; } };
-  function keepStory(st) { const a = loadStories().filter(x => x.id !== st.id); a.unshift(st); saveStories(a); }
+  const IMG_MODES = ['novel'];
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>
       `<span class="rec-h">${esc(sec.h)}</span><ol class="story">${sec.rows.map(r => `<li class="${r.hl ? 'best' : ''} ${r.dim ? 'skip' : ''}"><span>${esc(r.t)}</span>${r.s ? `<i>${esc(r.s)}</i>` : ''}</li>`).join('')}</ol>`).join('');
-  }
-  function storyPlain(st) {
-    return st.title + '\n' + new Date(st.date).toLocaleString('ko-KR') + '\n\n' +
-      st.sections.map(sec => '[' + sec.h + ']\n' + sec.rows.map(r => '- ' + r.t + (r.s ? ' (' + r.s + ')' : '')).join('\n')).join('\n\n');
-  }
-  async function copyStory(st) {
-    try { await navigator.clipboard.writeText(storyPlain(st)); toast('결과를 글로 복사했어요'); }
-    catch (e) { toast('복사가 막혀 있어요. 결과 화면을 길게 눌러 복사해 주세요'); }
   }
   const inPreview = /(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname);
   async function saveStoryImage(st) {
@@ -792,30 +831,6 @@
       toast('이미지로 저장했어요');
     }, 'image/png');
   }
-  function renderStories() {
-    const a = loadStories();
-    $('storyList').innerHTML = a.length ? a.map(st => `<li><button class="st-head" data-open="${esc(st.id)}" type="button"><b>${esc(st.title)}</b>
-        <span class="muted">${new Date(st.date).toLocaleString('ko-KR')}</span></button>
-        <div class="st-body" hidden>${recordBody(st)}
-        <div class="story-btns"><button class="btn tiny" data-copy="${esc(st.id)}" type="button">글로 복사</button>
-          <button class="btn tiny" data-img="${esc(st.id)}" type="button">이미지로 저장</button>
-          <button class="btn tiny ghost" data-del="${esc(st.id)}" type="button">보관함에서 지우기</button></div></div></li>`).join('')
-      : '<li class="muted">아직 저장한 기록이 없어요. 게임이 끝나면 결과 화면의 "보관함에 저장"으로 남길 수 있어요</li>';
-  }
-  $('openStories').addEventListener('click', () => { SFX.click(); renderStories(); $('storyModal').hidden = false; });
-  $('closeStories').addEventListener('click', () => $('storyModal').hidden = true);
-  $('storyList').addEventListener('click', e => {
-    if (!e.target.closest('button')) return;
-    const b = e.target.closest('button'); if (!b) return;
-    const find = id => loadStories().find(x => x.id === id);
-    if (b.dataset.open) { const body = b.nextElementSibling; body.hidden = !body.hidden; }
-    else if (b.dataset.copy) copyStory(find(b.dataset.copy));
-    else if (b.dataset.img) saveStoryImage(find(b.dataset.img));
-    else if (b.dataset.del) ask('이 기록을 보관함에서 지울까요?', '지우기').then(ok => {
-      if (!ok) return; saveStories(loadStories().filter(x => x.id !== b.dataset.del)); renderStories();
-    });
-  });
-
   /* ---------- 갱신 ---------- */
   Net.subscribe(() => {
     if (cur === 's-lobby') renderLobby();

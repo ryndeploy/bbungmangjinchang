@@ -10,7 +10,8 @@ window.Game = (() => {
   const S = 1000;
 
   function sys(room, text, kind, pid) {
-    room.chat.push({ id: uid(), sys: true, text, kind: kind || 'sys', t: Date.now(), pid: pid || '' });
+    // 게임 규칙이 내는 알림은 게임 채팅에만 떠요
+    room.chat.push({ id: uid(), sys: true, ch: 'game', text, kind: kind || 'sys', t: Date.now(), pid: pid || '' });
     if (room.chat.length > 250) room.chat.splice(0, room.chat.length - 250);
   }
   const players = room => Object.values(room.players).sort((a, b) => a.joined - b.joined);
@@ -300,7 +301,8 @@ window.Game = (() => {
     if (g.mode === 'ban') {
       secs.push({ h: '각자의 금칙어', rows: Object.keys(g.sec).filter(id => room.players[id]).map(id => {
         const all = (d.words && d.words[id]) || [g.sec[id].word];
-        return { t: N(id), s: all.join(' → ') };
+        const by = d.pickFor && d.by ? (d.by[id] ? ' · ' + N(d.by[id]) + ' 님이 정함' : ' · 랜덤') : '';
+        return { t: N(id), s: all.join(' → ') + by };
       }) });
       secs.push({ h: '걸린 순간', rows: (d.hist || []).length ? d.hist.map(h => ({ t: `${h.who}: "${h.text}"`, s: `금칙어 '${h.word}'` + (h.lure ? ` · ${h.lure} 님이 말하게 만듦 +30` : ''), hl: true }))
         : [{ t: '아무도 안 걸렸어요', s: '' }] });
@@ -348,13 +350,39 @@ window.Game = (() => {
     return { title, mode: g.mode, date: now || Date.now(), sections: secs };
   }
 
+  /* ================= 금칙어 사냥: 정하기와 시작 ================= */
+  const BAN_PICK_SECS = 45;
+  const banOk = w => { const t = String(w || '').trim().slice(0, 10); return norm(t) ? t : ''; };
+  function banGo(room, g, now) {
+    const ids = Object.keys(g.sec);
+    ids.forEach(id => {
+      if (g.sec[id].word) return;
+      const used = ids.map(x => g.sec[x].word);
+      g.sec[id].word = pick(BAN_WORDS.filter(w => !used.includes(w)));
+      if (g.d.pickFor) g.d.by[id] = '';   // 시간 안에 못 써서 랜덤
+    });
+    g.d.words = {}; ids.forEach(id => { g.d.words[id] = [g.sec[id].word]; });
+    g.phase = 'talk'; g.ends = now + T(room, 180) * S; g.nextEvent = now + (25 + rnd(15)) * S;
+    sys(room, '남의 금칙어는 오른쪽 카드에 보여요. 내 건 나만 몰라요. 대화로 말하게 만들어 보세요!');
+  }
+  function banPicked(room, g) { return Object.keys(g.sec).filter(id => room.players[id] && g.sec[id].word).length; }
+
   /* ================= 모드별 시작 ================= */
   const SETUP = {
-    ban(room, g, ps) {
+    ban(room, g, ps, now) {
+      g.d.hist = []; g.d.by = {};
+      if (room.banPick) {
+        // 우리가 정하기: 섞은 순서에서 각자 다음 사람의 금칙어를 써 줘요. 자기 건 못 봐요
+        const order = shuffle(ps.map(p => p.id));
+        g.d.pickFor = {};
+        order.forEach((id, i) => { g.d.pickFor[id] = order[(i + 1) % order.length]; g.sec[id] = { word: '', reroll: 1, fake: 1, caught: 0 }; });
+        g.phase = 'pick'; g.ends = now + BAN_PICK_SECS * S; g.nextEvent = now + 3600 * S;
+        sys(room, `금칙어 정하기! 내 카드에 적힌 사람의 금칙어를 ${BAN_PICK_SECS}초 안에 써 주세요. 내 금칙어는 다른 사람이 정해요`, 'case');
+        return;
+      }
       const words = shuffle(BAN_WORDS);
       ps.forEach((p, i) => { g.sec[p.id] = { word: words[i], reroll: 1, fake: 1, caught: 0 }; });
-      g.d.words = {}; ps.forEach(p => { g.d.words[p.id] = [g.sec[p.id].word]; }); g.d.hist = [];
-      sys(room, '남의 금칙어는 오른쪽 카드에 보여요. 내 건 나만 몰라요. 대화로 말하게 만들어 보세요!');
+      banGo(room, g, now || Date.now());
     },
     tele(room, g, ps, now) {
       g.rounds = 5; g.d.qs = shuffle(TELE_Q).slice(0, 5);
@@ -800,7 +828,7 @@ window.Game = (() => {
   }
 
   function banCheck(room, g, msg, now) {
-    const s = g.sec[msg.from]; if (!s) return;
+    const s = g.sec[msg.from]; if (!s || !s.word || g.phase !== 'talk') return;
     if (!norm(msg.text).includes(norm(s.word))) return;
     const said = s.word;
     addPts(g, msg.from, -30); s.caught++;
@@ -809,7 +837,7 @@ window.Game = (() => {
     for (let i = room.chat.length - 1; i >= 0; i--) {
       const m = room.chat[i];
       if (now - m.t > 30 * S) break;
-      if (!m.sys && m.from !== msg.from && room.players[m.from]) { lure = m.from; break; }
+      if (!m.sys && m.ch !== 'free' && m.from !== msg.from && room.players[m.from]) { lure = m.from; break; }
     }
     if (lure) addPts(g, lure, 30);
     const used = Object.values(g.sec).map(x => x.word);
@@ -849,13 +877,22 @@ window.Game = (() => {
       if (room.mode === 'mission') Object.entries(g.sec).forEach(([id, x]) => { if (x.done) addPts(g, id, 100); });
       sys(room, '방장이 게임을 끝냈어요'); finish(room, g, now); return;
     }
-    if (type === 'reroll' && s && s.reroll > 0 && room.mode === 'ban') {
+    if (type === 'banword' && room.mode === 'ban' && g.phase === 'pick' && g.d.pickFor && g.d.pickFor[pid]) {
+      const w = banOk(data), tg = g.d.pickFor[pid]; if (!w || !g.sec[tg]) return;
+      const first = !g.sec[tg].word;
+      g.sec[tg].word = w; g.d.by[tg] = pid;
+      const n = Object.keys(g.sec).filter(id => room.players[id]).length;
+      if (first) sys(room, `${nick(room, pid)} 님 금칙어 제출 (${banPicked(room, g)}/${n})`);
+      if (banPicked(room, g) >= n) { sys(room, '모두 정했어요! 시작!', 'start'); banGo(room, g, now); }
+      return;
+    }
+    if (type === 'reroll' && s && s.reroll > 0 && room.mode === 'ban' && g.phase === 'talk') {
       const used = Object.values(g.sec).map(x => x.word);
       s.word = pick(BAN_WORDS.filter(w => !used.includes(w))); s.reroll--;
       if (g.d.words) (g.d.words[pid] = g.d.words[pid] || []).push(s.word);
       sys(room, nick(room, pid) + ' 님이 금칙어 변경권을 썼어요');
     }
-    if (type === 'fake' && s && s.fake > 0 && room.mode === 'ban' && room.players[data] && data !== pid) {
+    if (type === 'fake' && s && s.fake > 0 && room.mode === 'ban' && g.phase === 'talk' && room.players[data] && data !== pid) {
       s.fake--;
       g.log.push({ who: nick(room, pid), text: nick(room, data) + ' 님에게 가짜 뿡', why: '페이크' });
       sys(room, `뿡! ${nick(room, data)} 님이 금칙어를 말했어요!`, 'fart', data);
@@ -909,7 +946,7 @@ window.Game = (() => {
 
     // 방해 이벤트
     if (g.event && now >= g.event.ends) { g.event = null; sys(room, '이벤트 끝'); changed = true; }
-    if (!g.event && now >= g.nextEvent && g.phase !== 'vote' && g.phase !== 'reveal' && g.phase !== 'story' && g.phase !== 'guess') {
+    if (!g.event && now >= g.nextEvent && g.phase !== 'pick' && g.phase !== 'vote' && g.phase !== 'reveal' && g.phase !== 'story' && g.phase !== 'guess') {
       const type = pick(Object.keys(EVENTS));
       g.event = { type, ends: now + 20 * S }; g.nextEvent = now + (45 + rnd(20)) * S;
       sys(room, `이벤트! ${EVENTS[type].name}: ${EVENTS[type].text}`, 'event'); changed = true;
@@ -924,7 +961,8 @@ window.Game = (() => {
     if (!(g.ends && now >= g.ends) && !early) return changed;
 
     const m = room.mode;
-    if (m === 'ban') finish(room, g, now);
+    if (m === 'ban' && g.phase === 'pick') { sys(room, '시간 끝! 못 정한 금칙어는 랜덤으로 넣었어요', 'start'); banGo(room, g, now); }
+    else if (m === 'ban') finish(room, g, now);
     else if (m === 'mission') {
       Object.entries(g.sec).forEach(([id, s]) => { if (s.done) addPts(g, id, 100); });
       sys(room, '미션 공개: ' + Object.entries(g.sec).map(([id, s]) =>
@@ -999,6 +1037,11 @@ window.Game = (() => {
   }
 
   function botAct(room, g, b, now) {
+    if (room.mode === 'ban' && g.phase === 'pick') {
+      const tg = g.d.pickFor && g.d.pickFor[b.id];
+      if (tg && g.sec[tg] && !g.sec[tg].word && Math.random() < 0.2) { act(room, b.id, 'banword', pick(BAN_WORDS), now); return true; }
+      return false;
+    }
     if (room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === b.id && Math.random() < 0.25) {
       act(room, b.id, 'line', pick(NOVEL_BOT), now); return true;
     }
@@ -1045,9 +1088,16 @@ window.Game = (() => {
     }
     return false;
   }
-  function chatAs(room, p, text, now) {
-    const msg = { id: uid(), from: p.id, nick: p.nick, color: p.color, text, t: now };
-    onChat(room, msg, now);
+  // 채팅은 두 개예요. game: 게임 채팅(판정·금칙어 검사, 이번 판 참가자만), free: 기본 채팅(판정 없음, 누구나)
+  function gameChatOk(room, pid) {
+    const g = room.game;
+    return room.status === 'play' && !!g && !!room.players[pid] && (pid in g.pts);
+  }
+  function chatAs(room, p, text, now, ch) {
+    if (ch !== 'free' && ch !== 'game') ch = room.status === 'play' && room.game ? 'game' : 'free';
+    if (ch === 'game' && !gameChatOk(room, p.id)) ch = 'free';
+    const msg = { id: uid(), from: p.id, nick: p.nick, color: p.color, text, t: now, ch };
+    if (ch === 'game') onChat(room, msg, now);
     if (!msg.pushed) room.chat.push(msg);
   }
   function botLine(room, def) {
@@ -1073,5 +1123,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length };
   }
 
-  return { MODES, EVENTS, TIME_OPTS, secsFor, turnSecs, novelInfo, speakInfo, bidInfo, worstQ, minorQ, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
+  return { MODES, EVENTS, TIME_OPTS, BAN_PICK_SECS, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, bidInfo, worstQ, minorQ, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
 })();

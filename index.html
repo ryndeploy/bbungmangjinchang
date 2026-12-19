@@ -57,7 +57,6 @@
         <aside class="lobby-side">
           <button class="btn huge" id="openCreate" type="button">+ 방 만들기</button>
           <button class="btn alt" id="quickJoin" type="button">빠른 입장</button>
-          <button class="btn ghost" id="openStories" type="button">게임 기록 보관함</button>
         </aside>
       </div>
     </section>
@@ -94,17 +93,36 @@
           <ul id="playerList"></ul>
           <button class="btn ghost tiny" id="addBot" type="button">테스트용 봇 추가</button>
         </aside>
-        <section class="panel chat" data-pane="chat">
+        <section class="panel chat" data-pane="chat" id="chatPanel" data-ch="free">
           <div class="chat-head">
-            <h3>전체 채팅</h3>
+            <h3 id="chatTitle">기본 채팅</h3>
+            <div class="ctabs" id="cTabs" role="tablist" hidden>
+              <button type="button" data-ch="game">게임 채팅<i id="dotGame" hidden></i></button>
+              <button type="button" data-ch="free">기본 채팅<i id="dotFree" hidden></i></button>
+            </div>
             <span class="event-chip" id="eventChip" hidden></span>
             <button class="btn bbung" id="bbungBtn" type="button" title="방구 소리 보내기">뿡!</button>
           </div>
-          <div class="chat-log" id="chatLog" aria-live="polite"></div>
-          <form class="chat-form" id="chatForm" autocomplete="off">
-            <input id="chatInput" maxlength="120" placeholder="메시지를 입력해..." aria-label="메시지 입력">
-            <button class="btn" type="submit">전송</button>
-          </form>
+          <div class="chat-cols">
+            <!-- 게임 채팅: 판정·금칙어 검사, 이번 판 참가자만 -->
+            <div class="chatcol" data-col="game">
+              <p class="col-h"><b>게임 채팅</b><span>판정돼요</span></p>
+              <div class="chat-log" id="chatLog" aria-live="polite"></div>
+              <form class="chat-form" id="chatForm" autocomplete="off">
+                <input id="chatInput" maxlength="120" placeholder="게임 채팅..." aria-label="게임 채팅 입력">
+                <button class="btn" type="submit">전송</button>
+              </form>
+            </div>
+            <!-- 기본 채팅: 판정 없음, 탈락해도 쓸 수 있어요 -->
+            <div class="chatcol" data-col="free">
+              <p class="col-h"><b>기본 채팅</b><span>판정 없음 · 탈락해도 돼요</span></p>
+              <div class="chat-log" id="freeLog" aria-live="polite"></div>
+              <form class="chat-form" id="freeForm" autocomplete="off">
+                <input id="freeInput" maxlength="120" placeholder="메시지를 입력해..." aria-label="기본 채팅 입력">
+                <button class="btn" type="submit">전송</button>
+              </form>
+            </div>
+          </div>
         </section>
         <aside class="panel side" id="sidePanel" data-pane="side"></aside>
       </div>
@@ -181,16 +199,6 @@
         <div class="modal-head"><h2>가이드</h2><button class="xbtn" type="button" id="closeGuide" aria-label="닫기">✕</button></div>
         <div class="guide-tabs" id="guideTabs" role="tablist"></div>
         <div class="guide-body" id="guideBody"></div>
-      </div>
-    </div>
-
-    <!-- 게임 기록 보관함 (이 기기에 저장) -->
-    <div class="modal" id="storyModal" hidden>
-      <div class="card modal-card story-modal">
-        <h2>게임 기록 보관함</h2>
-        <p class="muted">이 기기 브라우저에만 저장돼요</p>
-        <ul class="story-list" id="storyList"></ul>
-        <div class="modal-btns"><button class="btn ghost" type="button" id="closeStories">닫기</button></div>
       </div>
     </div>
 

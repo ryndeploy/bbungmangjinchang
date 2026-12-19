@@ -192,12 +192,12 @@ window.Net = (() => {
       myRoom = null; emit();
     },
 
-    chat(text) {
+    chat(text, ch) {
       if (!myRoom) return;
       mutate(() => {
         const r = store.rooms[myRoom]; if (!r) return;
         const p = r.players[myId]; if (!p) return;
-        Game.chatAs(r, p, text, Date.now());
+        Game.chatAs(r, p, text, Date.now(), ch === 'game' ? 'game' : 'free');
         trim(r);
       });
     },
@@ -232,6 +232,7 @@ window.Net = (() => {
       });
     },
     act(type, data) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.players[myId]) Game.act(r, myId, type, data, Date.now()); }); },
+    setBanPick(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.banPick = !!v; sys(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); } }); },
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); } }); },
     setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },
     setNick(n) {
