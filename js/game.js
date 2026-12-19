@@ -118,6 +118,47 @@ window.Game = (() => {
     '그 순간 하늘에서 붕어빵이 떨어졌다.', '경찰이 와서 사인을 해 달라고 했다.', '결국 엄마한테 엄청 혼났다.',
     '그리고 그날 이후 아무도 그 얘기를 하지 않았다.', '옆집 강아지가 모든 걸 보고 있었다.', '나는 조용히 와이파이를 껐다.'];
 
+  const WORST_Q = ['세상에서 제일 쓸모없는 발명품은?', '첫 데이트에서 절대 하면 안 되는 말은?', '선생님한테 혼날 때 최악의 대답은?',
+    '면접 자기소개 첫마디로 최악인 것은?', '단톡방에 실수로 보내면 큰일 나는 메시지는?', '할머니 댁에 가져가면 안 되는 선물은?',
+    '편의점 알바생이 손님에게 하면 안 되는 말은?', '결혼식 축사 첫 문장으로 최악인 것은?', '외계인을 처음 만났을 때 하면 안 되는 말은?',
+    '헬스장에서 절대 외치면 안 되는 말은?', '택시 기사님께 하면 안 되는 말은?', '조별 과제 첫 모임에서 최악의 한마디는?'];
+  const WORST_BOT = ['저 사실 방구 대장입니다', '제 꿈은 치킨이에요', '엄마한테 이를 거예요', '와이파이 비번 뭐예요?', '저 오늘 양말 안 신었어요',
+    '일단 배고파요', '그건 제 쌍둥이가 한 거예요', '저는 붕어빵 팥파입니다', '잠깐 화장실 좀', '아 그거 제가 먹었어요'];
+  const MINOR_Q = [['평생 하나만 먹는다면?', '치킨', '피자'], ['더 좋은 계절은?', '여름', '겨울'], ['탕수육은?', '부먹', '찍먹'],
+    ['붕어빵은?', '슈크림', '팥'], ['초능력 하나만 고르면?', '투명인간', '순간이동'], ['나는?', '아침형', '저녁형'],
+    ['키운다면?', '고양이', '강아지'], ['여행 간다면?', '산', '바다'], ['중국집에서는?', '짜장', '짬뽕'], ['민트초코는?', '좋다', '싫다'],
+    ['라면에 계란은?', '넣는다', '안 넣는다'], ['시간 여행 간다면?', '과거', '미래'], ['탄산은?', '콜라', '사이다'], ['잘 때는?', '불 끄고', '불 켜고']];
+  const TABOO = [
+    ['치킨', ['닭', '튀김', '배달'], ['다리랑 날개 중에 뭐부터 먹어?', '양념이냐 후라이드냐 그것이 문제']],
+    ['라면', ['국물', '끓이', '농심'], ['봉지에 들어 있고 몇 분이면 돼', '계란 넣으면 더 맛있음']],
+    ['붕어빵', ['붕어', '팥', '겨울'], ['길거리에서 파는 생선 모양 간식', '슈크림 맛도 있음']],
+    ['방구', ['냄새', '뿡', '엉덩이'], ['소리 나면 민망한 거', '참으면 배 아파']],
+    ['노래방', ['노래', '마이크', '점수'], ['친구들이랑 가서 소리 지르는 곳', '탬버린 있는 데']],
+    ['편의점', ['24시', '삼각김밥', '알바'], ['밤에도 불 켜져 있는 가게', '1+1 행사 자주 함']],
+    ['고양이', ['야옹', '냥', '집사'], ['꾹꾹이 하는 동물', '상자 엄청 좋아함']],
+    ['눈사람', ['눈덩이', '겨울', '당근'], ['굴려서 만드는 거', '코에 채소 꽂음']],
+    ['시험', ['공부', '점수', '문제'], ['학생들이 제일 싫어하는 날', '전날 밤새게 되는 거']],
+    ['지하철', ['전철', '환승', '교통카드'], ['땅 밑으로 다니는 거', '출근 시간에 꽉 참']],
+    ['유튜브', ['영상', '구독', '좋아요'], ['알림 설정까지 부탁드립니다', '광고 건너뛰기']],
+    ['산타', ['크리스마스', '선물', '루돌프'], ['굴뚝으로 들어오는 할아버지', '빨간 옷 입음']],
+    ['냉장고', ['차갑', '음식', '냉동'], ['문 열고 멍하니 서 있게 되는 곳', '부엌에 있는 큰 상자']],
+    ['아이스크림', ['차갑', '콘', '녹'], ['여름에 많이 사 먹는 거', '바닐라 맛 초코 맛']],
+    ['알람', ['시계', '아침', '소리'], ['5분만 더 외치게 만드는 거', '끄고 다시 잠']],
+    ['택배', ['상자', '배송', '기사'], ['문 앞에 두고 가요', '언제 오나 계속 조회함']],
+    ['다이어트', ['살빼', '운동', '굶'], ['내일부터 한다는 그거', '야식이 적']],
+    ['비행기', ['하늘', '공항', '날개'], ['여권 들고 타는 거', '창가 자리 좋아']],
+    ['축구', ['공차', '골키퍼', '월드컵'], ['손 쓰면 반칙', '11명이 한 팀']],
+    ['졸업식', ['졸업', '꽃다발', '학교'], ['사진 엄청 찍는 날', '끝나고 짜장면']]];
+  // 가짜 뉴스 공장의 진짜 사실 (널리 알려진 사실만)
+  const TRUE_FACTS = [['문어', '문어는 심장이 3개다'], ['꿀', '꿀은 아주 오래 두어도 잘 상하지 않는다'], ['바나나', '바나나는 식물학적으로 베리류에 들어간다'],
+    ['소', '소의 위는 네 칸으로 나뉘어 있다'], ['펭귄', '펭귄에게도 무릎이 있다'], ['상어', '상어는 나무보다 먼저 지구에 나타났다'],
+    ['벌새', '벌새는 뒤로도 날 수 있다'], ['고양이', '고양이는 단맛을 거의 느끼지 못한다'], ['코알라', '코알라 지문은 사람 지문과 아주 비슷하다'],
+    ['오리너구리', '오리너구리는 알을 낳는 포유류다'], ['에펠탑', '에펠탑은 여름에 열 때문에 조금 높아진다'], ['토마토', '토마토는 식물학적으로 열매(과일)다']];
+  const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+  const FAKE_BOT = [t => josa(t, '은', '는') + ' 사실 밤마다 몰래 춤을 춘다', t => josa(t, '은', '는') + ' 원래 파란색이었다',
+    t => josa(t, '은', '는') + ' 방구로 대화한다', t => josa(t, '은', '는') + ' 옛날에 돈으로 쓰였다', t => josa(t, '은', '는') + ' 하루에 18시간을 잔다',
+    t => josa(t, '은', '는') + ' 보름달이 뜨면 조금 커진다'];
+
   // 방장이 고르는 시간: 짧게 0.6배, 보통 1배, 길게 1.5배 (투표·공개 시간은 그대로)
   const TIME_SET = { short: 0.6, normal: 1, long: 1.5 };
   const TURN_SECS = [20, 30, 40, 60, 90];
@@ -131,7 +172,11 @@ window.Game = (() => {
     { id: 'court', name: '친구 재판소', desc: '피고인, 검사, 변호사, 판사가 랜덤. 황당한 죄목으로 변론하고 판결해요', min: 3, secs: 0 },
     { id: 'mission', name: '비밀 미션 채팅', desc: "각자 몰래 받은 미션을 수다 속에서 달성해요. 판정은 자동", min: 3, secs: 180 },
     { id: 'alibi', name: '알리바이', desc: '사건과 각자의 알리바이. 공개된 사실과 안 맞는 범인을 찾아 투표해요', min: 3, secs: 0 },
-    { id: 'novel', name: '소설 이어쓰기', desc: '바로 앞 문장 하나만 보고 다음 문장을 써요. 끝나면 완성된 막장 소설 공개', min: 3, secs: 0 }
+    { id: 'novel', name: '소설 이어쓰기', desc: '바로 앞 문장 하나만 보고 다음 문장을 써요. 끝나면 완성된 막장 소설 공개', min: 3, secs: 0 },
+    { id: 'worst', name: '최악의 답변', desc: '질문에 일부러 제일 황당한 답을 써요. 최악의 답에 뽑히면 +50', min: 3, secs: 0 },
+    { id: 'minor', name: '다수결의 함정', desc: '둘 중 하나를 고르는데, 적은 쪽을 고른 사람만 +30', min: 3, secs: 0 },
+    { id: 'taboo', name: '설명 금지', desc: '제시어를 금지어 없이 설명해요. 맞힌 사람과 설명한 사람 +30', min: 3, secs: 0 },
+    { id: 'fake', name: '가짜 뉴스 공장', desc: '한 명만 진짜 사실을 받고, 나머지는 그럴듯한 가짜를 써요. 진짜를 찾아요', min: 3, secs: 0 }
   ];
 
   const EVENTS = {
@@ -190,7 +235,54 @@ window.Game = (() => {
     if (rows.length) titles.push({ id: rows[0].id, t: '오늘의 MVP' });
     if (rows.length > 2) titles.push({ id: rows[rows.length - 1].id, t: '오늘의 뿡' });
     g.result = { rows, titles };
+    try { g.record = makeRecord(room, g, rows, titles, now); } catch (e) { g.record = null; }
     sys(room, '게임 끝! MVP는 ' + (rows[0] ? rows[0].nick : '없음') + ' 님', 'end');
+  }
+
+  /* ================= 게임 기록 (결과 화면, 복사, 이미지, 보관함) ================= */
+  // record = { title, mode, date, sections: [{ h, rows: [{ t, s, hl }] }] }
+  function makeRecord(room, g, rows, titles, now) {
+    const N = id => nick(room, id), modeName = (MODES.find(m => m.id === g.mode) || {}).name || '';
+    const secs = [];
+    const d = g.d || {};
+    let title = '뿡망진창 · ' + modeName;
+    if (g.mode === 'ban') {
+      secs.push({ h: '각자의 금칙어', rows: Object.keys(g.sec).filter(id => room.players[id]).map(id => {
+        const all = (d.words && d.words[id]) || [g.sec[id].word];
+        return { t: N(id), s: all.join(' → ') };
+      }) });
+      secs.push({ h: '걸린 순간', rows: (d.hist || []).length ? d.hist.map(h => ({ t: `${h.who}: "${h.text}"`, s: `금칙어 '${h.word}'` + (h.lure ? ` · ${h.lure} 님이 말하게 만듦 +30` : ''), hl: true }))
+        : [{ t: '아무도 안 걸렸어요', s: '' }] });
+    } else if (g.mode === 'tele') {
+      (d.hist || []).forEach((h, i) => secs.push({ h: `질문 ${i + 1}. ${h.q}`, rows: h.list.length ? h.list.map(x => ({ t: x.label, s: x.nicks.join(', ') + (x.nicks.length > 1 ? ` · 통했다! +${(x.nicks.length - 1) * 10}씩` : ''), hl: x.nicks.length > 1 })) : [{ t: '아무도 답을 안 냈어요', s: '' }] }));
+    } else if (g.mode === 'court') {
+      (d.hist || []).forEach((h, i) => secs.push({ h: `재판 ${i + 1}. 피고인 ${h.def}`, rows: [
+        { t: '죄목: ' + h.charge, s: '' }, { t: '역할', s: h.roles }, { t: h.guilty ? '판결: 유죄' : '판결: 무죄', s: h.guilty ? '형벌: ' + h.sentence : '풀려났어요', hl: true }] }));
+    } else if (g.mode === 'mission') {
+      secs.push({ h: '각자의 비밀 미션', rows: Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => ({ t: N(id) + ': ' + missionText(x.mission), s: x.done ? '성공 +100' : `실패 (${x.n || 0}회)`, hl: x.done })) });
+    } else if (g.mode === 'alibi') {
+      const sc = ALIBI[d.sc] || { title: '', when: '', facts: [] };
+      title = '뿡망진창 · 알리바이: ' + sc.title;
+      secs.push({ h: `사건: ${sc.title} (${sc.when})`, rows: sc.facts.map(f => ({ t: f, s: '공개된 사실' })) });
+      secs.push({ h: '모두의 알리바이', rows: Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => ({ t: N(id) + ': ' + x.alibi, s: x.culprit ? '범인!' : '', hl: x.culprit })) });
+      if (d.result) secs.push({ h: '투표 결과', rows: [{ t: d.result.caught ? '범인을 잡았어요' : '범인이 빠져나갔어요', s: d.result.votes || '', hl: true }] });
+    } else if (g.mode === 'novel') {
+      title = '뿡망진창 소설: ' + ((d.lines && d.lines[0]) ? d.lines[0].text.replace(/[.!?]+$/, '').slice(0, 16) + '…' : '');
+      secs.push({ h: '완성된 소설', rows: (d.lines || []).map((l, i) => ({ t: l.text, s: (l.by ? l.nick : '첫 문장') + (i === d.best ? ' · 베스트 문장' : ''), hl: i === d.best, dim: l.skipped })) });
+    } else if (g.mode === 'worst') {
+      (d.hist || []).forEach((h, i) => secs.push({ h: `질문 ${i + 1}. ${h.q}`, rows: h.items.length ? h.items.map(x => ({ t: x.text, s: x.nick + (x.win ? ' · 최악의 답변 +50' : ''), hl: x.win })) : [{ t: '아무도 답을 안 냈어요', s: '' }] }));
+    } else if (g.mode === 'minor') {
+      (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. ${h.q}`, rows: h.sides.map(x => ({ t: `${x.label} ${x.nicks.length}명`, s: x.nicks.join(', ') + (x.win ? ' · 적은 쪽 +30' : ''), hl: x.win })) }));
+    } else if (g.mode === 'taboo') {
+      (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. ${h.desc} 님 설명`, rows: [
+        { t: '제시어: ' + h.word, s: '금지어: ' + h.ban.join(', ') }, { t: h.result, s: h.sub || '', hl: !!h.win }] }));
+    } else if (g.mode === 'fake') {
+      (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. 주제: ${h.topic}`, rows: h.items.map(x => ({ t: x.text, s: (x.real ? '진짜 사실 · ' : '가짜 · ') + x.nick + (x.votes ? ` · ${x.votes}표` : ''), hl: x.real })) }));
+    }
+    if (g.log && g.log.length) secs.push({ h: '흑역사', rows: g.log.slice(-10).map(l => ({ t: `${l.who}: "${l.text}"`, s: l.why })) });
+    const tt = id => titles.filter(t => t.id === id).map(t => t.t).join(', ');
+    secs.push({ h: '점수', rows: rows.map((x, i) => ({ t: `${i + 1}위 ${x.nick} ${x.pts > 0 ? '+' : ''}${x.pts}`, s: (tt(x.id) ? tt(x.id) + ' · ' : '') + '누적 ' + x.total, hl: i === 0 })) });
+    return { title, mode: g.mode, date: now || Date.now(), sections: secs };
   }
 
   /* ================= 모드별 시작 ================= */
@@ -198,6 +290,7 @@ window.Game = (() => {
     ban(room, g, ps) {
       const words = shuffle(BAN_WORDS);
       ps.forEach((p, i) => { g.sec[p.id] = { word: words[i], reroll: 1, fake: 1, caught: 0 }; });
+      g.d.words = {}; ps.forEach(p => { g.d.words[p.id] = [g.sec[p.id].word]; }); g.d.hist = [];
       sys(room, '남의 금칙어는 오른쪽 카드에 보여요. 내 건 나만 몰라요. 대화로 말하게 만들어 보세요!');
     },
     tele(room, g, ps, now) {
@@ -268,6 +361,136 @@ window.Game = (() => {
     g.vote = null; finish(room, g, now);
   }
 
+  /* 최악의 답변 */
+  SETUP.worst = (room, g, ps, now) => {
+    g.rounds = 3; g.d = { qs: shuffle(WORST_Q).slice(0, 3), hist: [] };
+    worstAsk(room, g, now);
+  };
+  function worstAsk(room, g, now) {
+    g.phase = 'answer'; g.ends = now + T(room, 60) * S; g.d.ans = {};
+    sys(room, `최악의 답변 ${g.round}/${g.rounds}: ${g.d.qs[g.round - 1]}`, 'q');
+    sys(room, '내 카드에 일부러 제일 황당한 답을 써요. 누가 썼는지는 투표 끝나고 공개!');
+  }
+  function worstVote(room, g, now) {
+    const ids = shuffle(Object.keys(g.d.ans).filter(id => room.players[id]));
+    if (!ids.length) { g.d.hist.push({ q: g.d.qs[g.round - 1], items: [] }); sys(room, '아무도 답을 안 냈어요'); return worstNext(room, g, now); }
+    g.d.items = ids.map((id, i) => ({ id: 'A' + i, by: id, text: g.d.ans[id] }));
+    sys(room, '답 공개: ' + g.d.items.map((x, i) => `${i + 1}. ${x.text}`).join(' / '), 'reveal');
+    const voters = players(room).map(p => p.id).filter(id => g.d.items.some(x => x.by !== id));
+    if (!voters.length) return worstNext(room, g, now);
+    openVote(room, g, '최악의 답변은?', g.d.items.map((x, i) => ({ id: x.id, by: x.by, label: `${i + 1}. ${x.text.length > 18 ? x.text.slice(0, 18) + '…' : x.text}` })), voters, 25, now);
+  }
+  function worstVerdict(room, g, now) {
+    const t = tally(g), win = g.d.items.find(x => x.id === t.best && !t.tie) || (t.tie ? g.d.items.find(x => x.id === t.best) : null);
+    if (win) { addPts(g, win.by, 50); g.log.push({ who: nick(room, win.by), text: win.text, why: '최악의 답변' }); }
+    sys(room, (win ? `최악의 답변: "${win.text}" (${nick(room, win.by)} 님 +50)` : '아무도 투표하지 않았어요') + ' / 쓴 사람: ' +
+      g.d.items.map(x => `${x.text} → ${nick(room, x.by)}`).join(', ') + voteLine(room, g), 'verdict');
+    g.d.hist.push({ q: g.d.qs[g.round - 1], items: g.d.items.map(x => ({ text: x.text, nick: nick(room, x.by), win: win === x })) });
+    g.vote = null; worstNext(room, g, now);
+  }
+  function worstNext(room, g, now) { g.phase = 'reveal'; g.ends = now + 5 * S; }
+
+  /* 다수결의 함정 */
+  SETUP.minor = (room, g, ps, now) => {
+    g.rounds = 5; g.d = { qs: shuffle(MINOR_Q).slice(0, 5), hist: [] };
+    minorAsk(room, g, now);
+  };
+  function minorAsk(room, g, now) {
+    const q = g.d.qs[g.round - 1];
+    g.phase = 'answer'; g.ends = now + T(room, 20) * S; g.d.ans = {};
+    sys(room, `다수결의 함정 ${g.round}/${g.rounds}: ${q[0]}  ${q[1]} vs ${q[2]} (적은 쪽이 이겨요)`, 'q');
+  }
+  function minorReveal(room, g, now) {
+    const q = g.d.qs[g.round - 1];
+    const side = k => Object.keys(g.d.ans).filter(id => g.d.ans[id] === k && room.players[id]);
+    const a = side('A'), b = side('B');
+    let win = '';
+    if (a.length && b.length && a.length !== b.length) win = a.length < b.length ? 'A' : 'B';
+    (win === 'A' ? a : win === 'B' ? b : []).forEach(id => addPts(g, id, 30));
+    const names = ids => ids.map(i => nick(room, i)).join(', ') || '없음';
+    sys(room, `${q[1]} ${a.length}명 (${names(a)}) vs ${q[2]} ${b.length}명 (${names(b)}) → ` +
+      (win ? `${win === 'A' ? q[1] : q[2]} 쪽 +30!` : a.length === b.length ? '동점이라 아무도 점수 없음' : '한쪽만 골라서 아무도 점수 없음'), 'reveal');
+    g.d.hist.push({ q: q[0], sides: [{ label: q[1], nicks: a.map(i => nick(room, i)), win: win === 'A' }, { label: q[2], nicks: b.map(i => nick(room, i)), win: win === 'B' }] });
+    g.phase = 'reveal'; g.ends = now + 5 * S;
+  }
+
+  /* 설명 금지 */
+  SETUP.taboo = (room, g, ps, now) => {
+    const order = shuffle(ps.map(p => p.id)).slice(0, 5);
+    g.rounds = order.length; g.d = { order, words: shuffle(TABOO).slice(0, order.length).map(w => TABOO.indexOf(w)), hist: [] };
+    sys(room, '한 명씩 돌아가며 제시어를 설명해요. 금지어를 말하면 뿡! 나머지는 채팅으로 맞혀요');
+    tabooTurn(room, g, now);
+  };
+  const tabooDesc = g => g.d.order[g.round - 1];
+  function tabooTurn(room, g, now) {
+    while (g.round <= g.rounds && !room.players[tabooDesc(g)]) g.round++;
+    if (g.round > g.rounds) return finish(room, g, now);
+    const w = TABOO[g.d.words[g.round - 1]];
+    Object.keys(g.sec).forEach(id => delete g.sec[id]);
+    g.sec[tabooDesc(g)] = { word: w[0], ban: w[1] };
+    g.phase = 'talk'; g.ends = now + T(room, 60) * S; g.d.hint = 0; g.d.len = w[0].length;
+    sys(room, `설명 금지 ${g.round}/${g.rounds}: ${nick(room, tabooDesc(g))} 님이 설명해요. 제시어는 ${w[0].length}글자`, 'case');
+  }
+  function tabooEnd(room, g, now, result, sub, win) {
+    const w = TABOO[g.d.words[g.round - 1]];
+    g.d.hist.push({ desc: nick(room, tabooDesc(g)), word: w[0], ban: w[1], result, sub, win });
+    Object.keys(g.sec).forEach(id => delete g.sec[id]);
+    g.phase = 'reveal'; g.ends = now + 4 * S;
+  }
+  function tabooCheck(room, g, msg, now) {
+    if (g.phase !== 'talk') return;
+    const w = TABOO[g.d.words[g.round - 1]], desc = tabooDesc(g), t = norm(msg.text);
+    if (msg.from === desc) {
+      const bad = [w[0]].concat(w[1]).find(b => t.includes(norm(b)));
+      if (!bad) return;
+      addPts(g, desc, -20);
+      room.chat.push(msg); msg.pushed = true; msg.caught = true;
+      g.log.push({ who: msg.nick, text: msg.text, why: `설명 금지 '${bad}'` });
+      sys(room, `뿡! ${msg.nick} 님이 금지어 '${bad}'를 말했어요 (-20). 제시어는 '${w[0]}'였어요`, 'fart');
+      tabooEnd(room, g, now, '금지어를 말해서 실패', `'${bad}' 말함 · -20`, false);
+    } else if (t.includes(norm(w[0]))) {
+      addPts(g, msg.from, 30); addPts(g, desc, 30);
+      room.chat.push(msg); msg.pushed = true;
+      sys(room, `정답! ${msg.nick} 님이 '${w[0]}'를 맞혔어요 (${msg.nick} +30, ${nick(room, desc)} +30)`, 'verdict');
+      tabooEnd(room, g, now, `${msg.nick} 님이 맞힘`, '둘 다 +30', true);
+    }
+  }
+
+  /* 가짜 뉴스 공장 */
+  SETUP.fake = (room, g, ps, now) => {
+    g.rounds = Math.min(3, ps.length);
+    g.d = { order: shuffle(ps.map(p => p.id)), facts: shuffle(TRUE_FACTS).slice(0, 3).map(f => TRUE_FACTS.indexOf(f)), hist: [] };
+    fakeAsk(room, g, now);
+  };
+  function fakeAsk(room, g, now) {
+    const f = TRUE_FACTS[g.d.facts[g.round - 1]];
+    const ids = g.d.order.filter(id => room.players[id]);
+    const rep = ids[(g.round - 1) % ids.length];
+    Object.keys(g.sec).forEach(id => delete g.sec[id]);
+    ids.forEach(id => { g.sec[id] = id === rep ? { real: true, fact: f[1] } : { real: false }; });
+    g.d.topic = f[0]; g.d.rep = rep; g.d.ans = {};
+    g.phase = 'answer'; g.ends = now + T(room, 60) * S;
+    sys(room, `가짜 뉴스 공장 ${g.round}/${g.rounds}: 주제는 '${f[0]}'! 한 명만 진짜 사실을 받았어요. 나머지는 그럴듯한 가짜를 써요`, 'q');
+  }
+  function fakeVote(room, g, now) {
+    const f = TRUE_FACTS[g.d.facts[g.round - 1]];
+    const ent = [{ by: g.d.rep, text: f[1], real: true }].concat(Object.keys(g.d.ans).filter(id => id !== g.d.rep && room.players[id]).map(id => ({ by: id, text: g.d.ans[id], real: false })));
+    g.d.items = shuffle(ent).map((x, i) => Object.assign({ id: 'F' + i }, x));
+    sys(room, `'${g.d.topic}' 뉴스: ` + g.d.items.map((x, i) => `${i + 1}. ${x.text}`).join(' / '), 'reveal');
+    const voters = players(room).map(p => p.id).filter(id => id !== g.d.rep);
+    openVote(room, g, '진짜 사실은 몇 번일까요?', g.d.items.map((x, i) => ({ id: x.id, by: x.by, label: `${i + 1}. ${x.text.length > 18 ? x.text.slice(0, 18) + '…' : x.text}` })), voters, 30, now);
+  }
+  function fakeVerdict(room, g, now) {
+    const real = g.d.items.find(x => x.real), cnt = {};
+    Object.entries(g.votes).forEach(([v, o]) => { cnt[o] = (cnt[o] || 0) + 1; if (o === real.id) addPts(g, v, 30); });
+    g.d.items.forEach(x => { if (!x.real && cnt[x.id]) addPts(g, x.by, 20 * cnt[x.id]); });
+    const fooled = Object.values(g.votes).filter(o => o !== real.id).length;
+    if (fooled) addPts(g, real.by, 10 * fooled);
+    sys(room, `진짜는 "${real.text}" (${nick(room, real.by)} 님이 받은 사실). 맞힌 사람 +30, 가짜에 속인 표마다 +20` + voteLine(room, g), 'verdict');
+    g.d.hist.push({ topic: g.d.topic, items: g.d.items.map(x => ({ text: x.text, nick: nick(room, x.by), real: x.real, votes: cnt[x.id] || 0 })) });
+    g.vote = null; g.phase = 'reveal'; g.ends = now + 5 * S;
+  }
+
   function teleAsk(room, g, now) {
     g.phase = 'answer'; g.ends = now + T(room, 30) * S; g.d.ans = {};
     sys(room, `텔레파시 ${g.round}/${g.rounds}: ${g.d.qs[g.round - 1][0]}`, 'q');
@@ -277,6 +500,7 @@ window.Game = (() => {
     Object.entries(g.d.ans).forEach(([id, a]) => { const k = norm(a); (groups[k] = groups[k] || { label: a, ids: [] }).ids.push(id); });
     const list = Object.values(groups).sort((a, b) => b.ids.length - a.ids.length);
     list.forEach(gr => gr.ids.forEach(id => addPts(g, id, (gr.ids.length - 1) * 10)));
+    (g.d.hist = g.d.hist || []).push({ q: g.d.qs[g.round - 1][0], list: list.map(gr => ({ label: gr.label, nicks: gr.ids.map(i => nick(room, i)) })) });
     sys(room, list.length ? '답 공개: ' + list.map(gr => `${gr.label} (${gr.ids.map(i => nick(room, i)).join(', ')})`).join(' / ')
       : '아무도 답을 안 냈어요', 'reveal');
     g.phase = 'reveal'; g.ends = now + 6 * S;
@@ -305,13 +529,16 @@ window.Game = (() => {
     let guilty = t.best === 'g' && !t.tie;
     if (t.tie) { const judge = Object.keys(g.d.roles).find(i => g.d.roles[i] === '판사'); guilty = g.votes[judge] === 'g'; }
     const roleOf = r => Object.keys(g.d.roles).filter(i => g.d.roles[i] === r);
+    const histRoles = Object.entries(g.d.roles).map(([i, r]) => nick(room, i) + ' ' + r).join(', ');
     if (guilty) {
       roleOf('검사').forEach(i => addPts(g, i, 50));
       const s = pick(SENTENCES);
+      (g.d.hist = g.d.hist || []).push({ def: nick(room, g.d.def), charge: g.d.charge, roles: histRoles, guilty: true, sentence: s });
       sys(room, `판결: 유죄! ${nick(room, g.d.def)} 님 형벌은 "${s}"` + voteLine(room, g), 'verdict');
       g.log.push({ who: nick(room, g.d.def), text: `${g.d.charge} → 유죄, ${s}`, why: '재판 기록' });
     } else {
       addPts(g, g.d.def, 50); roleOf('변호사').forEach(i => addPts(g, i, 50));
+      (g.d.hist = g.d.hist || []).push({ def: nick(room, g.d.def), charge: g.d.charge, roles: histRoles, guilty: false, sentence: '' });
       sys(room, `판결: 무죄! ${nick(room, g.d.def)} 님 풀려났어요` + voteLine(room, g), 'verdict');
       g.log.push({ who: nick(room, g.d.def), text: `${g.d.charge} → 무죄`, why: '재판 기록' });
     }
@@ -324,6 +551,8 @@ window.Game = (() => {
     const caught = t.best === cul && !t.tie;
     Object.entries(g.votes).forEach(([v, o]) => { if (o === cul) addPts(g, v, 50); });
     if (!caught) addPts(g, cul, 100);
+    const vc = {}; Object.values(g.votes).forEach(o => { vc[o] = (vc[o] || 0) + 1; });
+    g.d.result = { caught, votes: Object.entries(vc).map(([i, n]) => nick(room, i) + ' ' + n + '표').join(', ') || '투표 없음' };
     sys(room, `${caught ? '잡았다!' : '범인이 빠져나갔어요!'} 범인은 ${nick(room, cul)} 님. 알리바이 "${g.sec[cul].alibi}"는 사실(${sc.facts.join(' · ')})과 안 맞아요` + voteLine(room, g), 'verdict');
     g.log.push({ who: nick(room, cul), text: g.sec[cul].alibi, why: '범인의 알리바이' });
     g.vote = null; finish(room, g, now);
@@ -340,6 +569,7 @@ window.Game = (() => {
     }
     if (room.mode === 'ban') banCheck(room, g, msg, now);
     if (room.mode === 'mission') missionCheck(room, g, msg);
+    if (room.mode === 'taboo') tabooCheck(room, g, msg, now);
     return msg;
   }
 
@@ -358,6 +588,8 @@ window.Game = (() => {
     if (lure) addPts(g, lure, 30);
     const used = Object.values(g.sec).map(x => x.word);
     s.word = pick(BAN_WORDS.filter(w => !used.includes(w)));
+    if (g.d.words) (g.d.words[msg.from] = g.d.words[msg.from] || []).push(s.word);
+    (g.d.hist = g.d.hist || []).push({ who: msg.nick, text: msg.text, word: said, lure: lure ? nick(room, lure) : '' });
     msg.caught = true;
     g.log.push({ who: msg.nick, text: msg.text, why: `금칙어 '${said}'` });
     room.chat.push(msg); msg.pushed = true;
@@ -394,6 +626,7 @@ window.Game = (() => {
     if (type === 'reroll' && s && s.reroll > 0 && room.mode === 'ban') {
       const used = Object.values(g.sec).map(x => x.word);
       s.word = pick(BAN_WORDS.filter(w => !used.includes(w))); s.reroll--;
+      if (g.d.words) (g.d.words[pid] = g.d.words[pid] || []).push(s.word);
       sys(room, nick(room, pid) + ' 님이 금칙어 변경권을 썼어요');
     }
     if (type === 'fake' && s && s.fake > 0 && room.mode === 'ban' && room.players[data] && data !== pid) {
@@ -406,6 +639,16 @@ window.Game = (() => {
       const first = !(pid in g.d.ans);
       g.d.ans[pid] = a;
       if (first) sys(room, `${nick(room, pid)} 님 답 제출 (${Object.keys(g.d.ans).length}/${players(room).length})`);
+    }
+    if (type === 'text' && (room.mode === 'worst' || room.mode === 'fake') && g.phase === 'answer' && room.players[pid] && !(room.mode === 'fake' && pid === g.d.rep)) {
+      const t = String(data || '').trim().slice(0, 50); if (!t) return;
+      const first = !(pid in g.d.ans); g.d.ans[pid] = t;
+      const need = room.mode === 'fake' ? players(room).length - 1 : players(room).length;
+      if (first) sys(room, `${nick(room, pid)} 님 제출 (${Object.keys(g.d.ans).length}/${need})`);
+    }
+    if (type === 'pick' && room.mode === 'minor' && g.phase === 'answer' && (data === 'A' || data === 'B') && room.players[pid]) {
+      const first = !(pid in g.d.ans); g.d.ans[pid] = data;
+      if (first) sys(room, `${nick(room, pid)} 님 선택 완료 (${Object.keys(g.d.ans).length}/${players(room).length})`);
     }
     if (type === 'line' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) {
       const t = String(data || '').trim().slice(0, 60); if (!t) return;
@@ -436,7 +679,8 @@ window.Game = (() => {
 
     if (room.mode === 'novel' && g.phase === 'write' && !room.players[novelWriter(g)]) { novelTurn(room, g, now); changed = true; }
     const all = players(room).length;
-    const early = (g.phase === 'answer' && Object.keys(g.d.ans || {}).length >= all) ||
+    const needAns = room.mode === 'fake' ? all - 1 : all;
+    const early = (g.phase === 'answer' && Object.keys(g.d.ans || {}).length >= needAns) ||
       (g.phase === 'vote' && g.vote && Object.keys(g.votes).length >= g.vote.voters.length);
     if (!(g.ends && now >= g.ends) && !early) return changed;
 
@@ -455,6 +699,27 @@ window.Game = (() => {
       if (g.phase === 'talk') courtVote(room, g, now);
       else if (g.phase === 'vote') courtVerdict(room, g, now);
       else if (g.round < g.rounds) { g.round++; courtOpen(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'worst') {
+      if (g.phase === 'answer') worstVote(room, g, now);
+      else if (g.phase === 'vote') worstVerdict(room, g, now);
+      else if (g.round < g.rounds) { g.round++; worstAsk(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'minor') {
+      if (g.phase === 'answer') minorReveal(room, g, now);
+      else if (g.round < g.rounds) { g.round++; minorAsk(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'taboo') {
+      if (g.phase === 'talk') {
+        const w = TABOO[g.d.words[g.round - 1]];
+        sys(room, `시간 끝! 제시어는 '${w[0]}'였어요`, 'reveal');
+        tabooEnd(room, g, now, '아무도 못 맞힘', '', false);
+      } else if (g.round < g.rounds) { g.round++; tabooTurn(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'fake') {
+      if (g.phase === 'answer') fakeVote(room, g, now);
+      else if (g.phase === 'vote') fakeVerdict(room, g, now);
+      else if (g.round < g.rounds) { g.round++; fakeAsk(room, g, now); }
       else finish(room, g, now);
     } else if (m === 'novel') {
       if (g.phase === 'write') {
@@ -478,7 +743,16 @@ window.Game = (() => {
     if (room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === b.id && Math.random() < 0.25) {
       act(room, b.id, 'line', pick(NOVEL_BOT), now); return true;
     }
+    if (room.mode === 'taboo' && g.phase === 'talk') {
+      const w = TABOO[g.d.words[g.round - 1]];
+      if (tabooDesc(g) === b.id && g.d.hint < 2 && Math.random() < 0.15) { chatAs(room, b, w[2][g.d.hint++], now); return true; }
+      if (tabooDesc(g) !== b.id && g.d.hint > 0 && Math.random() < 0.04) { chatAs(room, b, Math.random() < 0.5 ? w[0] + '?' : '음... 모르겠다', now); return true; }
+      return false;
+    }
     if (Math.random() > 0.12) return false;
+    if (g.phase === 'answer' && room.mode === 'worst' && !(b.id in g.d.ans)) { act(room, b.id, 'text', pick(WORST_BOT), now); return true; }
+    if (g.phase === 'answer' && room.mode === 'minor' && !(b.id in g.d.ans)) { act(room, b.id, 'pick', Math.random() < 0.5 ? 'A' : 'B', now); return true; }
+    if (g.phase === 'answer' && room.mode === 'fake' && b.id !== g.d.rep && !(b.id in g.d.ans)) { act(room, b.id, 'text', pick(FAKE_BOT)(g.d.topic), now); return true; }
     if (g.phase === 'answer' && room.mode === 'tele' && !(b.id in g.d.ans)) {
       act(room, b.id, 'answer', pick(g.d.qs[g.round - 1][1]), now); return true;
     }
@@ -508,6 +782,9 @@ window.Game = (() => {
   function missionText(id) { return (MISSIONS.find(m => m.id === id) || {}).text || ''; }
   function teleQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1][0] : ''; }
   function alibiCase(g) { return g ? ALIBI[g.d.sc] : null; }
+  function worstQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1] : ''; }
+  function minorQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1] : null; }
+  function tabooInfo(g) { return g && g.d.order ? { desc: g.d.order[g.round - 1], len: g.d.len || 0 } : null; }
   // 소설: 지금 쓰는 사람과, 쓰는 사람에게만 보이는 바로 앞 문장
   function novelInfo(g, my) {
     if (!g || !g.d.order) return null;
@@ -516,5 +793,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length };
   }
 
-  return { MODES, EVENTS, TIME_SET, TURN_SECS, turnSecs, novelInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
+  return { MODES, EVENTS, TIME_SET, TURN_SECS, turnSecs, novelInfo, worstQ, minorQ, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
 })();

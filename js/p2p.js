@@ -121,8 +121,14 @@ window.makePeerNet = function (joinRoom, opt) {
       } else {
         g.sec = g.sec[pid] ? { [pid]: g.sec[pid] } : {};
       }
+      if (g.vote && Array.isArray(g.vote.opts)) g.vote.opts = g.vote.opts.map(o => ({ id: o.id, label: o.label, mine: !!o.by && o.by === pid }));
+      const open = g.phase === 'reveal' || g.phase === 'done';
       if (g.d) {
-        delete g.d.culprit;
+        delete g.d.culprit; delete g.d.words;
+        if (!open) {
+          delete g.d.rep;
+          if (Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text }));
+        }
         if (g.d.ans) Object.keys(g.d.ans).forEach(id => { if (id !== pid) g.d.ans[id] = '(제출)'; });
         if (g.mode === 'novel' && g.phase === 'write' && Array.isArray(g.d.lines)) {
           const last = g.d.lines.length - 1;

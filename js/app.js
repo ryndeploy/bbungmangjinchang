@@ -217,6 +217,10 @@
     if (r.mode === 'court') return '내 역할: ' + ((g.d.roles || {})[my] || '방청객') + ' · 피고인 ' + ((r.players[g.d.def] || {}).nick || '');
     if (r.mode === 'mission') return '내 미션: ' + Game.missionText(s.mission) + (s.done ? ' · 성공!' : '');
     if (r.mode === 'alibi') return (s.culprit ? '나는 범인! 알리바이: ' : '내 알리바이: ') + (s.alibi || '');
+    if (r.mode === 'worst') return `질문 ${g.round}. ${Game.worstQ(g)}` + (g.d.ans && g.d.ans[my] ? ' · 제출함' : g.phase === 'answer' ? ' · 내 카드에서 답 쓰기' : '');
+    if (r.mode === 'minor') { const q = Game.minorQ(g); return q ? `${q[0]} ${q[1]} vs ${q[2]} · 적은 쪽이 이김` : ''; }
+    if (r.mode === 'taboo') { const t = Game.tabooInfo(g); return t && t.desc === my && s.word ? `내 제시어: ${s.word} · 금지어 ${s.ban.join(', ')}` : t ? `${nick(r, t.desc)} 님 설명 중 · ${t.len}글자 · 채팅으로 맞혀요` : ''; }
+    if (r.mode === 'fake') return s.real ? '진짜 사실 받음: ' + s.fact : `주제 '${g.d.topic || ''}' · 가짜 사실 쓰기`;
     if (r.mode === 'novel') {
       const n = Game.novelInfo(g, my);
       if (g.phase === 'write') return n.writer === my ? '내 차례! 앞 문장: ' + n.prev : nick(r, n.writer) + ' 님이 이어 쓰는 중 · 앞 문장은 쓰는 사람만 봐요';
@@ -293,7 +297,7 @@
   function renderSide(r) {
     const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
-    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput') ? ae.id : '', keep = kid ? ae.value : null;
+    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); }
@@ -331,7 +335,7 @@
     const myId = Net.myId, mine = g.votes[myId], can = g.vote.voters.includes(myId);
     return `<div class="vote-box"><b>${esc(g.vote.title)}</b>
       <p class="muted small">${r.voteAnon !== false ? '익명 투표' : '공개 투표'} · ${Object.keys(g.votes).length}/${g.vote.voters.length}명 투표</p>
-      ${can ? `<div class="vote-opts">${g.vote.opts.filter(o => o.id !== myId).map(o =>
+      ${can ? `<div class="vote-opts">${g.vote.opts.filter(o => o.id !== myId && o.by !== myId && !o.mine).map(o =>
         `<button class="btn tiny ${mine === o.id ? 'on' : 'ghost'}" data-vote="${esc(o.id)}" type="button">${esc(o.label)}</button>`).join('')}</div>`
         : '<p class="muted small">이번 투표는 구경만 해요</p>'}</div>`;
   }
@@ -382,6 +386,34 @@
         card = `<div class="secret"><span class="lbl">소설 완성</span><b class="q">채팅에 한 문장씩 공개되고 있어요</b>
           <p class="small">다 공개되면 제일 웃긴 문장에 투표해요. 1등 문장을 쓴 사람 +50</p></div>`;
       }
+    } else if (r.mode === 'worst' || r.mode === 'fake') {
+      const mine = g.d.ans && g.d.ans[myId], isRep = r.mode === 'fake' && s.real;
+      const head = r.mode === 'worst'
+        ? `<div class="secret"><span class="lbl">질문 ${g.round}/${g.rounds}</span><b class="q">${esc(Game.worstQ(g))}</b></div>`
+        : isRep ? `<div class="secret bad"><span class="lbl">당신만 받은 진짜 사실! 들키지 마세요</span><b class="q">${esc(s.fact)}</b>
+            <p class="small">이 문장이 그대로 뉴스 목록에 들어가요. 남들이 가짜에 속을수록 +10</p></div>`
+        : `<div class="secret"><span class="lbl">주제: ${esc(g.d.topic || '')}</span><b class="q">그럴듯한 가짜 사실을 한 줄로 써요</b>
+            <p class="small">진짜 사실이 하나 섞여 있어요. 내 가짜에 속은 표마다 +20</p></div>`;
+      const form = g.phase === 'answer' && !isRep ? `<form class="tele-form" id="textForm" autocomplete="off">
+          <input id="textInput" maxlength="50" placeholder="${r.mode === 'worst' ? '제일 황당한 답' : esc(g.d.topic || '') + '에 대한 가짜 사실'}" aria-label="내 답">
+          <button class="btn" type="submit">${mine ? '바꾸기' : '제출'}</button></form>
+          ${mine ? `<p class="small">제출한 답: <b>${esc(mine)}</b></p>` : ''}` : (g.phase === 'answer' ? '<p class="muted small">다른 사람들이 가짜를 쓰는 중이에요</p>' : '');
+      card = head + form;
+    } else if (r.mode === 'minor') {
+      const q = Game.minorQ(g), mine = g.d.ans && g.d.ans[myId];
+      card = `<div class="secret"><span class="lbl">${g.round}/${g.rounds} · 적은 쪽이 이겨요</span><b class="q">${esc(q ? q[0] : '')}</b></div>
+        ${g.phase === 'answer' ? `<div class="pick-row"><button class="btn big ${mine === 'A' ? 'on' : 'ghost'}" data-pick="A" type="button">${esc(q[1])}</button>
+          <button class="btn big ${mine === 'B' ? 'on' : 'ghost'}" data-pick="B" type="button">${esc(q[2])}</button></div>
+          <p class="muted small">${mine ? '골랐어요. 시간 안에 바꿀 수 있어요' : '남들이 덜 고를 것 같은 쪽을 골라요'}</p>` : '<p class="muted small">결과가 채팅에 나왔어요. 곧 다음 질문!</p>'}`;
+    } else if (r.mode === 'taboo') {
+      const t = Game.tabooInfo(g);
+      if (t && t.desc === myId && s.word) {
+        card = `<div class="secret"><span class="lbl">내가 설명할 제시어</span><b class="big">${esc(s.word)}</b>
+          <p class="small">금지어: <b>${s.ban.map(esc).join(', ')}</b></p><p class="small">채팅으로 설명해요. 제시어나 금지어를 말하면 뿡! -20</p></div>`;
+      } else if (t && g.phase === 'talk') {
+        card = `<div class="secret"><span class="lbl">지금 설명하는 사람</span><b class="big">${esc(nick(r, t.desc))}</b>
+          <p class="small">제시어는 ${t.len}글자. 채팅으로 정답을 외쳐요! 맞히면 +30</p></div>`;
+      } else card = '<p class="muted small">다음 사람 차례를 기다리는 중</p>';
     } else if (r.mode === 'alibi') {
       const sc = Game.alibiCase(g);
       card = `<div class="secret ${s.culprit ? 'bad' : ''}"><span class="lbl">${s.culprit ? '당신이 범인이에요! 들키지 마세요' : '내 알리바이'}</span><b class="q">${esc(s.alibi || '')}</b></div>
@@ -397,9 +429,7 @@
   function sideResult(r, g) {
     const res = g.result || { rows: [], titles: [] }, isHost = r.host === Net.myId;
     const title = id => res.titles.filter(t => t.id === id).map(t => `<span class="tag ${t.t.includes('MVP') ? 'mvp' : 'low'}">${t.t}</span>`).join('');
-    const n = r.mode === 'novel' ? Game.novelInfo(g, Net.myId) : null;
-    const story = n ? `<div class="story-box"><b class="story-title">${esc(storyTitle(n.lines))}</b>
-        <ol class="story">${n.lines.map((l, i) => `<li class="${i === n.best ? 'best' : ''} ${l.skipped ? 'skip' : ''}"><span>${esc(l.text)}</span><i>${esc(l.by ? l.nick : '첫 문장')}${i === n.best ? ' · 베스트' : ''}</i></li>`).join('')}</ol>
+    const story = g.record ? `<div class="story-box">${recordBody(g.record, ['점수', '흑역사'])}
         <div class="story-btns"><button class="btn tiny" data-act="copyStory" type="button">글로 복사</button>
           <button class="btn tiny" data-act="saveImg" type="button">이미지로 저장</button>
           <button class="btn tiny ghost" data-act="keepStory" type="button">보관함에 저장</button></div></div>` : '';
@@ -417,14 +447,14 @@
     if (b.dataset.mode) Net.setMode(b.dataset.mode);
     else if (b.dataset.anon) Net.setVoteAnon(b.dataset.anon === '1');
     else if (b.dataset.time) Net.setTime(b.dataset.time);
+    else if (b.dataset.pick) Net.act('pick', b.dataset.pick);
     else if (b.dataset.turn) Net.setTurn(+b.dataset.turn);
     else if (['copyStory', 'saveImg', 'keepStory'].includes(b.dataset.act)) {
-      const r = Net.room(), n = r && r.game && Game.novelInfo(r.game, Net.myId); if (!n) return;
-      const st = { id: r.code + '-' + r.game.startedAt, title: storyTitle(n.lines), date: Date.now(), best: n.best,
-        lines: n.lines.map(l => ({ nick: l.by ? l.nick : '', text: l.text, skipped: !!l.skipped })) };
+      const r = Net.room(), rec = r && r.game && r.game.record; if (!rec) return;
+      const st = Object.assign({}, rec, { id: r.code + '-' + r.game.startedAt });
       if (b.dataset.act === 'copyStory') copyStory(st);
       else if (b.dataset.act === 'saveImg') saveStoryImage(st);
-      else { keepStory(st); toast('소설 보관함에 저장했어요'); }
+      else { keepStory(st); toast('게임 기록 보관함에 저장했어요'); }
     }
     else if (b.dataset.vote) Net.act('vote', b.dataset.vote);
     else if (b.dataset.act === 'start') Net.start();
@@ -435,6 +465,11 @@
     else if (b.dataset.act === 'fake') { const t = $('fakeTarget'); if (t && t.value) Net.act('fake', t.value); }
   });
   $('sidePanel').addEventListener('submit', e => {
+    if (e.target.id === 'textForm') {
+      e.preventDefault();
+      const inp = $('textInput'), v = inp.value.trim(); if (!v) return;
+      inp.value = ''; SFX.click(); Net.act('text', v); return;
+    }
     if (e.target.id === 'novelForm') {
       e.preventDefault();
       const inp = $('novelInput'), v = inp.value.trim(); if (!v) return;
@@ -525,16 +560,33 @@
 
   /* ---------- 소설: 복사, 이미지 저장, 보관함 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
-  const storyTitle = lines => '뿡망진창 소설: ' + (lines[0] ? lines[0].text.replace(/[.!?。]+$/, '').slice(0, 16) : '') + '…';
-  const STORE_KEY = 'bbung-stories-v1';
-  const loadStories = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; } };
+  const STORE_KEY = 'bbung-records-v1', OLD_KEY = 'bbung-stories-v1';
+  // 예전 소설 보관함을 게임 기록 형식으로 옮겨요
+  function fromOld(st) {
+    return { id: st.id, title: st.title, mode: 'novel', date: st.date,
+      sections: [{ h: '완성된 소설', rows: st.lines.map((l, i) => ({ t: l.text, s: (l.nick || '첫 문장') + (i === st.best ? ' · 베스트 문장' : ''), hl: i === st.best, dim: l.skipped })) }] };
+  }
+  const loadStories = () => {
+    try {
+      const a = JSON.parse(localStorage.getItem(STORE_KEY)) || [];
+      const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+      if (old && old.length) { const m = a.concat(old.filter(o => !a.some(x => x.id === o.id)).map(fromOld)); localStorage.setItem(STORE_KEY, JSON.stringify(m)); localStorage.removeItem(OLD_KEY); return m; }
+      return a;
+    } catch (e) { return []; }
+  };
   const saveStories = a => { try { localStorage.setItem(STORE_KEY, JSON.stringify(a.slice(0, 40))); return true; } catch (e) { return false; } };
   function keepStory(st) { const a = loadStories().filter(x => x.id !== st.id); a.unshift(st); saveStories(a); }
+  function recordBody(rec, skip) {
+    skip = skip || [];
+    return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>
+      `<span class="rec-h">${esc(sec.h)}</span><ol class="story">${sec.rows.map(r => `<li class="${r.hl ? 'best' : ''} ${r.dim ? 'skip' : ''}"><span>${esc(r.t)}</span>${r.s ? `<i>${esc(r.s)}</i>` : ''}</li>`).join('')}</ol>`).join('');
+  }
   function storyPlain(st) {
-    return st.title + '\n\n' + st.lines.map((l, i) => (i ? i + '. ' : '') + l.text + (l.nick ? ` (${l.nick})` : '')).join('\n');
+    return st.title + '\n' + new Date(st.date).toLocaleString('ko-KR') + '\n\n' +
+      st.sections.map(sec => '[' + sec.h + ']\n' + sec.rows.map(r => '- ' + r.t + (r.s ? ' (' + r.s + ')' : '')).join('\n')).join('\n\n');
   }
   async function copyStory(st) {
-    try { await navigator.clipboard.writeText(storyPlain(st)); toast('소설을 글로 복사했어요'); }
+    try { await navigator.clipboard.writeText(storyPlain(st)); toast('결과를 글로 복사했어요'); }
     catch (e) { toast('복사가 막혀 있어요. 결과 화면을 길게 눌러 복사해 주세요'); }
   }
   const inPreview = /(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname);
@@ -545,11 +597,15 @@
     const c = document.createElement('canvas'), x = c.getContext('2d');
     if (!x) { toast('이 브라우저에서는 이미지를 만들 수 없어요'); return; }
     const wrap = (t, font, max) => { x.font = font; const out = []; let line = '';
-      for (const ch of t) { if (x.measureText(line + ch).width > max && line) { out.push(line); line = ch; } else line += ch; }
+      for (const ch of String(t)) { if (x.measureText(line + ch).width > max && line) { out.push(line); line = ch; } else line += ch; }
       if (line) out.push(line); return out; };
-    const items = st.lines.map((l, i) => ({ l, i, rows: wrap(l.text, `700 38px ${F}`, W - pad * 2 - 30) }));
-    const titleRows = wrap(st.title, `800 52px ${F}`, W - pad * 2);
-    let H = pad + titleRows.length * 64 + 40 + items.reduce((h, it) => h + it.rows.length * 52 + 46 + 26, 0) + 100;
+    const TW = W - pad * 2;
+    const titleRows = wrap(st.title, `800 52px ${F}`, TW);
+    const blocks = st.sections.map(sec => ({ h: wrap(sec.h, `800 32px ${F}`, TW),
+      rows: sec.rows.map(r => ({ r, t: wrap(r.t, `700 34px ${F}`, TW - 20), s: r.s ? wrap(r.s, `700 24px ${F}`, TW - 20) : [] })) }));
+    let H = pad + 40 + titleRows.length * 64 + 20;
+    blocks.forEach(b => { H += 30 + b.h.length * 42 + 10; b.rows.forEach(rw => { H += rw.t.length * 46 + rw.s.length * 32 + 24; }); });
+    H += 110;
     c.width = W; c.height = H;
     x.fillStyle = '#4d8bff'; x.fillRect(0, 0, W, H);
     x.fillStyle = '#ffffff'; x.fillRect(30, 30, W - 60, H - 60);
@@ -557,18 +613,21 @@
     let y = pad + 40;
     x.fillStyle = '#0a1633'; x.font = `800 52px ${F}`; titleRows.forEach(t => { x.fillText(t, pad, y); y += 64; });
     y += 20;
-    items.forEach(({ l, i, rows }) => {
-      if (i === st.best) { x.fillStyle = '#dbe8ff'; x.fillRect(pad - 14, y - 40, W - pad * 2 + 28, rows.length * 52 + 56); }
-      x.fillStyle = l.skipped ? '#8e9cba' : '#0a1633'; x.font = `700 38px ${F}`;
-      rows.forEach(t => { x.fillText(t, pad, y); y += 52; });
-      x.fillStyle = '#1846e0'; x.font = `800 26px ${F}`;
-      x.fillText((l.nick || '첫 문장') + (i === st.best ? '  · 베스트 문장' : ''), pad, y - 6); y += 46 + 26;
+    blocks.forEach(b => {
+      y += 30; x.fillStyle = '#1846e0'; x.font = `800 32px ${F}`; b.h.forEach(t => { x.fillText(t, pad, y); y += 42; }); y += 10;
+      b.rows.forEach(({ r, t, s }) => {
+        const h = t.length * 46 + s.length * 32 + 12;
+        if (r.hl) { x.fillStyle = '#dbe8ff'; x.fillRect(pad - 14, y - 36, TW + 28, h + 8); }
+        x.fillStyle = r.dim ? '#8e9cba' : '#0a1633'; x.font = `700 34px ${F}`; t.forEach(l => { x.fillText(l, pad, y); y += 46; });
+        x.fillStyle = '#5b6b8c'; x.font = `700 24px ${F}`; s.forEach(l => { x.fillText(l, pad, y - 6); y += 32; });
+        y += 24;
+      });
     });
     x.fillStyle = '#5b6b8c'; x.font = `700 24px ${F}`;
     x.fillText('뿡망진창 · ' + new Date(st.date).toLocaleDateString('ko-KR'), pad, H - 70);
     c.toBlob(blob => {
       if (!blob) { toast('이미지를 만들지 못했어요'); return; }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '뿡망진창-소설.png';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '뿡망진창-결과.png';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       toast('이미지로 저장했어요');
     }, 'image/png');
@@ -576,22 +635,23 @@
   function renderStories() {
     const a = loadStories();
     $('storyList').innerHTML = a.length ? a.map(st => `<li><button class="st-head" data-open="${esc(st.id)}" type="button"><b>${esc(st.title)}</b>
-        <span class="muted">${new Date(st.date).toLocaleDateString('ko-KR')} · ${st.lines.length}문장</span></button>
-        <div class="st-body" hidden><ol class="story">${st.lines.map((l, i) => `<li class="${i === st.best ? 'best' : ''} ${l.skipped ? 'skip' : ''}"><span>${esc(l.text)}</span><i>${esc(l.nick || '첫 문장')}</i></li>`).join('')}</ol>
+        <span class="muted">${new Date(st.date).toLocaleString('ko-KR')}</span></button>
+        <div class="st-body" hidden>${recordBody(st)}
         <div class="story-btns"><button class="btn tiny" data-copy="${esc(st.id)}" type="button">글로 복사</button>
           <button class="btn tiny" data-img="${esc(st.id)}" type="button">이미지로 저장</button>
           <button class="btn tiny ghost" data-del="${esc(st.id)}" type="button">보관함에서 지우기</button></div></div></li>`).join('')
-      : '<li class="muted">아직 저장한 소설이 없어요. 소설 이어쓰기가 끝나면 결과 화면에서 저장할 수 있어요</li>';
+      : '<li class="muted">아직 저장한 기록이 없어요. 게임이 끝나면 결과 화면의 "보관함에 저장"으로 남길 수 있어요</li>';
   }
   $('openStories').addEventListener('click', () => { SFX.click(); renderStories(); $('storyModal').hidden = false; });
   $('closeStories').addEventListener('click', () => $('storyModal').hidden = true);
   $('storyList').addEventListener('click', e => {
+    if (!e.target.closest('button')) return;
     const b = e.target.closest('button'); if (!b) return;
     const find = id => loadStories().find(x => x.id === id);
     if (b.dataset.open) { const body = b.nextElementSibling; body.hidden = !body.hidden; }
     else if (b.dataset.copy) copyStory(find(b.dataset.copy));
     else if (b.dataset.img) saveStoryImage(find(b.dataset.img));
-    else if (b.dataset.del) ask('이 소설을 보관함에서 지울까요?', '지우기').then(ok => {
+    else if (b.dataset.del) ask('이 기록을 보관함에서 지울까요?', '지우기').then(ok => {
       if (!ok) return; saveStories(loadStories().filter(x => x.id !== b.dataset.del)); renderStories();
     });
   });

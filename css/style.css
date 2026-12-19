@@ -480,3 +480,11 @@ input:focus,input:focus-visible{border-color:var(--line)}
 .title-view{display:block;margin-top:22px;font-size:18px;color:var(--ink)}
 html.mob .topbar .viewbtn{font-size:13px}
 html.mob .title-view{font-size:14px;margin-top:14px}
+
+/* 결과 기록, 다수결 버튼 */
+.rec-h{display:block;font-size:15px;font-weight:800;color:var(--pink);margin-top:4px}
+.story-box .story{max-height:none}
+.side .story-box{max-height:none}
+.pick-row{display:flex;gap:12px}
+.pick-row .btn{flex:1}
+html.mob .rec-h{font-size:14px}
