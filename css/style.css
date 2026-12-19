@@ -600,3 +600,17 @@ html.mob .chat[data-mode=two] .chatcol[data-col=free]{border-left:0;padding-left
 html.mob .chat[data-mode=two][data-ch=game] .chatcol[data-col=free],
 html.mob .chat[data-mode=two][data-ch=free] .chatcol[data-col=game]{display:none}
 html.mob .chat[data-mode=two] .event-chip{margin-right:0}
+
+/* 첫 화면 닉네임: 안내 문구는 입력칸 바로 아래, 자리를 미리 잡아 둬서 화면이 안 움직여요 */
+.nick-card{padding:32px 40px 32px}
+.nick-card .err,.nick-card .err:empty{display:block;height:24px;min-height:0;margin:8px 0 0;line-height:24px;overflow:hidden}
+.nick-card .btn{margin-top:10px}
+html.mob .nick-card{padding:18px 18px 18px}
+html.mob .nick-card .err,html.mob .nick-card .err:empty{height:18px;line-height:18px;margin-top:6px}
+html.mob .nick-card .btn{margin-top:8px}
+
+/* 가이드 창: 창 크기는 고정, 안쪽 글만 스크롤. 스크롤이 없는 탭으로 바꿔도 폭이 안 바뀌게 스크롤 자리를 늘 잡아 둬요 */
+#guideModal{overflow:hidden}
+.guide-modal{overflow:hidden}
+.guide-modal .guide-body{overflow-y:scroll;scrollbar-gutter:stable;overscroll-behavior:contain}
+html.mob .guide-modal{height:100%;max-height:100%}
