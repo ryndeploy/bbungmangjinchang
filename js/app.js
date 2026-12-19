@@ -47,26 +47,32 @@
   // 좁은 화면(900px 미만)이나 세로로 든 휴대폰은 세로 모바일 화면, 나머지는 16:9 무대
   const isMob = () => document.documentElement.classList.contains('mob');
   // 화면 방식: 자동 / PC 화면 / 모바일 화면 (이 기기에 기억)
-  let view = 'auto';
-  try { view = localStorage.getItem('bbung-view') || 'auto'; } catch (e) {}
+  let view = 'auto', fs = 'm';
+  try { view = localStorage.getItem('bbung-view') || 'auto'; fs = localStorage.getItem('bbung-fs') || 'm'; } catch (e) {}
+  const FS = { s: 0.88, m: 1, l: 1.15 };   // 글자 크기: 화면 전체를 이 배율로
   function setView(v) {
     view = v; try { localStorage.setItem('bbung-view', v); } catch (e) {}
-    fit(); toast(v === 'pc' ? 'PC 화면으로 바꿨어요' : '모바일 화면으로 바꿨어요');
+    fit(); renderSettings();
+  }
+  function setFs(v) {
+    fs = FS[v] ? v : 'm'; try { localStorage.setItem('bbung-fs', fs); } catch (e) {}
+    fit(); renderSettings();
   }
   function fit() {
     const w = innerWidth, h = innerHeight, vv = window.visualViewport;
     // 자동: 폭이 700px보다 좁거나, 세로로 든 휴대폰일 때만 모바일 화면
     const mob = view === 'mob' || (view !== 'pc' && (w < 700 || (h > w && w < 1000)));
     document.documentElement.classList.toggle('mob', mob);
-    document.querySelectorAll('.viewbtn').forEach(b => b.textContent = mob ? 'PC 화면으로' : '모바일 화면으로');
+    const z = FS[fs] || 1;
     if (mob) {
-      stage.style.transform = ''; stage.style.width = '';
-      stage.style.height = (vv ? vv.height : h) + 'px';   // 키보드가 올라와도 입력칸이 보이게
+      const vh = vv ? vv.height : h;   // 키보드가 올라와도 입력칸이 보이게
+      stage.style.width = (w / z) + 'px'; stage.style.height = (vh / z) + 'px';
+      stage.style.transform = z === 1 ? '' : `scale(${z})`;
       stage.style.top = (vv ? vv.offsetTop : 0) + 'px';
     } else {
       // 여백 없이 창 전체를 채워요. 글자와 버튼 크기는 그대로(0.75배), 창이 크면 보이는 칸만 넓어져요.
       // 창이 많이 작을 때만(1600x880 기준보다 작으면) 전체를 조금 줄여요.
-      const k = Math.min(0.75, w / 1600, h / 880);
+      const k = Math.min(0.75, w / 1600, h / 880) * z;
       stage.style.top = '';
       stage.style.width = (w / k) + 'px'; stage.style.height = (h / k) + 'px';
       stage.style.transform = `scale(${k})`;
@@ -85,7 +91,38 @@
     return new Promise(res => { askCb = res; });
   }
   const closeAsk = v => { $('askModal').hidden = true; const cb = askCb; askCb = null; cb && cb(v); };
-  document.addEventListener('click', e => { if (e.target.closest('.viewbtn')) setView(isMob() ? 'pc' : 'mob'); });
+  /* ---------- 설정 ---------- */
+  function renderSettings() {
+    if (!$('setModal')) return;
+    $('setModal').querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', (b.dataset.snd === '1') === SFX.on));
+    $('sndVol').value = SFX.vol; $('sndVal').textContent = SFX.vol; $('sndVol').disabled = !SFX.on;
+    $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+    $('setModal').querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('on', b.dataset.fs === fs));
+    const logged = !!Net.me;
+    $('nickSet').disabled = !logged; $('nickSetForm').querySelector('button').disabled = !logged;
+    if (logged && document.activeElement !== $('nickSet')) $('nickSet').value = Net.me.nick;
+    $('nickSetNote').textContent = logged ? '방 안에서 바꾸면 다른 사람에게도 바로 보여요' : '입장한 뒤에 바꿀 수 있어요';
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('.setbtn')) { SFX.click(); renderSettings(); $('setModal').hidden = false; return; }
+    const b = e.target.closest('#setModal button'); if (!b) return;
+    if (b.dataset.snd) { SFX.setOn(b.dataset.snd === '1'); renderSettings(); SFX.click(); }
+    else if (b.dataset.view) setView(b.dataset.view);
+    else if (b.dataset.fs) setFs(b.dataset.fs);
+    else if (b.id === 'closeSet') $('setModal').hidden = true;
+  });
+  $('sndVol').addEventListener('input', () => { SFX.setVol($('sndVol').value); $('sndVal').textContent = SFX.vol; });
+  $('sndVol').addEventListener('change', () => SFX.click());
+  $('nickSetForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = $('nickSet').value.trim();
+    if (!n) { toast('닉네임을 적어 주세요'); return; }
+    if (!Net.me || n === Net.me.nick) return;
+    Net.setNick(n);
+    $('lobbyMe').textContent = n + ' 님' + (Net.p2p ? '' : ' · 혼자 테스트 모드(봇)');
+    window.claude?.hot?.snapshot(() => ({ nick: n }));
+    toast('닉네임을 바꿨어요: ' + n);
+  });
   $('askYes').addEventListener('click', () => closeAsk(true));
   $('askNo').addEventListener('click', () => closeAsk(false));
 

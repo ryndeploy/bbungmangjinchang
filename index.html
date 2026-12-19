@@ -24,7 +24,7 @@
           <button class="btn big" type="submit">입장하기</button>
           <p class="err" id="nickErr"></p>
         </form>
-        <button class="linkbtn viewbtn title-view" type="button">모바일 화면으로</button>
+        <button class="linkbtn setbtn title-view" type="button">설정</button>
       </div>
     </section>
 
@@ -34,7 +34,7 @@
         <span class="logo small">뿡망진창</span>
         <span class="me" id="lobbyMe"></span>
         <button class="btn tiny ghost" id="openGuide" type="button">가이드</button>
-        <button class="linkbtn viewbtn" type="button">모바일 화면으로</button>
+        <button class="btn tiny ghost setbtn" type="button">설정</button>
       </header>
       <div class="lobby-body">
         <div class="room-list-wrap">
@@ -70,7 +70,7 @@
           <h1 id="roomTitle"></h1>
           <p><span class="tag" id="roomState"></span><span id="roomVis"></span> · 코드 <b id="roomCode"></b>
             <button class="linkbtn" id="copyLink" type="button">초대 링크 복사</button>
-            <button class="linkbtn viewbtn" type="button">모바일 화면으로</button></p>
+            <button class="linkbtn setbtn" type="button">설정</button></p>
         </div>
         <div class="rh-game">
           <span class="rh-label">지금 게임</span>
@@ -145,6 +145,29 @@
           <button class="btn big" type="submit">입장</button>
         </div>
       </form>
+    </div>
+
+    <!-- 설정 -->
+    <div class="modal" id="setModal" hidden>
+      <div class="card modal-card set-modal">
+        <h2>설정</h2>
+        <span class="lbl">소리</span>
+        <div class="set-row">
+          <div class="seg2"><button type="button" data-snd="1">켜기</button><button type="button" data-snd="0">끄기</button></div>
+          <input id="sndVol" type="range" min="0" max="100" aria-label="소리 크기"><b id="sndVal"></b>
+        </div>
+        <span class="lbl">닉네임</span>
+        <form class="set-row" id="nickSetForm" autocomplete="off">
+          <input id="nickSet" maxlength="10" aria-label="새 닉네임">
+          <button class="btn tiny" type="submit">바꾸기</button>
+        </form>
+        <p class="muted" id="nickSetNote"></p>
+        <span class="lbl">화면 방식</span>
+        <div class="seg2"><button type="button" data-view="auto">자동</button><button type="button" data-view="pc">PC 화면</button><button type="button" data-view="mob">모바일 화면</button></div>
+        <span class="lbl">글자 크기</span>
+        <div class="seg2"><button type="button" data-fs="s">작게</button><button type="button" data-fs="m">보통</button><button type="button" data-fs="l">크게</button></div>
+        <div class="modal-btns"><button class="btn ghost" type="button" id="closeSet">닫기</button></div>
+      </div>
     </div>
 
     <!-- 가이드 -->

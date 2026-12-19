@@ -184,6 +184,7 @@ window.makePeerNet = function (joinRoom, opt) {
       if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 120), now); trim(room); }
       else if (d.t === 'act' && typeof d.type === 'string') Game.act(room, pid, d.type, d.data, now);
       else if (d.t === 'ready') p.ready = !!d.v;
+      else if (d.t === 'nick' && typeof d.n === 'string' && d.n.trim()) { const old = p.nick; p.nick = d.n.trim().slice(0, 10); sys(room, old + ' 님이 이름을 ' + p.nick + ro(p.nick) + ' 바꿨어요'); }
       else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'fart', pid);
       else if (d.t === 'leave') { removePlayer(pid); }
       else return;
@@ -402,6 +403,13 @@ window.makePeerNet = function (joinRoom, opt) {
     act(type, data) {
       if (!room) return;
       if (isHost()) { Game.act(room, myId, type, data, Date.now()); broadcast(); } else send({ t: 'act', type, data }, hostPeer);
+    },
+    setNick(n) {
+      n = String(n || '').trim().slice(0, 10); if (!n || !me) return;
+      const old = me.nick; me.nick = n;
+      if (!room) { emit(); return; }
+      if (isHost()) { const p = room.players[myId]; if (p) { p.nick = n; sys(room, old + ' 님이 이름을 ' + n + ro(n) + ' 바꿨어요'); } broadcast(); announce(); }
+      else send({ t: 'nick', n }, hostPeer);
     },
     setReady(v) {
       if (!room) return;

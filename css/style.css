@@ -533,3 +533,16 @@ html.mob .topbar .btn.tiny{font-size:13px;padding:5px 10px}
 .bbung-pop{position:fixed;z-index:30;transform:translate(-50%,-30%);pointer-events:none;font-family:var(--font);font-weight:800;font-size:18px;
   color:var(--pink);text-shadow:1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff;animation:bbungUp .95s ease-out forwards}
 @keyframes bbungUp{0%{opacity:0;transform:translate(-50%,-10%) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
+
+/* 설정 */
+.set-modal{width:720px}
+.set-row{display:flex;align-items:center;gap:16px}
+.set-row input[type=range]{flex:1;height:36px}
+.set-row #sndVal{width:48px;text-align:right;font-size:20px}
+.set-row #nickSet{flex:1}
+.set-modal .seg2 button{font-size:18px;padding:8px 18px}
+.title-view{color:var(--ink)}
+html.mob .set-modal{width:100%}
+html.mob .set-modal .seg2 button{font-size:14px;padding:6px 10px}
+html.mob .set-row{gap:10px}
+html.mob .set-row #sndVal{font-size:15px;width:34px}

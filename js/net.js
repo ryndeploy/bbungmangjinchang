@@ -234,6 +234,12 @@ window.Net = (() => {
     act(type, data) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.players[myId]) Game.act(r, myId, type, data, Date.now()); }); },
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); } }); },
     setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },
+    setNick(n) {
+      n = String(n || '').trim().slice(0, 10); if (!n || !me) return;
+      const old = me.nick; me.nick = n;
+      if (!myRoom) { emit(); return; }
+      mutate(() => { const r = store.rooms[myRoom]; const p = r && r.players[myId]; if (p) { p.nick = n; sys(r, old + ' 님이 이름을 ' + n + ro(n) + ' 바꿨어요'); } });
+    },
     setReady(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.players[myId]) r.players[myId].ready = v; }); },
     start() {
       mutate(() => {
