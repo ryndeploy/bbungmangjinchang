@@ -220,6 +220,10 @@
     if (r.mode === 'worst') return `질문 ${g.round}. ${Game.worstQ(g)}` + (g.d.ans && g.d.ans[my] ? ' · 제출함' : g.phase === 'answer' ? ' · 내 카드에서 답 쓰기' : '');
     if (r.mode === 'minor') { const q = Game.minorQ(g); return q ? `${q[0]} ${q[1]} vs ${q[2]} · 적은 쪽이 이김` : ''; }
     if (r.mode === 'taboo') { const t = Game.tabooInfo(g); return t && t.desc === my && s.word ? `내 제시어: ${s.word} · 금지어 ${s.ban.join(', ')}` : t ? `${nick(r, t.desc)} 님 설명 중 · ${t.len}글자 · 채팅으로 맞혀요` : ''; }
+    if (r.mode === 'spy') return g.phase === 'guess' && s.spy ? '잡혔어요! 내 카드에서 다수의 단어 맞히기' : `내 단어: ${s.word || ''} · 직접 말하면 -10`;
+    if (r.mode === 'plead' || r.mode === 'debate') { const sp = Game.speakInfo(g); return sp && sp.speaker ? (sp.speaker === my ? '내 차례! 채팅으로 말해요' : nick(r, sp.speaker) + ' 님이 말하는 중') + ' · ' + sp.topic : (sp ? sp.topic : ''); }
+    if (r.mode === 'who') return s.done ? `내 정체: ${s.who} (맞힘)` : '내 정체: ??? · 질문하고 내 카드에서 맞히기';
+    if (r.mode === 'bid') { const b = Game.bidInfo(g, my); return b ? `물건: ${b.name} · 힌트 ${b.lo}~${b.hi} · 내 코인 ${b.coins}` : ''; }
     if (r.mode === 'fake') return s.real ? '진짜 사실 받음: ' + s.fact : `주제 '${g.d.topic || ''}' · 가짜 사실 쓰기`;
     if (r.mode === 'novel') {
       const n = Game.novelInfo(g, my);
@@ -243,7 +247,7 @@
   });
 
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중' };
+  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중' };
   const score = (r, id) => ((r.total || {})[id] || 0) + (r.game && r.game.phase !== 'done' ? (r.game.pts[id] || 0) : 0);
   const isPlaying = r => r.status === 'play' && !!r.game;
 
@@ -297,7 +301,7 @@
   function renderSide(r) {
     const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
-    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput') ? ae.id : '', keep = kid ? ae.value : null;
+    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); }
@@ -412,6 +416,40 @@
         card = `<div class="secret"><span class="lbl">지금 설명하는 사람</span><b class="big">${esc(nick(r, t.desc))}</b>
           <p class="small">제시어는 ${t.len}글자. 채팅으로 정답을 외쳐요! 맞히면 +30</p></div>`;
       } else card = '<p class="muted small">다음 사람 차례를 기다리는 중</p>';
+    } else if (r.mode === 'spy') {
+      if (g.phase === 'guess' && s.spy) {
+        card = `<div class="secret bad"><span class="lbl">잡혔어요! 다수의 단어를 맞히면 +50</span><b class="q">내 단어는 '${esc(s.word)}'였어요</b></div>
+          <form class="tele-form" id="textForm" autocomplete="off"><input id="textInput" maxlength="20" placeholder="다수의 단어" aria-label="다수의 단어">
+          <button class="btn" type="submit">맞히기</button></form>`;
+      } else {
+        card = `<div class="secret"><span class="lbl">내 단어</span><b class="big">${esc(s.word || '')}</b>
+          <p class="small">한 명만 비슷한 다른 단어예요. 나일 수도 있어요! 단어를 직접 말하면 -10</p></div>
+          <p class="muted small">${g.phase === 'guess' ? '잠입자가 다수의 단어를 맞히는 중이에요' : '대화하면서 말이 어긋나는 사람을 찾아요. 잠입자를 맞히면 +30'}</p>`;
+      }
+    } else if (r.mode === 'plead' || r.mode === 'debate') {
+      const sp = Game.speakInfo(g);
+      const who = sp && sp.speaker, side = r.mode === 'debate' && sp ? (sp.turn === 0 ? '찬성' : '반대') : '';
+      card = `<div class="secret"><span class="lbl">${r.mode === 'plead' ? '주제' : '토론 주제 ' + g.round + '/' + g.rounds}</span><b class="q">${esc(sp ? sp.topic : '')}</b></div>
+        ${r.mode === 'debate' && sp ? `<p class="small"><b>찬성</b> ${esc(nick(r, sp.order[0]))} · <b>반대</b> ${esc(nick(r, sp.order[1]))}</p>` : ''}
+        ${who ? (who === myId ? `<div class="secret bad"><span class="lbl">내 차례!</span><b class="q">${r.mode === 'plead' ? '채팅으로 나를 살려야 하는 이유를 말해요' : side + ' 쪽으로 채팅으로 설득해요'}</b></div>`
+          : `<p class="small">지금 말하는 사람: <b>${esc(nick(r, who))}</b>${side ? ' (' + side + ')' : ''}</p>`) : ''}
+        ${r.mode === 'plead' && sp ? `<ul class="wordlist">${sp.order.map((id, i) => `<li><span>${i + 1}. ${esc(nick(r, id))}</span><b>${i < sp.turn ? '끝' : i === sp.turn && g.phase === 'talk' ? '말하는 중' : g.phase === 'talk' ? '대기' : '끝'}</b></li>`).join('')}</ul>` : ''}`;
+    } else if (r.mode === 'who') {
+      const others = Object.keys(g.sec).filter(id => id !== myId && r.players[id]);
+      card = `<div class="secret"><span class="lbl">내 정체</span><b class="big">${s.done ? esc(s.who) : '???'}</b>
+          <p class="small">${s.done ? '맞혔어요! 남들 질문에 답해 주세요' : '나만 몰라요. 채팅으로 예/아니오 질문을 해요'}</p></div>
+        ${!s.done && g.phase === 'talk' ? `<form class="tele-form" id="guessForm" autocomplete="off"><input id="guessInput" maxlength="20" placeholder="내 정체는..." aria-label="내 정체 맞히기">
+          <button class="btn" type="submit">정답 맞히기</button></form><p class="muted small">처음 맞히면 +50, 그다음 +30, 틀리면 -10</p>` : ''}
+        <span class="lbl">다른 사람 정체</span>
+        <ul class="wordlist">${others.map(id => `<li><span>${esc(nick(r, id))}</span><b>${esc(g.sec[id].who || '')}${g.sec[id].done ? ' ✓' : ''}</b></li>`).join('')}</ul>`;
+    } else if (r.mode === 'bid') {
+      const b = Game.bidInfo(g, myId);
+      card = `<div class="secret"><span class="lbl">입찰 ${g.round}/${g.rounds}</span><b class="q">${esc(b.name)}</b>
+          <p class="small">힌트: 가치는 ${b.lo}~${b.hi}코인 사이</p></div>
+        <p class="small">내 코인 <b>${b.coins}</b> · 산 물건 가치 <b>${g.phase === 'done' ? b.goods : '?'}</b></p>
+        ${g.phase === 'answer' ? `<form class="tele-form" id="bidForm" autocomplete="off"><input id="bidInput" type="number" inputmode="numeric" min="0" max="${b.coins}" placeholder="0~${b.coins}" aria-label="입찰 금액">
+          <button class="btn" type="submit">${b.mine != null ? '바꾸기' : '입찰'}</button></form>
+          ${b.mine != null ? `<p class="small">내 입찰: <b>${b.mine}코인</b></p>` : '<p class="muted small">제일 높게 쓴 사람이 사요. 0을 쓰면 안 사요</p>'}` : '<p class="muted small">결과가 채팅에 나왔어요. 곧 다음 물건!</p>'}`;
     } else if (r.mode === 'alibi') {
       const sc = Game.alibiCase(g);
       card = `<div class="secret ${s.culprit ? 'bad' : ''}"><span class="lbl">${s.culprit ? '당신이 범인이에요! 들키지 마세요' : '내 알리바이'}</span><b class="q">${esc(s.alibi || '')}</b></div>
@@ -462,6 +500,11 @@
     else if (b.dataset.act === 'fake') { const t = $('fakeTarget'); if (t && t.value) Net.act('fake', t.value); }
   });
   $('sidePanel').addEventListener('submit', e => {
+    if (e.target.id === 'guessForm' || e.target.id === 'bidForm') {
+      e.preventDefault();
+      const inp = $(e.target.id === 'guessForm' ? 'guessInput' : 'bidInput'), v = inp.value.trim(); if (!v) return;
+      inp.value = ''; SFX.click(); Net.act(e.target.id === 'guessForm' ? 'guess' : 'bid', e.target.id === 'bidForm' ? +v : v); return;
+    }
     if (e.target.id === 'textForm') {
       e.preventDefault();
       const inp = $('textInput'), v = inp.value.trim(); if (!v) return;

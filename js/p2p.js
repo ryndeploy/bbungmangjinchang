@@ -116,8 +116,9 @@ window.makePeerNet = function (joinRoom, opt) {
     if (v.lastGame) v.lastGame = { result: v.lastGame.result || null };
     const g = v.game;
     if (g) {
-      if (g.mode === 'ban') {
-        Object.keys(g.sec).forEach(id => { if (id === pid) g.sec[id].word = ''; });
+      if (g.mode === 'ban' || g.mode === 'who') {
+        // 남의 것은 보이고 내 것만 가려요
+        Object.keys(g.sec).forEach(id => { if (id === pid) { g.sec[id].word = ''; if (g.mode === 'who' && !g.sec[id].done) g.sec[id].who = ''; } });
       } else {
         g.sec = g.sec[pid] ? { [pid]: g.sec[pid] } : {};
       }
@@ -126,8 +127,12 @@ window.makePeerNet = function (joinRoom, opt) {
       if (g.d) {
         delete g.d.culprit; delete g.d.words;
         if (!open) {
-          delete g.d.rep;
-          if (Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text }));
+          delete g.d.rep; delete g.d.spy; delete g.d.pairs;
+          if ((g.mode === 'worst' || g.mode === 'fake') && Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text }));
+        }
+        if (g.mode === 'bid' && Array.isArray(g.d.items)) {
+          // 물건의 진짜 가치는 그 라운드가 공개된 뒤에만
+          g.d.items = g.d.items.map((it, i) => (i < g.round - 1 || (i === g.round - 1 && open)) ? it : { name: it.name, lo: it.lo, hi: it.hi });
         }
         if (g.d.ans) Object.keys(g.d.ans).forEach(id => { if (id !== pid) g.d.ans[id] = '(제출)'; });
         if (g.mode === 'novel' && g.phase === 'write' && Array.isArray(g.d.lines)) {

@@ -159,6 +159,29 @@ window.Game = (() => {
     t => josa(t, '은', '는') + ' 방구로 대화한다', t => josa(t, '은', '는') + ' 옛날에 돈으로 쓰였다', t => josa(t, '은', '는') + ' 하루에 18시간을 잔다',
     t => josa(t, '은', '는') + ' 보름달이 뜨면 조금 커진다'];
 
+  const SPY_PAIRS = [['치킨', '피자'], ['라면', '우동'], ['고양이', '강아지'], ['겨울', '가을'], ['노래방', 'PC방'], ['커피', '녹차'],
+    ['버스', '지하철'], ['바다', '수영장'], ['붕어빵', '호떡'], ['유튜브', '넷플릭스'], ['떡볶이', '순대'], ['아이스크림', '빙수'],
+    ['카톡', '인스타'], ['산타', '루돌프'], ['편의점', '마트'], ['짜장면', '짬뽕'], ['축구', '농구'], ['비행기', '기차']];
+  const PLEAD_TOPICS = ['좀비 세상에서 나를 살려야 하는 이유', '무인도 구조선에 나를 태워야 하는 이유', '외계인이 지구인 한 명만 데려간다면 나여야 하는 이유',
+    '마지막 치킨 한 조각을 내가 먹어야 하는 이유', '조별 과제 조장을 내가 해야 하는 이유', '구명보트 마지막 자리에 내가 타야 하는 이유',
+    '지구 대표로 우주에 가야 하는 사람이 나인 이유', '이 방의 왕이 나여야 하는 이유', '방구 뀐 범인이 내가 아닌 이유'];
+  const PLEAD_BOT = ['저는 치킨을 잘 나눠 먹습니다', '저 없으면 이 방 재미없어요', '저는 방구를 참을 줄 압니다', '제가 살아야 다 같이 삽니다',
+    '저는 좀비보다 빨리 뛸 수 있어요', '저 요리 잘해요. 라면만', '저를 뽑으면 붕어빵 쏩니다'];
+  const DEBATE_TOPICS = ['라면은 부숴 먹는 게 정답이다', '양말은 신고 자는 게 좋다', '고양이가 인간보다 우월하다', '탕수육은 부먹이 정답이다',
+    '민트초코는 치약 맛이다', '여름보다 겨울이 낫다', '아침밥은 꼭 먹어야 한다', '카톡은 바로바로 답해야 한다', '붕어빵은 꼬리부터 먹어야 한다',
+    '피자에 파인애플은 맛있다', '깻잎은 떼어 줘도 된다', '치킨은 뼈 있는 게 진리다'];
+  const DEBATE_BOT = { A: ['이건 진짜 상식이에요', '반대하는 사람은 안 해 봐서 그래요', '역사적으로도 그래 왔어요', '제 할머니도 그러셨어요'],
+    B: ['그건 말도 안 돼요', '찬성 쪽 근거가 너무 약해요', '다들 속지 마세요', '저는 절대 동의 못 해요'] };
+  const WHO_LIST = ['산타', '유튜버', '외계인', '경찰', '요리사', '대통령', '고양이', '아이돌', '해적', '좀비', '선생님', '배달 기사', '마법사',
+    '로봇', '공룡', '의사', '편의점 알바', '축구 선수', '닌자', '펭귄', '농부', '소방관', '왕', '스파이', '헬스 트레이너', '택시 기사', '화가',
+    '판사', '프로게이머', '해녀'];
+  const WHO_BOT_Q = ['나 사람이야?', '나 먹을 수 있는 거야?', '나 유명해?', '나 하늘 날 수 있어?', '나 직업이야?', '나 무서워?', '나 옷 입고 있어?'];
+  const WHO_BOT_A = ['응', '아니', '애매한데', 'ㅋㅋㅋ 비슷해', '완전 아님'];
+  const BID_ITEMS = ['황금 붕어빵', '방구 냄새가 담긴 병', '사장님 사인 받은 냅킨', '반쯤 먹은 치킨 다리', '고장 난 타임머신', '투명 우산',
+    '우주 먼지 한 숟갈', '전설의 슬리퍼', '말하는 감자', '유니콘 털 한 가닥', '어제 날짜 신문', '공룡 알처럼 생긴 돌', '유효기간 지난 무한리필 쿠폰',
+    '왕의 양말 한 짝', '행운의 지우개'];
+  const BID_VALUES = [0, 10, 30, 50, 80, 100, 120, 150, 200, 300];
+
   // 방장이 모드마다 고르는 시간(초). 투표·공개 시간은 그대로예요
   const TIME_OPTS = {
     ban: { label: '게임 시간', opts: [60, 120, 180, 240, 300], def: 180 },
@@ -170,7 +193,12 @@ window.Game = (() => {
     worst: { label: '답 쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 },
     minor: { label: '고르는 시간', opts: [10, 15, 20, 30], def: 20 },
     taboo: { label: '설명 시간', opts: [30, 45, 60, 90, 120], def: 60 },
-    fake: { label: '쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 }
+    fake: { label: '쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 },
+    spy: { label: '대화 시간', opts: [60, 90, 120, 150, 180], def: 120 },
+    plead: { label: '한 사람 변론 시간', opts: [20, 30, 45, 60], def: 30 },
+    debate: { label: '한 사람 발언 시간', opts: [30, 45, 60, 90], def: 60 },
+    who: { label: '게임 시간', opts: [60, 120, 180, 240, 300], def: 180 },
+    bid: { label: '입찰 시간', opts: [10, 15, 20, 30], def: 20 }
   };
   function secsFor(room, mode) {
     const o = TIME_OPTS[mode || room.mode]; if (!o) return 60;
@@ -192,7 +220,12 @@ window.Game = (() => {
     { id: 'worst', name: '최악의 답변', desc: '질문에 일부러 제일 황당한 답을 써요. 최악의 답에 뽑히면 +50', min: 3, secs: 0 },
     { id: 'minor', name: '다수결의 함정', desc: '둘 중 하나를 고르는데, 적은 쪽을 고른 사람만 +30', min: 3, secs: 0 },
     { id: 'taboo', name: '설명 금지', desc: '제시어를 금지어 없이 설명해요. 맞힌 사람과 설명한 사람 +30', min: 3, secs: 0 },
-    { id: 'fake', name: '가짜 뉴스 공장', desc: '한 명만 진짜 사실을 받고, 나머지는 그럴듯한 가짜를 써요. 진짜를 찾아요', min: 3, secs: 0 }
+    { id: 'fake', name: '가짜 뉴스 공장', desc: '한 명만 진짜 사실을 받고, 나머지는 그럴듯한 가짜를 써요. 진짜를 찾아요', min: 3, secs: 0 },
+    { id: 'spy', name: '단톡방 잠입자', desc: '한 명만 비슷한 다른 단어를 받아요. 본인도 몰라요. 대화로 잠입자를 찾아요', min: 3, secs: 0 },
+    { id: 'plead', name: '최후의 변론', desc: '황당한 상황에서 한 명씩 나를 살려야 하는 이유를 말하고 생존자를 뽑아요', min: 3, secs: 0 },
+    { id: 'debate', name: '입 털기 대회', desc: '두 명이 찬성과 반대로 설득하고, 나머지가 이긴 쪽을 뽑아요', min: 3, secs: 0 },
+    { id: 'who', name: '나는 누구일까', desc: '남의 정체는 보이고 내 것만 안 보여요. 질문으로 내 정체를 맞혀요', min: 3, secs: 0 },
+    { id: 'bid', name: '비밀 입찰', desc: '가치를 모르는 황당한 물건에 몰래 값을 써요. 끝에 코인과 물건 가치로 승부', min: 3, secs: 0 }
   ];
 
   const EVENTS = {
@@ -202,6 +235,8 @@ window.Game = (() => {
   };
 
   const BOT_TALK = {
+    spy: ['이거 다들 좋아하지 않아?', '나는 자주는 아닌데 가끔', '누가 좀 이상한데', '그거 겨울에 더 생각나', '나 이거 어제도 봤음', '설명 너무 애매한 사람 있다'],
+    who: ['나 사람이야?', '응', '아니', '나 유명해?', 'ㅋㅋㅋ 애매해', '힌트 좀'],
     court: ['피고인은 유죄입니다!', '이의 있습니다!', '증거 있어?', '억울합니다 판사님', '그건 오해야', '변호인 측 할 말 있나요',
       '나 그날 거기 없었는데', '판사님 얘 원래 이래요'],
     alibi: ['나는 진짜 아니야', '누가 이상한데', '알리바이 말해 봐', '그 시간에 그게 가능해?', '나 증인 있음', '수상한 사람 있음']
@@ -292,6 +327,18 @@ window.Game = (() => {
     } else if (g.mode === 'taboo') {
       (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. ${h.desc} 님 설명`, rows: [
         { t: '제시어: ' + h.word, s: '금지어: ' + h.ban.join(', ') }, { t: h.result, s: h.sub || '', hl: !!h.win }] }));
+    } else if (g.mode === 'spy') {
+      (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}판. 다수 단어 '${h.major}' · 잠입자 단어 '${h.minor}'`, rows: [
+        { t: '잠입자: ' + h.spy, s: h.caught ? '잡혔어요' : '안 잡혔어요 +80', hl: true },
+        { t: '투표', s: h.votes || '투표 없음' },
+        ...(h.caught ? [{ t: '잠입자의 정답 시도: ' + (h.guess || '(안 씀)'), s: h.guessOk ? '맞힘 +50' : '틀림' }] : [])] }));
+    } else if (g.mode === 'plead' || g.mode === 'debate') {
+      (d.hist || []).forEach((h, i) => secs.push({ h: g.mode === 'plead' ? `주제: ${h.topic}` : `${i + 1}. ${h.topic}`, rows: h.items.map(x => ({ t: x.who + (x.side ? ' (' + x.side + ')' : '') + ': ' + (x.lines.join(' / ') || '(말 없음)'), s: (x.votes ? x.votes + '표' : '0표') + (x.win ? ' · 승리 +50' : ''), hl: x.win })) }));
+    } else if (g.mode === 'who') {
+      secs.push({ h: '각자의 정체', rows: Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => ({ t: N(id) + ': ' + x.who, s: x.done ? `맞힘 (${x.rank}등)` + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : '') : '못 맞힘' + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : ''), hl: x.done })) });
+    } else if (g.mode === 'bid') {
+      (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. ${h.item} (진짜 가치 ${h.value}코인)`, rows: h.bids.length ? h.bids.map(b => ({ t: `${b.nick} ${b.bid}코인`, s: b.win ? `낙찰 · ${h.value - b.bid >= 0 ? '+' : ''}${h.value - b.bid}` : '', hl: b.win })) : [{ t: '아무도 입찰 안 함', s: '유찰' }] }));
+      secs.push({ h: '최종 자산', rows: Object.keys(d.coins || {}).filter(id => room.players[id]).map(id => ({ t: N(id), s: `코인 ${d.coins[id]} + 물건 ${d.goods[id] || 0} = ${d.coins[id] + (d.goods[id] || 0)}` })) });
     } else if (g.mode === 'fake') {
       (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. 주제: ${h.topic}`, rows: h.items.map(x => ({ t: x.text, s: (x.real ? '진짜 사실 · ' : '가짜 · ') + x.nick + (x.votes ? ` · ${x.votes}표` : ''), hl: x.real })) }));
     }
@@ -507,6 +554,165 @@ window.Game = (() => {
     g.vote = null; g.phase = 'reveal'; g.ends = now + 5 * S;
   }
 
+  /* 단톡방 잠입자 */
+  SETUP.spy = (room, g, ps, now) => {
+    g.rounds = ps.length >= 4 ? 2 : 1;
+    g.d = { pairs: shuffle(SPY_PAIRS).slice(0, 2).map(p => Math.random() < 0.5 ? p : [p[1], p[0]]), hist: [] };
+    spyOpen(room, g, now);
+  };
+  function spyOpen(room, g, now) {
+    const ids = players(room).map(p => p.id), pair = g.d.pairs[g.round - 1], spy = pick(ids);
+    Object.keys(g.sec).forEach(id => delete g.sec[id]);
+    ids.forEach(id => { g.sec[id] = { word: id === spy ? pair[1] : pair[0] }; });
+    g.d.spy = spy; g.d.guess = ''; g.d.said = {};
+    g.phase = 'talk'; g.ends = now + T(room, 120) * S;
+    sys(room, `단톡방 잠입자 ${g.round}/${g.rounds}: 모두 같은 단어를 받았는데 한 명만 비슷한 다른 단어예요. 본인도 몰라요!`, 'case');
+    sys(room, `내 카드의 단어를 직접 말하면 -10. ${fmtS(T(room, 120))} 대화 뒤 잠입자 투표`);
+  }
+  function spyCheck(room, g, msg) {
+    if (g.phase !== 'talk') return;
+    const s = g.sec[msg.from]; if (!s || !norm(msg.text).includes(norm(s.word))) return;
+    addPts(g, msg.from, -10);
+    room.chat.push(msg); msg.pushed = true; msg.caught = true;
+    sys(room, `뿡! ${msg.nick} 님이 자기 단어를 말했어요 (-10)`, 'fart');
+    g.log.push({ who: msg.nick, text: msg.text, why: '자기 단어 말함' });
+  }
+  function spyVerdict(room, g, now) {
+    const t = tally(g), spy = g.d.spy, caught = t.best === spy && !t.tie;
+    Object.entries(g.votes).forEach(([v, o]) => { if (o === spy) addPts(g, v, 30); });
+    const vc = {}; Object.values(g.votes).forEach(o => { vc[o] = (vc[o] || 0) + 1; });
+    g.d.voteText = Object.entries(vc).map(([i, n]) => nick(room, i) + ' ' + n + '표').join(', ');
+    g.vote = null;
+    if (!caught) {
+      addPts(g, spy, 80);
+      sys(room, `잠입자는 ${nick(room, spy)} 님! 안 잡혔어요 (+80). 단어는 다수 '${g.d.pairs[g.round - 1][0]}', 잠입자 '${g.d.pairs[g.round - 1][1]}'` + voteLine(room, g), 'verdict');
+      return spyDone(room, g, now, false);
+    }
+    g.sec[spy].spy = true;
+    g.phase = 'guess'; g.ends = now + 20 * S;
+    sys(room, `잡았다! 잠입자는 ${nick(room, spy)} 님이에요. 20초 안에 다수의 단어를 맞히면 +50!` + voteLine(room, g), 'verdict');
+  }
+  function spyDone(room, g, now, caught) {
+    const pair = g.d.pairs[g.round - 1];
+    const ok = caught && norm(g.d.guess) === norm(pair[0]);
+    if (caught) {
+      if (ok) addPts(g, g.d.spy, 50);
+      sys(room, `잠입자의 답: '${g.d.guess || '(안 씀)'}' → ${ok ? '정답! +50' : '땡!'} 다수 단어는 '${pair[0]}', 잠입자 단어는 '${pair[1]}'`, 'reveal');
+    }
+    g.d.hist.push({ major: pair[0], minor: pair[1], spy: nick(room, g.d.spy), caught, guess: g.d.guess, guessOk: ok, votes: g.d.voteText });
+    Object.values(g.sec).forEach(x => { delete x.spy; });
+    g.phase = 'reveal'; g.ends = now + 5 * S;
+  }
+
+  /* 최후의 변론, 입 털기 대회: 한 명씩 말하기 */
+  SETUP.plead = (room, g, ps, now) => {
+    g.d = { topic: pick(PLEAD_TOPICS), order: shuffle(ps.map(p => p.id)), turn: 0, lines: {}, hist: [] };
+    g.rounds = g.d.order.length;
+    sys(room, '최후의 변론! 주제: ' + g.d.topic, 'case');
+    sys(room, `한 명씩 ${fmtS(T(room, 30))} 동안 채팅으로 나를 변호해요. 다 끝나면 살릴 사람에게 투표!`);
+    speakTurn(room, g, now);
+  };
+  SETUP.debate = (room, g, ps, now) => {
+    const ids = shuffle(ps.map(p => p.id));
+    const pairs = [];
+    for (let i = 0; i < 3; i++) { const a = ids[(i * 2) % ids.length], b = ids[(i * 2 + 1) % ids.length]; if (a !== b) pairs.push([a, b]); }
+    g.rounds = Math.min(3, pairs.length, Math.max(1, ps.length - 2));
+    g.d = { topics: shuffle(DEBATE_TOPICS).slice(0, 3), pairs, hist: [] };
+    debateOpen(room, g, now);
+  };
+  function debateOpen(room, g, now) {
+    const [a, b] = g.d.pairs[g.round - 1];
+    g.d.order = [a, b]; g.d.turn = 0; g.d.lines = {}; g.d.topic = g.d.topics[g.round - 1];
+    sys(room, `입 털기 대회 ${g.round}/${g.rounds}: "${g.d.topic}"`, 'case');
+    sys(room, `찬성 ${nick(room, a)} 님, 반대 ${nick(room, b)} 님. 한 사람씩 ${fmtS(T(room, 60))} 설득하고 나머지가 투표해요`);
+    speakTurn(room, g, now);
+  }
+  const speaker = g => g.d.order[g.d.turn];
+  function speakTurn(room, g, now) {
+    while (g.d.turn < g.d.order.length && !room.players[speaker(g)]) g.d.turn++;
+    if (g.d.turn >= g.d.order.length) return speakVote(room, g, now);
+    const base = room.mode === 'plead' ? 30 : 60;
+    g.phase = 'talk'; g.ends = now + T(room, base) * S; g.d.botSaid = 0;
+    if (room.mode === 'plead') g.round = g.d.turn + 1;
+    const side = room.mode === 'debate' ? (g.d.turn === 0 ? ' (찬성)' : ' (반대)') : '';
+    sys(room, `${nick(room, speaker(g))} 님${side} 차례! ${fmtS(T(room, base))}`, 'q');
+  }
+  function speakVote(room, g, now) {
+    const ids = g.d.order.filter(id => room.players[id]);
+    const voters = room.mode === 'debate' ? players(room).map(p => p.id).filter(id => !g.d.order.includes(id)) : players(room).map(p => p.id);
+    if (!ids.length || !voters.length) { speakResult(room, g, now); return; }
+    const opts = ids.map((id, i) => ({ id, by: id, label: room.mode === 'debate' ? (i === 0 ? '찬성 ' : '반대 ') + nick(room, id) : nick(room, id) }));
+    openVote(room, g, room.mode === 'plead' ? '누구를 살릴까요?' : '누가 더 설득력 있었나요?', opts, voters, 30, now);
+  }
+  function speakResult(room, g, now) {
+    const t = tally(g), win = t.best && !t.tie ? t.best : null;
+    if (win) {
+      addPts(g, win, 50);
+      if (room.mode === 'plead') Object.entries(g.votes).forEach(([v, o]) => { if (o === win) addPts(g, v, 10); });
+    } else if (t.best && room.mode === 'debate') g.d.order.forEach(id => addPts(g, id, 20));
+    const vc = t.count || {};
+    sys(room, (win ? (room.mode === 'plead' ? `생존자는 ${nick(room, win)} 님! (+50, 투표한 사람 +10)` : `승리: ${nick(room, win)} 님 (+50)`)
+      : t.best ? '동점이에요' + (room.mode === 'debate' ? '. 둘 다 +20' : '') : '아무도 투표하지 않았어요') + voteLine(room, g), 'verdict');
+    g.d.hist.push({ topic: g.d.topic, items: g.d.order.map((id, i) => ({ who: nick(room, id), side: room.mode === 'debate' ? (i === 0 ? '찬성' : '반대') : '',
+      lines: (g.d.lines[id] || []).slice(0, 6), votes: vc[id] || 0, win: id === win })) });
+    if (win) { const ln = (g.d.lines[win] || [])[0]; if (ln) g.log.push({ who: nick(room, win), text: ln, why: room.mode === 'plead' ? '최후의 변론 생존' : '입 털기 승리' }); }
+    g.vote = null; g.phase = 'reveal'; g.ends = now + 5 * S;
+  }
+
+  /* 나는 누구일까 */
+  SETUP.who = (room, g, ps, now) => {
+    const list = shuffle(WHO_LIST);
+    ps.forEach((p, i) => { g.sec[p.id] = { who: list[i], done: false, wrong: 0, rank: 0 }; });
+    g.d = { rank: 0 };
+    g.ends = now + T(room, 180) * S;
+    sys(room, '나는 누구일까! 남의 정체는 내 카드에 보이고 내 것만 안 보여요. 채팅으로 예/아니오 질문을 하고, 내 카드에서 정답을 맞혀요', 'case');
+    sys(room, '처음 맞히면 +50, 그다음부터 +30, 틀리면 -10');
+  };
+  function whoGuess(room, g, pid, text) {
+    const s = g.sec[pid]; if (!s || s.done) return;
+    const a = norm(text), b = norm(s.who);
+    if (a && (a === b || (a.length >= 2 && a.includes(b)))) {
+      s.done = true; s.rank = ++g.d.rank;
+      addPts(g, pid, s.rank === 1 ? 50 : 30);
+      sys(room, `정답! ${nick(room, pid)} 님의 정체는 '${s.who}' (${s.rank}등, +${s.rank === 1 ? 50 : 30})`, 'verdict');
+    } else {
+      s.wrong++; addPts(g, pid, -10);
+      sys(room, `${nick(room, pid)} 님이 '${String(text).slice(0, 20)}'라고 했지만 땡! (-10)`, 'fart');
+      g.log.push({ who: nick(room, pid), text: String(text).slice(0, 20), why: '나는 누구일까 오답' });
+    }
+  }
+
+  /* 비밀 입찰 */
+  SETUP.bid = (room, g, ps, now) => {
+    g.rounds = 5;
+    g.d = { items: shuffle(BID_ITEMS).slice(0, 5).map(name => { const v = pick(BID_VALUES); const lo = Math.max(0, v - rnd(4) * 30); return { name, value: v, lo, hi: lo + 120 }; }),
+      coins: {}, goods: {}, hist: [] };
+    ps.forEach(p => { g.d.coins[p.id] = 300; g.d.goods[p.id] = 0; });
+    sys(room, '비밀 입찰! 모두 300코인으로 시작해요. 가치를 모르는 물건에 몰래 값을 써요. 끝에 코인과 산 물건 가치를 합쳐요', 'case');
+    bidAsk(room, g, now);
+  };
+  function bidAsk(room, g, now) {
+    const it = g.d.items[g.round - 1];
+    g.phase = 'answer'; g.ends = now + T(room, 20) * S; g.d.ans = {}; g.d.at = {};
+    sys(room, `비밀 입찰 ${g.round}/${g.rounds}: '${it.name}' · 힌트: 가치는 ${it.lo}~${it.hi}코인 사이`, 'q');
+  }
+  function bidReveal(room, g, now) {
+    const it = g.d.items[g.round - 1];
+    const bids = Object.entries(g.d.ans).filter(([id]) => room.players[id]).map(([id, b]) => ({ id, bid: b, at: g.d.at[id] || 0 }))
+      .sort((a, b) => b.bid - a.bid || a.at - b.at);
+    const win = bids.length && bids[0].bid > 0 ? bids[0] : null;
+    if (win) { g.d.coins[win.id] -= win.bid; g.d.goods[win.id] = (g.d.goods[win.id] || 0) + it.value; }
+    sys(room, (win ? `낙찰: ${nick(room, win.id)} 님 ${win.bid}코인! '${it.name}'의 진짜 가치는 ${it.value}코인 (${it.value - win.bid >= 0 ? '+' : ''}${it.value - win.bid})`
+      : `유찰! '${it.name}'의 진짜 가치는 ${it.value}코인이었어요`) + ' / 입찰: ' + (bids.map(b => nick(room, b.id) + ' ' + b.bid).join(', ') || '없음'), 'reveal');
+    if (win && it.value - win.bid <= -100) g.log.push({ who: nick(room, win.id), text: `'${it.name}'을 ${win.bid}코인에 샀는데 가치 ${it.value}`, why: '비밀 입찰 대참사' });
+    g.d.hist.push({ item: it.name, value: it.value, bids: bids.map(b => ({ nick: nick(room, b.id), bid: b.bid, win: win === b })) });
+    g.phase = 'reveal'; g.ends = now + 5 * S;
+  }
+  function bidFinish(room, g, now) {
+    Object.keys(g.d.coins).forEach(id => addPts(g, id, g.d.coins[id] + (g.d.goods[id] || 0) - 300));
+    finish(room, g, now);
+  }
+
   function teleAsk(room, g, now) {
     g.phase = 'answer'; g.ends = now + T(room, 30) * S; g.d.ans = {};
     sys(room, `텔레파시 ${g.round}/${g.rounds}: ${g.d.qs[g.round - 1][0]}`, 'q');
@@ -586,6 +792,10 @@ window.Game = (() => {
     if (room.mode === 'ban') banCheck(room, g, msg, now);
     if (room.mode === 'mission') missionCheck(room, g, msg);
     if (room.mode === 'taboo') tabooCheck(room, g, msg, now);
+    if (room.mode === 'spy') spyCheck(room, g, msg);
+    if ((room.mode === 'plead' || room.mode === 'debate') && g.phase === 'talk' && g.d.order && msg.from === g.d.order[g.d.turn]) {
+      (g.d.lines[msg.from] = g.d.lines[msg.from] || []).push(String(msg.text).slice(0, 80));
+    }
     return msg;
   }
 
@@ -662,6 +872,18 @@ window.Game = (() => {
       const need = room.mode === 'fake' ? players(room).length - 1 : players(room).length;
       if (first) sys(room, `${nick(room, pid)} 님 제출 (${Object.keys(g.d.ans).length}/${need})`);
     }
+    if (type === 'text' && room.mode === 'spy' && g.phase === 'guess' && pid === g.d.spy) {
+      g.d.guess = String(data || '').trim().slice(0, 20); if (g.d.guess) spyDone(room, g, now, true);
+    }
+    if (type === 'guess' && room.mode === 'who' && g.phase === 'talk') {
+      const t = String(data || '').trim().slice(0, 20); if (t) whoGuess(room, g, pid, t);
+      if (Object.values(g.sec).filter((x, i) => room.players[Object.keys(g.sec)[i]]).every(x => x.done)) finish(room, g, now);
+    }
+    if (type === 'bid' && room.mode === 'bid' && g.phase === 'answer' && room.players[pid]) {
+      const n = Math.floor(+data); if (!(n >= 0) || n > (g.d.coins[pid] || 0)) return;
+      const first = !(pid in g.d.ans); g.d.ans[pid] = n; g.d.at[pid] = now;
+      if (first) sys(room, `${nick(room, pid)} 님 입찰 완료 (${Object.keys(g.d.ans).length}/${players(room).length})`);
+    }
     if (type === 'pick' && room.mode === 'minor' && g.phase === 'answer' && (data === 'A' || data === 'B') && room.players[pid]) {
       const first = !(pid in g.d.ans); g.d.ans[pid] = data;
       if (first) sys(room, `${nick(room, pid)} 님 선택 완료 (${Object.keys(g.d.ans).length}/${players(room).length})`);
@@ -687,7 +909,7 @@ window.Game = (() => {
 
     // 방해 이벤트
     if (g.event && now >= g.event.ends) { g.event = null; sys(room, '이벤트 끝'); changed = true; }
-    if (!g.event && now >= g.nextEvent && g.phase !== 'vote' && g.phase !== 'reveal' && g.phase !== 'story') {
+    if (!g.event && now >= g.nextEvent && g.phase !== 'vote' && g.phase !== 'reveal' && g.phase !== 'story' && g.phase !== 'guess') {
       const type = pick(Object.keys(EVENTS));
       g.event = { type, ends: now + 20 * S }; g.nextEvent = now + (45 + rnd(20)) * S;
       sys(room, `이벤트! ${EVENTS[type].name}: ${EVENTS[type].text}`, 'event'); changed = true;
@@ -696,6 +918,7 @@ window.Game = (() => {
     if (room.mode === 'novel' && g.phase === 'write' && !room.players[novelWriter(g)]) { novelTurn(room, g, now); changed = true; }
     const all = players(room).length;
     const needAns = room.mode === 'fake' ? all - 1 : all;
+    if (room.mode === 'who' && g.phase === 'talk' && Object.keys(g.sec).filter(id => room.players[id]).every(id => g.sec[id].done)) { finish(room, g, now); return true; }
     const early = (g.phase === 'answer' && Object.keys(g.d.ans || {}).length >= needAns) ||
       (g.phase === 'vote' && g.vote && Object.keys(g.votes).length >= g.vote.voters.length);
     if (!(g.ends && now >= g.ends) && !early) return changed;
@@ -716,6 +939,26 @@ window.Game = (() => {
       else if (g.phase === 'vote') courtVerdict(room, g, now);
       else if (g.round < g.rounds) { g.round++; courtOpen(room, g, now); }
       else finish(room, g, now);
+    } else if (m === 'spy') {
+      if (g.phase === 'talk') {
+        const ids = players(room).map(p => p.id);
+        openVote(room, g, '잠입자는 누구일까요?', ids.map(i => ({ id: i, by: i, label: nick(room, i) })), ids, 30, now);
+      } else if (g.phase === 'vote') spyVerdict(room, g, now);
+      else if (g.phase === 'guess') spyDone(room, g, now, true);
+      else if (g.round < g.rounds) { g.round++; spyOpen(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'plead' || m === 'debate') {
+      if (g.phase === 'talk') { g.d.turn++; speakTurn(room, g, now); }
+      else if (g.phase === 'vote') speakResult(room, g, now);
+      else if (m === 'debate' && g.round < g.rounds) { g.round++; debateOpen(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'who') {
+      sys(room, '시간 끝! 정체 공개: ' + Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => nick(room, id) + ' = ' + x.who).join(', '), 'reveal');
+      finish(room, g, now);
+    } else if (m === 'bid') {
+      if (g.phase === 'answer') bidReveal(room, g, now);
+      else if (g.round < g.rounds) { g.round++; bidAsk(room, g, now); }
+      else bidFinish(room, g, now);
     } else if (m === 'worst') {
       if (g.phase === 'answer') worstVote(room, g, now);
       else if (g.phase === 'vote') worstVerdict(room, g, now);
@@ -765,7 +1008,26 @@ window.Game = (() => {
       if (tabooDesc(g) !== b.id && g.d.hint > 0 && Math.random() < 0.04) { chatAs(room, b, Math.random() < 0.5 ? w[0] + '?' : '음... 모르겠다', now); return true; }
       return false;
     }
+    if ((room.mode === 'plead' || room.mode === 'debate') && g.phase === 'talk' && g.d.order[g.d.turn] === b.id && g.d.botSaid < 2 && Math.random() < 0.2) {
+      g.d.botSaid++;
+      const pool = (room.mode === 'plead' ? PLEAD_BOT : DEBATE_BOT[g.d.turn === 0 ? 'A' : 'B']).filter(x => !(g.d.lines[b.id] || []).includes(x));
+      chatAs(room, b, pick(pool.length ? pool : PLEAD_BOT), now); return true;
+    }
+    if (room.mode === 'spy' && g.phase === 'guess' && b.id === g.d.spy && Math.random() < 0.3) {
+      act(room, b.id, 'text', Math.random() < 0.5 ? g.d.pairs[g.round - 1][0] : g.sec[b.id].word, now); return true;
+    }
+    if (room.mode === 'who' && g.phase === 'talk' && g.sec[b.id] && !g.sec[b.id].done) {
+      if (Math.random() < 0.05) { chatAs(room, b, pick(WHO_BOT_Q), now); return true; }
+      if (Math.random() < 0.03) { act(room, b.id, 'guess', Math.random() < 0.4 ? g.sec[b.id].who : pick(WHO_LIST), now); return true; }
+    }
     if (Math.random() > 0.12) return false;
+    if (g.phase === 'answer' && room.mode === 'bid' && !(b.id in g.d.ans)) {
+      const it = g.d.items[g.round - 1]; act(room, b.id, 'bid', Math.min(g.d.coins[b.id] || 0, rnd(Math.floor(it.hi * 0.8) + 1)), now); return true;
+    }
+    if (g.phase === 'vote' && room.mode === 'spy' && g.vote && g.vote.voters.includes(b.id) && !(b.id in g.votes)) {
+      const others = g.vote.opts.filter(x => x.by !== b.id);
+      const o = Math.random() < 0.4 && g.d.spy !== b.id ? g.d.spy : pick(others).id; act(room, b.id, 'vote', o, now); return true;
+    }
     if (g.phase === 'answer' && room.mode === 'worst' && !(b.id in g.d.ans)) { act(room, b.id, 'text', pick(WORST_BOT), now); return true; }
     if (g.phase === 'answer' && room.mode === 'minor' && !(b.id in g.d.ans)) { act(room, b.id, 'pick', Math.random() < 0.5 ? 'A' : 'B', now); return true; }
     if (g.phase === 'answer' && room.mode === 'fake' && b.id !== g.d.rep && !(b.id in g.d.ans)) { act(room, b.id, 'text', pick(FAKE_BOT)(g.d.topic), now); return true; }
@@ -798,6 +1060,8 @@ window.Game = (() => {
   function missionText(id) { return (MISSIONS.find(m => m.id === id) || {}).text || ''; }
   function teleQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1][0] : ''; }
   function alibiCase(g) { return g ? ALIBI[g.d.sc] : null; }
+  function speakInfo(g) { return g && g.d.order ? { speaker: g.phase === 'talk' ? g.d.order[g.d.turn] : '', order: g.d.order, topic: g.d.topic, turn: g.d.turn } : null; }
+  function bidInfo(g, my) { if (!g || !g.d.items) return null; const it = g.d.items[g.round - 1]; return { name: it.name, lo: it.lo, hi: it.hi, coins: (g.d.coins || {})[my] || 0, goods: (g.d.goods || {})[my] || 0, mine: g.d.ans ? g.d.ans[my] : undefined }; }
   function worstQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1] : ''; }
   function minorQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1] : null; }
   function tabooInfo(g) { return g && g.d.order ? { desc: g.d.order[g.round - 1], len: g.d.len || 0 } : null; }
@@ -809,5 +1073,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length };
   }
 
-  return { MODES, EVENTS, TIME_OPTS, secsFor, turnSecs, novelInfo, worstQ, minorQ, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
+  return { MODES, EVENTS, TIME_OPTS, secsFor, turnSecs, novelInfo, speakInfo, bidInfo, worstQ, minorQ, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
 })();
