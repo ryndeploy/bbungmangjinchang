@@ -648,11 +648,24 @@ window.Game = (() => {
     g.d = { topics: shuffle(DEBATE_TOPICS).slice(0, 3), pairs, hist: [] };
     debateOpen(room, g, now);
   };
+  // 라운드 시작: 두 사람이 내 카드에서 찬성·반대를 직접 골라요(15초). 겹치거나 안 고르면 랜덤
+  const SIDE_SECS = 15;
   function debateOpen(room, g, now) {
     const [a, b] = g.d.pairs[g.round - 1];
-    g.d.order = [a, b]; g.d.turn = 0; g.d.lines = {}; g.d.topic = g.d.topics[g.round - 1];
+    g.d.order = [a, b]; g.d.turn = 0; g.d.lines = {}; g.d.topic = g.d.topics[g.round - 1]; g.d.sides = {};
+    g.phase = 'side'; g.ends = now + SIDE_SECS * S;
     sys(room, `입 털기 대회 ${g.round}/${g.rounds}: "${g.d.topic}"`, 'case');
-    sys(room, `찬성 ${nick(room, a)} 님, 반대 ${nick(room, b)} 님. 한 사람씩 ${fmtS(T(room, 60))} 설득하고 나머지가 투표해요`);
+    sys(room, `${nick(room, a)} 님과 ${nick(room, b)} 님, 내 카드에서 찬성·반대를 골라요 (${SIDE_SECS}초). 같은 쪽을 고르면 랜덤으로 나눠요`);
+  }
+  function debateSides(room, g, now) {
+    const [a, b] = g.d.order, pa = g.d.sides[a], pb = g.d.sides[b];
+    let pro, note = '';
+    if (pa && pb && pa !== pb) pro = pa === 'pro' ? a : b;
+    else if (pa && !pb) pro = pa === 'pro' ? a : b;
+    else if (pb && !pa) pro = pb === 'pro' ? b : a;
+    else { pro = Math.random() < 0.5 ? a : b; note = pa && pb ? ` (둘 다 ${pa === 'pro' ? '찬성' : '반대'}을 골라서 랜덤으로 나눴어요)` : ' (아무도 안 골라서 랜덤으로 나눴어요)'; }
+    g.d.order = [pro, pro === a ? b : a]; g.d.turn = 0;
+    sys(room, `찬성 ${nick(room, g.d.order[0])} 님, 반대 ${nick(room, g.d.order[1])} 님${note}. 한 사람씩 ${fmtS(T(room, 60))} 설득하고 나머지가 투표해요`);
     speakTurn(room, g, now);
   }
   const speaker = g => g.d.order[g.d.turn];
@@ -885,6 +898,12 @@ window.Game = (() => {
       if (banPicked(room, g) >= n) { sys(room, '모두 정했어요! 시작!', 'start'); banGo(room, g, now); }
       return;
     }
+    if (type === 'side' && room.mode === 'debate' && g.phase === 'side' && (data === 'pro' || data === 'con') && g.d.order && g.d.order.includes(pid)) {
+      const first = !g.d.sides[pid]; g.d.sides[pid] = data;
+      if (first) sys(room, `${nick(room, pid)} 님 선택 완료 (${Object.keys(g.d.sides).length}/2)`);
+      if (g.d.order.every(id => g.d.sides[id] || !room.players[id])) debateSides(room, g, now);
+      return;
+    }
     if (type === 'reroll' && s && s.reroll > 0 && room.mode === 'ban' && g.phase === 'talk') {
       const used = Object.values(g.sec).map(x => x.word);
       s.word = pick(BAN_WORDS.filter(w => !used.includes(w))); s.reroll--;
@@ -945,7 +964,7 @@ window.Game = (() => {
 
     // 방해 이벤트
     if (g.event && now >= g.event.ends) { g.event = null; sys(room, '이벤트 끝'); changed = true; }
-    if (!g.event && now >= g.nextEvent && g.phase !== 'pick' && g.phase !== 'vote' && g.phase !== 'reveal' && g.phase !== 'story' && g.phase !== 'guess') {
+    if (!g.event && now >= g.nextEvent && g.phase !== 'pick' && g.phase !== 'side' && g.phase !== 'vote' && g.phase !== 'reveal' && g.phase !== 'story' && g.phase !== 'guess') {
       const type = pick(Object.keys(EVENTS));
       g.event = { type, ends: now + 20 * S }; g.nextEvent = now + (45 + rnd(20)) * S;
       sys(room, `이벤트! ${EVENTS[type].name}: ${EVENTS[type].text}`, 'event'); changed = true;
@@ -984,6 +1003,7 @@ window.Game = (() => {
       else if (g.phase === 'guess') spyDone(room, g, now, true);
       else if (g.round < g.rounds) { g.round++; spyOpen(room, g, now); }
       else finish(room, g, now);
+    } else if (m === 'debate' && g.phase === 'side') { debateSides(room, g, now);
     } else if (m === 'plead' || m === 'debate') {
       if (g.phase === 'talk') { g.d.turn++; speakTurn(room, g, now); }
       else if (g.phase === 'vote') speakResult(room, g, now);
@@ -1036,6 +1056,10 @@ window.Game = (() => {
   }
 
   function botAct(room, g, b, now) {
+    if (room.mode === 'debate' && g.phase === 'side') {
+      if (g.d.order.includes(b.id) && !g.d.sides[b.id] && Math.random() < 0.25) { act(room, b.id, 'side', Math.random() < 0.5 ? 'pro' : 'con', now); return true; }
+      return false;
+    }
     if (room.mode === 'ban' && g.phase === 'pick') {
       const tg = g.d.pickFor && g.d.pickFor[b.id];
       if (tg && g.sec[tg] && !g.sec[tg].word && Math.random() < 0.2) { act(room, b.id, 'banword', pick(BAN_WORDS), now); return true; }

@@ -331,7 +331,8 @@
       '1등 +50, 1등에게 투표한 사람 +10. 동점이면 점수가 없어요.',
       '차례가 아닌 사람도 채팅은 칠 수 있지만, 변론으로 남는 건 차례인 사람 말이에요.'],
     debate: ['talk', '두 명이 찬성과 반대로 설득하고, 나머지가 이긴 쪽을 뽑아요.', [
-      '라운드마다 주제와 찬성 한 명, 반대 한 명이 정해져요.',
+      '라운드마다 주제와 말할 두 사람이 정해져요.',
+      '두 사람은 15초 안에 내 카드에서 찬성이나 반대 버튼을 눌러요. 둘이 같은 쪽을 고르거나 안 고르면 랜덤으로 나눠요.',
       '찬성이 먼저, 반대가 다음으로 한 사람씩(기본 60초) 게임 채팅으로 설득해요.',
       '둘을 뺀 나머지가 30초 동안 더 설득력 있던 쪽에 투표해요.',
       '최대 3라운드, 사람이 적으면 줄어들어요.'],
@@ -451,6 +452,7 @@
     if (r.mode === 'minor') { const q = Game.minorQ(g); return q ? `${q[0]} ${q[1]} vs ${q[2]} · 적은 쪽이 이김` : ''; }
     if (r.mode === 'taboo') { const t = Game.tabooInfo(g); return t && t.desc === my && s.word ? `내 제시어: ${s.word} · 금지어 ${s.ban.join(', ')}` : t ? `${nick(r, t.desc)} 님 설명 중 · ${t.len}글자 · 채팅으로 맞혀요` : ''; }
     if (r.mode === 'spy') return g.phase === 'guess' && s.spy ? '잡혔어요! 내 카드에서 다수의 단어 맞히기' : `내 단어: ${s.word || ''} · 직접 말하면 -10`;
+    if (r.mode === 'debate' && g.phase === 'side') return g.d.order && g.d.order.includes(my) ? '내 카드에서 찬성·반대를 골라요' + (g.d.sides && g.d.sides[my] ? ' · 고름' : '') : '두 사람이 찬성·반대를 고르는 중';
     if (r.mode === 'plead' || r.mode === 'debate') { const sp = Game.speakInfo(g); return sp && sp.speaker ? (sp.speaker === my ? '내 차례! 채팅으로 말해요' : nick(r, sp.speaker) + ' 님이 말하는 중') + ' · ' + sp.topic : (sp ? sp.topic : ''); }
     if (r.mode === 'who') return s.done ? `내 정체: ${s.who} (맞힘)` : '내 정체: ??? · 질문하고 내 카드에서 맞히기';
     if (r.mode === 'bid') { const b = Game.bidInfo(g, my); return b ? `물건: ${b.name} · 힌트 ${b.lo}~${b.hi} · 내 코인 ${b.coins}` : ''; }
@@ -477,7 +479,7 @@
   });
 
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중' };
+  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중' };
   const score = (r, id) => ((r.total || {})[id] || 0) + (r.game && r.game.phase !== 'done' ? (r.game.pts[id] || 0) : 0);
   const isPlaying = r => r.status === 'play' && !!r.game;
 
@@ -681,8 +683,14 @@
     } else if (r.mode === 'plead' || r.mode === 'debate') {
       const sp = Game.speakInfo(g);
       const who = sp && sp.speaker, side = r.mode === 'debate' && sp ? (sp.turn === 0 ? '찬성' : '반대') : '';
+      const picking = r.mode === 'debate' && g.phase === 'side' && g.d.order;
+      const mySide = picking && g.d.sides ? g.d.sides[myId] : '';
       card = `<div class="secret"><span class="lbl">${r.mode === 'plead' ? '주제' : '토론 주제 ' + g.round + '/' + g.rounds}</span><b class="q">${esc(sp ? sp.topic : '')}</b></div>
-        ${r.mode === 'debate' && sp ? `<p class="small"><b>찬성</b> ${esc(nick(r, sp.order[0]))} · <b>반대</b> ${esc(nick(r, sp.order[1]))}</p>` : ''}
+        ${picking ? (g.d.order.includes(myId)
+          ? `<span class="lbl">나는 어느 쪽?</span><div class="side-btns"><button class="btn ${mySide === 'pro' ? 'on' : 'ghost'}" data-side="pro" type="button">찬성</button><button class="btn ${mySide === 'con' ? 'on' : 'ghost'}" data-side="con" type="button">반대</button></div>
+             <p class="muted small">${mySide ? '골랐어요. 바꿀 수 있어요' : '상대도 같은 쪽을 고르면 랜덤으로 나눠요'}</p>`
+          : `<p class="small"><b>${esc(nick(r, g.d.order[0]))}</b> 님과 <b>${esc(nick(r, g.d.order[1]))}</b> 님이 찬성·반대를 고르는 중이에요</p>`) : ''}
+        ${r.mode === 'debate' && sp && !picking ? `<p class="small"><b>찬성</b> ${esc(nick(r, sp.order[0]))} · <b>반대</b> ${esc(nick(r, sp.order[1]))}</p>` : ''}
         ${who ? (who === myId ? `<div class="secret bad"><span class="lbl">내 차례!</span><b class="q">${r.mode === 'plead' ? '채팅으로 나를 살려야 하는 이유를 말해요' : side + ' 쪽으로 채팅으로 설득해요'}</b></div>`
           : `<p class="small">지금 말하는 사람: <b>${esc(nick(r, who))}</b>${side ? ' (' + side + ')' : ''}</p>`) : ''}
         ${r.mode === 'plead' && sp ? `<ul class="wordlist">${sp.order.map((id, i) => `<li><span>${i + 1}. ${esc(nick(r, id))}</span><b>${i < sp.turn ? '끝' : i === sp.turn && g.phase === 'talk' ? '말하는 중' : g.phase === 'talk' ? '대기' : '끝'}</b></li>`).join('')}</ul>` : ''}`;
@@ -736,6 +744,7 @@
     else if (b.dataset.anon) Net.setVoteAnon(b.dataset.anon === '1');
     else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
+    else if (b.dataset.side) Net.act('side', b.dataset.side);
     else if (b.dataset.pick) Net.act('pick', b.dataset.pick);
     else if (b.dataset.act === 'saveImg') {
       const r = Net.room(), rec = r && r.game && r.game.record; if (rec) saveStoryImage(rec);
