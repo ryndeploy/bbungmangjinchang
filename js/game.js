@@ -18,6 +18,38 @@ window.Game = (() => {
   const nick = (room, id) => (room.players[id] || {}).nick || '누군가';
   function addPts(g, id, n) { g.pts[id] = (g.pts[id] || 0) + n; }
 
+  /* ================= 못 쓰는 말: 패드립, 일베 용어 ================= */
+  // 띄어쓰기·기호·숫자·영문을 빼고 검사해요 (니 애 미, 느.금.마 같은 것도 걸려요)
+  const flat = t => String(t || '').toLowerCase().replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+  const BAD_WORDS = [
+    // 패드립
+    '느금', '늑금', '느검', '느그엄', '느그애', '니애미', '니애비', '니에미', '니에비', '니미럴', '니기미', '니엄마', '니아빠', '애미뒤', '애비뒤', '애미없', '애비없',
+    '엄마없냐', '아빠없냐', '부모없냐', '엄마없는', '아빠없는', '부모없는', '엠창', '앰창', '엄창', '고아새끼', '애미애비', 'ㄴㄱㅁ', 'ㄴㅇㅁ', 'ㄴㅇㅂ', 'ㄴㄱㅇㅁ',
+    // 일베 용어 (사람·지역·성별 비하)
+    '운지', '노알라', '놈현', '노무노무', '응디', '부엉이바위', '엠씨무현', '전라디언', '홍어족', '홍어새끼', '홍어새기', '슨상님', '이기야', '김치녀', '김치남',
+    '삼일한', '보슬아치', '된장녀', '틀딱', '일베충', 'ㅇㅂ'
+  ];
+  const FAMILY = '(엄마|아빠|애미|애비|에미|에비|어미|아비|어머니|아버지|부모|할매|할미|할배|느금|니미)';
+  const INSULT = '(죽|뒤지|뒤졌|뒈|창녀|걸레|섹스|따먹|병신|븅신|시발|씨발|씹|좆|존나|개새|없냐|없는|없음|없어|고아|팔아|팔았)';
+  const FAMILY_RE = new RegExp(FAMILY + '.{0,4}' + INSULT);
+  function badWord(t) {
+    const f = flat(t); if (!f) return false;
+    return BAD_WORDS.some(w => f.includes(w)) || FAMILY_RE.test(f);
+  }
+
+  // 방장이 내보내기: 방에서 빼고, 이번 판 점수도 지우고, 그 방에 다시 못 들어오게 기억해요
+  function kick(room, id) {
+    const p = room.players[id]; if (!p || id === room.host) return null;
+    delete room.players[id];
+    room.banned = (room.banned || []).filter(x => x !== id).concat(id).slice(-50);
+    const g = room.game;
+    if (g && g.pts) delete g.pts[id];
+    if (room.total) delete room.total[id];
+    return p;
+  }
+  const KICK_ERR = '방장이 내보낸 방이라 다시 들어갈 수 없어요';
+  const BAD_ERR = '쓸 수 없는 말이 들어 있어요';
+
   /* ================= 데이터 ================= */
   const BAN_WORDS = ['진짜', '아니', '근데', '대박', '그래', '뭐야', '오늘', '게임', '지금', '우리', '너무', '완전', '졸려',
     '헐', '혹시', '일단', '그냥', 'ㅋㅋㅋ', '치킨', '라면', '친구', '맞아', '좋아', '몰라', '빨리', '잠깐', '배고', '이거',
@@ -869,6 +901,7 @@ window.Game = (() => {
 
   /* ================= 버튼 행동 ================= */
   function act(room, pid, type, data, now) {
+    if (typeof data === 'string' && badWord(data)) return;
     const g = room.game; if (!g || room.status !== 'play') return;
     const s = g.sec[pid];
     if (type === 'pin') {
@@ -1116,6 +1149,7 @@ window.Game = (() => {
     return room.status === 'play' && !!g && !!room.players[pid] && (pid in g.pts);
   }
   function chatAs(room, p, text, now, ch) {
+    if (badWord(text)) return false;   // 패드립·일베 용어는 방장 기기에서 한 번 더 걸러요
     if (ch !== 'free' && ch !== 'game') ch = room.status === 'play' && room.game ? 'game' : 'free';
     if (ch === 'game' && !gameChatOk(room, p.id)) ch = 'free';
     const msg = { id: uid(), from: p.id, nick: p.nick, color: p.color, text, t: now, ch };
@@ -1145,5 +1179,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length };
   }
 
-  return { TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

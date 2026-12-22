@@ -10,7 +10,7 @@ window.Net = (() => {
     '이거 무슨 게임이야', '오늘 MVP 내 거', '헐 대박', '배고프다', '조용히 해 봐', '아니 그게 아니라'];
 
   const myId = 'p' + Math.random().toString(36).slice(2, 9);
-  let me = null, myRoom = null, subs = [];
+  let me = null, myRoom = null, subs = [], kicked = '';
   let store = { rooms: {} };
 
   // 저장소: localStorage가 막혀 있으면 메모리만 씀
@@ -28,7 +28,12 @@ window.Net = (() => {
     if (bc) { try { bc.postMessage(store); } catch (e) {} }
     emit();
   }
-  function emit() { subs.forEach(f => f()); }
+  function emit() { checkKicked(); subs.forEach(f => f()); }
+  // 내가 내보내졌는지 확인 (다른 탭의 방장이 강퇴했을 때)
+  function checkKicked() {
+    const r = myRoom && store.rooms[myRoom];
+    if (r && !r.players[myId] && (r.banned || []).includes(myId)) { kicked = r.name || myRoom; myRoom = null; }
+  }
   function mutate(fn) { load(); fn(); save(); }
 
   if (bc) bc.onmessage = e => { if (e.data && e.data.rooms) { store = e.data; emit(); } };
@@ -136,7 +141,16 @@ window.Net = (() => {
     mock: true,
     shared: canLS || !!bc,
 
-    login(nick) { me = { id: myId, nick }; load(); seed(); },
+    login(nick) { if (Game.badWord(nick)) return; me = { id: myId, nick }; load(); seed(); },
+    takeKicked() { const k = kicked; kicked = ''; return k; },
+    kick(id) {
+      mutate(() => {
+        const r = store.rooms[myRoom]; if (!r || r.host !== myId || id === myId) return;
+        const p = Game.kick(r, id); if (!p) return;
+        sys(r, p.nick + ' 님을 방장이 내보냈어요', 'leave');
+      });
+      emit();
+    },
     subscribe(f) { subs.push(f); },
 
     listRooms() {
@@ -147,6 +161,7 @@ window.Net = (() => {
     findRoom(code) { return store.rooms[(code || '').toUpperCase()] || null; },
 
     create({ name, isPublic, pass, max }) {
+      if (Game.badWord(name)) return null;
       let code;
       mutate(() => {
         code = newCode();
@@ -166,6 +181,7 @@ window.Net = (() => {
       const r = store.rooms[code];
       if (!r) return { ok: false, err: '그런 코드의 방이 없어요' };
       if (r.players[myId]) { myRoom = code; emit(); return { ok: true }; }
+      if ((r.banned || []).includes(myId)) return { ok: false, err: Game.KICK_ERR };
       if (r.status === 'play') return { ok: false, err: '이미 게임 중인 방이에요' };
       if (Object.keys(r.players).length >= r.max) return { ok: false, err: '방이 꽉 찼어요' };
       if (r.pass && r.pass !== pass) return { ok: false, err: pass ? '비밀번호가 달라요' : 'pass' };
@@ -240,7 +256,7 @@ window.Net = (() => {
     },
     act(type, data) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.players[myId]) Game.act(r, myId, type, data, Date.now()); }); },
     setNovel(kind, key) { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play' || !Game.NOVEL_KINDS[kind]) return;
-      r.novelKind = kind; r.novelKey = String(key || '').trim().slice(0, 15);
+      r.novelKind = kind; r.novelKey = String(key || '').trim().slice(0, 15); if (Game.badWord(r.novelKey)) r.novelKey = '';
       sys(r, '소설 방식: ' + Game.NOVEL_KINDS[kind] + (kind === 'key' ? ' · 키워드 ' + (r.novelKey ? '"' + r.novelKey + '"' : '랜덤') : '')); }); },
     setTeams(v) { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sys(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
     shuffleTeams() { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sys(r, '팀을 다시 섞었어요'); }); },
@@ -248,7 +264,7 @@ window.Net = (() => {
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); } }); },
     setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },
     setNick(n) {
-      n = String(n || '').trim().slice(0, 10); if (!n || !me) return;
+      n = String(n || '').trim().slice(0, 10); if (!n || !me || Game.badWord(n)) return;
       const old = me.nick; me.nick = n;
       if (!myRoom) { emit(); return; }
       mutate(() => { const r = store.rooms[myRoom]; const p = r && r.players[myId]; if (p) { p.nick = n; sys(r, old + ' 님이 이름을 ' + n + ro(n) + ' 바꿨어요'); } });

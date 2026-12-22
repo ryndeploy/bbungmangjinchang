@@ -73,6 +73,7 @@ window.makePeerNet = function (joinRoom, opt) {
   /* ================= 방 연결 ================= */
   let rt = null, msgAct = null, code = null, room = null, hostPeer = null, myPeer = null;
   let pending = null;          // 들어가는 중: { pass, resolve, timer }
+  let kicked = '';             // 방장이 나를 내보낸 방 이름 (한 번 알려 주고 지워요)
   let hostGoneAt = 0, lastState = 0, skip = [];
   const peerOf = {};           // (방장) peerId → 참가자 id
   const isHost = () => !!room && room.host === myId;
@@ -185,7 +186,7 @@ window.makePeerNet = function (joinRoom, opt) {
       if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 120), now, d.ch === 'game' ? 'game' : 'free'); trim(room); }
       else if (d.t === 'act' && typeof d.type === 'string') Game.act(room, pid, d.type, d.data, now);
       else if (d.t === 'ready') p.ready = !!d.v;
-      else if (d.t === 'nick' && typeof d.n === 'string' && d.n.trim()) { const old = p.nick; p.nick = d.n.trim().slice(0, 10); sys(room, old + ' 님이 이름을 ' + p.nick + ro(p.nick) + ' 바꿨어요'); }
+      else if (d.t === 'nick' && typeof d.n === 'string' && d.n.trim() && !Game.badWord(d.n)) { const old = p.nick; p.nick = d.n.trim().slice(0, 10); sys(room, old + ' 님이 이름을 ' + p.nick + ro(p.nick) + ' 바꿨어요'); }
       else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'bbung', pid);
       else if (d.t === 'react' && ['boo', 'good', 'lol', 'clap'].includes(d.k)) sys(room, d.k, 'react', pid);
       else if (d.t === 'leave') { removePlayer(pid); }
@@ -200,6 +201,7 @@ window.makePeerNet = function (joinRoom, opt) {
       hostPeer = (h && h.peer) || from;
       hostGoneAt = 0; lastState = Date.now(); skip = [];
       if (!room.players[myId]) { // 내가 방에서 빠졌어요
+        if (!pending && (room.banned || []).includes(myId)) kicked = room.name || code;
         const done = pending; pending = null;
         leaveRoom(true);
         if (done) { clearTimeout(done.timer); done.resolve({ ok: false, err: '방에 들어가지 못했어요' }); }
@@ -217,6 +219,9 @@ window.makePeerNet = function (joinRoom, opt) {
       if (room.players[myId]) { room.players[myId].peer = myPeer; room.players[myId].ready = false; }
       rebuildPeers();
       broadcast(); announce();
+    } else if (d.t === 'kicked' && from === hostPeer && room) {
+      kicked = room.name || code;
+      leaveRoom(true); emit();
     } else if (d.t === 'bye' && from === hostPeer) {
       hostGoneAt = Date.now() - HOST_GONE_MS;
     }
@@ -227,6 +232,8 @@ window.makePeerNet = function (joinRoom, opt) {
     const nick = typeof d.nick === 'string' ? d.nick.trim().slice(0, 10) : '';
     if (!pid || !nick || pid === myId) return;
     const r = room, now = Date.now();
+    if ((r.banned || []).includes(pid)) return send({ t: 'err', err: Game.KICK_ERR }, from);
+    if (Game.badWord(nick)) return send({ t: 'err', err: '이름에 ' + Game.BAD_ERR }, from);
     const old = r.players[pid];
     if (old) {   // 새로고침하고 다시 들어온 사람
       Object.keys(peerOf).forEach(k => { if (peerOf[k] === pid) delete peerOf[k]; });
@@ -348,11 +355,21 @@ window.makePeerNet = function (joinRoom, opt) {
     get myId() { return myId; },
     mock: false, p2p: true, shared: true,
 
-    login(nick) { me = { id: myId, nick }; openLobby(); },
+    login(nick) { if (Game.badWord(nick)) return; me = { id: myId, nick }; openLobby(); },
+    takeKicked() { const k = kicked; kicked = ''; return k; },
+    kick(id) {
+      if (!isHost() || id === myId) return;
+      const p = room.players[id]; if (!p) return;
+      if (p.peer) send({ t: 'kicked' }, p.peer);
+      Game.kick(room, id);
+      if (p.peer) delete peerOf[p.peer];
+      sys(room, p.nick + ' 님을 방장이 내보냈어요', 'leave');
+      broadcast(); announce(); emit();
+    },
     subscribe(f) { subs.push(f); },
 
     listRooms() {
-      const list = Object.values(ads).map(a => ({ code: a.code, aid: a.aid, name: a.name, hostNick: a.hostNick, pass: '', max: a.max, mode: a.mode,
+      const list = Object.values(ads).filter(a => !Game.badWord(a.name)).map(a => ({ code: a.code, aid: a.aid, name: a.name, hostNick: a.hostNick, pass: '', max: a.max, mode: a.mode,
         status: a.status, created: a.created, isPublic: !a.priv, players: Object.fromEntries(Array.from({ length: a.n }, (_, i) => ['x' + i, 1])) }));
       if (room && !ads[adKey(room)]) list.push(Object.assign({}, room));
       return list.sort((a, b) => (a.status === 'play') - (b.status === 'play') || b.created - a.created);
@@ -361,6 +378,7 @@ window.makePeerNet = function (joinRoom, opt) {
     findRoom(c) { const a = ads[(c || '').toUpperCase()]; return a ? { code: a.code, name: a.name } : null; },
 
     create({ name, isPublic, pass, max }) {
+      if (Game.badWord(name)) return null;
       if (room) leaveRoom();
       code = newCode();
       room = { code, aid: isPublic ? '' : 'a' + rid(), name, isPublic, pass: pass || '', max, host: myId, mode: 'ban', status: 'wait',
@@ -413,7 +431,7 @@ window.makePeerNet = function (joinRoom, opt) {
       if (isHost()) { Game.act(room, myId, type, data, Date.now()); broadcast(); } else send({ t: 'act', type, data }, hostPeer);
     },
     setNick(n) {
-      n = String(n || '').trim().slice(0, 10); if (!n || !me) return;
+      n = String(n || '').trim().slice(0, 10); if (!n || !me || Game.badWord(n)) return;
       const old = me.nick; me.nick = n;
       if (!room) { emit(); return; }
       if (isHost()) { const p = room.players[myId]; if (p) { p.nick = n; sys(room, old + ' 님이 이름을 ' + n + ro(n) + ' 바꿨어요'); } broadcast(); announce(); }
@@ -434,7 +452,7 @@ window.makePeerNet = function (joinRoom, opt) {
       });
     },
     setNovel(kind, key) { hostDo(r => { if (r.status === 'play' || !Game.NOVEL_KINDS[kind]) return;
-      r.novelKind = kind; r.novelKey = String(key || '').trim().slice(0, 15);
+      r.novelKind = kind; r.novelKey = String(key || '').trim().slice(0, 15); if (Game.badWord(r.novelKey)) r.novelKey = '';
       sys(r, '소설 방식: ' + Game.NOVEL_KINDS[kind] + (kind === 'key' ? ' · 키워드 ' + (r.novelKey ? '"' + r.novelKey + '"' : '랜덤') : '')); }); },
     setTeams(v) { hostDo(r => { if (r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sys(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
     shuffleTeams() { hostDo(r => { if (r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sys(r, '팀을 다시 섞었어요'); }); },

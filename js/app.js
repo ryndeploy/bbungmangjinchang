@@ -247,6 +247,8 @@
     ['뿡과 흑역사', '뿡! 버튼을 누르면 내 프로필 위로 뿡이 떠요. 웃긴 말풍선을 눌러 박제하면 흑역사로 남아요.'],
     ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 결과 화면에 이번 판 기록이 나와요. 소설 이어쓰기는 완성된 소설을 이미지로 저장할 수 있어요.'],
     ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요.'],
+    ['강퇴', '방장은 참가자 목록의 "강퇴"로 사람을 내보낼 수 있어요. 대기실에서도 게임 중에도 돼요. 내보낸 사람은 그 방이 없어질 때까지 다시 못 들어오고, 게임 중이었다면 그 사람의 이번 판 점수는 지워져요.'],
+    ['못 쓰는 말', '패드립(가족 욕)과 일베 용어는 보낼 수 없어요. 띄어쓰기나 기호를 섞어도 걸러요. 채팅 두 곳, 게임 답 칸, 닉네임, 방 이름 모두 똑같아요.'],
     ['설정', '소리, 뿡 소리 크기, 닉네임, 화면 방식(자동, PC, 모바일), 글자 크기를 바꿀 수 있어요.']];
   const GUIDE_TABS = [['basic', '기본 규칙'], ['mind', '추리'], ['word', '말장난'], ['nunchi', '눈치'], ['make', '창작'], ['talk', '토론'], ['plan', '전략']];
   // 모드 가이드: [탭, 한 줄 요약, 진행 순서, 점수, 팁]. 시간은 기본값이고 방장이 대기실에서 바꿀 수 있어요
@@ -548,6 +550,7 @@
       if (!playing && p.id !== r.host) sub.push(`<span class="st ${p.ready ? 'ok' : ''}">${p.ready ? '준비 완료' : '대기'}</span>`);
       if (p.bot) sub.push('<span class="st">봇</span>');
       if (isHost && p.id !== myId && !p.bot) sub.push(`<button class="linkbtn give-host" data-id="${p.id}" type="button">방장 넘기기</button>`);
+      if (isHost && p.id !== myId) sub.push(`<button class="linkbtn kick" data-id="${p.id}" type="button">강퇴</button>`);
       return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile')}
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span></div>
         <b class="pt">${score(r, p.id)} P</b></li>`;
@@ -897,6 +900,15 @@
     inp.value = ''; SFX.click(); Net.act('answer', v);
   });
   $('playerList').addEventListener('click', e => {
+    const k = e.target.closest('.kick');
+    if (k) {
+      const r = Net.room(); const p = r && r.players[k.dataset.id]; if (!p) return;
+      ask(p.nick + ' 님을 방에서 내보낼까요? 이 방에는 다시 못 들어와요' + (r.status === 'play' ? '. 이번 판 점수도 지워져요' : ''), '내보내기').then(ok => {
+        if (!ok) return;
+        SFX.click(); Net.kick(p.id); toast(p.nick + ' 님을 내보냈어요');
+      });
+      return;
+    }
     const b = e.target.closest('.give-host'); if (!b) return;
     const r = Net.room(); const p = r && r.players[b.dataset.id]; if (!p) return;
     ask(p.nick + ' 님에게 방장을 넘길까요?', '넘기기').then(ok => {
@@ -1081,8 +1093,21 @@
       toast('이미지로 저장했어요');
     }, 'image/png');
   }
+  /* ---------- 못 쓰는 말 거르기: 모든 입력칸 (채팅, 게임 답, 닉네임, 방 이름) ---------- */
+  document.addEventListener('submit', e => {
+    const bad = Array.from(e.target.querySelectorAll('input:not([type=password]):not([type=number]), textarea'))
+      .find(i => Game.badWord(i.value));
+    if (!bad) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const msg = Game.BAD_ERR + ' (패드립·일베 용어)';
+    if (e.target.id === 'nickForm') $('nickErr').textContent = msg;
+    toast(msg); bad.focus();
+  }, true);
+
   /* ---------- 갱신 ---------- */
   Net.subscribe(() => {
+    const kicked = Net.takeKicked && Net.takeKicked();
+    if (kicked) { show('s-lobby'); renderLobby(); toast('방장이 방에서 내보냈어요'); return; }
     if (cur === 's-lobby') renderLobby();
     if (cur === 's-room' || Net.room()) { if (Net.room()) show('s-room'); renderRoom(); }
   });

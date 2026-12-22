@@ -679,3 +679,4 @@ h3 .tag{font-size:13px;vertical-align:middle;margin-left:6px}
 .team-score .t-B.win{background:#1846e0;color:#fff}
 .guide-modal .g-ex{background:var(--dim);padding:6px 10px}
 .mode-row.sel:hover:not(:disabled){background:var(--ink)}
+.pinfo .linkbtn.kick{color:var(--ink);opacity:.75}
