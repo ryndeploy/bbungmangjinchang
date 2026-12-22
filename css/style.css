@@ -680,3 +680,7 @@ h3 .tag{font-size:13px;vertical-align:middle;margin-left:6px}
 .guide-modal .g-ex{background:var(--dim);padding:6px 10px}
 .mode-row.sel:hover:not(:disabled){background:var(--ink)}
 .pinfo .linkbtn.kick{color:var(--ink);opacity:.75}
+.bad-msg{position:absolute;z-index:5;margin:0;font-size:13px;line-height:1.2;font-weight:700;color:#d0164f;white-space:nowrap;pointer-events:none}
+html.mob .bad-msg{font-size:12px}
+#cName{margin-bottom:8px}
+html.mob .chat-form{margin-bottom:14px}

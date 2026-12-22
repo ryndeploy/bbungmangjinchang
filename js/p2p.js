@@ -233,7 +233,7 @@ window.makePeerNet = function (joinRoom, opt) {
     if (!pid || !nick || pid === myId) return;
     const r = room, now = Date.now();
     if ((r.banned || []).includes(pid)) return send({ t: 'err', err: Game.KICK_ERR }, from);
-    if (Game.badWord(nick)) return send({ t: 'err', err: '이름에 ' + Game.BAD_ERR }, from);
+    if (Game.badWord(nick)) return send({ t: 'err', err: '닉네임이 ' + Game.BAD_ERR }, from);
     const old = r.players[pid];
     if (old) {   // 새로고침하고 다시 들어온 사람
       Object.keys(peerOf).forEach(k => { if (peerOf[k] === pid) delete peerOf[k]; });

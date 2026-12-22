@@ -1094,15 +1094,31 @@
     }, 'image/png');
   }
   /* ---------- 못 쓰는 말 거르기: 모든 입력칸 (채팅, 게임 답, 닉네임, 방 이름) ---------- */
+  // 막히면 그 입력칸 바로 아래에 "금지어입니다."가 잠깐 떠요
+  function badMsg(form, input) {
+    const clear = () => document.querySelectorAll('.bad-msg').forEach(x => x.remove());
+    clear();
+    if (form.id === 'nickForm') { $('nickErr').textContent = Game.BAD_ERR; return; }
+    // 한 줄짜리(입력칸+버튼) 칸은 그 줄 아래, 나머지는 그 입력칸 바로 아래
+    const anchor = getComputedStyle(form).display.includes('flex') ? form : input;
+    // 다른 칸이 밀리지 않게 그 자리 위에 떠요
+    const op = anchor.offsetParent || document.body;
+    const el = document.createElement('p'); el.className = 'bad-msg'; el.setAttribute('aria-live', 'polite');
+    el.textContent = Game.BAD_ERR;
+    el.style.left = anchor.offsetLeft + 'px'; el.style.top = (anchor.offsetTop + anchor.offsetHeight + 3) + 'px';
+    op.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
   document.addEventListener('submit', e => {
     const bad = Array.from(e.target.querySelectorAll('input:not([type=password]):not([type=number]), textarea'))
       .find(i => Game.badWord(i.value));
     if (!bad) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    const msg = Game.BAD_ERR + ' (패드립·일베 용어)';
-    if (e.target.id === 'nickForm') $('nickErr').textContent = msg;
-    toast(msg); bad.focus();
+    badMsg(e.target, bad); bad.focus();
   }, true);
+  document.addEventListener('input', e => {
+    if (e.target.form) document.querySelectorAll('.bad-msg').forEach(x => x.remove());
+  });
 
   /* ---------- 갱신 ---------- */
   Net.subscribe(() => {
