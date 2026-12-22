@@ -83,6 +83,31 @@ window.SFX = (() => {
     puff.start(t); puff.stop(t + 0.08);
   }
 
+  // 반응 소리: 우우우(낮게 떨리며 내려감), 좋다(밝게 두 음 올라감), ㅋㅋㅋ(짧게 세 번), 박수(짝짝짝)
+  function tone(c, t, f1, f2, d, type, vol, vib) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = vib; lg.gain.value = f1 * 0.04; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + d); }
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(master); o.start(t); o.stop(t + d + 0.02);
+  }
+  function react(k) {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime + 0.01;
+    if (k === 'boo') { [0, 0.05, 0.1].forEach((dt, i) => tone(c, t + dt, 190 + i * 9, 120, 0.9, 'sawtooth', 0.05, 5)); }
+    else if (k === 'good') { tone(c, t, 660, 660, 0.12, 'triangle', 0.18); tone(c, t + 0.11, 990, 990, 0.22, 'triangle', 0.18); }
+    else if (k === 'lol') { [0, 0.11, 0.22].forEach(dt => tone(c, t + dt, 900, 700, 0.08, 'square', 0.06)); }
+    else if (k === 'clap') {
+      const buf = noise(c);
+      [0, 0.13, 0.26].forEach(dt => {
+        const src = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = buf; hp.type = 'bandpass'; hp.frequency.value = 1400; hp.Q.value = 0.8;
+        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.9, t + dt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.09);
+        src.connect(hp).connect(g).connect(master); src.start(t + dt, Math.random() * 0.5); src.stop(t + dt + 0.1);
+      });
+    }
+  }
+
   function blip(freq, dur, type) {
     const c = ac(); if (!c) return;
     const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
@@ -97,7 +122,7 @@ window.SFX = (() => {
     setFvol(v) { fvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); },
     setOn(v) { on = !!v; save(); },
     setVol(v) { vol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (master) master.gain.value = vol / 70; },
-    fart,
+    fart, react,
     msg: () => blip(880, 0.06, 'triangle'),
     join: () => { blip(523, 0.08); setTimeout(() => blip(784, 0.1), 80); },
     leave: () => { blip(523, 0.08); setTimeout(() => blip(330, 0.12), 80); },

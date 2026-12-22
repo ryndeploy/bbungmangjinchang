@@ -54,6 +54,7 @@ window.Net = (() => {
     const nick = BOT_NAMES.find(n => !used.includes(n)) || ('봇' + Math.floor(Math.random() * 99));
     const id = 'b' + Math.random().toString(36).slice(2, 8);
     room.players[id] = { id, nick, bot: true, ready: true, color: pickColor(room), joined: Date.now(), seen: Date.now() };
+    if (room.teams) Game.balanceTeams(room, false);
     return room.players[id];
   }
 
@@ -66,7 +67,7 @@ window.Net = (() => {
         { name: '텔레파시 통하는 사람만', mode: 'tele', n: 3, max: 8 },
         { name: '친구 재판소 개정', mode: 'court', n: 5, max: 6, status: 'play' },
         { name: '심심한 사람 아무나', mode: 'mission', n: 2, max: 8 },
-        { name: '꽉 찬 알리바이 방', mode: 'alibi', n: 4, max: 4 }
+        { name: '꽉 찬 라이어 방', mode: 'liar', n: 4, max: 4 }
       ];
       samples.forEach(s => {
         const code = newCode();
@@ -171,6 +172,7 @@ window.Net = (() => {
       mutate(() => {
         const rr = store.rooms[code];
         rr.players[myId] = { id: myId, nick: me.nick, ready: false, color: pickColor(rr), joined: Date.now(), seen: Date.now() };
+        if (rr.teams) Game.balanceTeams(rr, false);
         if (!rr.host || !rr.players[rr.host]) rr.host = myId;
         sys(rr, me.nick + ' 님이 들어왔어요', 'join');
       });
@@ -202,6 +204,11 @@ window.Net = (() => {
       });
     },
 
+    // 반응 (우우우, 좋다, ㅋㅋㅋ, 박수): 채팅엔 안 뜨고 프로필 위에만
+    react(k) {
+      if (!myRoom || !['boo', 'good', 'lol', 'clap'].includes(k)) return;
+      mutate(() => { const r = store.rooms[myRoom]; const p = r && r.players[myId]; if (p) sys(r, k, 'react', p.id); });
+    },
     fart(fromId) {
       if (!myRoom) return;
       mutate(() => {
@@ -235,6 +242,8 @@ window.Net = (() => {
     setNovel(kind, key) { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play' || !Game.NOVEL_KINDS[kind]) return;
       r.novelKind = kind; r.novelKey = String(key || '').trim().slice(0, 15);
       sys(r, '소설 방식: ' + Game.NOVEL_KINDS[kind] + (kind === 'key' ? ' · 키워드 ' + (r.novelKey ? '"' + r.novelKey + '"' : '랜덤') : '')); }); },
+    setTeams(v) { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sys(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
+    shuffleTeams() { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sys(r, '팀을 다시 섞었어요'); }); },
     setBanPick(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.banPick = !!v; sys(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); } }); },
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); } }); },
     setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },

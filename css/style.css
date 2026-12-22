@@ -649,3 +649,33 @@ html.mob .side-btns .btn{font-size:16px;padding:10px 0}
 .opt-row{flex-wrap:wrap;row-gap:8px}
 .opt-row .seg2{flex-wrap:wrap}
 .chat-form .btn,.tele-form .btn{flex:none}
+
+/* 그림 라이어 그림판 */
+.draw-head{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 6px;font-size:16px}
+.draw-slot{width:100%;aspect-ratio:1/1;border:4px solid var(--line);background:#fff}
+.draw-board{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.draw-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.draw-tools .lbl{margin:0 4px 0 0}
+html.mob .draw-slot{border-width:3px}
+
+/* 반응 버튼과 프로필 위 글자 */
+.react-row{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.chat-head .react-row .btn.bbung{margin-left:0}
+.btn.react{font-size:14px;padding:6px 10px;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--line)}
+.bbung-pop.r-boo{color:#7b4dff}
+.bbung-pop.r-good{color:#16a34a}
+.bbung-pop.r-lol{color:#ff9f1c}
+.bbung-pop.r-clap{color:#e0186c}
+html.mob .react-row{gap:4px}
+html.mob .btn.react{font-size:12px;padding:5px 7px;box-shadow:2px 2px 0 var(--line)}
+
+/* 팀전 */
+.tag.team-R{background:#ff4f6d;color:#fff;border-color:var(--line)}
+.tag.team-B{background:#1846e0;color:#fff;border-color:var(--line)}
+h3 .tag{font-size:13px;vertical-align:middle;margin-left:6px}
+.team-score{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 12px;font-weight:900;font-size:22px}
+.team-score span{padding:6px 14px;border:3px solid var(--line);background:#fff}
+.team-score .t-R.win{background:#ff4f6d;color:#fff}
+.team-score .t-B.win{background:#1846e0;color:#fff}
+.guide-modal .g-ex{background:var(--dim);padding:6px 10px}
+.mode-row.sel:hover:not(:disabled){background:var(--ink)}
