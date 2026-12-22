@@ -108,6 +108,19 @@ window.Game = (() => {
       bad: ['7시에 복사기로 내 프린트 뽑고 있었다', '7시에 휴대폰으로 친구랑 통화하고 있었다'] }
   ];
 
+  // 소설 방식: free 자유 / key 키워드 / word 정해진 단어 / friend 친구 등장
+  const NOVEL_KINDS = { free: '자유', key: '키워드', word: '정해진 단어', friend: '친구 등장' };
+  const NOVEL_KEYS = ['학교 괴담', '좀비 로맨스', '편의점 미스터리', '우주 여행', '조선 시대 사극', '막장 드라마', '첫사랑', '회사 생활',
+    '무인도 생존', '동물 농장', '탐정 추리', '헬스장 이야기', '크리스마스', '수학여행'];
+  const NOVEL_WORDS = ['치킨', '엘리베이터', '방구', '고양이', '마라탕', '외계인', '숙제', '택배', '붕어빵', '할머니', '유튜브', '지하철',
+    '로봇', '눈사람', '라면', '선생님', '비둘기', '노래방', '양말', '냉장고', '공룡', '떡볶이', '우산', '편의점'];
+  const NOVEL_FRIEND_START = [
+    n => `${josa(n, '은', '는')} 그날 아침 냉장고가 말하는 걸 들었다.`,
+    n => `${josa(n, '이', '가')} 편의점에서 갑자기 방구를 뀌었다.`,
+    n => `눈을 떠 보니 ${josa(n, '이', '가')} 붕어빵이 되어 있었다.`,
+    n => `${josa(n, '은', '는')} 사실 외계인이었다.`,
+    n => `단톡방에 ${josa(n, '이', '가')} 이상한 사진을 올렸다.`,
+    n => `${josa(n, '은', '는')} 택배 상자를 열고 비명을 질렀다.`];
   const NOVEL_START = ['편의점 알바생이 갑자기 방구를 뀌었다.', '그날 아침, 우리 집 냉장고가 말을 하기 시작했다.',
     '수학 선생님은 사실 외계인이었다.', '단톡방에 모르는 사람이 들어와 "안녕"이라고 했다.', '엘리베이터 문이 열리자 펭귄 세 마리가 서 있었다.',
     '시험 전날 밤, 교과서가 스스로 넘어가기 시작했다.', '고양이가 내 휴대폰으로 치킨을 주문했다.', '버스 기사님이 갑자기 노래를 부르기 시작했다.',
@@ -321,7 +334,8 @@ window.Game = (() => {
       if (d.result) secs.push({ h: '투표 결과', rows: [{ t: d.result.caught ? '범인을 잡았어요' : '범인이 빠져나갔어요', s: d.result.votes || '', hl: true }] });
     } else if (g.mode === 'novel') {
       title = '뿡망진창 소설: ' + ((d.lines && d.lines[0]) ? d.lines[0].text.replace(/[.!?]+$/, '').slice(0, 16) + '…' : '');
-      secs.push({ h: '완성된 소설', rows: (d.lines || []).map((l, i) => ({ t: l.text, s: (l.by ? l.nick : '첫 문장') + (i === d.best ? ' · 베스트 문장' : ''), hl: i === d.best, dim: l.skipped })) });
+      if (d.kind && d.kind !== 'free') secs.push({ h: '소설 방식', rows: [{ t: NOVEL_KINDS[d.kind] + (d.key ? ` · 키워드 "${d.key}"` : ''), s: d.kind === 'word' ? '차례마다 받은 단어를 넣어 썼어요' : d.kind === 'friend' ? '차례마다 받은 친구 닉네임을 넣어 썼어요' : '' }] });
+      secs.push({ h: '완성된 소설', rows: (d.lines || []).map((l, i) => ({ t: l.text, b: l.need || '', s: (l.by ? l.nick : '첫 문장') + (l.need && l.by ? ` · 넣을 말 '${l.need}'` : '') + (i === d.best ? ' · 베스트 문장' : ''), hl: i === d.best, dim: l.skipped })) });
     } else if (g.mode === 'worst') {
       (d.hist || []).forEach((h, i) => secs.push({ h: `질문 ${i + 1}. ${h.q}`, rows: h.items.length ? h.items.map(x => ({ t: x.text, s: x.nick + (x.win ? ' · 최악의 답변 +50' : ''), hl: x.win })) : [{ t: '아무도 답을 안 냈어요', s: '' }] }));
     } else if (g.mode === 'minor') {
@@ -415,22 +429,43 @@ window.Game = (() => {
   /* 소설 이어쓰기 */
   SETUP.novel = (room, g, ps, now) => {
     const order = shuffle(ps.map(p => p.id)), laps = order.length <= 4 ? 3 : 2;
-    const opener = pick(NOVEL_START);
+    const kind = NOVEL_KINDS[room.novelKind] ? room.novelKind : 'free';
+    const star = kind === 'friend' ? nick(room, pick(order)) : '';
+    const opener = kind === 'friend' ? pick(NOVEL_FRIEND_START)(star) : pick(NOVEL_START);
     g.rounds = order.length * laps;
-    g.d = { order, turn: 0, opener, lines: [{ by: '', nick: '첫 문장', text: opener }], shown: 0 };
+    g.d = { order, turn: 0, opener, kind, lines: [{ by: '', nick: '첫 문장', text: opener, need: star }], shown: 0, used: [] };
+    if (kind === 'key') g.d.key = String(room.novelKey || '').trim().slice(0, 15) || pick(NOVEL_KEYS);
+    sys(room, '소설 방식: ' + NOVEL_KINDS[kind] + (g.d.key ? ` · 키워드 "${g.d.key}"` : ''), 'case');
     sys(room, '첫 문장: ' + opener, 'case');
-    sys(room, `차례대로 한 문장씩 이어 써요. 쓰는 사람은 바로 앞 문장 하나만 봐요. 한 차례 ${fmtS(turnSecs(room))}, 모두 ${g.rounds}문장`);
+    const rule = kind === 'word' ? ' 차례마다 받은 단어를 꼭 넣어야 해요.' : kind === 'friend' ? ' 차례마다 받은 친구 닉네임을 꼭 넣어야 해요.' : kind === 'key' ? ' 키워드에 맞춰 써요.' : '';
+    sys(room, `차례대로 한 문장씩 이어 써요. 쓰는 사람은 바로 앞 문장 하나만 봐요.${rule} 한 차례 ${fmtS(turnSecs(room))}, 모두 ${g.rounds}문장`);
     novelTurn(room, g, now);
   };
+  // 이번 차례에 꼭 넣을 말 (정해진 단어 / 친구 닉네임)
+  function novelNeed(room, g) {
+    if (g.d.kind === 'word') {
+      const left = NOVEL_WORDS.filter(w => !g.d.used.includes(w));
+      const w = pick(left.length ? left : NOVEL_WORDS); g.d.used.push(w); return w;
+    }
+    if (g.d.kind === 'friend') {
+      const me = novelWriter(g), last = g.d.need;
+      let ids = players(room).map(p => p.id).filter(id => id !== me);
+      if (ids.length > 1) ids = ids.filter(id => nick(room, id) !== last);
+      return nick(room, pick(ids.length ? ids : players(room).map(p => p.id)));
+    }
+    return '';
+  }
+  const novelHas = (text, need) => !need || norm(text).includes(norm(need));
   const novelWriter = g => g.d.order[g.d.turn % g.d.order.length];
   function novelTurn(room, g, now) {
     while (g.d.turn < g.rounds && !room.players[novelWriter(g)]) g.d.turn++;   // 나간 사람 차례는 건너뛰기
     if (g.d.turn >= g.rounds) { g.phase = 'story'; g.ends = now + 2 * S; g.d.shown = 0; sys(room, '소설 완성! 한 문장씩 공개할게요', 'start'); return; }
     g.round = g.d.turn + 1; g.phase = 'write'; g.ends = now + turnSecs(room) * S;
-    sys(room, `${g.round}/${g.rounds} · ${nick(room, novelWriter(g))} 님이 쓰는 중...`);
+    g.d.need = novelNeed(room, g);
+    sys(room, `${g.round}/${g.rounds} · ${nick(room, novelWriter(g))} 님이 쓰는 중...` + (g.d.need ? ` (꼭 넣을 말: ${g.d.need})` : ''));
   }
   function novelAdd(room, g, pid, text, now, skipped) {
-    g.d.lines.push({ by: pid, nick: nick(room, pid), text, skipped: !!skipped });
+    g.d.lines.push({ by: pid, nick: nick(room, pid), text, skipped: !!skipped, need: skipped ? '' : (g.d.need || '') });
     g.d.turn++;
     novelTurn(room, g, now);
   }
@@ -944,7 +979,7 @@ window.Game = (() => {
       if (first) sys(room, `${nick(room, pid)} 님 선택 완료 (${Object.keys(g.d.ans).length}/${players(room).length})`);
     }
     if (type === 'line' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) {
-      const t = String(data || '').trim().slice(0, 60); if (!t) return;
+      const t = String(data || '').trim().slice(0, 60); if (!t || !novelHas(t, g.d.need)) return;
       novelAdd(room, g, pid, t, now);
     }
     if (type === 'vote' && g.phase === 'vote' && g.vote && g.vote.voters.includes(pid) && g.vote.opts.some(o => o.id === data && o.by !== pid)) {
@@ -1066,7 +1101,8 @@ window.Game = (() => {
       return false;
     }
     if (room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === b.id && Math.random() < 0.25) {
-      act(room, b.id, 'line', pick(NOVEL_BOT), now); return true;
+      const need = g.d.need, line = pick(NOVEL_BOT);
+      act(room, b.id, 'line', need ? `그때 ${josa(need, '이', '가')} 나타났다. ${line}`.slice(0, 60) : line, now); return true;
     }
     if (room.mode === 'taboo' && g.phase === 'talk') {
       const w = TABOO[g.d.words[g.round - 1]];
@@ -1142,9 +1178,9 @@ window.Game = (() => {
   function novelInfo(g, my) {
     if (!g || !g.d.order) return null;
     const writer = g.phase === 'write' ? novelWriter(g) : '';
-    return { writer, prev: writer === my ? g.d.lines[g.d.lines.length - 1].text : '', lines: g.d.lines, best: g.d.best,
+    return { writer, prev: writer === my ? g.d.lines[g.d.lines.length - 1].text : '', need: g.phase === 'write' ? g.d.need || '' : '', kind: g.d.kind || 'free', key: g.d.key || '', lines: g.d.lines, best: g.d.best,
       mine: g.d.lines.filter(l => l.by === my).length };
   }
 
-  return { MODES, EVENTS, TIME_OPTS, BAN_PICK_SECS, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, bidInfo, worstQ, minorQ, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
+  return { MODES, EVENTS, TIME_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, bidInfo, worstQ, minorQ, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, alibiCase, finish };
 })();

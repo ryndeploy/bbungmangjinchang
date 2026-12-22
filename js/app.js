@@ -20,7 +20,21 @@
       <circle cx="${cx - e + r * .03}" cy="${ey + r * .03}" r="${r * .07}" fill="#0a1633"/>
       <circle cx="${cx + e + r * .03}" cy="${ey + r * .03}" r="${r * .07}" fill="#0a1633"/>${mouth}`;
   }
-  const avatar = (color, mood) => `<svg class="av" viewBox="0 0 100 100" aria-hidden="true">${face(50, 52, 42, color, mood)}</svg>`;
+  // 프로필: avatars/ 폴더에 도트 그림 파일이 있으면 그걸 쓰고, 없으면 지금 얼굴(코드 그림)을 써요
+  //   char-1.png ~ char-8.png : 사람마다 하나 (방에 들어온 색 순서), 48x48 투명 배경
+  //   host.png : 방장 위에 겹치는 왕관 (선택)   anon.png : 익명 이벤트 때 (선택)
+  const AV_COLORS = ['#ff4f8b', '#3ddc97', '#5b8cff', '#ff9f1c', '#b26bff', '#00c2d1', '#ff6b4a', '#8bd346'];
+  const avOk = {};
+  ['char-1', 'char-2', 'char-3', 'char-4', 'char-5', 'char-6', 'char-7', 'char-8', 'host', 'anon'].forEach(n => {
+    const im = new Image();
+    im.onload = () => { avOk[n] = true; const r = window.Net && Net.room && Net.room(); if (r && typeof renderRoom === 'function') { sideHtml = ''; renderRoom(); } };
+    im.src = 'avatars/' + n + '.png';
+  });
+  const avatar = (color, mood, anon) => {
+    const i = AV_COLORS.indexOf(color), ch = anon ? 'anon' : 'char-' + ((i >= 0 ? i : [...String(color)].reduce((a, c) => a + c.charCodeAt(0), 0) % 8) + 1);
+    if (avOk[ch]) return `<span class="av av-img" aria-hidden="true"><img src="avatars/${ch}.png" alt="">${mood === 'smug' && avOk.host ? '<img class="crown" src="avatars/host.png" alt="">' : ''}</span>`;
+    return `<svg class="av" viewBox="0 0 100 100" aria-hidden="true">${face(50, 52, 42, color, mood)}</svg>`;
+  };
 
   function bubble(x, y, w, text, tail) {
     return `<g><rect x="${x}" y="${y}" width="${w}" height="92" rx="0" fill="#fff" stroke="#0a1633" stroke-width="7"/>
@@ -294,13 +308,14 @@
       '미션에 성공하면 +100.',
       '미션이 들키면 다들 일부러 피해요. 자연스럽게 유도하는 게 핵심이에요.'],
     novel: ['make', '바로 앞 문장 하나만 보고 다음 문장을 이어 써서 막장 소설을 완성해요.', [
+      '방장이 대기실에서 소설 방식을 골라요. 자유: 그냥 이어 써요. 키워드: 방장이 쓴 키워드(비우면 랜덤)에 맞춰 써요. 정해진 단어: 차례마다 받은 단어를 꼭 넣어요. 친구 등장: 첫 문장 주인공이 우리 중 한 명이고, 차례마다 받은 친구 닉네임을 꼭 넣어요.',
       '첫 문장이 주어지고 정해진 순서대로 한 사람씩 써요.',
       '내 차례가 오면 내 카드에 바로 앞 문장 하나만 보여요. 그 뒤를 한 문장으로 이어 써요(60자까지).',
       '한 차례 시간은 기본 40초예요. 못 쓰면 "방구만 뀌었다" 문장이 대신 들어가요.',
       '4명까지는 3바퀴, 5명부터는 2바퀴 돌아요.',
       '다 쓰면 완성된 소설을 한 문장씩 공개하고, 30초 동안 제일 웃긴 문장에 투표해요. 내 문장에는 못 해요.'],
       '베스트 문장으로 뽑히면 +50.',
-      '결과 화면에서 완성된 소설을 이미지로 저장할 수 있어요.'],
+      '정해진 단어와 친구 등장은 넣을 말이 없으면 제출이 안 돼요. 완성된 소설에서 넣은 말은 굵게 보이고, 결과 화면에서 이미지로 저장할 수 있어요.'],
     worst: ['make', '질문에 일부러 제일 황당한 답을 써요.', [
       '질문 3개가 하나씩 나와요.',
       '답 쓰는 시간(기본 60초) 안에 내 카드에 답을 써요(50자까지).',
@@ -459,7 +474,7 @@
     if (r.mode === 'fake') return s.real ? '진짜 사실 받음: ' + s.fact : `주제 '${g.d.topic || ''}' · 가짜 사실 쓰기`;
     if (r.mode === 'novel') {
       const n = Game.novelInfo(g, my);
-      if (g.phase === 'write') return n.writer === my ? '내 차례! 앞 문장: ' + n.prev : nick(r, n.writer) + ' 님이 이어 쓰는 중 · 앞 문장은 쓰는 사람만 봐요';
+      if (g.phase === 'write') return n.writer === my ? '내 차례! 앞 문장: ' + n.prev + (n.need ? ' · 꼭 넣을 말: ' + n.need : '') : nick(r, n.writer) + ' 님이 이어 쓰는 중' + (n.key ? ' · 키워드 ' + n.key : '');
       return '소설 공개 중! 다 나오면 베스트 문장 투표';
     }
     return '';
@@ -533,7 +548,7 @@
   function renderSide(r) {
     const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
-    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput') ? ae.id : '', keep = kid ? ae.value : null;
+    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); }
@@ -563,6 +578,11 @@
       ${isHost ? '' : '<p class="muted small">모드는 방장이 골라요</p>'}
       <div class="opt-row"><span>투표 방식</span>
         <div class="seg2"><button type="button" data-anon="1" class="${anon ? 'on' : ''}" ${isHost ? '' : 'disabled'}>익명</button><button type="button" data-anon="0" class="${anon ? '' : 'on'}" ${isHost ? '' : 'disabled'}>공개</button></div></div>
+      ${r.mode === 'novel' ? `<div class="opt-row"><span>소설 방식</span>
+        <div class="seg2">${Object.entries(Game.NOVEL_KINDS).map(([k, t]) => `<button type="button" data-nkind="${k}" class="${(r.novelKind || 'free') === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${t}</button>`).join('')}</div></div>
+        ${r.novelKind === 'key' ? (isHost ? `<form class="set-row" id="novelKeyForm" autocomplete="off"><input id="novelKeyInput" maxlength="15" placeholder="키워드 (비우면 랜덤)" value="${esc(r.novelKey || '')}" aria-label="소설 키워드"><button class="btn tiny" type="submit">정하기</button></form>` : '')
+          + `<p class="muted small">키워드: ${r.novelKey ? '<b>' + esc(r.novelKey) + '</b>' : '시작할 때 랜덤'}</p>` : ''}
+        ${{ word: '<p class="muted small">차례마다 단어가 하나씩 나와요. 그 단어를 넣어야 제출돼요</p>', friend: '<p class="muted small">첫 문장 주인공이 우리 중 한 명! 차례마다 받은 친구 닉네임을 넣어야 제출돼요</p>' }[r.novelKind] || ''}` : ''}
       ${r.mode === 'ban' ? `<div class="opt-row"><span>금칙어</span>
         <div class="seg2"><button type="button" data-banpick="0" class="${r.banPick ? '' : 'on'}" ${isHost ? '' : 'disabled'}>랜덤</button><button type="button" data-banpick="1" class="${r.banPick ? 'on' : ''}" ${isHost ? '' : 'disabled'}>우리가 정하기</button></div></div>
         ${r.banPick ? '<p class="muted small">시작하면 각자 다른 한 사람의 금칙어를 직접 써 줘요. 내 건 누가 정했는지 몰라요</p>' : ''}` : ''}
@@ -628,15 +648,18 @@
         <p class="muted small">내 말이 아니라 다른 사람 말로 판정해요. 미션이 들키지 않게!</p>`;
     } else if (r.mode === 'novel') {
       const n = Game.novelInfo(g, myId);
+      const keyLine = n.key ? `<p class="small"><b>키워드</b> ${esc(n.key)}</p>` : '';
       if (g.phase === 'write' && n.writer === myId) {
-        card = `<div class="secret"><span class="lbl">내 차례! 바로 앞 문장</span><b class="q">${esc(n.prev)}</b></div>
+        card = `<div class="secret"><span class="lbl">내 차례! 바로 앞 문장</span><b class="q">${esc(n.prev)}</b></div>${keyLine}
+          ${n.need ? `<div class="secret bad"><span class="lbl">${n.kind === 'friend' ? '꼭 넣을 친구' : '꼭 넣을 단어'}</span><b class="big">${esc(n.need)}</b></div>` : ''}
           <form class="tele-form" id="novelForm" autocomplete="off">
             <input id="novelInput" maxlength="60" placeholder="다음 문장을 이어 써요" aria-label="이어 쓸 문장">
             <button class="btn" type="submit">쓰기</button></form>
           <p class="muted small">시간이 지나면 "방구만 뀌었다"로 넘어가요</p>`;
       } else if (g.phase === 'write') {
         card = `<div class="secret"><span class="lbl">지금 쓰는 사람</span><b class="big">${esc(nick(r, n.writer))}</b>
-          <p class="small">앞 문장은 쓰는 사람만 봐요. 내 차례가 오면 여기에 나와요</p></div>
+          <p class="small">앞 문장은 쓰는 사람만 봐요. 내 차례가 오면 여기에 나와요</p></div>${keyLine}
+          ${n.need ? `<p class="small">이번에 꼭 넣을 말: <b>${esc(n.need)}</b></p>` : ''}
           <p class="small">지금까지 ${n.lines.length}문장 · 내가 쓴 문장 ${n.mine}개</p>`;
       } else {
         card = `<div class="secret"><span class="lbl">소설 완성</span><b class="q">채팅에 한 문장씩 공개되고 있어요</b>
@@ -745,6 +768,7 @@
     else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
     else if (b.dataset.side) Net.act('side', b.dataset.side);
+    else if (b.dataset.nkind) { const r = Net.room(); Net.setNovel(b.dataset.nkind, r && r.novelKey); }
     else if (b.dataset.pick) Net.act('pick', b.dataset.pick);
     else if (b.dataset.act === 'saveImg') {
       const r = Net.room(), rec = r && r.game && r.game.record; if (rec) saveStoryImage(rec);
@@ -758,6 +782,9 @@
     else if (b.dataset.act === 'fake') { const t = $('fakeTarget'); if (t && t.value) Net.act('fake', t.value); }
   });
   $('sidePanel').addEventListener('submit', e => {
+    if (e.target.id === 'novelKeyForm') {
+      e.preventDefault(); SFX.click(); Net.setNovel('key', $('novelKeyInput').value); return;
+    }
     if (e.target.id === 'banForm') {
       e.preventDefault();
       const inp = $('banInput'), v = inp.value.trim(); if (!v) return;
@@ -776,6 +803,8 @@
     if (e.target.id === 'novelForm') {
       e.preventDefault();
       const inp = $('novelInput'), v = inp.value.trim(); if (!v) return;
+      const r = Net.room(), need = r && r.game ? Game.novelInfo(r.game, Net.myId).need : '';
+      if (!Game.novelHas(v, need)) { toast(`'${need}'${need ? '을(를)' : ''} 문장에 꼭 넣어 주세요`); inp.focus(); return; }
       inp.value = ''; SFX.click(); Net.act('line', v); return;
     }
     if (e.target.id !== 'teleForm') return;
@@ -818,7 +847,7 @@
     const mine = m.from === Net.myId;
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
-    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile')}
+    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon)}
         <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}${m.showAt ? ' <i class="role-i">지연</i>' : ''}</span>${esc(m.mask ? masked(m) : m.text)}${pin}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
@@ -903,7 +932,12 @@
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>
-      `<span class="rec-h">${esc(sec.h)}</span><ol class="story">${sec.rows.map(r => `<li class="${r.hl ? 'best' : ''} ${r.dim ? 'skip' : ''}"><span>${esc(r.t)}</span>${r.s ? `<i>${esc(r.s)}</i>` : ''}</li>`).join('')}</ol>`).join('');
+      `<span class="rec-h">${esc(sec.h)}</span><ol class="story">${sec.rows.map(r => `<li class="${r.hl ? 'best' : ''} ${r.dim ? 'skip' : ''}"><span>${boldIn(r.t, r.b)}</span>${r.s ? `<i>${esc(r.s)}</i>` : ''}</li>`).join('')}</ol>`).join('');
+  }
+  // 문장 안의 넣을 말(정해진 단어, 친구 닉네임)을 굵게
+  function boldIn(t, w) {
+    const i = w ? String(t).indexOf(w) : -1;
+    return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<b class="need">' + esc(w) + '</b>' + esc(t.slice(i + w.length));
   }
   const inPreview = /(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname);
   async function saveStoryImage(st) {
@@ -916,9 +950,16 @@
       for (const ch of String(t)) { if (x.measureText(line + ch).width > max && line) { out.push(line); line = ch; } else line += ch; }
       if (line) out.push(line); return out; };
     const TW = W - pad * 2;
+    // 넣을 말은 굵고 파랗게: 글자마다 굵기를 기억해서 줄을 나눠요
+    const FN = `700 34px ${F}`, FB = `900 34px ${F}`;
+    const richWrap = (t, w, max) => {
+      t = String(t); const i = w ? t.indexOf(w) : -1, out = []; let line = [], width = 0;
+      [...t].forEach((c, k) => { const b = i >= 0 && k >= i && k < i + w.length; x.font = b ? FB : FN; const cw = x.measureText(c).width;
+        if (width + cw > max && line.length) { out.push(line); line = []; width = 0; } line.push({ c, b, cw }); width += cw; });
+      if (line.length) out.push(line); return out; };
     const titleRows = wrap(st.title, `800 52px ${F}`, TW);
     const blocks = st.sections.map(sec => ({ h: wrap(sec.h, `800 32px ${F}`, TW),
-      rows: sec.rows.map(r => ({ r, t: wrap(r.t, `700 34px ${F}`, TW - 20), s: r.s ? wrap(r.s, `700 24px ${F}`, TW - 20) : [] })) }));
+      rows: sec.rows.map(r => ({ r, t: richWrap(r.t, r.b, TW - 20), s: r.s ? wrap(r.s, `700 24px ${F}`, TW - 20) : [] })) }));
     let H = pad + 40 + titleRows.length * 64 + 20;
     blocks.forEach(b => { H += 30 + b.h.length * 42 + 10; b.rows.forEach(rw => { H += rw.t.length * 46 + rw.s.length * 32 + 24; }); });
     H += 110;
@@ -934,7 +975,7 @@
       b.rows.forEach(({ r, t, s }) => {
         const h = t.length * 46 + s.length * 32 + 12;
         if (r.hl) { x.fillStyle = '#dbe8ff'; x.fillRect(pad - 14, y - 36, TW + 28, h + 8); }
-        x.fillStyle = r.dim ? '#8e9cba' : '#0a1633'; x.font = `700 34px ${F}`; t.forEach(l => { x.fillText(l, pad, y); y += 46; });
+        t.forEach(l => { let xx = pad; l.forEach(({ c, b, cw }) => { x.font = b ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : b ? '#1846e0' : '#0a1633'; x.fillText(c, xx, y); xx += cw; }); y += 46; });
         x.fillStyle = '#5b6b8c'; x.font = `700 24px ${F}`; s.forEach(l => { x.fillText(l, pad, y - 6); y += 32; });
         y += 24;
       });

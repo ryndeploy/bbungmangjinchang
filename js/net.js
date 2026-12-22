@@ -232,6 +232,9 @@ window.Net = (() => {
       });
     },
     act(type, data) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.players[myId]) Game.act(r, myId, type, data, Date.now()); }); },
+    setNovel(kind, key) { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play' || !Game.NOVEL_KINDS[kind]) return;
+      r.novelKind = kind; r.novelKey = String(key || '').trim().slice(0, 15);
+      sys(r, '소설 방식: ' + Game.NOVEL_KINDS[kind] + (kind === 'key' ? ' · 키워드 ' + (r.novelKey ? '"' + r.novelKey + '"' : '랜덤') : '')); }); },
     setBanPick(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.banPick = !!v; sys(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); } }); },
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); } }); },
     setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },
