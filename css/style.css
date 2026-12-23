@@ -789,10 +789,10 @@ html.mob .msg .bub{max-width:80%}
 #newVer .x{padding:4px 8px}
 #newVer button{font:inherit;font-size:14px;border:2px solid #0b1433;background:#fff;padding:4px 10px;cursor:pointer;white-space:nowrap}
 /* 차례 알림: 화면 가운데 위에 크게 */
-#turnPop{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;background:#0b1433;color:#fff;border:4px solid #fff;padding:14px 26px;font-weight:900;font-size:clamp(18px,2.2vw,30px);box-shadow:6px 6px 0 rgba(0,0,0,.35);pointer-events:none;animation:tpop .25s ease-out}
+#turnPop{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;background:#5ce1e6;color:#0b1433;border:4px solid #0b1433;padding:14px 26px;font-weight:900;font-size:clamp(18px,2.2vw,30px);box-shadow:6px 6px 0 #0b1433;pointer-events:none;animation:tpop .25s ease-out}
 #turnPop[hidden]{display:none}
-#turnPop i{width:.9em;height:.9em;border:3px solid #fff;display:inline-block;flex:none}
-#turnPop span{font-size:.7em;color:#5ce1e6}
+#turnPop i{width:.9em;height:.9em;border:3px solid #0b1433;display:inline-block;flex:none}
+#turnPop span{font-size:.7em;color:#0b1433;opacity:.75}
 #turnPop.me{background:#ffe66d;color:#0b1433;border-color:#0b1433}
 #turnPop.me i{border-color:#0b1433}
 @keyframes tpop{from{transform:translate(-50%,-12px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
@@ -839,3 +839,9 @@ html.mob .set-modal .seg2.trk button{font-size:12px;padding:5px 8px}
 .dre{margin-top:8px;align-items:center}
 .dre .lbl{margin-right:4px}
 .dre em{font-style:normal;font-size:13px;font-weight:800;padding:3px 8px;border:2px dashed var(--line)}
+
+/* 위로 올려 읽는 중일 때 새 메시지 버튼 */
+.newpill{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:5;font:inherit;font-weight:900;font-size:15px;background:var(--ink);color:#fff;border:3px solid var(--ink);padding:6px 16px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.newpill[hidden]{display:none}
+html.mob .newpill{bottom:70px;font-size:13px}
+.chatcol{position:relative}

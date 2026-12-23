@@ -1128,7 +1128,7 @@
   }
   function msgHtml(m, roles, canPin) {
     // 룡 요청(12-24): 게임이 내는 글은 일반 채팅과 구분되게 "게임" 표시와 다른 바탕
-    if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')} ${m.ch === 'game' ? 'gm' : ''}">${m.ch === 'game' ? '<i class="gtag">게임</i>' : ''}${esc(m.text)}</div>`;
+    if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')} ${m.ch === 'game' ? 'gm' : ''}" data-id="${esc(m.id || '')}">${m.ch === 'game' ? '<i class="gtag">게임</i>' : ''}${esc(m.text)}</div>`;
     const mine = m.from === Net.myId;
     if (m.anon) m = Object.assign({}, m, { anon: false });
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
@@ -1139,9 +1139,29 @@
   function fillLog(log, list, roles, canPin) {
     const html = list.map(m => msgHtml(m, roles, canPin)).join('');
     if (log._html === html) return;
-    const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+    // 룡 요청(12-24): 위로 올려서 읽는 중이면 화면이 밀리지 않게 보던 자리를 지키고, 아래에 "새 메시지" 버튼을 띄워요
+    const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+    let anchor = null, off = 0;
+    if (!nearBottom && !firstRender) {
+      const top = log.getBoundingClientRect().top;
+      anchor = [...log.children].find(el => el.dataset.id && el.getBoundingClientRect().bottom > top + 2);
+      if (anchor) { off = anchor.getBoundingClientRect().top - top; anchor = anchor.dataset.id; }
+    }
     log._html = html; log.innerHTML = html;
-    if (nearBottom || firstRender) log.scrollTop = log.scrollHeight;
+    if (nearBottom || firstRender) { log.scrollTop = log.scrollHeight; newPill(log, false); return; }
+    const el = anchor && log.querySelector(`[data-id="${CSS.escape(anchor)}"]`);
+    if (el) log.scrollTop += el.getBoundingClientRect().top - log.getBoundingClientRect().top - off;
+    newPill(log, true);
+  }
+  function newPill(log, on) {
+    let p = log._pill;
+    if (!p) {
+      p = log._pill = document.createElement('button'); p.type = 'button'; p.className = 'newpill'; p.textContent = '새 메시지 ↓';
+      p.onclick = () => { log.scrollTop = log.scrollHeight; p.hidden = true; };
+      log.parentNode.insertBefore(p, log.nextSibling);
+      log.addEventListener('scroll', () => { if (log.scrollHeight - log.scrollTop - log.clientHeight < 40) p.hidden = true; });
+    }
+    p.hidden = !on;
   }
   let wasPlaying = false, wasTwo = false, autoTabKey = '';
   const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel'];
@@ -1240,6 +1260,7 @@
     // 게임 중이고 이번 판 참가자면 게임 채팅으로 보내서 금칙어 같은 게임 판정이 그대로 돼요
     const r = Net.room(), inGame = r && isPlaying(r) && Game.gameChatOk(r, Net.myId);
     Net.chat(t, inGame ? 'game' : 'free'); $('freeInput').value = '';
+    setTimeout(() => { const l = $('freeLog'); l.scrollTop = l.scrollHeight; }, 60);   // 내가 보내면 맨 아래로
   });
   // 뿡과 반응 버튼: 너무 연타하지 않게 0.6초 간격
   let lastReact = 0;
