@@ -1378,7 +1378,8 @@
         if (width + cw > max && line.length) { out.push(line); line = []; width = 0; } line.push({ c, b, cw }); width += cw; });
       if (line.length) out.push(line); return out; };
     const titleRows = wrap(st.title, `800 52px ${F}`, TW);
-    const blocks = st.sections.map(sec => ({ h: wrap(sec.h, `800 32px ${F}`, TW),
+    // 룡 요청(12-24): 점수는 이미지에 넣지 않아요
+    const blocks = st.sections.filter(sec => !/점수/.test(sec.h || '')).map(sec => ({ h: wrap(sec.h, `800 32px ${F}`, TW),
       rows: sec.rows.map(r => ({ r, t: richWrap(r.t, r.b, TW - 20), s: r.s ? wrap(r.s, `700 24px ${F}`, TW - 20) : [] })) }));
     let H = pad + 40 + titleRows.length * 64 + 20;
     blocks.forEach(b => { H += 30 + b.h.length * 42 + 10; b.rows.forEach(rw => { H += rw.t.length * 46 + rw.s.length * 32 + 24; }); });
