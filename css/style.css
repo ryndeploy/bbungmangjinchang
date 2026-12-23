@@ -757,3 +757,7 @@ html.mob .fullbtn,html.mob .full-tip{display:none!important}
 /* 휴대폰 권장 안 함 안내: 휴대폰 타이틀에서만 */
 .mob-tip{display:none}
 html.mob .mob-tip{display:block;margin:10px 0 0;padding:8px 10px;background:var(--yel2);border:2px solid var(--line);font-size:13px;font-weight:800;color:var(--ink)}
+
+/* 긴 채팅: 말풍선은 칸의 70%까지만 넓어지고, 넘치면 다음 줄로 */
+.msg .bub{max-width:min(70%,720px);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+html.mob .msg .bub{max-width:80%}
