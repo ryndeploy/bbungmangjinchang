@@ -600,10 +600,16 @@
   const score = (r, id) => ((r.total || {})[id] || 0) + (r.game && r.game.phase !== 'done' ? (r.game.pts[id] || 0) : 0);
   const isPlaying = r => r.status === 'play' && !!r.game;
 
+  let tickKey = '';
   function updateTimer(r) {
     const g = r.game, now = Date.now();
     $('timer').textContent = isPlaying(r) && g.ends ? fmt(g.ends - now) : '--:--';
     $('timer').classList.toggle('hurry', !!(isPlaying(r) && g.ends && g.ends - now < 10000));
+    // 룡 요청(12-24): 남은 시간이 5초 이하면 1초마다 띠 소리 (마지막 1초는 높게)
+    if (isPlaying(r) && g.phase !== 'done' && g.phase !== 'story' && g.ends) {
+      const left = Math.ceil((g.ends - now) / 1000), key = g.phase + ':' + g.ends + ':' + left;
+      if (left >= 1 && left <= 5 && key !== tickKey) { tickKey = key; SFX.tick(left === 1); }
+    }
     // 룡 요청(12-24): 다음 라운드·다음 판 시작 카운트다운을 화면 가운데에 크게
     const rp = $('roundPop');
     if (rp) {

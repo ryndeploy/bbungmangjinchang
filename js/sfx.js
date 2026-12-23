@@ -205,6 +205,8 @@ window.SFX = (() => {
     msg: () => blip(880, 0.06, 'triangle'),
     join: () => { blip(523, 0.08); setTimeout(() => blip(784, 0.1), 80); },
     leave: () => { blip(523, 0.08); setTimeout(() => blip(330, 0.12), 80); },
-    click: () => blip(660, 0.04, 'triangle')
+    click: () => blip(660, 0.04, 'triangle'),
+    // 시간이 얼마 안 남았을 때 띠, 띠, 띠 (마지막 1초는 높고 길게)
+    tick: last => { if (!on) return; blip(last ? 1320 : 990, last ? 0.22 : 0.09, 'square'); }
   };
 })();
