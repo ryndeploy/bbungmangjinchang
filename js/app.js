@@ -449,7 +449,7 @@
   });
 
   /* ---------- 방 ---------- */
-  let seenMsgs = new Set(), firstRender = true, sideHtml = '', pendingDelay = false, tapped = '';
+  let seenMsgs = new Set(), firstRender = true, sideHtml = '', tapped = '';
   function enterRoom() { seenMsgs = new Set(); firstRender = true; wasPlaying = false; ['chatLog', 'freeLog'].forEach(id => { $(id)._html = null; }); sideHtml = ''; voteHtml = ''; setTab('chat'); show('s-room'); SFX.join(); renderRoom(); }
 
   /* 휴대폰 탭: 채팅 / 참가자 / 내 카드 */
@@ -953,7 +953,7 @@
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
     return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon)}
-        <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}${m.showAt ? ' <i class="role-i">지연</i>' : ''}</span>${esc(m.mask ? masked(m) : m.text)}${pin}</div></div>`;
+        <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}</span>${esc(m.mask ? masked(m) : m.text)}${pin}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
     const html = list.map(m => msgHtml(m, roles, canPin)).join('');
@@ -966,8 +966,7 @@
   function renderChat(r) {
     const now = Date.now(), g = r.game, playing = isPlaying(r);
     const roles = playing && r.mode === 'court' && g.d.roles ? g.d.roles : {};
-    const vis = r.chat.filter(m => !m.showAt || m.showAt <= now);
-    pendingDelay = vis.length !== r.chat.length;
+    const vis = r.chat;
     const gameList = playing ? vis.filter(m => shown(m) && !isFree(m) && m.t >= g.startedAt - 1000) : [];
     const freeList = vis.filter(m => shown(m) && isFree(m));
 
@@ -1009,7 +1008,6 @@
     if (cur !== 's-room') return;
     const r = Net.room(); if (!r) return;
     updateTimer(r);
-    if (pendingDelay) renderChat(r);
   }, 500);
 
   $('chatForm').addEventListener('submit', e => {
