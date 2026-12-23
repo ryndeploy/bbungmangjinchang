@@ -291,6 +291,7 @@ window.Net = (() => {
         sys(r, '대기실로 돌아왔어요');
       });
     },
+    botTest: true,   // 혼자 테스트 모드에서만 봇 추가 버튼을 보여요
     addBot() {
       mutate(() => {
         const r = store.rooms[myRoom]; if (!r) return;

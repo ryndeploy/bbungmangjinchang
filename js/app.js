@@ -413,7 +413,9 @@
     $('guideBody').scrollTop = 0;
   }
   $('guideTabs').addEventListener('click', e => { const b = e.target.closest('[data-gtab]'); if (!b) return; SFX.click(); guideTab = b.dataset.gtab; renderGuide(); });
-  $('openGuide').addEventListener('click', () => { SFX.click(); renderGuide(); $('guideModal').hidden = false; });
+  const openGuide = () => { SFX.click(); renderGuide(); $('guideModal').hidden = false; };
+  $('openGuide').addEventListener('click', openGuide);
+  document.querySelectorAll('.guidebtn').forEach(b => b.addEventListener('click', openGuide));
   $('closeGuide').addEventListener('click', () => $('guideModal').hidden = true);
   $('guideModal').addEventListener('click', e => { if (e.target === $('guideModal')) $('guideModal').hidden = true; });
   $('refreshBtn').addEventListener('click', () => { SFX.click(); renderLobby(); });
@@ -576,7 +578,7 @@
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span></div>
         <b class="pt">${score(r, p.id)} P</b></li>`;
     }).join('') + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length) }, () => '<li class="slot">빈 자리</li>').join(''));
-    $('addBot').hidden = players.length >= r.max || playing;
+    $('addBot').hidden = !Net.botTest || players.length >= r.max || playing;
 
     $('mStrip').textContent = stripText(r);
     renderSide(r);
