@@ -236,7 +236,9 @@ window.Game = (() => {
     { id: 'plead', name: '최후의 변론', desc: '황당한 상황에서 한 명씩 나를 살려야 하는 이유를 말하고 생존자를 뽑아요', min: 3, secs: 0 },
     { id: 'debate', name: '입 털기 대회', desc: '두 명이 찬성과 반대로 설득하고, 나머지가 이긴 쪽을 뽑아요', min: 3, secs: 0 },
     { id: 'who', name: '나는 누구일까', desc: '남의 정체는 보이고 내 것만 안 보여요. 질문으로 내 정체를 맞혀요', min: 3, secs: 0 },
-    { id: 'bid', name: '비밀 입찰', desc: '가치를 모르는 황당한 물건에 몰래 값을 써요. 끝에 코인과 물건 가치로 승부', min: 3, secs: 0 }
+    { id: 'bid', name: '비밀 입찰', desc: '가치를 모르는 황당한 물건에 몰래 값을 써요. 끝에 코인과 물건 가치로 승부', min: 3, secs: 0 },
+    // 룡 요청(12-24): 게임 없이 이야기만 나누는 방
+    { id: 'chat', name: '수다방', desc: '게임 없이 친구들이랑 편하게 수다만 떨어요. 뿡과 반응 버튼은 그대로 써요', min: 1, secs: 0, noGame: true }
   ];
 
   const EVENTS_ON = false;
@@ -273,6 +275,7 @@ window.Game = (() => {
 
   function start(room, now) {
     now = now || Date.now();
+    if (room.mode === 'chat') { room.status = 'wait'; room.game = null; return; }   // 수다방은 게임을 시작하지 않아요
     const ps = players(room);
     const g = room.game = newGame(room, room.mode, now);
     if (room.teams && ps.length >= 4) { balanceTeams(room, false); g.teams = {}; ps.forEach(p => { g.teams[p.id] = p.team; }); }

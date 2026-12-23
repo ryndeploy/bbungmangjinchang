@@ -312,9 +312,14 @@
     ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요. 방장이 나가거나 방장 연결이 끊기면 방이 없어지고 모두 로비로 가요. 방을 남기려면 먼저 방장을 넘기고 나가요.'],
     ['강퇴', '방장은 참가자 목록의 "강퇴"로 사람을 내보낼 수 있어요. 대기실에서도 게임 중에도 돼요. 내보낸 사람은 그 방이 없어질 때까지 다시 못 들어오고, 게임 중이었다면 그 사람의 이번 판 점수는 지워져요.'],
     ['설정', '소리, 뿡 소리 크기, 닉네임, 화면 방식(자동, PC, 모바일), 글자 크기를 바꿀 수 있어요.']];
-  const GUIDE_TABS = [['basic', '기본 규칙'], ['mind', '추리'], ['word', '말장난'], ['nunchi', '눈치'], ['make', '창작'], ['talk', '토론'], ['plan', '전략']];
+  const GUIDE_TABS = [['basic', '기본 규칙'], ['mind', '추리'], ['word', '말장난'], ['nunchi', '눈치'], ['make', '창작'], ['talk', '토론'], ['plan', '전략'], ['chat', '수다']];
   // 모드 가이드: [탭, 한 줄 요약, 진행 순서, 점수, 팁]. 시간은 기본값이고 방장이 대기실에서 바꿀 수 있어요
   const GUIDE_MODE = {
+    chat: ['chat', '게임 없이 수다만 떠는 방이에요.', [
+      '방장이 게임 목록의 "수다" 탭에서 수다방을 고르면 돼요. 혼자여도 열 수 있어요.',
+      '시작 버튼 없이 바로 채팅해요. 뿡과 반응 버튼, 대기실 배경음은 그대로 써요.',
+      '게임을 하고 싶어지면 방장이 다른 게임을 고르면 평소처럼 준비하고 시작해요.'
+    ], '점수는 없어요. 편하게 이야기만 해요.'],
     ban: ['word', '남의 금칙어는 보이고 내 건 안 보여요. 대화로 다른 사람이 자기 금칙어를 말하게 만들어요.', [
       '대기실에서 방장이 금칙어를 "랜덤" 또는 "우리가 정하기"로 골라요.',
       '우리가 정하기면 시작하자마자 내 카드에 적힌 한 사람의 금칙어를 45초 안에 써요. 10글자까지, 못 쓰면 랜덤이에요.',
@@ -663,7 +668,7 @@
     $('roomVis').textContent = (r.isPublic ? '공개방' : '비공개방') + (r.pass ? ' · 잠금' : '');
     $('roomCode').textContent = r.code;
     $('gameName').textContent = modeName(r.mode);
-    $('gamePhase').textContent = playing ? PHASE[g.phase] : '시작 전';
+    $('gamePhase').textContent = playing ? PHASE[g.phase] : r.mode === 'chat' ? '수다 중' : '시작 전';
     $('roundInfo').textContent = `현재 참가자 ${players.length}명` + (playing ? ` · 라운드 ${g.round}/${g.rounds}` : '');
     updateTimer(r);
 
@@ -785,11 +790,12 @@
     // 게임 선택: 가이드와 같은 키워드 탭으로 나눠요. 처음엔 지금 고른 모드의 탭이 열려요
     if (r.mode !== modeTabFor) { modeTabFor = r.mode; modeTab = (GUIDE_MODE[r.mode] || ['mind'])[0]; }
     const tabs = GUIDE_TABS.filter(([id]) => id !== 'basic');
-    return `<div class="start-top">      <div class="start-row">
+    const talkOnly = r.mode === 'chat';
+    return `<div class="start-top">${talkOnly ? `<div class="chat-only"><b>수다방이에요</b><span>게임 없이 편하게 이야기해요. 게임을 하고 싶으면 방장이 아래에서 다른 게임을 고르면 돼요</span></div>` : `      <div class="start-row">
         ${isHost ? `<button class="btn big" data-act="start" type="button" ${enough && allReady ? '' : 'disabled'}>게임 시작</button>`
           : `<button class="btn big ready ${me && me.ready ? 'on' : ''}" data-act="ready" type="button">${me && me.ready ? '준비 완료!' : '준비'}</button>`}
       </div>
-      <p class="muted center-note">${note}</p>
+      <p class="muted center-note">${note}</p>`}
       </div>
       <h3>게임 선택</h3>
       <div class="mode-tabs" role="tablist">${tabs.map(([id, t]) => {
@@ -799,13 +805,13 @@
       <div class="mode-list">${Game.MODES.filter(m => (GUIDE_MODE[m.id] || [])[0] === modeTab).map(m => `<button class="mode-row ${m.id === r.mode ? 'sel' : ''}" data-mode="${m.id}" type="button" ${isHost ? '' : 'disabled'}>
         <b>${m.name}</b><span>${m.desc}</span></button>`).join('')}</div>
       ${isHost ? '' : '<p class="muted small">모드는 방장이 골라요</p>'}
-      <div class="opt-row"><span>팀</span>
+      ${talkOnly ? '' : `<div class="opt-row"><span>팀</span>
         <div class="seg2"><button type="button" data-teams="0" class="${r.teams ? '' : 'on'}" ${isHost ? '' : 'disabled'}>개인전</button><button type="button" data-teams="1" class="${r.teams ? 'on' : ''}" ${isHost ? '' : 'disabled'}>팀전</button>${isHost && r.teams ? '<button type="button" data-act="shuffleTeams">팀 섞기</button>' : ''}</div></div>
       ${r.teams ? `<p class="muted small">레드 vs 블루, 팀원 점수를 합쳐요. 4명부터 팀전이 돼요${{ taboo: '. 설명 금지는 우리 팀만 맞힐 수 있어요', tele: '. 텔레파시는 팀원끼리 같은 답이어야 점수', ban: '. 금칙어는 상대 팀을 걸리게 해야 점수' }[r.mode] || ''}</p>` : ''}
-      <div class="opt-row"><span>대기실 배경음 ${isHost ? '' : '<i>(방장이 골라요)</i>'}</span>
+      `}<div class="opt-row"><span>대기실 배경음 ${isHost ? '' : '<i>(방장이 골라요)</i>'}</span>
         <div class="seg2 four">${SFX.TRACKS.map((n, i) => `<button type="button" data-music="${i}" class="${(r.music != null ? r.music : SFX.wt) === i ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
-      <div class="opt-row"><span>투표 방식</span>
-        <div class="seg2"><button type="button" data-anon="1" class="${anon ? 'on' : ''}" ${isHost ? '' : 'disabled'}>익명</button><button type="button" data-anon="0" class="${anon ? '' : 'on'}" ${isHost ? '' : 'disabled'}>공개</button></div></div>
+      ${talkOnly ? '' : `<div class="opt-row"><span>투표 방식</span>
+        <div class="seg2"><button type="button" data-anon="1" class="${anon ? 'on' : ''}" ${isHost ? '' : 'disabled'}>익명</button><button type="button" data-anon="0" class="${anon ? '' : 'on'}" ${isHost ? '' : 'disabled'}>공개</button></div></div>`}
       ${r.mode === 'novel' ? `<div class="opt-row"><span>소설 방식</span>
         <div class="seg2 two">${Object.entries(Game.NOVEL_KINDS).map(([k, t]) => `<button type="button" data-nkind="${k}" class="${(r.novelKind || 'free') === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${t}</button>`).join('')}</div></div>
         ${r.novelKind === 'key' ? (isHost ? `<form class="set-row" id="novelKeyForm" autocomplete="off"><input id="novelKeyInput" maxlength="15" placeholder="키워드 (비우면 랜덤)" value="${esc(r.novelKey || '')}" aria-label="소설 키워드"><button class="btn tiny" type="submit">정하기</button></form>` : '')
@@ -1154,7 +1160,7 @@
   const isBlocked = id => blocked().some(x => x.id === id);
   const isFree = m => m.ch === 'free' || (m.sys && m.ch !== 'game');
   const shown = m => m.kind !== 'bbung' && m.kind !== 'react' && !(m.from && isBlocked(m.from));   // 뿡·반응 버튼: 채팅엔 안 띄우고 프로필 위에만
-  const REACTS = { boo: '우우우~', good: '좋다!', lol: 'ㅋㅋㅋ', clap: '짝짝짝', ready: '준비해라!', wow: '헐!', boing: '띠용~', dun: '두둥!', sad: '와와와~' };
+  const REACTS = { boo: '우우우~', good: '좋다!', lol: 'ㅋㅋㅋ', clap: '짝짝짝', ready: '준비해라!', wow: '헐!', boing: '띠용~', dun: '두둥!', sad: '와와와~', cry: '엉엉 ㅠㅠ', yay: '야호!', mad: '빡침!', panic: '어버버' };
   // 변론·토론: 말하는 사람 말 아래 웃김·반전·노잼
   function mreacts(m) {
     const r = Net.room(), g = r && r.game; if (!g || !g.d || (r.mode !== 'plead' && r.mode !== 'debate')) return '';

@@ -883,3 +883,7 @@ html.mob .set-modal .seg2.trk{gap:5px}
 .block-modal{max-width:560px}
 .bbung-pop.r-wow{color:#ff2d8a}.bbung-pop.r-boing{color:#16a34a}.bbung-pop.r-dun{color:#0b1433}.bbung-pop.r-sad{color:#6b7280}
 .msg.pending .bub{opacity:.6}
+.bbung-pop.r-cry{color:#2f6bff}.bbung-pop.r-yay{color:#f59e0b}.bbung-pop.r-mad{color:#dc2626}.bbung-pop.r-panic{color:#8e44ad}
+.chat-only{display:flex;flex-direction:column;gap:6px;background:#eef4ff;border:3px solid var(--line);padding:14px 16px}
+.chat-only b{font-size:20px}
+.chat-only span{font-size:14px;color:var(--muted);line-height:1.4}

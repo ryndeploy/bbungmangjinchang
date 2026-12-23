@@ -135,6 +135,11 @@ window.SFX = (() => {
     else if (k === 'wow') { tone(c, t, 300, 1100, 0.28, 'sine', 0.22); tone(c, t + 0.02, 450, 1500, 0.24, 'triangle', 0.08); }   // 헐: 휙 올라감
     else if (k === 'boing') { tone(c, t, 180, 520, 0.45, 'sine', 0.25, 14); }   // 띠용: 스프링
     else if (k === 'dun') { [0, 0.32].forEach((dt, i) => { tone(c, t + dt, i ? 70 : 82, i ? 45 : 55, i ? 0.7 : 0.35, 'sine', 0.5); tone(c, t + dt, 160, 90, 0.12, 'triangle', 0.15); }); }   // 두둥
+    // 감정 소리 (룡 요청 12-24): 슬픔·기쁨·화남·당황
+    else if (k === 'cry') { [0, 0.42].forEach(dt => tone(c, t + dt, 620, 380, 0.38, 'sine', 0.2, 9)); }   // 엉엉: 떨리며 내려가는 울음
+    else if (k === 'yay') { [523, 659, 784, 1047].forEach((f, i) => tone(c, t + i * 0.07, f, f * 1.02, i === 3 ? 0.35 : 0.1, 'triangle', 0.2)); }   // 야호: 빠르게 올라가는 반짝
+    else if (k === 'mad') { tone(c, t, 95, 70, 0.55, 'sawtooth', 0.13, 22); tone(c, t, 190, 140, 0.55, 'square', 0.04, 22); }   // 빡침: 낮게 으르렁
+    else if (k === 'panic') { for (let i = 0; i < 7; i++) tone(c, t + i * 0.06, 500 + (i % 2) * 260 + Math.random() * 80, 450 + (i % 2) * 260, 0.05, 'square', 0.06); }   // 어버버: 정신없이 왔다갔다
     else if (k === 'sad') { [392, 370, 349, 330].forEach((f, i) => tone(c, t + i * 0.32, f, i === 3 ? f * 0.94 : f, i === 3 ? 0.9 : 0.28, 'sawtooth', 0.06, i === 3 ? 6 : 0)); }   // 와와와와~
   }
 
