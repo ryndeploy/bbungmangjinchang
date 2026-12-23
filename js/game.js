@@ -498,7 +498,7 @@ window.Game = (() => {
     novelTurn(room, g, now);
   }
   function novelVote(room, g, now) {
-    const opts = g.d.lines.map((l, i) => ({ id: 'L' + i, by: l.by, skip: l.skipped, label: i + '. ' + (l.text.length > 18 ? l.text.slice(0, 18) + '…' : l.text) }))
+    const opts = g.d.lines.map((l, i) => ({ id: 'L' + i, by: l.by, skip: l.skipped, label: i + '. ' + l.text }))
       .filter(o => o.by && !o.skip).map(({ skip, ...o }) => o);
     const voters = players(room).map(p => p.id).filter(id => opts.some(o => o.by !== id));
     if (!opts.length || !voters.length) { finish(room, g, now); return; }
@@ -533,7 +533,7 @@ window.Game = (() => {
     sys(room, '답 공개: ' + g.d.items.map((x, i) => `${i + 1}. ${x.text}`).join(' / '), 'reveal');
     const voters = players(room).map(p => p.id).filter(id => g.d.items.some(x => x.by !== id));
     if (!voters.length) return worstNext(room, g, now);
-    openVote(room, g, '최악의 답변은?', g.d.items.map((x, i) => ({ id: x.id, by: x.by, label: `${i + 1}. ${x.text.length > 18 ? x.text.slice(0, 18) + '…' : x.text}` })), voters, 25, now);
+    openVote(room, g, '최악의 답변은?', g.d.items.map((x, i) => ({ id: x.id, by: x.by, label: `${i + 1}. ${x.text}` })), voters, 25, now);
   }
   function worstVerdict(room, g, now) {
     const t = tally(g), win = g.d.items.find(x => x.id === t.best && !t.tie) || (t.tie ? g.d.items.find(x => x.id === t.best) : null);
@@ -610,7 +610,7 @@ window.Game = (() => {
     g.d.items = shuffle(ent).map((x, i) => Object.assign({ id: 'F' + i }, x));
     sys(room, `'${g.d.topic}' 뉴스: ` + g.d.items.map((x, i) => `${i + 1}. ${x.text}`).join(' / '), 'reveal');
     const voters = players(room).map(p => p.id).filter(id => id !== g.d.rep);
-    openVote(room, g, '진짜 사실은 몇 번일까요?', g.d.items.map((x, i) => ({ id: x.id, by: x.by, label: `${i + 1}. ${x.text.length > 18 ? x.text.slice(0, 18) + '…' : x.text}` })), voters, 30, now);
+    openVote(room, g, '진짜 사실은 몇 번일까요?', g.d.items.map((x, i) => ({ id: x.id, by: x.by, label: `${i + 1}. ${x.text}` })), voters, 30, now);
   }
   function fakeVerdict(room, g, now) {
     const real = g.d.items.find(x => x.real), cnt = {};

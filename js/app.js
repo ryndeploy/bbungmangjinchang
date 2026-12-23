@@ -559,6 +559,23 @@
 
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중' };
+  // 점수가 바뀌면 바로 보여 줘요: 채팅 위 한 줄 + 프로필 위 +점수
+  let lastPts = null, lastPtsGame = null, scoreBarT = null;
+  function showScoreChanges(r) {
+    const g = r.game;
+    if (!g || r.status !== 'play') { lastPts = null; lastPtsGame = null; return; }
+    const cur = Object.assign({}, g.pts || {});
+    if (lastPtsGame !== g.startedAt || !lastPts) { lastPts = cur; lastPtsGame = g.startedAt; return; }
+    const ch = Object.keys(cur).filter(id => (cur[id] || 0) !== (lastPts[id] || 0) && r.players[id])
+      .map(id => ({ id, d: (cur[id] || 0) - (lastPts[id] || 0) })).sort((a, b) => b.d - a.d);
+    lastPts = cur;
+    if (!ch.length) return;
+    ch.forEach(x => shakeProfile(x.id, (x.d > 0 ? '+' : '') + x.d, x.d > 0 ? 'pts-up' : 'pts-down'));
+    const bar = $('scoreBar');
+    bar.innerHTML = '점수 ' + ch.map(x => `<span class="${x.d > 0 ? 'up' : 'down'}">${esc(nick(r, x.id))} ${x.d > 0 ? '+' : ''}${x.d}</span>`).join(' · ');
+    bar.hidden = false;
+    clearTimeout(scoreBarT); scoreBarT = setTimeout(() => { bar.hidden = true; }, 6000);
+  }
   const score = (r, id) => ((r.total || {})[id] || 0) + (r.game && r.game.phase !== 'done' ? (r.game.pts[id] || 0) : 0);
   const isPlaying = r => r.status === 'play' && !!r.game;
 
@@ -607,6 +624,7 @@
     $('addBot').hidden = !Net.botTest || players.length >= r.max || playing;
 
     const meP = r.players[myId], waitReady = !playing && r.host !== myId && meP;
+    showScoreChanges(r);
     $('mStripText').textContent = stripText(r);
     $('mReady').hidden = !waitReady;
     if (waitReady) { $('mReady').textContent = meP.ready ? '준비 완료!' : '준비'; $('mReady').classList.toggle('on', !!meP.ready); }
