@@ -73,7 +73,7 @@ window.makePeerNet = function (joinRoom, opt) {
   /* ================= 방 연결 ================= */
   let rt = null, msgAct = null, code = null, room = null, hostPeer = null, myPeer = null;
   let pending = null;          // 들어가는 중: { pass, resolve, timer }
-  let kicked = '';             // 방장이 나를 내보낸 방 이름 (한 번 알려 주고 지워요)
+  let kicked = '';             // 강퇴되거나 방이 없어졌을 때 한 번 보여 줄 안내
   let hostGoneAt = 0, lastState = 0, skip = [];
   const peerOf = {};           // (방장) peerId → 참가자 id
   const isHost = () => !!room && room.host === myId;
@@ -201,7 +201,7 @@ window.makePeerNet = function (joinRoom, opt) {
       hostPeer = (h && h.peer) || from;
       hostGoneAt = 0; lastState = Date.now(); skip = [];
       if (!room.players[myId]) { // 내가 방에서 빠졌어요
-        if (!pending && (room.banned || []).includes(myId)) kicked = room.name || code;
+        if (!pending && (room.banned || []).includes(myId)) kicked = '방장이 방에서 내보냈어요';
         const done = pending; pending = null;
         leaveRoom(true);
         if (done) { clearTimeout(done.timer); done.resolve({ ok: false, err: '방에 들어가지 못했어요' }); }
@@ -220,7 +220,11 @@ window.makePeerNet = function (joinRoom, opt) {
       rebuildPeers();
       broadcast(); announce();
     } else if (d.t === 'kicked' && from === hostPeer && room) {
-      kicked = room.name || code;
+      kicked = '방장이 방에서 내보냈어요';
+      leaveRoom(true); emit();
+    } else if (d.t === 'closed' && from === hostPeer && room) {
+      // 방장이 나가서 방이 없어졌어요
+      kicked = '방장이 나가서 방이 없어졌어요';
       leaveRoom(true); emit();
     } else if (d.t === 'bye' && from === hostPeer) {
       hostGoneAt = Date.now() - HOST_GONE_MS;
@@ -338,7 +342,8 @@ window.makePeerNet = function (joinRoom, opt) {
   function leaveRoom(silent) {
     if (!silent && room) {
       if (isHost()) {
-        Object.values(room.players).forEach(p => { if (p.peer && p.id !== myId) send({ t: 'bye' }, p.peer); });
+        // 방장이 나가면 방이 없어져요: 모두에게 알리고 로비 목록에서도 지워요
+        Object.values(room.players).forEach(p => { if (p.peer && p.id !== myId) send({ t: 'closed' }, p.peer); });
         unannounce(adKey(room));
       } else send({ t: 'leave' }, hostPeer);
     }

@@ -29,10 +29,12 @@ window.Net = (() => {
     emit();
   }
   function emit() { checkKicked(); subs.forEach(f => f()); }
-  // 내가 내보내졌는지 확인 (다른 탭의 방장이 강퇴했을 때)
+  // 내가 내보내졌는지, 방장이 나가서 방이 없어졌는지 확인 (다른 탭에서 일어난 일)
   function checkKicked() {
-    const r = myRoom && store.rooms[myRoom];
-    if (r && !r.players[myId] && (r.banned || []).includes(myId)) { kicked = r.name || myRoom; myRoom = null; }
+    if (!myRoom) return;
+    const r = store.rooms[myRoom];
+    if (!r) { kicked = '방장이 나가서 방이 없어졌어요'; myRoom = null; return; }
+    if (!r.players[myId] && (r.banned || []).includes(myId)) { kicked = '방장이 방에서 내보냈어요'; myRoom = null; }
   }
   function mutate(fn) { load(); fn(); save(); }
 
@@ -89,7 +91,8 @@ window.Net = (() => {
     if (!me || !myRoom) return;
     mutate(() => {
       const r = store.rooms[myRoom];
-      if (!r || !r.players[myId]) { myRoom = null; return; }
+      if (!r) return;   // 방이 없어졌으면 checkKicked가 알려 줘요
+      if (!r.players[myId]) { myRoom = null; return; }
       r.players[myId].seen = Date.now();
       // 오래 응답 없는 사람(창 닫은 탭) 정리
       Object.values(r.players).forEach(p => {
@@ -201,6 +204,8 @@ window.Net = (() => {
       const code = myRoom;
       mutate(() => {
         const r = store.rooms[code]; if (!r) return;
+        // 방장이 나가면 방이 없어져요 (방장을 넘기고 나가면 남아요)
+        if (r.host === myId && !r.sample) { delete store.rooms[code]; return; }
         delete r.players[myId];
         const humans = Object.values(r.players).filter(p => !p.bot);
         if (!humans.length && !r.sample) { delete store.rooms[code]; return; }

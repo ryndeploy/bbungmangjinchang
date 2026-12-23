@@ -694,3 +694,14 @@ html.mob .chat-form{margin-bottom:14px}
 @keyframes wobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.02)}}
 html.mob #s-title .tagline{font-size:15px}
 @media (prefers-reduced-motion:reduce){#s-title,.title-art .logo-wobble{animation:none}}
+/* 확인 창: 작게, 질문은 굵게 한 줄, 설명은 아래 작은 글씨 */
+#askModal .modal-card.small{width:480px;padding:30px 34px 28px}
+#askText{font-size:26px;line-height:1.35;margin:0;word-break:keep-all}
+#askSub{font-size:17px;line-height:1.5;margin:8px 0 0;color:#5a6a8a;white-space:pre-line;word-break:keep-all}
+#askModal .modal-btns{margin-top:24px;gap:12px}
+#askModal .modal-btns .btn{font-size:18px;padding:10px 22px}
+html.mob #askModal .modal-card.small{width:100%;max-width:340px;padding:20px 20px 18px}
+html.mob #askText{font-size:19px}
+html.mob #askSub{font-size:14px;margin-top:6px}
+html.mob #askModal .modal-btns{margin-top:18px}
+html.mob #askModal .modal-btns .btn{font-size:15px;padding:8px 16px}

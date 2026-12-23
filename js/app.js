@@ -104,8 +104,10 @@
 
   // 브라우저 확인창 대신 쓰는 확인 창
   let askCb = null;
-  function ask(text, yes) {
+  // 확인 창: 굵은 질문 한 줄 + 아래 작은 설명(줄바꿈은 \n)
+  function ask(text, yes, sub) {
     $('askText').textContent = text; $('askYes').textContent = yes || '확인';
+    $('askSub').textContent = sub || ''; $('askSub').hidden = !sub;
     $('askModal').hidden = false;
     return new Promise(res => { askCb = res; });
   }
@@ -116,7 +118,8 @@
     $('setModal').querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', (b.dataset.snd === '1') === SFX.on));
     $('sndVol').value = SFX.vol; $('sndVal').textContent = SFX.vol; $('sndVol').disabled = !SFX.on;
     $('fartVol').value = SFX.fvol; $('fartVal').textContent = SFX.fvol; $('fartVol').disabled = $('fartTest').disabled = !SFX.on;
-    $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+    // 화면 방식은 PC / 모바일 두 개. 아직 안 골랐으면 지금 보이는 화면이 켜져 있어요
+    $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (isMob() ? 'mob' : 'pc')));
     $('setModal').querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('on', b.dataset.fs === fs));
     const logged = !!Net.me;
     $('nickSet').disabled = !logged; $('nickSetForm').querySelector('button').disabled = !logged;
@@ -251,7 +254,7 @@
     ['반응', '채팅 위 뿡!, 우우우, 좋다, ㅋㅋㅋ, 박수 버튼을 누르면 채팅엔 안 뜨고 내 프로필 위에 글자가 떠오르고 소리가 나요.'],
     ['뿡과 흑역사', '뿡! 버튼을 누르면 내 프로필 위로 뿡이 떠요. 웃긴 말풍선을 눌러 박제하면 흑역사로 남아요.'],
     ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 결과 화면에 이번 판 기록이 나와요. 소설 이어쓰기는 완성된 소설을 이미지로 저장할 수 있어요.'],
-    ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요.'],
+    ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요. 방장이 나가면 방이 없어지고 모두 로비로 가요. 방을 남기려면 먼저 방장을 넘기고 나가요.'],
     ['강퇴', '방장은 참가자 목록의 "강퇴"로 사람을 내보낼 수 있어요. 대기실에서도 게임 중에도 돼요. 내보낸 사람은 그 방이 없어질 때까지 다시 못 들어오고, 게임 중이었다면 그 사람의 이번 판 점수는 지워져요.'],
     ['못 쓰는 말', '패드립(가족 욕)과 일베 용어는 보낼 수 없어요. 띄어쓰기나 기호를 섞어도 걸러요. 채팅 두 곳, 게임 답 칸, 닉네임, 방 이름 모두 똑같아요.'],
     ['설정', '소리, 뿡 소리 크기, 닉네임, 화면 방식(자동, PC, 모바일), 글자 크기를 바꿀 수 있어요.']];
@@ -868,7 +871,7 @@
     else if (b.dataset.vote) Net.act('vote', b.dataset.vote);
     else if (b.dataset.act === 'start') Net.start();
     else if (b.dataset.act === 'ready') { const r = Net.room(); Net.setReady(!(r && r.players[Net.myId].ready)); }
-    else if (b.dataset.act === 'end') ask('지금 게임을 끝내고 결과를 볼까요?', '끝내기').then(ok => ok && Net.act('stop'));
+    else if (b.dataset.act === 'end') ask('게임을 끝낼까요?', '끝내기', '지금까지 점수로 결과 화면이 나와요.').then(ok => ok && Net.act('stop'));
     else if (b.dataset.act === 'back') Net.end();
     else if (b.dataset.act === 'reroll') Net.act('reroll');
     else if (b.dataset.act === 'fake') { const t = $('fakeTarget'); if (t && t.value) Net.act('fake', t.value); }
@@ -908,7 +911,7 @@
     const k = e.target.closest('.kick');
     if (k) {
       const r = Net.room(); const p = r && r.players[k.dataset.id]; if (!p) return;
-      ask(p.nick + ' 님을 방에서 내보낼까요? 이 방에는 다시 못 들어와요' + (r.status === 'play' ? '. 이번 판 점수도 지워져요' : ''), '내보내기').then(ok => {
+      ask(p.nick + ' 님을 내보낼까요?', '내보내기', '이 방에는 다시 못 들어와요.' + (r.status === 'play' ? '\n이번 판 점수도 지워져요.' : '')).then(ok => {
         if (!ok) return;
         SFX.click(); Net.kick(p.id); toast(p.nick + ' 님을 내보냈어요');
       });
@@ -916,7 +919,7 @@
     }
     const b = e.target.closest('.give-host'); if (!b) return;
     const r = Net.room(); const p = r && r.players[b.dataset.id]; if (!p) return;
-    ask(p.nick + ' 님에게 방장을 넘길까요?', '넘기기').then(ok => {
+    ask(p.nick + ' 님에게 방장을 넘길까요?', '넘기기', '모드 고르기와 게임 시작을 이제 그 사람이 해요.').then(ok => {
       if (!ok) return;
       SFX.click(); Net.giveHost(p.id); toast(p.nick + ' 님이 방장이 됐어요');
     });
@@ -1027,7 +1030,13 @@
     SFX.unlock(); if (Date.now() - lastReact < 600) return; lastReact = Date.now(); Net.react(b.dataset.react);
   });
   $('addBot').addEventListener('click', () => Net.addBot());
-  $('leaveBtn').addEventListener('click', () => { SFX.leave(); Net.leave(); });
+  $('leaveBtn').addEventListener('click', () => {
+    const r = Net.room(), others = r ? Object.values(r.players).filter(p => !p.bot && p.id !== Net.myId).length : 0;
+    const go = () => { SFX.leave(); Net.leave(); };
+    // 방장이 나가면 방이 없어져요. 다른 사람이 있으면 한 번 물어봐요
+    if (r && r.host === Net.myId && others) ask('방을 나갈까요?', '나가기', '방장이 나가면 방이 없어지고 모두 로비로 가요.\n방을 남기려면 먼저 방장을 넘겨 주세요.').then(ok => ok && go());
+    else go();
+  });
   $('copyLink').addEventListener('click', async () => {
     const r = Net.room(); if (!r) return;
     const link = location.href.split('#')[0] + '#' + r.code;
@@ -1127,8 +1136,8 @@
 
   /* ---------- 갱신 ---------- */
   Net.subscribe(() => {
-    const kicked = Net.takeKicked && Net.takeKicked();
-    if (kicked) { show('s-lobby'); renderLobby(); toast('방장이 방에서 내보냈어요'); return; }
+    const note = Net.takeKicked && Net.takeKicked();   // 강퇴, 또는 방장이 나가서 방이 없어짐
+    if (note) { show('s-lobby'); renderLobby(); toast(note); return; }
     if (cur === 's-lobby') renderLobby();
     if (cur === 's-room' || Net.room()) { if (Net.room()) show('s-room'); renderRoom(); }
   });
