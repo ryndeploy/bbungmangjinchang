@@ -74,8 +74,9 @@
   }
   function fit() {
     const w = innerWidth, h = innerHeight, vv = window.visualViewport;
-    // 자동: 폭이 700px보다 좁거나, 세로로 든 휴대폰일 때만 모바일 화면
-    const mob = view === 'mob' || (view !== 'pc' && (w < 700 || (h > w && w < 1000)));
+    // 자동: 터치 화면(휴대폰·태블릿)이 좁거나 세로일 때만 모바일 화면. PC는 창을 줄여도 PC 화면 그대로예요
+    const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    const mob = view === 'mob' || (view !== 'pc' && touch && (w < 700 || (h > w && w < 1000)));
     document.documentElement.classList.toggle('mob', mob);
     const z = FS[fs] || 1;
     if (mob) {
@@ -84,9 +85,9 @@
       stage.style.transform = z === 1 ? '' : `scale(${z})`;
       stage.style.top = (vv ? vv.offsetTop : 0) + 'px';
     } else {
-      // 여백 없이 창 전체를 채워요. 글자와 버튼 크기는 그대로(0.75배), 창이 크면 보이는 칸만 넓어져요.
-      // 창이 많이 작을 때만(1600x880 기준보다 작으면) 전체를 조금 줄여요.
-      const k = Math.min(0.75, w / 1600, h / 880) * z;
+      // PC 화면 고정: 어떤 창 크기에서도 1920x1080 화면과 같은 배치(가로 2560칸)를 써요.
+      // 창이 작으면 배치는 그대로 두고 전체를 같은 비율로 줄이고, 크면 같은 비율로 키워요. 여백 없이 창을 채워요.
+      const k = Math.min(w / 2560, h / 1173) * z;
       stage.style.top = '';
       stage.style.width = (w / k) + 'px'; stage.style.height = (h / k) + 'px';
       stage.style.transform = `scale(${k})`;
