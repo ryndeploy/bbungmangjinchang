@@ -892,3 +892,7 @@ html.mob .set-modal .seg2.trk{gap:5px}
 .secret .q + form{margin-top:14px}
 .secret + p,.secret + .small{margin-top:12px}
 .secret.soft{padding-bottom:16px}
+/* 연한 카드 안 글씨는 진하게 (단어 찍기 등) */
+.secret.soft p,.secret.soft .small,.secret.soft span{color:var(--ink)!important;opacity:1}
+.secret.soft p.small{margin-top:10px;font-weight:700}
+.secret.soft p b{color:#1f5fd6}
