@@ -761,3 +761,12 @@ html.mob .mob-tip{display:block;margin:10px 0 0;padding:8px 10px;background:var(
 /* 긴 채팅: 말풍선은 칸의 70%까지만 넓어지고, 넘치면 다음 줄로 */
 .msg .bub{max-width:min(70%,720px);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 html.mob .msg .bub{max-width:80%}
+
+/* 방 설정 줄: 이름은 위, 버튼은 아래 한 줄에 같은 너비로 꽉 채워요 */
+.side .opt-row{display:block;margin-top:12px}
+.side .opt-row>span{display:block;margin-bottom:6px}
+.side .opt-row>span i{font-style:normal;font-weight:700;color:var(--muted);font-size:.85em}
+.side .opt-row .seg2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;width:100%}
+.side .opt-row .seg2.two{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.side .opt-row .seg2 button{border:3px solid var(--line);padding:6px 4px;text-align:center;min-width:0}
+.side .opt-row .seg2 button+button{border-left:3px solid var(--line)}

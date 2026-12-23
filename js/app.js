@@ -744,7 +744,7 @@
       <div class="opt-row"><span>투표 방식</span>
         <div class="seg2"><button type="button" data-anon="1" class="${anon ? 'on' : ''}" ${isHost ? '' : 'disabled'}>익명</button><button type="button" data-anon="0" class="${anon ? '' : 'on'}" ${isHost ? '' : 'disabled'}>공개</button></div></div>
       ${r.mode === 'novel' ? `<div class="opt-row"><span>소설 방식</span>
-        <div class="seg2">${Object.entries(Game.NOVEL_KINDS).map(([k, t]) => `<button type="button" data-nkind="${k}" class="${(r.novelKind || 'free') === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${t}</button>`).join('')}</div></div>
+        <div class="seg2 two">${Object.entries(Game.NOVEL_KINDS).map(([k, t]) => `<button type="button" data-nkind="${k}" class="${(r.novelKind || 'free') === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${t}</button>`).join('')}</div></div>
         ${r.novelKind === 'key' ? (isHost ? `<form class="set-row" id="novelKeyForm" autocomplete="off"><input id="novelKeyInput" maxlength="15" placeholder="키워드 (비우면 랜덤)" value="${esc(r.novelKey || '')}" aria-label="소설 키워드"><button class="btn tiny" type="submit">정하기</button></form>` : '')
           + `<p class="muted small">키워드: ${r.novelKey ? '<b>' + esc(r.novelKey) + '</b>' : '시작할 때 랜덤'}</p>` : ''}
         ${{ word: '<p class="muted small">차례마다 단어가 하나씩 나와요. 그 단어를 넣어야 제출돼요</p>', friend: '<p class="muted small">첫 문장 주인공이 우리 중 한 명! 차례마다 받은 친구 닉네임을 넣어야 제출돼요</p>' }[r.novelKind] || ''}` : ''}
@@ -752,7 +752,7 @@
         <div class="seg2"><button type="button" data-banpick="0" class="${r.banPick ? '' : 'on'}" ${isHost ? '' : 'disabled'}>랜덤</button><button type="button" data-banpick="1" class="${r.banPick ? 'on' : ''}" ${isHost ? '' : 'disabled'}>우리가 정하기</button></div></div>
         ${r.banPick ? '<p class="muted small">시작하면 각자 다른 한 사람의 금칙어를 직접 써 줘요. 내 건 누가 정했는지 몰라요</p>' : ''}` : ''}
       ${(() => { const ro = Game.ROUND_OPTS[r.mode]; if (!ro) return ''; const v = (r.rounds || {})[r.mode] || 0, lb = ro.unit === '판' ? '판 수' : ro.unit === '바퀴' ? '바퀴 수' : '라운드 수';
-        return `<div class="opt-row"><span>${lb}</span><div class="seg2"><button type="button" data-rounds="0" class="${ro.opts.includes(v) ? '' : 'on'}" ${isHost ? '' : 'disabled'}>기본</button>${ro.opts.map(n => `<button type="button" data-rounds="${n}" class="${v === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}${ro.unit}</button>`).join('')}</div></div>
+        return `<div class="opt-row"><span>몇 ${ro.unit}</span><div class="seg2"><button type="button" data-rounds="0" class="${ro.opts.includes(v) ? '' : 'on'}" ${isHost ? '' : 'disabled'}>기본</button>${ro.opts.map(n => `<button type="button" data-rounds="${n}" class="${v === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
           <p class="muted small">기본: ${ro.def}${ro.unit}${ro.unit === '판' ? ' · 여러 판이면 한 판이 끝나고 12초 뒤 새로 시작해요. 점수는 이어서 합쳐요' : ro.unit === '바퀴' ? ' · 한 바퀴 = 모두 한 번씩' : ''}</p>`; })()}
       ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
