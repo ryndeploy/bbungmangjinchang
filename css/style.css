@@ -711,3 +711,24 @@ html.mob #askModal .modal-btns .btn{font-size:15px;padding:8px 16px}
 .roomhead .linkbtn{border:2px solid var(--mint);padding:3px 12px;margin-left:8px;text-decoration:none;line-height:1.4;vertical-align:middle}
 .roomhead .linkbtn:hover{background:var(--mint);color:var(--ink)}
 html.mob .roomhead .linkbtn{padding:2px 8px;margin-left:4px}
+
+/* 준비·시작 버튼을 오른쪽 칸 맨 위에 */
+.start-top{margin:0 0 14px;padding-bottom:14px;border-bottom:3px dashed var(--line)}
+.start-top .start-row{margin-top:0}
+.start-top .center-note{margin:8px 0 0}
+/* 답은 내 카드에 써요 안내 */
+.ans-hint{margin:8px 0 0;padding:10px 14px;background:var(--mint);color:var(--ink);font-weight:800;font-size:16px;border:3px solid var(--line)}
+/* 나는 누구일까 정체 줄: 휴대폰에서만 (PC는 오른쪽 카드에 보여요) */
+.who-strip{display:none}
+html.mob .who-strip:not([hidden]){display:block;margin:6px 0 0;padding:6px 10px;background:var(--yel2);font-size:13px;font-weight:800;border:2px solid var(--line);white-space:nowrap;overflow-x:auto}
+html.mob .ans-hint{font-size:13px;padding:7px 10px;margin-top:6px}
+/* 휴대폰 위쪽 한 줄 + 준비 버튼 */
+html.mob .mstrip{display:flex;align-items:center;gap:8px}
+html.mob .mstrip #mStripText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.mob .mstrip #mReady{flex:none;font-size:13px;padding:5px 14px;border-width:3px;box-shadow:3px 3px 0 var(--line)}
+/* 휴대폰 키보드가 올라오면 위쪽을 접어서 채팅을 더 보여요 */
+html.mob.kb .roomhead,html.mob.kb #mTabs,html.mob.kb .mstrip,html.mob.kb #reactRow,html.mob.kb .col-h{display:none!important}
+/* 차단 */
+.pinfo .linkbtn.block{color:var(--ink);opacity:.6;margin-left:6px}
+.block-list{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto}
+.block-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800}

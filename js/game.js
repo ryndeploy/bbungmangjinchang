@@ -214,6 +214,8 @@ window.Game = (() => {
   const BID_VALUES = [0, 10, 30, 50, 80, 100, 120, 150, 200, 300];
 
   // 방장이 모드마다 고르는 시간(초). 투표·공개 시간은 그대로예요
+  // 라운드 수를 고를 수 있는 모드
+  const ROUND_OPTS = { worst: [3, 5, 7] };
   const TIME_OPTS = {
     ban: { label: '게임 시간', opts: [60, 120, 180, 240, 300], def: 180 },
     tele: { label: '답 쓰는 시간', opts: [15, 20, 30, 45, 60], def: 30 },
@@ -312,9 +314,18 @@ window.Game = (() => {
     Object.entries(c).forEach(([k, v]) => { if (v > n) { best = k; n = v; tie = false; } else if (v === n) tie = true; });
     return { count: c, best, tie };
   }
+  // 투표 순위: 표 많은 순서대로 1등, 2등... (같은 표면 같은 등수)
+  function voteRank(g) {
+    if (!g.vote || !g.votes) return '';
+    const c = tally(g).count, opts = g.vote.opts.filter(o => c[o.id]).sort((a, b) => c[b.id] - c[a.id]);
+    if (!opts.length) return '';
+    let rank = 0, last = -1;
+    return ' / 투표 순위: ' + opts.map((o, i) => { if (c[o.id] !== last) { rank = i + 1; last = c[o.id]; } return `${rank}등 ${o.label.replace(/^\d+\.\s*/, '')} ${c[o.id]}표`; }).join(', ');
+  }
   function voteLine(room, g) {
-    if (room.voteAnon !== false) return '';
-    return ' / ' + Object.entries(g.votes).map(([v, o]) => nick(room, v) + '→' + ((g.vote.opts.find(x => x.id === o) || {}).label || o)).join(', ');
+    const rk = voteRank(g);
+    if (room.voteAnon !== false) return rk;
+    return rk + ' / ' + Object.entries(g.votes).map(([v, o]) => nick(room, v) + '→' + ((g.vote.opts.find(x => x.id === o) || {}).label || o)).join(', ');
   }
 
   function finish(room, g, now) {
@@ -364,7 +375,7 @@ window.Game = (() => {
       if (d.kind && d.kind !== 'free') secs.push({ h: '소설 방식', rows: [{ t: NOVEL_KINDS[d.kind] + (d.key ? ` · 키워드 "${d.key}"` : ''), s: d.kind === 'word' ? '차례마다 받은 단어를 넣어 썼어요' : d.kind === 'friend' ? '차례마다 받은 친구 닉네임을 넣어 썼어요' : '' }] });
       secs.push({ h: '완성된 소설', rows: (d.lines || []).map((l, i) => ({ t: l.text, b: l.need || '', s: (l.by ? l.nick : '첫 문장') + (l.need && l.by ? ` · 넣을 말 '${l.need}'` : '') + (i === d.best ? ' · 베스트 문장' : ''), hl: i === d.best, dim: l.skipped })) });
     } else if (g.mode === 'worst') {
-      (d.hist || []).forEach((h, i) => secs.push({ h: `질문 ${i + 1}. ${h.q}`, rows: h.items.length ? h.items.map(x => ({ t: x.text, s: x.nick + (x.win ? ' · 최악의 답변 +50' : ''), hl: x.win })) : [{ t: '아무도 답을 안 냈어요', s: '' }] }));
+      (d.hist || []).forEach((h, i) => secs.push({ h: `질문 ${i + 1}. ${h.q}`, rows: h.items.length ? h.items.map((x, j) => ({ t: (x.votes != null ? (j + 1) + '등 · ' : '') + x.text, s: x.nick + (x.votes != null ? ' · ' + x.votes + '표' : '') + (x.win ? ' · 최악의 답변 +50' : ''), hl: x.win })) : [{ t: '아무도 답을 안 냈어요', s: '' }] }));
     } else if (g.mode === 'taboo') {
       (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. ${h.desc} 님 설명`, rows: [
         { t: '제시어: ' + h.word, s: '금지어: ' + h.ban.join(', ') }, { t: h.result, s: h.sub || '', hl: !!h.win }] }));
@@ -506,7 +517,8 @@ window.Game = (() => {
 
   /* 최악의 답변 */
   SETUP.worst = (room, g, ps, now) => {
-    g.rounds = 3; g.d = { qs: shuffle(WORST_Q).slice(0, 3), hist: [] };
+    g.rounds = ROUND_OPTS.worst.includes(room.rounds && room.rounds.worst) ? room.rounds.worst : 3;
+    g.d = { qs: shuffle(WORST_Q).slice(0, g.rounds), hist: [] };
     worstAsk(room, g, now);
   };
   function worstAsk(room, g, now) {
@@ -528,7 +540,7 @@ window.Game = (() => {
     if (win) { addPts(g, win.by, 50); g.log.push({ who: nick(room, win.by), text: win.text, why: '최악의 답변' }); }
     sys(room, (win ? `최악의 답변: "${win.text}" (${nick(room, win.by)} 님 +50)` : '아무도 투표하지 않았어요') + ' / 쓴 사람: ' +
       g.d.items.map(x => `${x.text} → ${nick(room, x.by)}`).join(', ') + voteLine(room, g), 'verdict');
-    g.d.hist.push({ q: g.d.qs[g.round - 1], items: g.d.items.map(x => ({ text: x.text, nick: nick(room, x.by), win: win === x })) });
+    g.d.hist.push({ q: g.d.qs[g.round - 1], items: g.d.items.map(x => ({ text: x.text, nick: nick(room, x.by), win: win === x, votes: (t.count || {})[x.id] || 0 })).sort((a, b) => b.votes - a.votes) });
     g.vote = null; worstNext(room, g, now);
   }
   function worstNext(room, g, now) { g.phase = 'reveal'; g.ends = now + 5 * S; }
@@ -1220,5 +1232,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length };
   }
 
-  return { badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

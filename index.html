@@ -87,7 +87,7 @@
         <button type="button" data-tab="players">참가자</button>
         <button type="button" data-tab="side">내 카드<i id="dotSide" hidden></i></button>
       </nav>
-      <button class="mstrip" id="mStrip" type="button"></button>
+      <div class="mstrip" id="mStrip" role="button" tabindex="0"><span id="mStripText"></span><button class="btn ready" id="mReady" type="button" hidden>준비</button></div>
       <div class="room-body">
         <aside class="panel players" data-pane="players">
           <div class="panel-head"><h3>참가자</h3><span class="muted">현재 점수</span></div>
@@ -114,6 +114,8 @@
             <!-- 게임 채팅: 판정·금칙어 검사, 이번 판 참가자만 -->
             <div class="chatcol" data-col="game">
               <p class="col-h"><b>게임 채팅</b><span>판정돼요</span></p>
+              <p class="who-strip" id="whoStrip" hidden></p>
+              <p class="ans-hint" id="ansHint" hidden></p>
               <div class="chat-log" id="chatLog" aria-live="polite"></div>
               <form class="chat-form" id="chatForm" autocomplete="off">
                 <input id="chatInput" maxlength="120" placeholder="게임 채팅..." aria-label="게임 채팅 입력">
@@ -197,6 +199,8 @@
           <button class="btn tiny" type="submit">바꾸기</button>
         </form>
         <p class="muted" id="nickSetNote"></p>
+        <span class="lbl">차단한 사람</span>
+        <ul class="block-list" id="blockList"></ul>
         <span class="lbl">화면 방식</span>
         <div class="seg2"><button type="button" data-view="pc">PC 화면</button><button type="button" data-view="mob">모바일 화면</button></div>
         <span class="lbl">글자 크기</span>

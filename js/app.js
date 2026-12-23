@@ -79,6 +79,7 @@
   const PC_MIN = 0.75;   // 1920 / 2560
   const sizer = document.createElement('div'); sizer.id = 'sizer';
   stage.parentNode.insertBefore(sizer, stage);
+  let fullH = 0, fullW = 0;
   function fit() {
     const w = innerWidth, h = innerHeight, vv = window.visualViewport;
     // 자동: 터치 화면(휴대폰·태블릿)이 좁거나 세로일 때만 모바일 화면. PC는 창을 줄여도 PC 화면 그대로예요
@@ -89,6 +90,11 @@
     if (mob) {
       document.documentElement.classList.remove('pc-scroll'); sizer.style.width = sizer.style.height = '0';
       const vh = vv ? vv.height : h;   // 키보드가 올라와도 입력칸이 보이게
+      // 키보드가 올라왔는지: 화면 높이가 평소보다 많이 줄면. 그때는 위쪽을 접어 채팅을 더 보여 줘요
+      if (!fullH || Math.abs(w - fullW) > 40) { fullH = Math.max(h, vh); fullW = w; }
+      fullH = Math.max(fullH, vh);
+      const kb = vh < fullH * 0.78 && document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+      document.documentElement.classList.toggle('kb', !!kb);
       stage.style.width = (w / z) + 'px'; stage.style.height = (vh / z) + 'px';
       stage.style.transform = z === 1 ? '' : `scale(${z})`;
       stage.style.top = (vv ? vv.offsetTop : 0) + 'px';
@@ -111,6 +117,7 @@
     }
   }
   addEventListener('resize', fit);
+  addEventListener('focusin', () => setTimeout(fit, 300)); addEventListener('focusout', () => setTimeout(fit, 100));
   window.visualViewport && visualViewport.addEventListener('resize', fit);
   window.visualViewport && visualViewport.addEventListener('scroll', fit);
   fit();
@@ -136,6 +143,8 @@
     // 화면 방식은 PC / 모바일 두 개. 아직 안 골랐으면 지금 보이는 화면이 켜져 있어요
     $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (isMob() ? 'mob' : 'pc')));
     $('setModal').querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('on', b.dataset.fs === fs));
+    const bl = blocked();
+    $('blockList').innerHTML = bl.length ? bl.map(x => `<li><span>${esc(x.nick || '?')}</span><button class="btn tiny ghost" type="button" data-unblock="${esc(x.id)}">풀기</button></li>`).join('') : '<li class="muted">차단한 사람이 없어요</li>';
     const logged = !!Net.me;
     $('nickSet').disabled = !logged; $('nickSetForm').querySelector('button').disabled = !logged;
     if (logged && document.activeElement !== $('nickSet')) $('nickSet').value = Net.me.nick;
@@ -150,6 +159,7 @@
     else if (b.dataset.fs) setFs(b.dataset.fs);
     else if (b.id === 'fartTest') SFX.fart();
     else if (b.id === 'closeSet') $('setModal').hidden = true;
+    else if (b.dataset.unblock) { setBlocked(blocked().filter(x => x.id !== b.dataset.unblock)); renderSettings(); if (Net.room()) renderRoom(); }
   });
   $('sndVol').addEventListener('input', () => { SFX.setVol($('sndVol').value); $('sndVal').textContent = SFX.vol; });
   $('sndVol').addEventListener('change', () => SFX.click());
@@ -497,12 +507,15 @@
   }
   $('cTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SFX.click(); setCh(b.dataset.ch); } });
   $('mTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SFX.click(); setTab(b.dataset.tab); } });
-  $('mStrip').addEventListener('click', () => setTab('side'));
+  $('mStrip').addEventListener('click', e => {
+    if (e.target.closest('#mReady')) { const r = Net.room(); const p = r && r.players[Net.myId]; if (p) { SFX.click(); Net.setReady(!p.ready); } return; }
+    setTab('side');
+  });
 
   // 내 카드 한 줄 요약 (휴대폰 화면 위쪽)
   function stripText(r) {
     const g = r.game, my = Net.myId;
-    if (!isPlaying(r)) return `대기 중 · ${modeName(r.mode)} · 내 카드 탭에서 ${r.host === my ? '모드 고르고 시작' : '준비'}`;
+    if (!isPlaying(r)) return `대기 중 · ${modeName(r.mode)}` + (r.host === my ? ' · 내 카드 탭에서 모드 고르고 시작' : '');
     if (g.phase === 'done') return '게임 끝! 내 카드 탭에서 결과 보기';
     const s = g.sec[my] || {};
     if (r.mode === 'ban' && g.phase === 'pick') { const tg = g.d.pickFor && g.d.pickFor[my]; return tg ? `${nick(r, tg)} 님의 금칙어를 정해 주세요 · 내 카드에서 쓰기` + (g.sec[tg] && g.sec[tg].word ? ' · 제출함' : '') : '금칙어 정하는 중'; }
@@ -586,13 +599,17 @@
       if (p.bot) sub.push('<span class="st">봇</span>');
       if (isHost && p.id !== myId && !p.bot) sub.push(`<button class="linkbtn give-host" data-id="${p.id}" type="button">방장 넘기기</button>`);
       if (isHost && p.id !== myId) sub.push(`<button class="linkbtn kick" data-id="${p.id}" type="button">강퇴</button>`);
+      if (p.id !== myId && !p.bot) sub.push(`<button class="linkbtn block" data-id="${p.id}" type="button">${isBlocked(p.id) ? '차단 풀기' : '차단'}</button>`);
       return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile')}
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span></div>
         <b class="pt">${score(r, p.id)} P</b></li>`;
     }).join('') + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length) }, () => '<li class="slot">빈 자리</li>').join(''));
     $('addBot').hidden = !Net.botTest || players.length >= r.max || playing;
 
-    $('mStrip').textContent = stripText(r);
+    const meP = r.players[myId], waitReady = !playing && r.host !== myId && meP;
+    $('mStripText').textContent = stripText(r);
+    $('mReady').hidden = !waitReady;
+    if (waitReady) { $('mReady').textContent = meP.ready ? '준비 완료!' : '준비'; $('mReady').classList.toggle('on', !!meP.ready); }
     renderSide(r);
     mountBoard();
     renderChat(r);
@@ -685,7 +702,13 @@
     // 게임 선택: 가이드와 같은 키워드 탭으로 나눠요. 처음엔 지금 고른 모드의 탭이 열려요
     if (r.mode !== modeTabFor) { modeTabFor = r.mode; modeTab = (GUIDE_MODE[r.mode] || ['mind'])[0]; }
     const tabs = GUIDE_TABS.filter(([id]) => id !== 'basic');
-    return `<h3>게임 선택</h3>
+    return `<div class="start-top">      <div class="start-row">
+        ${isHost ? `<button class="btn big" data-act="start" type="button" ${enough && allReady ? '' : 'disabled'}>게임 시작</button>`
+          : `<button class="btn big ready ${me && me.ready ? 'on' : ''}" data-act="ready" type="button">${me && me.ready ? '준비 완료!' : '준비'}</button>`}
+      </div>
+      <p class="muted center-note">${note}</p>
+      </div>
+      <h3>게임 선택</h3>
       <div class="mode-tabs" role="tablist">${tabs.map(([id, t]) => {
         const has = Game.MODES.some(m => m.id === r.mode && (GUIDE_MODE[m.id] || [])[0] === id);
         return `<button type="button" data-mtab="${id}" class="${modeTab === id ? 'on' : ''} ${has ? 'has' : ''}">${t} <b>${Game.MODES.filter(m => (GUIDE_MODE[m.id] || [])[0] === id).length}</b></button>`;
@@ -706,15 +729,11 @@
       ${r.mode === 'ban' ? `<div class="opt-row"><span>금칙어</span>
         <div class="seg2"><button type="button" data-banpick="0" class="${r.banPick ? '' : 'on'}" ${isHost ? '' : 'disabled'}>랜덤</button><button type="button" data-banpick="1" class="${r.banPick ? 'on' : ''}" ${isHost ? '' : 'disabled'}>우리가 정하기</button></div></div>
         ${r.banPick ? '<p class="muted small">시작하면 각자 다른 한 사람의 금칙어를 직접 써 줘요. 내 건 누가 정했는지 몰라요</p>' : ''}` : ''}
+      ${Game.ROUND_OPTS[r.mode] ? `<div class="opt-row"><span>라운드 수</span><div class="seg2">${Game.ROUND_OPTS[r.mode].map(n => `<button type="button" data-rounds="${n}" class="${((r.rounds || {})[r.mode] || 3) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}라운드</button>`).join('')}</div></div>` : ''}
       ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
         <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>` : ''}
       ${Game.TIME_OPTS[r.mode] ? `<div class="opt-row"><span>${Game.TIME_OPTS[r.mode].label}</span><div class="seg2">${Game.TIME_OPTS[r.mode].opts.map(n => `<button type="button" data-secs="${n}" class="${Game.secsFor(r) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div></div>` : ''}
-      <div class="start-row">
-        ${isHost ? `<button class="btn big" data-act="start" type="button" ${enough && allReady ? '' : 'disabled'}>게임 시작</button>`
-          : `<button class="btn big ready ${me && me.ready ? 'on' : ''}" data-act="ready" type="button">${me && me.ready ? '준비 완료!' : '준비'}</button>`}
-      </div>
-      <p class="muted center-note">${note}</p>
       ${last ? `<p class="muted small center-note">지난 판 MVP: ${esc(last.nick)} 님</p>` : ''}`;
   }
 
@@ -893,6 +912,7 @@
     else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
     else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
+    else if (b.dataset.rounds) Net.setRounds(+b.dataset.rounds);
     else if (b.dataset.teams) Net.setTeams(b.dataset.teams === '1');
     else if (b.dataset.act === 'shuffleTeams') Net.shuffleTeams();
     else if (b.dataset.side) Net.act('side', b.dataset.side);
@@ -943,6 +963,20 @@
     inp.value = ''; SFX.click(); Net.act('answer', v);
   });
   $('playerList').addEventListener('click', e => {
+    const bl = e.target.closest('.block');
+    if (bl) {
+      const r = Net.room(); const p = r && r.players[bl.dataset.id]; if (!p) return;
+      if (isBlocked(p.id)) { setBlocked(blocked().filter(x => x.id !== p.id)); toast(p.nick + ' 님 차단을 풀었어요'); renderRoom(); return; }
+      const host = r.host === Net.myId;
+      ask(p.nick + ' 님을 차단할까요?', '차단', '내 화면에서 이 사람 채팅이 안 보여요.' + (host ? '\n방장이라서 방에서도 내보내고, 앞으로 내가 만드는 방에 못 들어와요.' : '\n설정에서 언제든 풀 수 있어요.')).then(ok => {
+        if (!ok) return;
+        setBlocked(blocked().filter(x => x.id !== p.id).concat([{ id: p.id, nick: p.nick }]));
+        SFX.click();
+        if (host) Net.kick(p.id);
+        toast(p.nick + ' 님을 차단했어요'); renderRoom();
+      });
+      return;
+    }
     const k = e.target.closest('.kick');
     if (k) {
       const r = Net.room(); const p = r && r.players[k.dataset.id]; if (!p) return;
@@ -979,8 +1013,13 @@
 
   // 채팅 2개: 게임 채팅(판정, 이번 판 참가자만) / 기본 채팅(판정 없음, 누구나)
   // 대기실에서는 기본 채팅만 보여요
+  /* 차단: 이 기기에 기억해요. 차단한 사람 채팅은 내 화면에서 안 보여요 */
+  const BLOCK_KEY = 'bbung-blocked';
+  function blocked() { try { const a = JSON.parse(localStorage.getItem(BLOCK_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function setBlocked(a) { try { localStorage.setItem(BLOCK_KEY, JSON.stringify(a.slice(-100))); } catch (e) {} }
+  const isBlocked = id => blocked().some(x => x.id === id);
   const isFree = m => m.ch === 'free' || (m.sys && m.ch !== 'game');
-  const shown = m => m.kind !== 'bbung' && m.kind !== 'react';   // 뿡·반응 버튼: 채팅엔 안 띄우고 프로필 위에만
+  const shown = m => m.kind !== 'bbung' && m.kind !== 'react' && !(m.from && isBlocked(m.from));   // 뿡·반응 버튼: 채팅엔 안 띄우고 프로필 위에만
   const REACTS = { boo: '우우우~', good: '좋다!', lol: 'ㅋㅋㅋ', clap: '짝짝짝' };
   function msgHtml(m, roles, canPin) {
     if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')}">${esc(m.text)}</div>`;
@@ -997,7 +1036,15 @@
     log._html = html; log.innerHTML = html;
     if (nearBottom || firstRender) log.scrollTop = log.scrollHeight;
   }
-  let wasPlaying = false;
+  let wasPlaying = false, autoTabKey = '';
+  // 지금 내 카드에서 써야 하는 게 있으면 그 안내 문구, 없으면 ''
+  function cardTurn(r) {
+    const g = r.game, my = Net.myId; if (!g || !g.d) return '';
+    const ans = g.d.ans || {};
+    if ((r.mode === 'worst' || r.mode === 'tele' || (r.mode === 'fake' && g.d.rep !== my)) && g.phase === 'answer' && !(my in ans) && r.players[my]) return '답 쓸 차례!';
+    if (r.mode === 'ban' && g.phase === 'pick') { const tg = g.d.pickFor && g.d.pickFor[my]; if (tg && !(g.sec[tg] && g.sec[tg].word)) return '금칙어 정할 차례!'; }
+    return '';
+  }
   function renderChat(r) {
     const now = Date.now(), g = r.game, playing = isPlaying(r);
     const roles = playing && r.mode === 'court' && g.d.roles ? g.d.roles : {};
@@ -1014,7 +1061,19 @@
     wasPlaying = playing;
     const can = playing && Game.gameChatOk(r, Net.myId);
     $('chatInput').disabled = !can;
-    $('chatInput').placeholder = can ? (r.mode === 'ban' ? '게임 채팅 (금칙어 조심!)' : '게임 채팅...') : '이번 판 참가자만 쓸 수 있어요. 기본 채팅을 써 주세요';
+    const card = playing && cardTurn(r);
+    $('chatInput').placeholder = !can ? '이번 판 참가자만 쓸 수 있어요. 기본 채팅을 써 주세요' : card ? '여기는 수다! 답은 내 카드에 적어요' : (r.mode === 'ban' ? '게임 채팅 (금칙어 조심!)' : '게임 채팅...');
+    // 답을 내 카드에 써야 할 때: 채팅 위에 안내, 휴대폰은 내 카드 탭으로 한 번 넘겨 줘요
+    $('ansHint').hidden = !card;
+    if (card) {
+      $('ansHint').textContent = isMob() ? card + ' → 위쪽 "내 카드" 탭에서 써요' : card + ' → 오른쪽 "내 비밀 카드"에 써요';
+      const key = r.mode + g.round + g.phase + (g.d.turn || '');
+      if (key !== autoTabKey) { autoTabKey = key; if (isMob() && tab !== 'side') setTab('side'); }
+    }
+    // 나는 누구일까: 휴대폰에서 다른 사람 정체를 채팅 위에 같이 보여요
+    const whoOn = playing && r.mode === 'who' && g.phase === 'talk';
+    $('whoStrip').hidden = !whoOn;
+    if (whoOn) $('whoStrip').textContent = '정체: ' + Object.keys(g.sec).filter(id => id !== Net.myId && r.players[id]).map(id => nick(r, id) + '=' + (g.sec[id].who || '?') + (g.sec[id].done ? '✓' : '')).join(' · ');
 
     fillLog($('chatLog'), gameList, roles, playing);
     fillLog($('freeLog'), freeList, {}, false);

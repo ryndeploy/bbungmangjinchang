@@ -244,6 +244,7 @@ window.makePeerNet = function (joinRoom, opt) {
     if (!pid || !nick || pid === myId) return;
     const r = room, now = Date.now();
     if ((r.banned || []).includes(pid)) return send({ t: 'err', err: Game.KICK_ERR }, from);
+    if (blockedByMe(pid)) return send({ t: 'err', err: '이 방에는 들어갈 수 없어요' }, from);
     if (Game.badWord(nick)) return send({ t: 'err', err: '닉네임이 ' + Game.BAD_ERR }, from);
     const old = r.players[pid];
     if (old) {   // 새로고침하고 다시 들어온 사람
@@ -264,6 +265,8 @@ window.makePeerNet = function (joinRoom, opt) {
     broadcast(); announce();
   }
 
+  // 방장이 차단한 사람 (이 기기에 기억, app.js의 차단 목록)
+  function blockedByMe(pid) { try { return (JSON.parse(localStorage.getItem('bbung-blocked') || '[]') || []).some(x => x && x.id === pid); } catch (e) { return false; } }
   function onPeerJoin({ peerId }) {
     // 들어가는 중이면 새로 연결된 모든 사람에게 인사. 방장만 답해요.
     if (pending && me) send({ t: 'hello', pid: myId, nick: me.nick, pass: pending.pass || '' }, peerId);
@@ -512,6 +515,7 @@ window.makePeerNet = function (joinRoom, opt) {
       sys(r, '소설 방식: ' + Game.NOVEL_KINDS[kind] + (kind === 'key' ? ' · 키워드 ' + (r.novelKey ? '"' + r.novelKey + '"' : '랜덤') : '')); }); },
     setTeams(v) { hostDo(r => { if (r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sys(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
     shuffleTeams() { hostDo(r => { if (r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sys(r, '팀을 다시 섞었어요'); }); },
+    setRounds(n) { hostDo(r => { const o = Game.ROUND_OPTS[r.mode]; if (r.status === 'play' || !o || !o.includes(n)) return; r.rounds = Object.assign({}, r.rounds, { [r.mode]: n }); sys(r, '라운드 수: ' + n + '라운드'); }); },
     setWhoFree(v) { hostDo(r => { if (r.status === 'play') return; r.whoFree = !!v; sys(r, '질문 방식: ' + (v ? '자유' : '차례대로')); }); },
     setBanPick(v) { hostDo(r => { if (r.status === 'play') return; r.banPick = !!v; sys(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); }); },
     setVoteAnon(v) { hostDo(r => { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); }); },
