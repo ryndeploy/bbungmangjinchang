@@ -887,3 +887,8 @@ html.mob .set-modal .seg2.trk{gap:5px}
 .chat-only{display:flex;flex-direction:column;gap:6px;background:#eef4ff;border:3px solid var(--line);padding:14px 16px}
 .chat-only b{font-size:20px}
 .chat-only span{font-size:14px;color:var(--muted);line-height:1.4}
+/* 카드 안 입력칸: 위 글과 붙지 않게 */
+.secret form,.secret .tele-form{margin-top:14px}
+.secret .q + form{margin-top:14px}
+.secret + p,.secret + .small{margin-top:12px}
+.secret.soft{padding-bottom:16px}

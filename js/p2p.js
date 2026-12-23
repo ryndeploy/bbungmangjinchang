@@ -374,11 +374,12 @@ window.makePeerNet = function (joinRoom, opt) {
 
   /* ---------- 새로고침: 닉네임과 방을 이 탭에 기억해 두었다가 이어서 ---------- */
   const RS = 'bbung-resume';
+  let lastPass = '';
   function onUnload() {
     if (!me) return;
     const d = { nick: me.nick, t: Date.now() };
     if (room && code) {
-      d.code = code;
+      d.code = code; d.pass = lastPass;   // 비밀번호 방이어도 새로고침 뒤 다시 들어갈 수 있게
       if (isHost()) {
         d.room = room;
         Object.values(room.players).forEach(p => { if (p.peer && p.id !== myId && !p.bot) send({ t: 'brb' }, p.peer); });
@@ -413,7 +414,8 @@ window.makePeerNet = function (joinRoom, opt) {
         emit(); announce();
         return { ok: true };
       }
-      return api.join(d.code);
+      // 손님: 다시 들어가기. 중계 연결이 늦으면 한 번 더 시도해요
+      return api.join(d.code, d.pass).then(res => res && res.ok ? res : api.join(d.code, d.pass));
     },
     login(nick) { if (Game.badWord(nick)) return; me = { id: myId, nick }; openLobby(); },
     takeKicked() { const k = kicked; kicked = ''; return k; },
@@ -455,7 +457,7 @@ window.makePeerNet = function (joinRoom, opt) {
       if (room && code === c) return Promise.resolve({ ok: true });
       if (pending) { clearTimeout(pending.timer); pending.resolve({ ok: false, err: '다른 방을 찾는 중이었어요' }); pending = null; }
       if (room) leaveRoom();
-      code = c;
+      code = c; lastPass = pass || '';
       return new Promise(resolve => {
         pending = { pass: pass || '', resolve };
         pending.timer = setTimeout(() => {
