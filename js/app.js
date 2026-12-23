@@ -918,7 +918,12 @@
             ${di ? `<div class="pen-key"><span class="lbl">펜 색</span>${di.order.filter(id => r.players[id]).map(id => `<span class="pk ${id === di.drawer ? 'now' : ''}"><i style="background:${esc(r.players[id].color || '#0a1633')}"></i>${esc(nick(r, id))}${id === myId ? '(나)' : ''}</span>`).join('')}</div>` : ''}
             ${mine ? `<div class="draw-tools"><span class="lbl">굵기</span>${[4, 8, 14].map(w => `<button type="button" class="btn tiny ${drawW === w ? 'on' : 'ghost'}" data-dw="${w}">${w === 4 ? '얇게' : w === 8 ? '보통' : '굵게'}</button>`).join('')}
               <button type="button" class="btn tiny ghost" data-act="undo">되돌리기</button><button type="button" class="btn tiny" data-act="drawn">다 그렸어요</button></div>` : ''}`;
-        } else card += `<p class="muted small">${g.phase === 'guess' ? '라이어가 단어를 맞히는 중이에요' : '단어를 직접 말하지 말고 한 마디씩 설명해요. 라이어를 맞히면 +30'}</p>`;
+        } else {
+          card += `<p class="muted small">${g.phase === 'guess' ? '라이어가 단어를 맞히는 중이에요' : '단어를 직접 말하지 말고 한 마디씩 설명해요. 라이어를 맞히면 +30'}</p>`;
+          // 지금까지 나온 설명을 사람별로 모아 보여 줘요
+          const said = g.d.said || [];
+          if (said.length) card += `<span class="lbl">지금까지 나온 설명</span><ul class="said">${(g.d.order || []).filter(id => r.players[id]).map(id => `<li><b>${esc(nick(r, id))}${id === myId ? '(나)' : ''}</b> ${said.filter(x => x.by === id).map(x => esc(x.text)).join(' / ') || '<i class="muted">아직</i>'}</li>`).join('')}</ul>`;
+        }
       }
     } else if (r.mode === 'plead' || r.mode === 'debate') {
       const sp = Game.speakInfo(g);

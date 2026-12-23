@@ -663,7 +663,7 @@ window.Game = (() => {
       drawTurn(room, g, now);
     } else {
       // 룡 요청(12-24): 라이어도 정해진 순서대로 한 사람씩 말해요. 내 차례에 한 마디 치면 바로 다음 사람
-      g.d.order = shuffle(ids); g.d.turn = 0; g.d.laps = ids.length <= 4 ? 2 : 1; g.d.talkDone = false;
+      g.d.order = shuffle(ids); g.d.turn = 0; g.d.laps = ids.length <= 4 ? 2 : 1; g.d.talkDone = false; g.d.said = [];
       sys(room, `순서대로 한 사람씩 ${fmtS(T(room, 20))} 안에 단어를 한 마디로 설명해요. 단어를 직접 말하면 -10. ${g.d.laps}바퀴 돈 뒤 ${LIAR_FREE}초 자유 토론, 그다음 라이어 투표`);
       talkTurn(room, g, now);
     }
@@ -673,7 +673,14 @@ window.Game = (() => {
     const total = g.d.order.length * g.d.laps;
     while (g.d.turn < total && !room.players[drawer(g)]) g.d.turn++;
     g.phase = 'talk';
-    if (g.d.turn >= total) { g.d.talkDone = true; g.ends = now + LIAR_FREE * S; sys(room, `모두 말했어요! ${LIAR_FREE}초 자유 토론 뒤 라이어 투표`, 'start'); return; }
+    if (g.d.turn >= total) {
+      g.d.talkDone = true; g.ends = now + LIAR_FREE * S;
+      // 룡 요청(12-24): 채팅이 빨리 지나가니까, 다 말한 뒤 누가 뭐라고 했는지 한 번에 정리해서 보여 줘요
+      const said = g.d.said || [], ids = g.d.order.filter(id => room.players[id]);
+      const sum = ids.map(id => `${nick(room, id)}: ` + (said.filter(x => x.by === id).map(x => x.text).join(' / ') || '(말 안 함)')).join('\n');
+      sys(room, '모두의 설명 정리\n' + sum, 'sum');
+      sys(room, `모두 말했어요! ${LIAR_FREE}초 자유 토론 뒤 라이어 투표`, 'start'); return;
+    }
     g.ends = now + T(room, 20) * S;
     sys(room, `말하기 ${g.d.turn + 1}/${total} · ${nick(room, drawer(g))} 님 차례`, 'q');
   }
@@ -952,6 +959,7 @@ window.Game = (() => {
     // 라이어: 내 차례에 한 마디 하면 바로 다음 사람 차례
     if (room.mode === 'liar' && g.phase === 'talk' && g.d.order && !g.d.talkDone && msg.from === drawer(g)) {
       if (!msg.pushed) { room.chat.push(msg); msg.pushed = true; }
+      (g.d.said = g.d.said || []).push({ by: msg.from, nick: msg.nick, text: String(msg.text).slice(0, 80) });
       g.d.turn++; talkTurn(room, g, now);
     }
     if ((room.mode === 'plead' || room.mode === 'debate') && g.phase === 'talk' && g.d.order && msg.from === g.d.order[g.d.turn]) {

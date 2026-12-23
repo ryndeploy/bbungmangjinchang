@@ -845,3 +845,8 @@ html.mob .set-modal .seg2.trk button{font-size:12px;padding:5px 8px}
 .newpill[hidden]{display:none}
 html.mob .newpill{bottom:70px;font-size:13px}
 .chatcol{position:relative}
+/* 라이어: 설명 정리 */
+.sys.k-sum{white-space:pre-line;text-align:left;background:#fff;color:var(--ink);border:3px solid var(--ink);border-left:8px solid #ffb400;padding:10px 14px;font-size:16px;line-height:1.6;font-weight:700}
+ul.said{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.said li{font-size:15px;line-height:1.4;border-bottom:1px dashed var(--line);padding-bottom:4px}
+ul.said b{margin-right:6px}
