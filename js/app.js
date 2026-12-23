@@ -1278,7 +1278,7 @@
       else if (m.kind === 'end') SFX.fx('fanfare');
       else if (m.kind === 'vote') SFX.fx('bell');
       else if (m.sys && /땡/.test(m.text)) SFX.fx('buzz');
-      else if (m.sys && /정답|찍기 성공|맞혔/.test(m.text)) SFX.fx('ding');
+      else if (m.sys && /^정답!|찍기 성공|→ 정답!/.test(m.text)) SFX.fx('ding');
       else if (m.kind === 'event' || m.kind === 'q') SFX.click();
       else if (!m.sys && m.from !== Net.myId) SFX.msg();
       if (!m.sys && isMob() && tab !== 'chat') $('dotChat').hidden = false;
