@@ -1169,7 +1169,7 @@
     if (m.anon) m = Object.assign({}, m, { anon: false });
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
-    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon)}
+    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon)}
         <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}</span>${esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
@@ -1199,7 +1199,7 @@
     }
     p.hidden = !on;
   }
-  let wasPlaying = false, wasTwo = false, autoTabKey = '';
+  let wasPlaying = false, wasTwo = false, autoTabKey = '', pendingMsgs = [];
   const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel'];
   // 지금 내 카드에서 써야 하는 게 있으면 그 안내 문구, 없으면 ''
   function cardTurn(r) {
@@ -1222,7 +1222,9 @@
     // 룡 결정(12-24): 채팅은 모든 게임에서 하나로. 게임 판정은 그 채팅에서 그대로 해요
     const two = false;
     const gameList = two ? vis.filter(m => shown(m) && !isFree(m) && m.t >= g.startedAt - 1000) : [];
-    const freeList = vis.filter(m => shown(m) && (isFree(m) || (playing && !two && m.t >= g.startedAt - 1000)));
+    // 아직 도착 확인이 안 된 내 메시지: 같은 글이 방장에게서 돌아오면 지우고, 20초가 지나도 안 오면 지워요
+    pendingMsgs = pendingMsgs.filter(p => Date.now() - p.t < 20000 && !r.chat.some(m => m.from === Net.myId && m.text === p.text && !p.before.has(m.id)));
+    const freeList = vis.filter(m => shown(m) && (isFree(m) || (playing && !two && m.t >= g.startedAt - 1000))).concat(pendingMsgs);
 
     // 화면 모양: 대기실과 채팅 하나짜리 게임은 기본 채팅 하나, 나머지 게임 중엔 두 개 (PC는 나란히, 휴대폰은 탭)
     const panel = $('chatPanel');
@@ -1306,7 +1308,14 @@
     const t = $('freeInput').value.trim(); if (!t) return;
     // 게임 중이고 이번 판 참가자면 게임 채팅으로 보내서 금칙어 같은 게임 판정이 그대로 돼요
     const r = Net.room(), inGame = r && isPlaying(r) && Game.gameChatOk(r, Net.myId);
+    // 룡 요청(12-24): 엔터를 누르면 내 화면에는 바로 올라가요 (친구들에게 도착하면 진짜 메시지로 바뀌어요)
+    if (r && r.host !== Net.myId) {
+      const me = r.players[Net.myId] || {};
+      pendingMsgs.push({ id: 'pend-' + Date.now() + Math.random(), from: Net.myId, nick: me.nick || '', color: me.color, text: t, ch: inGame ? 'game' : 'free', t: Date.now(), pending: true,
+        before: new Set(r.chat.filter(m => m.from === Net.myId).map(m => m.id)) });
+    }
     Net.chat(t, inGame ? 'game' : 'free'); $('freeInput').value = '';
+    if (r) renderRoom();
     setTimeout(() => { const l = $('freeLog'); l.scrollTop = l.scrollHeight; }, 60);   // 내가 보내면 맨 아래로
   });
   // 뿡과 반응 버튼: 너무 연타하지 않게 0.6초 간격

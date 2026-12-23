@@ -121,7 +121,7 @@ window.makePeerNet = function (joinRoom, opt) {
   /* ---------- 방장: 각자에게 보여도 되는 것만 골라 보내기 ---------- */
   function viewFor(pid) {
     const v = clone(room);
-    v.chat = v.chat.slice(-200);
+    v.chat = v.chat.slice(-80);   // 룡 요청(12-24): 보내는 양을 줄여 채팅이 더 빨리 도착하게
     if (v.lastGame) v.lastGame = { result: v.lastGame.result || null };
     const g = v.game;
     if (g) {

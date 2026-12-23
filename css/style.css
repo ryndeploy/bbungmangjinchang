@@ -882,3 +882,4 @@ html.mob .set-modal .seg2.trk{gap:5px}
 #blockModal{z-index:7}
 .block-modal{max-width:560px}
 .bbung-pop.r-wow{color:#ff2d8a}.bbung-pop.r-boing{color:#16a34a}.bbung-pop.r-dun{color:#0b1433}.bbung-pop.r-sad{color:#6b7280}
+.msg.pending .bub{opacity:.6}
