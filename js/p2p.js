@@ -512,6 +512,7 @@ window.makePeerNet = function (joinRoom, opt) {
       sys(r, '소설 방식: ' + Game.NOVEL_KINDS[kind] + (kind === 'key' ? ' · 키워드 ' + (r.novelKey ? '"' + r.novelKey + '"' : '랜덤') : '')); }); },
     setTeams(v) { hostDo(r => { if (r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sys(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
     shuffleTeams() { hostDo(r => { if (r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sys(r, '팀을 다시 섞었어요'); }); },
+    setWhoFree(v) { hostDo(r => { if (r.status === 'play') return; r.whoFree = !!v; sys(r, '질문 방식: ' + (v ? '자유' : '차례대로')); }); },
     setBanPick(v) { hostDo(r => { if (r.status === 'play') return; r.banPick = !!v; sys(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); }); },
     setVoteAnon(v) { hostDo(r => { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); }); },
     setSecs(n) { hostDo(r => { const o = Game.TIME_OPTS[r.mode]; if (o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },

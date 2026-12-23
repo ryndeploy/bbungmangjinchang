@@ -758,7 +758,29 @@ window.Game = (() => {
     g.ends = now + T(room, 180) * S;
     sys(room, '나는 누구일까! 남의 정체는 내 카드에 보이고 내 것만 안 보여요. 채팅으로 예/아니오 질문을 하고, 내 카드에서 정답을 맞혀요', 'case');
     sys(room, '처음 맞히면 +50, 그다음부터 +30, 틀리면 -10');
+    if (room.whoFree !== true) {   // 기본: 차례대로. 질문하는 사람과 대답하는 사람을 정해 줘요
+      g.d.order = shuffle(ps.map(p => p.id)); g.d.qi = -1;
+      whoTurn(room, g, now);
+    }
   };
+  const WHO_TURN_SECS = 30;
+  // 다음 질문 차례: 아직 못 맞힌 사람이 질문하고, 순서상 그다음 사람이 대답해요
+  function whoTurn(room, g, now) {
+    const ids = g.d.order.filter(id => room.players[id]);
+    if (ids.length < 2) { g.d.q = null; return; }
+    for (let k = 0; k < ids.length; k++) {
+      g.d.qi = (g.d.qi + 1) % ids.length;
+      const asker = ids[g.d.qi];
+      if (g.sec[asker] && !g.sec[asker].done) {
+        const target = ids[(g.d.qi + 1) % ids.length];
+        g.d.q = { asker, target, ends: now + WHO_TURN_SECS * S };
+        sys(room, `질문 차례: ${nick(room, asker)} 님이 ${nick(room, target)} 님에게 질문해요 (${WHO_TURN_SECS}초)`, 'q');
+        return;
+      }
+    }
+    g.d.q = null;
+  }
+  function whoInfo(g) { return g && g.mode === 'who' && g.d ? { q: g.d.q || null, turns: !!g.d.order } : null; }
   function whoGuess(room, g, pid, text) {
     const s = g.sec[pid]; if (!s || s.done) return;
     const a = norm(text), b = norm(s.who);
@@ -1021,6 +1043,10 @@ window.Game = (() => {
     const all = players(room).length;
     const needAns = room.mode === 'fake' ? all - 1 : all;
     if (room.mode === 'who' && g.phase === 'talk' && Object.keys(g.sec).filter(id => room.players[id]).every(id => g.sec[id].done)) { finish(room, g, now); return true; }
+    if (room.mode === 'who' && g.phase === 'talk' && g.d.order) {
+      const q = g.d.q;
+      if (!q || now >= q.ends || !room.players[q.asker] || !room.players[q.target] || (g.sec[q.asker] || {}).done) { whoTurn(room, g, now); changed = true; }
+    }
     const early = (g.phase === 'answer' && Object.keys(g.d.ans || {}).length >= needAns) ||
       (g.phase === 'vote' && g.vote && Object.keys(g.votes).length >= g.vote.voters.length);
     if (!(g.ends && now >= g.ends) && !early) return changed;
@@ -1191,5 +1217,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length };
   }
 
-  return { badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

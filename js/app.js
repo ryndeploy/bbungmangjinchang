@@ -326,6 +326,7 @@
     who: ['mind', '남의 정체는 보이고 내 것만 안 보여요. 질문으로 내 정체를 맞혀요.', [
       '내 카드에 다른 사람들 정체가 보이고 내 건 가려져요.',
       '게임 채팅으로 "나 사람이야?" 같은 예/아니오 질문을 하면 다른 사람들이 답해 줘요.',
+      '질문 방식 "차례대로"(기본): 30초씩 정해진 사람이 정해진 사람에게 질문하고 다음 사람으로 넘어가요. "자유"는 순서 없이 아무나 물어요.',
       '알 것 같으면 내 카드 정답 칸에 써요. 틀려도 다시 쓸 수 있어요.',
       '모두 맞히거나 게임 시간(기본 3분)이 끝나면 정체를 공개해요.'],
       '처음 맞힌 사람 +50, 그다음부터 +30. 틀릴 때마다 -10.',
@@ -519,6 +520,7 @@
     }
     if (r.mode === 'debate' && g.phase === 'side') return g.d.order && g.d.order.includes(my) ? '내 카드에서 찬성·반대를 골라요' + (g.d.sides && g.d.sides[my] ? ' · 고름' : '') : '두 사람이 찬성·반대를 고르는 중';
     if (r.mode === 'plead' || r.mode === 'debate') { const sp = Game.speakInfo(g); return sp && sp.speaker ? (sp.speaker === my ? '내 차례! 채팅으로 말해요' : nick(r, sp.speaker) + ' 님이 말하는 중') + ' · ' + sp.topic : (sp ? sp.topic : ''); }
+    if (r.mode === 'who' && g.phase === 'talk' && (Game.whoInfo(g) || {}).q) { const q = Game.whoInfo(g).q; if (q.asker === my) return `내 질문 차례 → ${nick(r, q.target)} 님에게 물어봐요`; if (q.target === my) return `${nick(r, q.asker)} 님이 나에게 질문해요`; }
     if (r.mode === 'who') return s.done ? `내 정체: ${s.who} (맞힘)` : '내 정체: ??? · 질문하고 내 카드에서 맞히기';
     if (r.mode === 'bid') { const b = Game.bidInfo(g, my); return b ? `물건: ${b.name} · 힌트 ${b.lo}~${b.hi} · 내 코인 ${b.coins}` : ''; }
     if (r.mode === 'fake') return s.real ? '진짜 사실 받음: ' + s.fact : `주제 '${g.d.topic || ''}' · 가짜 사실 쓰기`;
@@ -705,6 +707,9 @@
       ${r.mode === 'ban' ? `<div class="opt-row"><span>금칙어</span>
         <div class="seg2"><button type="button" data-banpick="0" class="${r.banPick ? '' : 'on'}" ${isHost ? '' : 'disabled'}>랜덤</button><button type="button" data-banpick="1" class="${r.banPick ? 'on' : ''}" ${isHost ? '' : 'disabled'}>우리가 정하기</button></div></div>
         ${r.banPick ? '<p class="muted small">시작하면 각자 다른 한 사람의 금칙어를 직접 써 줘요. 내 건 누가 정했는지 몰라요</p>' : ''}` : ''}
+      ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
+        <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
+        <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>` : ''}
       ${Game.TIME_OPTS[r.mode] ? `<div class="opt-row"><span>${Game.TIME_OPTS[r.mode].label}</span><div class="seg2">${Game.TIME_OPTS[r.mode].opts.map(n => `<button type="button" data-secs="${n}" class="${Game.secsFor(r) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div></div>` : ''}
       <div class="start-row">
         ${isHost ? `<button class="btn big" data-act="start" type="button" ${enough && allReady ? '' : 'disabled'}>게임 시작</button>`
@@ -839,7 +844,11 @@
         ${r.mode === 'plead' && sp ? `<ul class="wordlist">${sp.order.map((id, i) => `<li><span>${i + 1}. ${esc(nick(r, id))}</span><b>${i < sp.turn ? '끝' : i === sp.turn && g.phase === 'talk' ? '말하는 중' : g.phase === 'talk' ? '대기' : '끝'}</b></li>`).join('')}</ul>` : ''}`;
     } else if (r.mode === 'who') {
       const others = Object.keys(g.sec).filter(id => id !== myId && r.players[id]);
-      card = `<div class="secret"><span class="lbl">내 정체</span><b class="big">${s.done ? esc(s.who) : '???'}</b>
+      const wq = (Game.whoInfo(g) || {}).q;
+      const turnBox = wq && g.phase === 'talk' ? (wq.asker === myId ? `<div class="secret bad"><span class="lbl">내 질문 차례!</span><b class="q">${esc(nick(r, wq.target))} 님에게 예/아니오로 물어봐요</b></div>`
+        : wq.target === myId ? `<div class="secret bad"><span class="lbl">내가 대답할 차례!</span><b class="q">${esc(nick(r, wq.asker))} 님 질문에 대답해요</b></div>`
+        : `<p class="small">질문 차례: <b>${esc(nick(r, wq.asker))}</b> → <b>${esc(nick(r, wq.target))}</b></p>`) : '';
+      card = turnBox + `<div class="secret"><span class="lbl">내 정체</span><b class="big">${s.done ? esc(s.who) : '???'}</b>
           <p class="small">${s.done ? '맞혔어요! 남들 질문에 답해 주세요' : '나만 몰라요. 채팅으로 예/아니오 질문을 해요'}</p></div>
         ${!s.done && g.phase === 'talk' ? `<form class="tele-form" id="guessForm" autocomplete="off"><input id="guessInput" maxlength="20" placeholder="내 정체는..." aria-label="내 정체 맞히기">
           <button class="btn" type="submit">정답 맞히기</button></form><p class="muted small">처음 맞히면 +50, 그다음 +30, 틀리면 -10</p>` : ''}
@@ -884,6 +893,7 @@
     else if (b.dataset.anon) Net.setVoteAnon(b.dataset.anon === '1');
     else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
+    else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
     else if (b.dataset.teams) Net.setTeams(b.dataset.teams === '1');
     else if (b.dataset.act === 'shuffleTeams') Net.shuffleTeams();
     else if (b.dataset.side) Net.act('side', b.dataset.side);
