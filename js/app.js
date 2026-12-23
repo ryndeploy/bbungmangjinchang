@@ -308,7 +308,7 @@
     ['팀전', '방장이 대기실에서 팀전을 고르면 레드와 블루로 나뉘고, 팀원 점수를 합쳐 이긴 팀을 정해요. 4명부터 돼요. 설명 금지는 우리 팀만 맞힐 수 있고, 텔레파시는 팀원끼리 같은 답이어야 점수, 금칙어 사냥은 상대 팀을 걸리게 해야 점수예요.'],
     ['반응', '채팅 위 뿡!, 우우우, 좋다, ㅋㅋㅋ, 박수 버튼을 누르면 채팅엔 안 뜨고 내 프로필 위에 글자가 떠오르고 소리가 나요.'],
     ['뿡과 흑역사', '뿡! 버튼을 누르면 내 프로필 위로 뿡이 떠요. 웃긴 말풍선을 눌러 박제하면 흑역사로 남아요.'],
-    ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 결과 화면에 이번 판 기록이 나와요. 소설 이어쓰기와 최악의 답변은 결과를 이미지로 저장할 수 있어요 (점수는 빼고).'],
+    ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 결과 화면에 이번 판 기록이 나와요. 소설 이어쓰기, 최악의 답변, 입 털기 대회는 결과를 이미지로 저장할 수 있어요 (점수는 빼고).'],
     ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요. 방장이 나가거나 방장 연결이 끊기면 방이 없어지고 모두 로비로 가요. 방을 남기려면 먼저 방장을 넘기고 나가요.'],
     ['강퇴', '방장은 참가자 목록의 "강퇴"로 사람을 내보낼 수 있어요. 대기실에서도 게임 중에도 돼요. 내보낸 사람은 그 방이 없어질 때까지 다시 못 들어오고, 게임 중이었다면 그 사람의 이번 판 점수는 지워져요.'],
     ['설정', '소리, 뿡 소리 크기, 닉네임, 화면 방식(자동, PC, 모바일), 글자 크기를 바꿀 수 있어요.']];
@@ -643,6 +643,7 @@
     if (r.mode === 'draw' && g.phase === 'draw') { const d = (Game.drawInfo(g) || {}).drawer; return d && { id: d, verb: '그릴', k: g.d.turn }; }
     if ((r.mode === 'liar' || r.mode === 'plead' || r.mode === 'debate') && g.phase === 'talk') { const sp = (Game.speakInfo(g) || {}).speaker; return sp && { id: sp, verb: '말할', k: g.d.turn }; }
     if (r.mode === 'novel' && g.phase === 'write') { const w = (Game.novelInfo(g, Net.myId) || {}).writer; return w && { id: w, verb: '이어 쓸', k: (g.d.lines || []).length }; }
+    if (r.mode === 'court' && g.phase === 'talk') { const ci = Game.courtInfo(g); return ci && ci.speaker && { id: ci.speaker, verb: '말할', k: ci.stage + ':' + g.round }; }
     if (r.mode === 'who' && g.phase === 'talk') { const q = (Game.whoInfo(g) || {}).q; return q && { id: q.asker, verb: '질문할', k: q.ends, to: q.target }; }
     return null;
   }
@@ -883,8 +884,15 @@
       const role = (g.d.roles || {})[myId] || '방청객';
       const guide = { 피고인: '억울함을 호소하세요. 무죄면 +50', 검사: '유죄로 몰아가세요. 유죄면 +50', 변호사: '피고인을 지키세요. 무죄면 +50',
         판사: '재판을 진행하고 판결 투표를 해요. 동점이면 판사 표가 결정', 배심원: '듣고 유죄인지 무죄인지 투표해요', 방청객: '구경해요' }[role];
+      const ci = Game.courtInfo(g);
+      const stepBox = ci && g.phase === 'talk' ? (ci.speaker === myId ? `<div class="secret bad"><span class="lbl">내 차례! ${ci.stage + 1}단계</span><b class="q">${esc(ci.role)}: ${esc(ci.stages[ci.stage][1])}</b>
+            <div class="who-btns"><button type="button" class="btn" data-cnext="1">다 말했어 (다음 단계로)</button></div></div>`
+          : `<p class="small">지금: <b>${ci.stage + 1}단계 · ${esc(ci.role)}</b>${ci.speaker ? ' (' + esc(nick(r, ci.speaker)) + ')' : ''} ${esc(ci.stages[ci.stage][1])}</p>
+            ${role === '판사' ? '<div class="who-btns"><button type="button" class="btn ghost" data-cnext="1">판사: 다음 단계로</button></div>' : ''}`) : '';
+      const steps = ci ? `<span class="lbl">재판 순서</span><ol class="court-steps">${ci.stages.map((s, i) => `<li class="${g.phase !== 'talk' || i < ci.stage ? 'done' : i === ci.stage ? 'now' : ''}"><b>${esc(s[0])}</b> ${esc(s[1])}</li>`).join('')}
+          <li class="${g.phase === 'vote' ? 'now' : g.phase === 'talk' ? '' : 'done'}"><b>판결</b> 판사와 배심원이 유죄·무죄 투표</li></ol>` : '';
       card = `<div class="secret"><span class="lbl">내 역할</span><b class="big">${role}</b><p class="small">${guide}</p></div>
-        <p class="small"><b>피고인</b> ${esc((r.players[g.d.def] || {}).nick || '')}<br><b>죄목</b> ${esc(g.d.charge || '')}</p>`;
+        <p class="small"><b>피고인</b> ${esc((r.players[g.d.def] || {}).nick || '')}<br><b>죄목</b> ${esc(g.d.charge || '')}</p>${stepBox}${steps}`;
     } else if (r.mode === 'mission') {
       card = `<div class="secret"><span class="lbl">내 비밀 미션</span><b class="q">${esc(Game.missionText(s.mission))}</b>
         <p class="small">${s.done ? '<b class="ok">성공! 끝나면 +100</b>' : '진행: ' + (s.n || 0) + '회'}</p></div>
@@ -975,6 +983,7 @@
         ${r.mode === 'debate' && sp && !picking ? `<p class="small"><b>찬성</b> ${esc(nick(r, sp.order[0]))} · <b>반대</b> ${esc(nick(r, sp.order[1]))}</p>` : ''}
         ${who ? (who === myId ? `<div class="secret bad"><span class="lbl">내 차례!</span><b class="q">${r.mode === 'plead' ? '채팅으로 나를 살려야 하는 이유를 말해요' : side + ' 쪽으로 채팅으로 설득해요'}</b></div>`
           : `<p class="small">지금 말하는 사람: <b>${esc(nick(r, who))}</b>${side ? ' (' + side + ')' : ''}</p>`) : ''}
+        ${r.mode === 'plead' ? `<span class="lbl">진행 순서</span><ol class="court-steps"><li class="done"><b>주제 공개</b></li><li class="${g.phase === 'talk' ? 'now' : 'done'}"><b>한 명씩 변론</b> 내 차례에 채팅으로 나를 살려야 하는 이유를 말해요</li><li class="${g.phase === 'vote' ? 'now' : g.phase === 'talk' ? '' : 'done'}"><b>투표</b> 살릴 사람 한 명을 골라요 (나는 못 골라요)</li></ol>` : ''}
         ${r.mode === 'plead' && sp ? `<ul class="wordlist">${sp.order.map((id, i) => `<li><span>${i + 1}. ${esc(nick(r, id))}</span><b>${i < sp.turn ? '끝' : i === sp.turn && g.phase === 'talk' ? '말하는 중' : g.phase === 'talk' ? '대기' : '끝'}</b></li>`).join('')}</ul>` : ''}`;
     } else if (r.mode === 'who') {
       const others = Object.keys(g.sec).filter(id => id !== myId && r.players[id]);
@@ -1013,7 +1022,7 @@
   function sideResult(r, g) {
     const res = g.result || { rows: [], titles: [] }, isHost = r.host === Net.myId;
     const title = id => res.titles.filter(t => t.id === id).map(t => `<span class="tag ${t.t.includes('MVP') ? 'mvp' : 'low'}">${t.t}</span>`).join('');
-    // 이미지로 저장은 남길 거리가 있는 모드에만 (소설 이어쓰기, 최악의 답변)
+    // 이미지로 저장은 남길 거리가 있는 모드에만 (소설 이어쓰기, 최악의 답변, 입 털기 대회)
     const img = g.record && IMG_MODES.includes(g.record.mode);
     const story = g.record ? `<div class="story-box">${recordBody(g.record, ['점수', '흑역사'])}
         ${img ? '<div class="story-btns"><button class="btn tiny" data-act="saveImg" type="button">이미지로 저장</button></div>' : ''}</div>` : '';
@@ -1067,6 +1076,7 @@
     else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
     else if (b.dataset.wans) Net.act('wans', b.dataset.wans);
     else if (b.dataset.wdone) Net.act('wdone', 1);
+    else if (b.dataset.cnext) Net.act('cnext', 1);
     else if (b.dataset.music) Net.setMusic(+b.dataset.music);
     else if (b.dataset.max) Net.setMax(+b.dataset.max);
     else if (b.dataset.rounds) Net.setRounds(+b.dataset.rounds);
@@ -1160,7 +1170,7 @@
     const r = Net.room(); const p = r && r.players[b.dataset.id]; if (!p) return;
     ask(p.nick + ' 님에게 방장을 넘길까요?', '넘기기', '모드 고르기와 게임 시작을 이제 그 사람이 해요.').then(ok => {
       if (!ok) return;
-      SFX.click(); Net.giveHost(p.id); toast(p.nick + ' 님이 방장이 됐어요');
+      Net.giveHost(p.id); toast(p.nick + ' 님이 방장이 됐어요');
     });
   });
   ['chatLog', 'freeLog'].forEach(id => $(id).addEventListener('click', e => {
@@ -1307,10 +1317,12 @@
     fillLog($('freeLog'), freeList, roles, playing);
 
     const inGame = new Set(gameList.map(m => m.id));
+    // 룡 요청(12-24): 방장을 넘겨받으면 안 본 옛 메시지가 한꺼번에 들어와 소리가 겹쳐 크게 났어요. 한 번에 많이 들어오면 소리를 안 내요
+    const burst = vis.filter(m => !seenMsgs.has(m.id)).length > 6;
     vis.forEach(m => {
       if (seenMsgs.has(m.id)) return;
       seenMsgs.add(m.id);
-      if (firstRender) return;
+      if (firstRender || burst) return;
       if (m.kind === 'fart' || m.kind === 'bbung') { SFX.fart(); if (m.pid) shakeProfile(m.pid); }
       else if (m.kind === 'react' && REACTS[m.text]) { SFX.react(m.text); if (m.pid) shakeProfile(m.pid, REACTS[m.text], 'r-' + m.text); }
       else if (m.kind === 'join') SFX.join();
@@ -1381,7 +1393,7 @@
 
   /* ---------- 결과 기록, 이미지 저장 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
-  const IMG_MODES = ['novel', 'worst'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
+  const IMG_MODES = ['novel', 'worst', 'debate'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>

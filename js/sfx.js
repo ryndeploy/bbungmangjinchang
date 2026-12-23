@@ -232,11 +232,11 @@ window.SFX = (() => {
     }
   }
 
-  function blip(freq, dur, type) {
+  function blip(freq, dur, type, lv) {
     const c = ac(); if (!c) return;
     const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
     o.type = type || 'square'; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.gain.setValueAtTime(lv || 0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(master); o.start(t); o.stop(t + dur);
   }
 
@@ -255,8 +255,9 @@ window.SFX = (() => {
     setVol(v) { vol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (master) master.gain.value = vol / 70; },
     fart, react,
     msg: () => blip(880, 0.06, 'triangle'),
-    join: () => { blip(523, 0.08); setTimeout(() => blip(784, 0.1), 80); },
-    leave: () => { blip(523, 0.08); setTimeout(() => blip(330, 0.12), 80); },
+    // 룡 요청(12-24): 들어올 때·차례 알림 소리가 커서 부드러운 소리로 작게
+    join: () => { blip(523, 0.08, 'triangle', 0.05); setTimeout(() => blip(784, 0.1, 'triangle', 0.05), 80); },
+    leave: () => { blip(523, 0.08, 'triangle', 0.05); setTimeout(() => blip(330, 0.12, 'triangle', 0.05), 80); },
     click: () => blip(660, 0.04, 'triangle'),
     fx,
     // 시간이 얼마 안 남았을 때 띠, 띠, 띠 (마지막 1초는 높고 길게)

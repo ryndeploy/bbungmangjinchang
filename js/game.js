@@ -92,7 +92,19 @@ window.Game = (() => {
     { id: 'why', text: "누군가 '왜'라고 2번 묻게 만들기", need: 2, test: t => t.includes('왜') },
     { id: 'agree', text: "다른 사람이 '맞아'나 'ㅇㅇ'를 3번 말하게 하기", need: 3, test: t => /(맞아|ㅇㅇ|인정)/.test(t) },
     { id: 'sleep', text: "누군가 '졸려'나 '자고 싶다'라고 말하게 하기", need: 1, test: t => /(졸려|졸리|자고\s?싶)/.test(t) },
-    { id: 'wow', text: "다른 사람이 '헐'이나 '대박'을 3번 말하게 하기", need: 3, test: t => /(헐|대박)/.test(t) }
+    { id: 'wow', text: "다른 사람이 '헐'이나 '대박'을 3번 말하게 하기", need: 3, test: t => /(헐|대박)/.test(t) },
+    // 룡 요청(12-24): 더 쉬운 미션
+    { id: 'hi', text: "누군가 '안녕'이나 'ㅎㅇ'라고 말하게 하기", need: 1, test: t => /(안녕|ㅎㅇ|하이|hi)/i.test(t) },
+    { id: 'cry', text: "다른 사람이 'ㅠ'나 'ㅜ'를 쓰게 만들기", need: 1, test: t => /[ㅠㅜ]/.test(t) },
+    { id: 'hh', text: "다른 사람이 'ㅎㅎ'를 2번 치게 만들기", need: 2, test: t => /ㅎㅎ/.test(t) },
+    { id: 'k1', text: "다른 사람이 'ㅋ'를 쓰게 만들기 (2번)", need: 2, test: t => /ㅋ/.test(t) },
+    { id: 'thx', text: "누군가에게 고맙다는 말 듣기 (고마워, 땡큐, ㄱㅅ)", need: 1, test: t => /(고마|감사|땡큐|ㄱㅅ|thx|thank)/i.test(t) },
+    { id: 'num', text: '다른 사람이 숫자를 말하게 만들기 (2번)', need: 2, test: t => /\d|하나|둘|셋|넷/.test(t) },
+    { id: 'bang', text: '다른 사람이 느낌표(!)를 쓰게 만들기 (2번)', need: 2, test: t => /!|！/.test(t) },
+    { id: 'what', text: "누군가 '뭐'라고 묻게 만들기", need: 1, test: t => t.includes('뭐') },
+    { id: 'yes', text: "다른 사람이 '응'이나 'ㅇㅇ'로 대답하게 하기 (2번)", need: 2, test: t => /(응|웅|ㅇㅇ|ㅇㅋ|오키|그래)/.test(t) },
+    { id: 'hungry', text: "누군가 '배고파'나 '먹고 싶다'라고 말하게 하기", need: 1, test: t => /(배고|먹고\s?싶)/.test(t) },
+    { id: 'real', text: "다른 사람이 '진짜'라는 말을 2번 하게 하기", need: 2, test: t => /(진짜|ㄹㅇ|레알)/.test(t) }
   ];
 
 
@@ -201,7 +213,7 @@ window.Game = (() => {
     '저는 좀비보다 빨리 뛸 수 있어요', '저 요리 잘해요. 라면만', '저를 뽑으면 붕어빵 쏩니다'];
   const DEBATE_TOPICS = ['라면은 부숴 먹는 게 정답이다', '양말은 신고 자는 게 좋다', '고양이가 인간보다 우월하다', '탕수육은 부먹이 정답이다',
     '민트초코는 치약 맛이다', '여름보다 겨울이 낫다', '아침밥은 꼭 먹어야 한다', '카톡은 바로바로 답해야 한다', '붕어빵은 꼬리부터 먹어야 한다',
-    '피자에 파인애플은 맛있다', '깻잎은 떼어 줘도 된다', '치킨은 뼈 있는 게 진리다'];
+    '피자에 파인애플은 맛있다', '애인이 내 친구 깻잎을 떼어 줘도 된다', '치킨은 뼈 있는 게 진리다'];
   const DEBATE_BOT = { A: ['이건 진짜 상식이에요', '반대하는 사람은 안 해 봐서 그래요', '역사적으로도 그래 왔어요', '제 할머니도 그러셨어요'],
     B: ['그건 말도 안 돼요', '찬성 쪽 근거가 너무 약해요', '다들 속지 마세요', '저는 절대 동의 못 해요'] };
   const WHO_LIST = ['산타', '유튜버', '외계인', '경찰', '요리사', '대통령', '고양이', '아이돌', '해적', '좀비', '선생님', '배달 기사', '마법사',
@@ -973,6 +985,23 @@ window.Game = (() => {
     const t = T(room, 100); g.phase = 'talk'; g.ends = now + t * S;
     sys(room, `재판 ${g.round}/${g.rounds}: 피고인 ${nick(room, def)} / 죄목: ${g.d.charge}`, 'case');
     sys(room, '역할: ' + Object.entries(roles).map(([i, r]) => nick(room, i) + ' ' + r).join(', ') + ` / ${fmtS(t)} 변론 뒤 판결 투표`);
+    // 룡 요청(12-24): 재판이 어떻게 진행되는지 단계로 보여 줘요
+    const has = r => Object.values(roles).includes(r);
+    g.d.stages = [['검사', '죄를 주장해요'], ['피고인', '변명해요'], has('변호사') && ['변호사', '피고인을 변호해요'],
+      has('판사') && ['판사', '궁금한 걸 물어봐요 (모두 대답 가능)'], ['피고인', '최후 진술을 해요']].filter(Boolean);
+    g.d.stageLen = Math.max(10, Math.floor(t / g.d.stages.length));
+    courtStage(room, g, now, 0);
+  }
+  function courtStage(room, g, now, i) {
+    g.d.stage = i; g.d.stageEnds = i >= g.d.stages.length - 1 ? g.ends : now + g.d.stageLen * S;
+    const [who, what] = g.d.stages[i];
+    const id = Object.keys(g.d.roles).find(x => g.d.roles[x] === who);
+    sys(room, `${i + 1}단계: ${who}${id ? ' ' + nick(room, id) + ' 님' : ''}이 ${what}`, 'q');
+  }
+  function courtInfo(g) {
+    if (!g || g.mode !== 'court' || !g.d.stages) return null;
+    const i = g.d.stage | 0, st = g.d.stages[i] || [];
+    return { stages: g.d.stages, stage: i, role: st[0], speaker: g.phase === 'talk' ? Object.keys(g.d.roles).find(x => g.d.roles[x] === st[0]) || '' : '', ends: g.d.stageEnds };
   }
   function courtVote(room, g, now) {
     const voters = Object.keys(g.d.roles).filter(i => ['판사', '배심원'].includes(g.d.roles[i]) && room.players[i]);
@@ -1145,6 +1174,14 @@ window.Game = (() => {
       sys(room, q ? `${nick(room, pid)} 님의 대답 → ${nick(room, q.asker)}: ${data}` : `${nick(room, pid)} 님의 대답: ${data}`, 'q');
       return;
     }
+    if (type === 'cnext' && room.mode === 'court' && g.phase === 'talk' && g.d.stages) {
+      const ci = courtInfo(g), role = g.d.roles[pid];
+      if (!(ci.speaker === pid || role === '판사')) return;
+      sys(room, `${nick(room, pid)} 님: 다 말했어요`);
+      if (g.d.stage < g.d.stages.length - 1) courtStage(room, g, now, g.d.stage + 1);
+      else g.ends = now;
+      return;
+    }
     if (type === 'wdone' && room.mode === 'who' && g.phase === 'talk' && g.d.q && g.d.q.asker === pid) {
       sys(room, `${nick(room, pid)} 님: 다 들었어요! 다음 차례로`);
       whoTurn(room, g, now); return;
@@ -1224,6 +1261,7 @@ window.Game = (() => {
     const all = players(room).length;
     const needAns = all;
     if (room.mode === 'who' && g.phase === 'talk' && Object.keys(g.sec).filter(id => room.players[id]).every(id => g.sec[id].done)) { finish(room, g, now); return true; }
+    if (room.mode === 'court' && g.phase === 'talk' && g.d.stages && g.d.stage < g.d.stages.length - 1 && now >= g.d.stageEnds) { courtStage(room, g, now, g.d.stage + 1); changed = true; }
     if (room.mode === 'who' && g.phase === 'talk' && g.d.order) {
       const q = g.d.q;
       if (!q || now >= q.ends || !room.players[q.asker] || !room.players[q.target] || (g.sec[q.asker] || {}).done) { whoTurn(room, g, now); changed = true; }
@@ -1409,5 +1447,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();
