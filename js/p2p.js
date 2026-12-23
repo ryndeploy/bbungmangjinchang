@@ -7,7 +7,7 @@
    app.js는 Net.* 함수만 쓰니 MockNet과 똑같은 이름으로 맞췄어요. */
 window.makePeerNet = function (joinRoom, opt) {
   opt = opt || {};
-  const APP = { appId: 'bbungmangjinchang-party-v1' };
+  const APP = { appId: opt.appId || 'bbungmangjinchang-party-v1' };
   const COLORS = ['#ff4f8b', '#3ddc97', '#5b8cff', '#ff9f1c', '#b26bff', '#00c2d1', '#ff6b4a', '#8bd346'];
   const BOT_NAMES = ['감자도리', '방구대장', '눈치백단', '라면왕', '말많은곰', '졸린판다', '킹받는오리', '조용한척'];
   const BOT_LINES = ['ㅋㅋㅋㅋㅋ', '아 진짜 웃기다', '나 이번엔 안 걸림', '누가 방금 뿡했어', '빨리 시작하자', '나 화장실 좀',
@@ -20,7 +20,7 @@ window.makePeerNet = function (joinRoom, opt) {
 
   // 새로고침해도 같은 사람으로 알아보도록 내 id를 이 기기에 기억
   let myId = '';
-  try { myId = localStorage.getItem('bbung-pid') || ''; if (!myId) { myId = 'p' + rid(); localStorage.setItem('bbung-pid', myId); } }
+  try { myId = opt.pid || localStorage.getItem('bbung-pid') || ''; if (!myId) { myId = 'p' + rid(); localStorage.setItem('bbung-pid', myId); } }
   catch (e) { myId = 'p' + rid(); }
 
   let me = null;
@@ -151,7 +151,8 @@ window.makePeerNet = function (joinRoom, opt) {
     }
     return v;
   }
-  let bcastT = null;
+  let bcastT = null, stateSeq = 0;
+  const lastSeq = {};   // 중계로 오면 순서가 바뀔 수 있어서, 더 오래된 상태는 버려요
   function broadcast() {
     if (!room) return;
     if (!bcastT) bcastT = setTimeout(() => {
@@ -159,7 +160,7 @@ window.makePeerNet = function (joinRoom, opt) {
       if (!room || !isHost()) return;
       Object.values(room.players).forEach(p => {
         if (p.bot || p.id === myId || !p.peer || p.away) return;
-        send({ t: 'state', room: viewFor(p.id), now: Date.now() }, p.peer);
+        send({ t: 'state', room: viewFor(p.id), now: Date.now(), seq: ++stateSeq }, p.peer);
       });
     }, 40);
     emit();
@@ -196,6 +197,7 @@ window.makePeerNet = function (joinRoom, opt) {
     }
     // 참가자가 받는 것
     if (d.t === 'state' && d.room && d.room.code === code) {
+      if (typeof d.seq === 'number') { if (d.seq <= (lastSeq[from] || 0)) return; lastSeq[from] = d.seq; }
       room = d.room;
       const h = room.players[room.host];
       hostPeer = (h && h.peer) || from;
