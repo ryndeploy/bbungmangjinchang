@@ -798,3 +798,5 @@ html.mob .msg .bub{max-width:80%}
 /* 한글 줄바꿈: 단어 중간에서 끊지 않고, 마지막 줄에 한 글자만 남지 않게 */
 body{word-break:keep-all;overflow-wrap:break-word}
 p,span,b,li,.mode-row span,.secret,.muted,.sys,.bub,h1,h2,h3{text-wrap:pretty}
+/* 방장이 바꾼 설정 알림(모드, 팀, 라운드, 시간 등): 채팅과 다른 색 */
+.sys.k-set{color:#1f5fd6;background:#e6efff;border:2px dashed #7fa6ef;font-weight:800;margin:2px 0}

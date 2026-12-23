@@ -110,6 +110,7 @@ window.makePeerNet = function (joinRoom, opt) {
     const used = Object.values(r.players).map(p => p.color);
     return COLORS.find(c => !used.includes(c)) || COLORS[Math.floor(Math.random() * COLORS.length)];
   }
+  const sysSet = (r, text) => sys(r, text, "set");   // 방장이 바꾼 설정 알림은 다른 색
   function sys(r, text, kind, pid) {
     r.chat.push({ id: rid(), sys: true, text, kind: kind || 'sys', t: Date.now(), pid: pid || '' });
     trim(r);
@@ -506,20 +507,20 @@ window.makePeerNet = function (joinRoom, opt) {
         if (r.mode === m || r.status === 'play') return;
         r.mode = m;
         const name = Game.MODES.find(x => x.id === m).name;
-        if (r.status === 'play') { sys(r, '방장이 모드를 ' + name + ro(name) + ' 바꿨어요. 새 판 시작!'); Game.start(r, Date.now()); }
-        else sys(r, '모드를 ' + name + ro(name) + ' 골랐어요');
+        if (r.status === 'play') { sysSet(r, '방장이 모드를 ' + name + ro(name) + ' 바꿨어요. 새 판 시작!'); Game.start(r, Date.now()); }
+        else sysSet(r, '모드를 ' + name + ro(name) + ' 골랐어요');
       });
     },
     setNovel(kind, key) { hostDo(r => { if (r.status === 'play' || !Game.NOVEL_KINDS[kind]) return;
       r.novelKind = kind; r.novelKey = String(key || '').trim().slice(0, 15); if (Game.badWord(r.novelKey)) r.novelKey = '';
       sys(r, '소설 방식: ' + Game.NOVEL_KINDS[kind] + (kind === 'key' ? ' · 키워드 ' + (r.novelKey ? '"' + r.novelKey + '"' : '랜덤') : '')); }); },
-    setTeams(v) { hostDo(r => { if (r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sys(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
-    shuffleTeams() { hostDo(r => { if (r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sys(r, '팀을 다시 섞었어요'); }); },
-    setRounds(n) { hostDo(r => { const o = Game.ROUND_OPTS[r.mode]; if (r.status === 'play' || !o || !(n === 0 || o.opts.includes(n))) return; r.rounds = Object.assign({}, r.rounds, { [r.mode]: n }); sys(r, (o.unit === '판' ? '판 수: ' : o.unit === '바퀴' ? '바퀴 수: ' : '라운드 수: ') + (n ? n + o.unit : '기본')); }); },
-    setWhoFree(v) { hostDo(r => { if (r.status === 'play') return; r.whoFree = !!v; sys(r, '질문 방식: ' + (v ? '자유' : '차례대로')); }); },
-    setBanPick(v) { hostDo(r => { if (r.status === 'play') return; r.banPick = !!v; sys(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); }); },
-    setVoteAnon(v) { hostDo(r => { r.voteAnon = v; sys(r, '투표: ' + (v ? '익명' : '공개')); }); },
-    setSecs(n) { hostDo(r => { const o = Game.TIME_OPTS[r.mode]; if (o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sys(r, o.label + ' ' + n + '초'); } }); },
+    setTeams(v) { hostDo(r => { if (r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sysSet(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
+    shuffleTeams() { hostDo(r => { if (r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sysSet(r, '팀을 다시 섞었어요'); }); },
+    setRounds(n) { hostDo(r => { const o = Game.ROUND_OPTS[r.mode]; if (r.status === 'play' || !o || !(n === 0 || o.opts.includes(n))) return; r.rounds = Object.assign({}, r.rounds, { [r.mode]: n }); sysSet(r, (o.unit === '판' ? '판 수: ' : o.unit === '바퀴' ? '바퀴 수: ' : '라운드 수: ') + (n ? n + o.unit : '기본')); }); },
+    setWhoFree(v) { hostDo(r => { if (r.status === 'play') return; r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); }); },
+    setBanPick(v) { hostDo(r => { if (r.status === 'play') return; r.banPick = !!v; sysSet(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); }); },
+    setVoteAnon(v) { hostDo(r => { r.voteAnon = v; sysSet(r, '투표: ' + (v ? '익명' : '공개')); }); },
+    setSecs(n) { hostDo(r => { const o = Game.TIME_OPTS[r.mode]; if (o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sysSet(r, o.label + ' ' + n + '초'); } }); },
     start() { hostDo(r => { r.status = 'play'; Game.start(r, Date.now()); }); },
     end() {
       hostDo(r => {
