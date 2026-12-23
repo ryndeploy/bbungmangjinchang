@@ -200,7 +200,7 @@ window.Game = (() => {
     tele: { label: '답 쓰는 시간', opts: [15, 20, 30, 45, 60], def: 30 },
     court: { label: '변론 시간', opts: [60, 80, 100, 120, 150], def: 100 },
     mission: { label: '게임 시간', opts: [60, 120, 180, 240, 300], def: 180 },
-    novel: { label: '한 차례 시간', opts: [20, 30, 40, 60, 90], def: 40 },
+    novel: { label: '한 차례 시간', opts: [30, 40, 60, 90, 120, 180], def: 60 },
     worst: { label: '답 쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 },
     taboo: { label: '설명 시간', opts: [30, 45, 60, 90, 120], def: 60 },
     fake: { label: '쓰는 시간', opts: [45, 60, 90, 120], def: 90 },
