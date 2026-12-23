@@ -604,6 +604,14 @@
     const g = r.game, now = Date.now();
     $('timer').textContent = isPlaying(r) && g.ends ? fmt(g.ends - now) : '--:--';
     $('timer').classList.toggle('hurry', !!(isPlaying(r) && g.ends && g.ends - now < 10000));
+    // 룡 요청(12-24): 다음 라운드·다음 판 시작 카운트다운을 화면 가운데에 크게
+    const rp = $('roundPop');
+    if (rp) {
+      let msg = '', left = 0;
+      if (isPlaying(r) && g.phase === 'reveal' && g.round < g.rounds && g.ends) { left = Math.ceil((g.ends - now) / 1000); msg = `${g.round + 1}라운드 시작까지`; }
+      else if (r.status === 'play' && g && g.phase === 'done' && g.nextAt && g.set) { left = Math.ceil((g.nextAt - now) / 1000); msg = `${g.set.no + 1}판 시작까지`; }
+      if (msg && left > 0 && left <= 15) { rp.innerHTML = `<span>${msg}</span><b>${left}</b>`; rp.hidden = false; } else rp.hidden = true;
+    }
     const ev = null;   // 룡 요청(12-24): 방해 이벤트 없음. 예전 버전 방장이 보내도 표시하지 않아요
     $('eventChip').hidden = !ev;
     if (ev) $('eventChip').textContent = `${Game.EVENTS[ev.type].name} 이벤트 ${Math.ceil((ev.ends - now) / 1000)}초`;
@@ -1249,8 +1257,8 @@
   }
 
   setInterval(() => {
-    if (cur !== 's-room') return;
-    const r = Net.room(); if (!r) return;
+    if (cur !== 's-room') { $('roundPop').hidden = true; $('turnPop').hidden = true; return; }
+    const r = Net.room(); if (!r) { $('roundPop').hidden = true; return; }
     updateTimer(r);
   }, 500);
 
