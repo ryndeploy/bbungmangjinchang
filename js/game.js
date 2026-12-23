@@ -38,7 +38,10 @@ window.Game = (() => {
   const FAMILY_RE = new RegExp('(?:^|\\s)' + FAMILY + '[가-힣]{0,2}\\s*[가-힣]{0,3}\\s*' + INSULT);
   const YOUR_PARENT = /(?:^|\s)(?:니|너네|느그|너희)\s*(?:엄마|아빠|애미|애비|에미|에비)(?:\s|$|[가-힣]{0,2}(?:\s|$))/;
   const soft = t => String(t || '').toLowerCase().replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ\s?]/g, '').replace(/\s+/g, ' ').trim();
+  // 룡 결정(12-24): 말 거르기는 끔. 마음에 안 드는 사람은 방장이 강퇴해요. 다시 켜려면 FILTER_ON = true
+  const FILTER_ON = false;
   function badWord(t) {
+    if (!FILTER_ON) return false;
     const f = flat(t); if (!f) return false;
     if (BAD_WORDS.some(w => f.includes(w))) return true;
     const s = soft(t);
