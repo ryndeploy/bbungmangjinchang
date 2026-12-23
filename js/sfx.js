@@ -2,10 +2,10 @@
 window.SFX = (() => {
   let ctx = null, master = null;
   // 설정: 켜기/끄기, 크기(0~100). 이 기기에 기억해요
-  let on = true, vol = 70, fvol = 60, bon = true, bvol = 40, wvol = 16;   // wvol: 방 대기실 배경음 크기
+  let on = true, vol = 70, fvol = 60, bon = true, bvol = 40, wvol = 16, bt = 0, wt = 1;   // wvol: 방 대기실 배경음 크기, bt/wt: 타이틀·대기실 곡 번호
   try { const s = JSON.parse(localStorage.getItem('bbung-sound') || 'null'); if (s) { on = s.on !== false; vol = Math.max(0, Math.min(100, +s.vol || 0)); if (s.fvol != null) fvol = Math.max(0, Math.min(100, +s.fvol || 0));
-    if (s.bon != null) bon = s.bon !== false; if (s.bvol != null) bvol = Math.max(0, Math.min(100, +s.bvol || 0)); if (s.wvol != null) wvol = Math.max(0, Math.min(100, +s.wvol || 0)); } } catch (e) {}
-  const save = () => { try { localStorage.setItem('bbung-sound', JSON.stringify({ on, vol, fvol, bon, bvol, wvol })); } catch (e) {} };
+    if (s.bon != null) bon = s.bon !== false; if (s.bvol != null) bvol = Math.max(0, Math.min(100, +s.bvol || 0)); if (s.wvol != null) wvol = Math.max(0, Math.min(100, +s.wvol || 0)); if (s.bt != null) bt = s.bt | 0; if (s.wt != null) wt = s.wt | 0; } } catch (e) {}
+  const save = () => { try { localStorage.setItem('bbung-sound', JSON.stringify({ on, vol, fvol, bon, bvol, wvol, bt, wt })); } catch (e) {} };
   function ac() {
     if (!on) return null;
     if (!ctx) {
@@ -110,14 +110,28 @@ window.SFX = (() => {
   }
 
 
-  /* 배경음악: 타이틀·로비에서만 나오는 짧은 8비트풍 곡 (직접 만든 곡, 파일 없이 합성)
-     C - Am - F - G 진행, 8마디를 계속 반복해요. 한 칸 = 8분음표 */
+  /* 배경음악: 직접 만든 짧은 곡들 (파일 없이 합성). 한 곡 = 8마디, 한 칸 = 8분음표, 계속 반복해요
+     룡 요청(12-24): 곡을 여러 개 두고 타이틀·로비 곡과 방 대기실 곡을 따로 고를 수 있어요 */
   const _ = null;
-  const MEL = [72, 76, 79, 76, 84, _, 79, _,  81, _, 79, 76, 72, _, 76, _,  77, 81, 84, 81, 77, _, 76, 74,  79, _, 74, _, 71, 74, 79, _,
-    76, 79, 84, 79, 76, _, 72, _,  81, 79, 76, 79, 81, _, 84, _,  77, _, 81, _, 79, _, 74, 71,  72, _, 76, 79, 72, _, _, _];
-  const ROOT = [48, 45, 41, 43, 48, 45, 41, 48];
-  const BASS = [0, _, 12, _, 0, 7, 12, _];
-  const STEP = 60 / 132 / 2;
+  const TRACKS = [
+    { name: '뿡뿡 행진', bpm: 132, lead: 'square', lv: 0.07, bassType: 'triangle', bv: 0.22, hat: k => k % 2 === 1,
+      mel: [72, 76, 79, 76, 84, _, 79, _,  81, _, 79, 76, 72, _, 76, _,  77, 81, 84, 81, 77, _, 76, 74,  79, _, 74, _, 71, 74, 79, _,
+        76, 79, 84, 79, 76, _, 72, _,  81, 79, 76, 79, 81, _, 84, _,  77, _, 81, _, 79, _, 74, 71,  72, _, 76, 79, 72, _, _, _],
+      root: [48, 45, 41, 43, 48, 45, 41, 48], bass: [0, _, 12, _, 0, 7, 12, _], fix: (bar, k) => bar === 6 && k >= 4 ? 43 : null },
+    { name: '느긋한 오후', bpm: 88, lead: 'triangle', lv: 0.16, bassType: 'sine', bv: 0.3, hat: k => k === 4,
+      mel: [69, _, 72, _, 76, _, _, _,  67, _, 71, _, 74, _, 72, _,  65, _, 69, _, 72, _, _, _,  67, _, 64, _, 60, _, _, _,
+        72, _, _, 76, _, 72, 69, _,  71, _, _, 74, _, 71, 67, _,  69, _, 72, _, 74, _, 72, 69,  67, _, _, _, 64, _, _, _],
+      root: [41, 40, 38, 36, 41, 40, 38, 36], bass: [0, _, _, 7, _, _, 12, _] },
+    { name: '통통 점프', bpm: 150, lead: 'square', lv: 0.06, bassType: 'triangle', bv: 0.22, hat: k => k % 2 === 1,
+      mel: [72, 72, _, 76, _, 79, _, 76,  74, _, 71, _, 74, _, 79, _,  76, 76, _, 72, _, 76, _, 81,  77, _, 76, _, 74, _, 72, _,
+        79, _, 79, _, 76, _, 72, _,  74, _, 74, 76, 74, _, 71, _,  72, _, 76, _, 81, _, 79, 77,  76, _, 74, _, 72, _, _, _],
+      root: [48, 43, 45, 41, 48, 43, 45, 41], bass: [0, _, 12, _, 0, _, 12, 7] },
+    { name: '밤 산책', bpm: 100, lead: 'triangle', lv: 0.15, bassType: 'triangle', bv: 0.24, hat: k => k === 2 || k === 6,
+      mel: [69, _, 72, _, 76, _, 74, 72,  72, _, _, 69, _, _, 65, _,  67, _, 72, _, 76, _, 79, _,  74, _, _, _, 71, _, _, _,
+        76, _, 74, _, 72, _, 69, _,  72, _, 69, _, 65, _, 69, _,  72, _, 76, _, 79, _, 76, 72,  74, _, 71, _, 67, _, _, _],
+      root: [45, 41, 48, 43, 45, 41, 48, 43], bass: [0, _, 7, _, 12, _, 7, _] }
+  ];
+  let trk = TRACKS[0], STEP = 60 / trk.bpm / 2;
   let bgmGain = null, bgmT = null, bgmNext = 0, bgmI = 0, bgmWant = false;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   function note(c, t, m, d, type, v) {
@@ -135,11 +149,11 @@ window.SFX = (() => {
   function bgmTick() {
     const c = ctx; if (!c) return;
     while (bgmNext < c.currentTime + 0.25) {
-      const i = bgmI % MEL.length, bar = Math.floor(i / 8), k = i % 8;
-      let root = ROOT[bar]; if (bar === 6 && k >= 4) root = 43;
-      if (MEL[i] != null) note(c, bgmNext, MEL[i], STEP * 0.9, 'square', 0.07);
-      if (BASS[k] != null) note(c, bgmNext, root + BASS[k], STEP * 0.8, 'triangle', 0.22);
-      if (k % 2 === 1) hat(c, bgmNext);
+      const i = bgmI % trk.mel.length, bar = Math.floor(i / 8), k = i % 8;
+      const root = (trk.fix && trk.fix(bar, k)) || trk.root[bar];
+      if (trk.mel[i] != null) note(c, bgmNext, trk.mel[i], STEP * 0.9, trk.lead, trk.lv);
+      if (trk.bass[k] != null) note(c, bgmNext, root + trk.bass[k], STEP * 0.8, trk.bassType, trk.bv);
+      if (trk.hat(k)) hat(c, bgmNext);
       bgmNext += STEP; bgmI++;
     }
   }
@@ -147,9 +161,11 @@ window.SFX = (() => {
   let bgmSoft = false, bgmKey = '';
   function bgmLevel() { return on && bon ? ((bgmSoft ? wvol : bvol) / 100) * 0.6 : 0; }
   function bgm(play, soft) {
-    const key = (play ? 1 : 0) + ':' + (soft ? 1 : 0) + ':' + on + bon + bvol + wvol + ':' + !!bgmT;
+    const key = (play ? 1 : 0) + ':' + (soft ? 1 : 0) + ':' + on + bon + bvol + wvol + bt + wt + ':' + !!bgmT;
     if (key === bgmKey && (!play || bgmT)) return;   // 자주 불려도 같은 상태면 그대로
     bgmKey = key; bgmSoft = !!soft;
+    const want = TRACKS[(soft ? wt : bt) % TRACKS.length];
+    if (want !== trk) { trk = want; STEP = 60 / trk.bpm / 2; bgmI = 0; }
     bgmWant = !!play;
     if (bgmWant && on && bon && (bgmSoft ? wvol : bvol) > 0) {
       const c = ac(); if (!c) return;
@@ -177,6 +193,8 @@ window.SFX = (() => {
     get on() { return on; }, get vol() { return vol; }, get fvol() { return fvol; },
     setFvol(v) { fvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); },
     setOn(v) { on = !!v; save(); bgm(bgmWant, bgmSoft); },
+    TRACKS: TRACKS.map(t => t.name), get bt() { return bt; }, get wt() { return wt; },
+    setTrack(which, i) { i = Math.max(0, Math.min(TRACKS.length - 1, i | 0)); if (which === 'w') wt = i; else bt = i; save(); bgmKey = ''; bgm(bgmWant, bgmSoft); },
     get bon() { return bon; }, get bvol() { return bvol; }, get wvol() { return wvol; },
     setBon(v) { bon = !!v; save(); bgm(bgmWant, bgmSoft); },
     setBvol(v) { bvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (bgmGain && ctx) bgmGain.gain.setTargetAtTime(bgmLevel(), ctx.currentTime, 0.05); if (bgmWant && !bgmT) bgm(true, bgmSoft); if (!bvol) bgm(false), bgmWant = true; },

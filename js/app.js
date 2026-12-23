@@ -136,6 +136,8 @@
     $('sndVol').value = SFX.vol; $('sndVal').textContent = SFX.vol; $('sndVol').disabled = !SFX.on;
     $('setModal').querySelectorAll('[data-bgm]').forEach(b => b.classList.toggle('on', (b.dataset.bgm === '1') === SFX.bon));
     $('bgmVol').value = SFX.bvol; $('bgmVal').textContent = SFX.bvol; $('bgmVol').disabled = !SFX.on || !SFX.bon;
+    $('btPick').innerHTML = SFX.TRACKS.map((n, i) => `<button type="button" data-trk="b:${i}" class="${SFX.bt === i ? 'on' : ''}">${n}</button>`).join('');
+    $('wtPick').innerHTML = SFX.TRACKS.map((n, i) => `<button type="button" data-trk="w:${i}" class="${SFX.wt === i ? 'on' : ''}">${n}</button>`).join('');
     $('wbgmVol').value = SFX.wvol; $('wbgmVal').textContent = SFX.wvol; $('wbgmVol').disabled = !SFX.on || !SFX.bon;
     $('fartVol').value = SFX.fvol; $('fartVal').textContent = SFX.fvol; $('fartVol').disabled = $('fartTest').disabled = !SFX.on;
     // 화면 방식은 PC / 모바일 두 개. 아직 안 골랐으면 지금 보이는 화면이 켜져 있어요
@@ -161,6 +163,10 @@
     if (e.target.closest('.setbtn')) { SFX.click(); renderSettings(); $('setModal').hidden = false; return; }
     const b = e.target.closest('#setModal button'); if (!b) return;
     if (b.dataset.snd) { SFX.setOn(b.dataset.snd === '1'); renderSettings(); SFX.click(); bgmNow(); }
+    else if (b.dataset.trk) {   // 곡을 고르면 8초 미리 듣고, 원래 상황 소리로 돌아가요
+      const [w, i] = b.dataset.trk.split(':'); SFX.setTrack(w, +i); renderSettings();
+      SFX.bgm(true, w === 'w'); clearTimeout(window._trkT); window._trkT = setTimeout(bgmNow, 8000);
+    }
     else if (b.dataset.bgm) { SFX.setBon(b.dataset.bgm === '1'); renderSettings(); bgmNow(); }
     else if (b.dataset.view) setView(b.dataset.view);
     else if (b.dataset.fs) setFs(b.dataset.fs);

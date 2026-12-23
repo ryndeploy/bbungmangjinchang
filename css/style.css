@@ -821,3 +821,6 @@ html.newver .newverbtn{display:inline-block!important;background:#ffe66d!importa
 .nre{display:flex;gap:6px;margin-top:4px}
 .nre button{font:inherit;font-size:13px;font-weight:800;border:2px solid var(--line);background:#fff;padding:3px 10px;cursor:pointer}
 .nre button.on{background:var(--ink);color:var(--mint)}
+.set-modal .seg2.trk{flex-wrap:wrap}
+.set-modal .seg2.trk button{font-size:15px;padding:6px 12px}
+html.mob .set-modal .seg2.trk button{font-size:12px;padding:5px 8px}
