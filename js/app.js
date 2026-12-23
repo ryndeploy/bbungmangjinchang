@@ -777,7 +777,7 @@
     const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
-    if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); if ($(kid).tagName === 'TEXTAREA') growTa($(kid)); }
+    if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); if ($(kid).tagName === 'TEXTAREA') growTa($(kid)); if (kid === 'novelInput') $(kid).dispatchEvent(new Event('input', { bubbles: true })); }
   }
 
   let modeTab = 'word', modeTabFor = '';
@@ -897,8 +897,9 @@
           ${n.need ? `<div class="secret bad"><span class="lbl">${n.kind === 'friend' ? '꼭 넣을 친구' : '꼭 넣을 단어'}</span><b class="big">${esc(n.need)}</b></div>` : ''}
           <form class="tele-form" id="novelForm" autocomplete="off">
             <textarea id="novelInput" class="grow" rows="2" maxlength="150" placeholder="다음 문장을 이어 써요 (엔터로 쓰기)" aria-label="이어 쓸 문장"></textarea>
-            <button class="btn" type="submit">쓰기</button></form>
-          <p class="muted small">시간이 지나면 "방구만 뀌었다"로 넘어가요</p>`;
+            <button class="btn" type="submit" ${n.need ? 'disabled' : ''}>쓰기</button></form>
+          ${n.need ? `<p class="small need-chk" id="needChk" data-need="${esc(n.need)}">'${esc(n.need)}'이(가) 아직 안 들어갔어요. 넣어야 쓰기 버튼이 눌려요</p>` : ''}
+          <p class="muted small">${n.need ? '꼭 넣을 말을 넣어야 넘어가요. 쓰다가 시간이 끝나면 15초 더 줘요. 아무것도 안 쓰면 "방구만 뀌었다"로 넘어가요' : '시간이 지나면 "방구만 뀌었다"로 넘어가요'}</p>`;
       } else if (g.phase === 'write') {
         card = `<div class="secret"><span class="lbl">지금 쓰는 사람</span><b class="big">${esc(nick(r, n.writer))}</b>
           <p class="small typing">${n.typing ? `${n.typing}글자째 쓰는 중...` : '생각하는 중...'}</p>
@@ -1046,6 +1047,11 @@
   });
   $('sidePanel').addEventListener('input', e => {
     if (e.target.id !== 'novelInput') return;
+    const nc = $('needChk');
+    if (nc) { const need = nc.dataset.need, ok = Game.novelHas(e.target.value, need), btn = e.target.form.querySelector('button[type=submit]');
+      if (btn) btn.disabled = !ok; nc.classList.toggle('ok', ok);
+      nc.textContent = ok ? `'${need}' 들어갔어요 ✓` : `'${need}'이(가) 아직 안 들어갔어요. 넣어야 쓰기 버튼이 눌려요`; }
+    if (!e.isTrusted) return;   // 다시 그릴 때 보낸 가짜 입력은 글자 수를 안 보내요
     clearTimeout(typeT);
     const send = () => { typeSent = Date.now(); Net.act('ntype', [...e.target.value].length); };
     if (Date.now() - typeSent > 1000) send(); else typeT = setTimeout(send, 1000);

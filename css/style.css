@@ -908,3 +908,5 @@ textarea.grow{flex:1;min-width:0;font:inherit;font-size:17px;line-height:1.45;pa
 .who-btns .lbl{width:100%;margin:0}
 .who-btns .btn{flex:1 1 0;min-width:72px}
 .who-btns .btn.on{background:#ffe66d;color:#111}
+.need-chk{color:#e5484d;font-weight:700;margin-top:6px}
+.need-chk.ok{color:#1a9e5c}

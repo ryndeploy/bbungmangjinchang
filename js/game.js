@@ -1281,6 +1281,12 @@ window.Game = (() => {
     } else if (m === 'novel') {
       if (g.phase === 'write') {
         const w = novelWriter(g);
+        // 룡 요청(12-24): 쓰다가 꼭 넣을 말을 못 넣었으면 한 번 15초 더 줘요
+        if (g.d.need && (g.d.typing | 0) > 0 && g.d.extTurn !== g.d.turn) {
+          g.d.extTurn = g.d.turn; g.ends = now + 15 * S;
+          sys(room, `${nick(room, w)} 님, '${g.d.need}'을(를) 넣어야 넘어가요! 15초 더 줄게요`, 'q');
+          return true;
+        }
         novelAdd(room, g, w, '(' + nick(room, w) + ' 님은 아무 말도 못 하고 방구만 뀌었다.)', now, true);
       } else if (g.phase === 'story') {
         const l = g.d.lines[g.d.shown];
