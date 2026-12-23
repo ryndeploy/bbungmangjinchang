@@ -76,6 +76,9 @@
     fs = FS[v] ? v : 'm'; try { localStorage.setItem('bbung-fs', fs); } catch (e) {}
     fit(); renderSettings();
   }
+  const PC_MIN = 0.75;   // 1920 / 2560
+  const sizer = document.createElement('div'); sizer.id = 'sizer';
+  stage.parentNode.insertBefore(sizer, stage);
   function fit() {
     const w = innerWidth, h = innerHeight, vv = window.visualViewport;
     // 자동: 터치 화면(휴대폰·태블릿)이 좁거나 세로일 때만 모바일 화면. PC는 창을 줄여도 PC 화면 그대로예요
@@ -84,16 +87,26 @@
     document.documentElement.classList.toggle('mob', mob);
     const z = FS[fs] || 1;
     if (mob) {
+      document.documentElement.classList.remove('pc-scroll'); sizer.style.width = sizer.style.height = '0';
       const vh = vv ? vv.height : h;   // 키보드가 올라와도 입력칸이 보이게
       stage.style.width = (w / z) + 'px'; stage.style.height = (vh / z) + 'px';
       stage.style.transform = z === 1 ? '' : `scale(${z})`;
       stage.style.top = (vv ? vv.offsetTop : 0) + 'px';
     } else {
-      // PC 화면 고정: 어떤 창 크기에서도 1920x1080 화면과 같은 배치(가로 2560칸)를 써요.
-      // 창이 작으면 배치는 그대로 두고 전체를 같은 비율로 줄이고, 크면 같은 비율로 키워요. 여백 없이 창을 채워요.
-      const k = Math.min(w / 2560, h / 1173) * z;
+      // PC 화면 고정: 1920x1080 모니터의 크롬 창(안쪽 1920x880 이상)과 같은 크기가 가장 작은 크기예요.
+      // 창을 그보다 줄이면 화면은 그대로 두고 스크롤로 봐요. 창이 크면 같은 비율로 키워요.
+      const k = Math.max(Math.min(w / 2560, h / 1173), PC_MIN) * z;
+      let W = Math.max(w, 1920 * z), H = Math.max(h, 880 * z);
+      const scroll = W > w + 1 || H > h + 1;
+      document.documentElement.classList.toggle('pc-scroll', scroll);
+      sizer.style.width = scroll ? W + 'px' : '0'; sizer.style.height = scroll ? H + 'px' : '0';
+      if (scroll) {   // 스크롤바가 차지한 만큼 빼고 다시 맞춰요
+        const fr = stage.parentNode;
+        W = Math.max(fr.clientWidth, 1920 * z); H = Math.max(fr.clientHeight, 880 * z);
+        sizer.style.width = W + 'px'; sizer.style.height = H + 'px';
+      }
       stage.style.top = '';
-      stage.style.width = (w / k) + 'px'; stage.style.height = (h / k) + 'px';
+      stage.style.width = (W / k) + 'px'; stage.style.height = (H / k) + 'px';
       stage.style.transform = `scale(${k})`;
     }
   }

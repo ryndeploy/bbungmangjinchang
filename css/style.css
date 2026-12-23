@@ -15,6 +15,9 @@ button,input{font:inherit;color:inherit}
 #frame{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
   background:var(--yel);overflow:hidden}
+/* PC 창이 1920보다 작을 때: 화면은 줄이지 않고 스크롤 */
+#sizer{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+html.pc-scroll #frame{display:block;overflow:auto}
 .screen{position:absolute;inset:0;display:none}
 .screen.on{display:flex}
 
