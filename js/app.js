@@ -616,7 +616,8 @@
   let tickKey = '';
   function updateTimer(r) {
     const g = r.game, now = Date.now();
-    $('timer').textContent = isPlaying(r) && g.ends ? fmt(g.ends - now) : '--:--';
+    $('timer').textContent = isPlaying(r) && g.ends ? fmt(g.ends - now) : r.mode === 'chat' ? '' : '--:--';
+    const sl = $('scoreLbl'); if (sl) sl.hidden = r.mode === 'chat';
     $('timer').classList.toggle('hurry', !!(isPlaying(r) && g.ends && g.ends - now < 10000));
     // 룡 요청(12-24): 남은 시간이 5초 이하면 1초마다 띠 소리 (마지막 1초는 높게)
     if (isPlaying(r) && g.phase !== 'done' && g.phase !== 'story' && g.ends) {
@@ -682,10 +683,11 @@
     $('playerList').innerHTML = list.map(p => {
       const sub = [];
       if (p.id === r.host) sub.push('<span class="tag host">방장</span>');
-      const tm = playing ? Game.teamOf(g, p.id) : (r.teams ? p.team : '');
+      const talk = r.mode === 'chat';   // 룡 요청(12-24): 수다방에서는 팀·준비·점수를 안 보여요
+      const tm = playing ? Game.teamOf(g, p.id) : (r.teams && !talk ? p.team : '');
       if (tm) sub.push(`<span class="tag team-${tm}">${Game.TEAM_NAME[tm]}</span>`);
       if (roles[p.id]) sub.push(`<span class="tag role">${roles[p.id]}</span>`);
-      if (!playing && p.id !== r.host) sub.push(`<span class="st ${p.ready ? 'ok' : ''}">${p.ready ? '준비 완료' : '대기'}</span>`);
+      if (!playing && !talk && p.id !== r.host) sub.push(`<span class="st ${p.ready ? 'ok' : ''}">${p.ready ? '준비 완료' : '대기'}</span>`);
       if (p.bot) sub.push('<span class="st">봇</span>');
       // 룡 요청(12-24): 방장 넘기기·강퇴·차단은 따로 한 줄에 같은 모양으로 맞춰요
       const acts = [];
@@ -694,11 +696,11 @@
       if (p.id !== myId && !p.bot) acts.push(`<button class="linkbtn block" data-id="${p.id}" type="button">${isBlocked(p.id) ? '차단 풀기' : '차단'}</button>`);
       return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile')}
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span>${acts.length ? `<span class="acts">${acts.join('')}</span>` : ''}</div>
-        <b class="pt">${score(r, p.id)} P</b></li>`;
+        ${talk ? '' : `<b class="pt">${score(r, p.id)} P</b>`}</li>`;
     }).join('') + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length) }, () => '<li class="slot">빈 자리</li>').join(''));
     $('addBot').hidden = !Net.botTest || players.length >= r.max || playing;
 
-    const meP = r.players[myId], waitReady = !playing && r.host !== myId && meP;
+    const meP = r.players[myId], waitReady = !playing && r.mode !== 'chat' && r.host !== myId && meP;
     showScoreChanges(r);
     $('mStripText').textContent = stripText(r);
     $('mReady').hidden = !waitReady;
@@ -1208,6 +1210,13 @@
     return `<span class="mre">${Game.MSG_REACTS.map(k => { const who = o ? o.k[k] || [] : []; if (mine || !open) return who.length ? `<em>${k} ${who.length}</em>` : '';
       return `<button type="button" class="${who.includes(Net.myId) ? 'on' : ''}" data-mr="${esc(m.id)}:${k}">${k}${who.length ? ' ' + who.length : ''}</button>`; }).join('')}</span>`;
   }
+  // 룡 요청(12-24): 이모티콘 "[[e:이름]]"과 사진 "[[i:번호]]"는 그림으로 보여요 (작게)
+  function media(t) {
+    const e = /^\[\[e:([a-z]+)\]\]$/.exec(t || ''); if (e && window.EMO && EMO.svg(e[1])) return `<span class="emo" title="${esc(EMO.name(e[1]))}">${EMO.svg(e[1])}</span>`;
+    const i = /^\[\[i:([\w-]+)\]\]$/.exec(t || ''); if (!i) return '';
+    const src = Net.imgOf ? Net.imgOf(i[1]) : '';
+    return src ? `<img class="chat-img" src="${esc(src)}" alt="사진" data-img="${esc(i[1])}">` : '<span class="muted small">사진 불러오는 중…</span>';
+  }
   function msgHtml(m, roles, canPin) {
     // 룡 요청(12-24): 게임이 내는 글은 일반 채팅과 구분되게 "게임" 표시와 다른 바탕
     if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')} ${m.ch === 'game' ? 'gm' : ''}" data-id="${esc(m.id || '')}">${m.ch === 'game' ? '<i class="gtag">게임</i>' : ''}${esc(m.text)}</div>`;
@@ -1216,7 +1225,7 @@
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
     return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon)}
-        <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}</span>${esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
+        <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''}"><span class="who">${who}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
     const html = list.map(m => msgHtml(m, roles, canPin)).join('');
@@ -1357,6 +1366,9 @@
   $('freeForm').addEventListener('submit', e => {
     e.preventDefault();
     const t = $('freeInput').value.trim(); if (!t) return;
+    sendFree(t); $('freeInput').value = '';
+  });
+  function sendFree(t, imgData) {
     // 게임 중이고 이번 판 참가자면 게임 채팅으로 보내서 금칙어 같은 게임 판정이 그대로 돼요
     const r = Net.room(), inGame = r && isPlaying(r) && Game.gameChatOk(r, Net.myId);
     // 룡 요청(12-24): 엔터를 누르면 내 화면에는 바로 올라가요 (친구들에게 도착하면 진짜 메시지로 바뀌어요)
@@ -1365,10 +1377,50 @@
       pendingMsgs.push({ id: 'pend-' + Date.now() + Math.random(), from: Net.myId, nick: me.nick || '', color: me.color, text: t, ch: inGame ? 'game' : 'free', t: Date.now(), pending: true,
         before: new Set(r.chat.filter(m => m.from === Net.myId).map(m => m.id)) });
     }
-    Net.chat(t, inGame ? 'game' : 'free'); $('freeInput').value = '';
+    if (imgData) { const id = Net.img(imgData, inGame ? 'game' : 'free'); if (!id) { if (pendingMsgs.length && pendingMsgs[pendingMsgs.length - 1].text === t) pendingMsgs.pop(); toast('사진을 보내지 못했어요'); if (r) renderRoom(); return; } if (pendingMsgs.length && pendingMsgs[pendingMsgs.length - 1].text === t) pendingMsgs[pendingMsgs.length - 1].text = '[[i:' + id + ']]'; }
+    else Net.chat(t, inGame ? 'game' : 'free');
     if (r) renderRoom();
     setTimeout(() => { const l = $('freeLog'); l.scrollTop = l.scrollHeight; }, 60);   // 내가 보내면 맨 아래로
+  }
+  // 이모티콘 판
+  $('emoPanel').innerHTML = (window.EMO ? EMO.keys : []).map(k => `<button type="button" data-emo="${k}" title="${EMO.name(k)}">${EMO.svg(k)}<span>${EMO.name(k)}</span></button>`).join('');
+  $('emoBtn').addEventListener('click', () => { SFX.click(); $('emoPanel').hidden = !$('emoPanel').hidden; });
+  $('emoPanel').addEventListener('click', e => {
+    const b = e.target.closest('[data-emo]'); if (!b) return;
+    $('emoPanel').hidden = true; sendFree('[[e:' + b.dataset.emo + ']]');
   });
+  document.addEventListener('click', e => { if (!$('emoPanel').hidden && !e.target.closest('#emoPanel, #emoBtn')) $('emoPanel').hidden = true; });
+  // 사진: 작게 줄여서(긴 쪽 360px) 보내요
+  let lastPic = 0;
+  $('picBtn').addEventListener('click', () => {
+    if (!Net.img) { toast('사진 올리기를 쓸 수 없어요'); return; }
+    if (Date.now() - lastPic < 3000) { toast('사진은 3초에 한 장씩 올릴 수 있어요'); return; }
+    $('picFile').value = ''; $('picFile').click();
+  });
+  $('picFile').addEventListener('change', async () => {
+    const f = $('picFile').files && $('picFile').files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('사진 파일만 올릴 수 있어요'); return; }
+    try {
+      const url = URL.createObjectURL(f), im = new Image();
+      await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
+      const k = Math.min(1, 360 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let q = 0.75, d = c.toDataURL('image/webp', q); const type = d.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+      if (type === 'image/jpeg') d = c.toDataURL(type, q);
+      while (d.length > 90000 && q > 0.3) { q -= 0.15; d = c.toDataURL(type, q); }
+      if (d.length > 130000) { toast('사진이 너무 커요'); return; }
+      lastPic = Date.now(); sendFree('[[i:new]]', d);
+    } catch (e) { toast('사진을 열 수 없어요'); }
+  });
+  // 사진을 누르면 크게 보기
+  ['chatLog', 'freeLog'].forEach(id => $(id).addEventListener('click', e => {
+    const im = e.target.closest('.chat-img'); if (!im) return;
+    let v = $('imgView');
+    if (!v) { v = document.createElement('div'); v.id = 'imgView'; v.innerHTML = '<img alt="사진 크게 보기">'; v.onclick = () => { v.hidden = true; }; document.body.appendChild(v); }
+    v.querySelector('img').src = im.src; v.hidden = false;
+  }));
   // 뿡과 반응 버튼: 너무 연타하지 않게 0.6초 간격
   let lastReact = 0;
   $('bbungBtn').addEventListener('click', () => { SFX.unlock(); if (Date.now() - lastReact < 600) return; lastReact = Date.now(); Net.fart(); });

@@ -1,0 +1,29 @@
+/* 뿡망진창 이모티콘: 직접 그린 동글이 얼굴 16개 (룡 요청 12-24)
+   채팅에서는 "[[e:이름]]"으로 보내고, 화면에서 이 그림으로 바꿔 보여요. */
+(function () {
+  const INK = '#0a1633';
+  const face = (fill, inner) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="34" r="26" fill="${fill}" stroke="${INK}" stroke-width="3"/>${inner}</svg>`;
+  const dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r || 3.2}" fill="${INK}"/>`;
+  const line = (d, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const blush = '<ellipse cx="17" cy="40" rx="5" ry="3" fill="#ff8fa8" opacity=".8"/><ellipse cx="47" cy="40" rx="5" ry="3" fill="#ff8fa8" opacity=".8"/>';
+  const heart = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 3 C0 -2 7 -2 7 3 C7 -2 14 -2 14 3 C14 8 7 12 7 14 C7 12 0 8 0 3Z" fill="${c || '#ff4d6d'}" stroke="${INK}" stroke-width="${1.6 / s}"/>`;
+  const E = {
+    lol: ['웃겨', face('#ffd84d', line('M18 29 q5 -6 10 0') + line('M36 29 q5 -6 10 0') + `<path d="M20 38 q12 16 24 0 z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` + '<path d="M12 30 q-3 6 1 9" fill="#7cc8ff" stroke="#0a1633" stroke-width="2"/><path d="M52 30 q3 6 -1 9" fill="#7cc8ff" stroke="#0a1633" stroke-width="2"/>')],
+    cry: ['슬퍼', face('#9cc9ff', line('M18 27 l8 3') + line('M46 27 l-8 3') + dot(22, 33) + dot(42, 33) + '<path d="M22 37 v14" stroke="#3a8bff" stroke-width="4" stroke-linecap="round"/><path d="M42 37 v14" stroke="#3a8bff" stroke-width="4" stroke-linecap="round"/>' + line('M25 48 q7 -6 14 0'))],
+    mad: ['화나', face('#ff6b5b', line('M16 24 l11 6') + line('M48 24 l-11 6') + dot(23, 33) + dot(41, 33) + `<rect x="22" y="42" width="20" height="8" rx="2" fill="#fff" stroke="${INK}" stroke-width="3"/>` + line('M27 42 v8 M32 42 v8 M37 42 v8', 2) + line('M50 10 l4 -4 M54 12 l5 -2 M48 6 l1 -5', 2.5))],
+    panic: ['당황', face('#c9f0ff', `<circle cx="22" cy="31" r="6" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="42" cy="31" r="6" fill="#fff" stroke="${INK}" stroke-width="2.5"/>` + dot(22, 31, 2.2) + dot(42, 31, 2.2) + line('M24 46 q4 -4 8 0 q4 4 8 0') + '<path d="M50 14 q5 8 0 11 q-5 -3 0 -11z" fill="#7cc8ff" stroke="#0a1633" stroke-width="2"/>')],
+    love: ['좋아', face('#ffb3c6', heart(15, 25, 0.9) + heart(36, 25, 0.9) + line('M23 44 q9 8 18 0') + blush)],
+    good: ['최고', face('#ffd84d', line('M18 30 q5 -5 10 0') + line('M36 30 q5 -5 10 0') + line('M22 42 q10 8 20 0')) .replace('</svg>', `<g transform="translate(40 36)"><rect x="0" y="10" width="20" height="16" rx="4" fill="#ffe9a8" stroke="${INK}" stroke-width="2.5"/><path d="M4 10 v-12 q0 -4 4 -4 q3 0 3 4 v12" fill="#ffe9a8" stroke="${INK}" stroke-width="2.5"/></g></svg>`)],
+    sleep: ['졸려', face('#c3b5ff', line('M17 32 h10') + line('M37 32 h10') + `<ellipse cx="32" cy="45" rx="4" ry="5" fill="#fff" stroke="${INK}" stroke-width="2.5"/>` + `<text x="46" y="16" font-size="13" font-weight="900" fill="${INK}" font-family="sans-serif">Z</text><text x="54" y="9" font-size="9" font-weight="900" fill="${INK}" font-family="sans-serif">z</text>`)],
+    wow: ['헐', face('#ffb15c', `<circle cx="22" cy="31" r="5" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="42" cy="31" r="5" fill="#fff" stroke="${INK}" stroke-width="2.5"/>` + dot(22, 31, 2.4) + dot(42, 31, 2.4) + `<ellipse cx="32" cy="46" rx="6" ry="8" fill="#5a1a1a" stroke="${INK}" stroke-width="3"/>` + line('M17 21 l8 -2 M47 21 l-8 -2', 2.5))],
+    shy: ['부끄', face('#ffd6e0', line('M17 31 q5 4 10 0') + line('M37 31 q5 4 10 0') + line('M27 44 q5 4 10 0') + blush + blush + line('M10 20 l4 3 M54 20 l-4 3', 2))],
+    tongue: ['메롱', face('#a8f0b4', line('M17 30 q5 -5 10 0') + dot(42, 30) + `<path d="M22 41 h20" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M30 41 v6 q0 6 6 6 q6 0 6 -6 v-6" fill="#ff7a93" stroke="${INK}" stroke-width="2.5"/>`)],
+    bbung: ['뿡', `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M14 44 q-10 -2 -6 -12 q-2 -12 12 -12 q4 -10 16 -6 q12 -4 16 8 q12 2 6 14 q4 10 -8 10 h-30 q-8 0 -6 -2z" fill="#b6e388" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><text x="32" y="42" text-anchor="middle" font-size="20" font-weight="900" fill="${INK}" font-family="sans-serif">뿡</text></svg>`],
+    ok: ['오키', face('#7ee0c3', line('M18 30 q5 -5 10 0') + line('M36 30 q5 -5 10 0') + line('M22 42 q10 8 20 0') + `<text x="32" y="22" text-anchor="middle" font-size="10" font-weight="900" fill="${INK}" font-family="sans-serif">OK</text>`)],
+    hmm: ['흠', face('#e6e9f2', dot(26, 31) + dot(46, 31) + line('M24 46 h14') + line('M18 24 l9 -2', 2.5) + `<text x="52" y="16" text-anchor="middle" font-size="16" font-weight="900" fill="${INK}" font-family="sans-serif">?</text>`)],
+    party: ['축하', face('#ffd84d', line('M18 31 q5 -5 10 0') + line('M36 31 q5 -5 10 0') + `<path d="M22 41 q10 10 20 0 z" fill="#fff" stroke="${INK}" stroke-width="3"/>`).replace('<circle', `<path d="M24 13 l8 -11 l8 11z" fill="#ff5d8f" stroke="${INK}" stroke-width="2.5"/><circle`) .replace('</svg>', '<circle cx="8" cy="14" r="2.5" fill="#3a8bff"/><circle cx="56" cy="10" r="2.5" fill="#22c55e"/><rect x="50" y="22" width="5" height="3" fill="#ff5d8f"/><rect x="6" y="24" width="5" height="3" fill="#a855f7"/></svg>')],
+    sweat: ['식은땀', face('#ffe7a3', line('M18 30 q5 -5 10 0') + line('M36 30 q5 -5 10 0') + line('M24 44 q8 5 16 0') + '<path d="M49 16 q6 9 0 13 q-6 -4 0 -13z" fill="#7cc8ff" stroke="#0a1633" stroke-width="2"/>')],
+    heart: ['하트', `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${heart(6, 14, 3.7)}<path d="M18 22 q2 -5 7 -5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>`]
+  };
+  window.EMO = { keys: Object.keys(E), name: k => (E[k] || [])[0] || '', svg: k => (E[k] || [])[1] || '' };
+})();

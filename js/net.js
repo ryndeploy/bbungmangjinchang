@@ -220,6 +220,19 @@ window.Net = (() => {
       myRoom = null; emit();
     },
 
+    // 채팅 사진 (미리보기용: 같은 브라우저 안에만 저장)
+    img(data, ch) {
+      if (!myRoom || typeof data !== 'string' || !/^data:image\//.test(data)) return false;
+      const id = 'i' + Math.random().toString(36).slice(2, 9);
+      mutate(() => {
+        const r = store.rooms[myRoom]; if (!r) return; const p = r.players[myId]; if (!p) return;
+        store.imgs = store.imgs || {}; store.imgs[id] = data;
+        const ks = Object.keys(store.imgs); if (ks.length > 30) delete store.imgs[ks[0]];
+        Game.chatAs(r, p, '[[i:' + id + ']]', Date.now(), ch === 'game' ? 'game' : 'free'); trim(r);
+      });
+      return id;
+    },
+    imgOf(id) { return (store.imgs || {})[id] || ''; },
     chat(text, ch) {
       if (!myRoom) return;
       mutate(() => {

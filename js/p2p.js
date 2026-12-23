@@ -95,6 +95,22 @@ window.makePeerNet = function (joinRoom, opt) {
     rt = null; msgAct = null; hostPeer = null; hostGoneAt = 0; skip = [];
     Object.keys(peerOf).forEach(k => delete peerOf[k]);
   }
+  // 룡 요청(12-24): 채팅 사진. 방 상태에는 "[[i:번호]]"만 넣고, 사진 자체는 한 번씩만 따로 보내요
+  const imgs = {}, imgQ = [], imgAsked = {}, imgLast = {};
+  const okImg = d => typeof d === 'string' && /^data:image\/(webp|jpeg|png);base64,/.test(d) && d.length < 140000;
+  function keepImg(id, data) {
+    if (!okImg(data) || imgs[id]) return;
+    imgs[id] = data; imgQ.push(id);
+    while (imgQ.length > 60) delete imgs[imgQ.shift()];
+  }
+  function sendImgTo(id, peers) { if (imgs[id]) peers.forEach(pr => send({ t: 'imgd', id, data: imgs[id] }, pr)); }
+  const otherPeers = () => Object.values(room.players).filter(p => !p.bot && p.id !== myId && p.peer && !p.away).map(p => p.peer);
+  function askImgs() {   // 방 채팅에 있는데 나한테 없는 사진은 방장에게 달라고 해요
+    if (!room || isHost() || !hostPeer) return;
+    const ids = [];
+    (room.chat || []).forEach(m => { const k = /^\[\[i:([\w-]+)\]\]$/.exec(m.text || ''); if (k && !imgs[k[1]] && Date.now() - (imgAsked[k[1]] || 0) > 15000) { imgAsked[k[1]] = Date.now(); ids.push(k[1]); } });
+    if (ids.length) send({ t: 'imgq', ids: ids.slice(0, 12) }, hostPeer);
+  }
   function send(data, peer) {
     if (!msgAct || !peer) return;
     try { msgAct.send(data, { target: peer }); } catch (e) {}
@@ -188,6 +204,13 @@ window.makePeerNet = function (joinRoom, opt) {
       const now = Date.now();
       if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 300), now, d.ch === 'game' ? 'game' : 'free'); trim(room); }
       else if (d.t === 'act' && typeof d.type === 'string') Game.act(room, pid, d.type, d.data, now);
+      else if (d.t === 'img' && typeof d.id === 'string' && /^[\w-]{4,24}$/.test(d.id) && okImg(d.data)) {
+        if (now - (imgLast[pid] || 0) < 3000) return;   // 너무 연달아 올리지 않게
+        imgLast[pid] = now; keepImg(d.id, d.data);
+        sendImgTo(d.id, otherPeers().filter(pr => pr !== from));
+        Game.chatAs(room, p, '[[i:' + d.id + ']]', now, d.ch === 'game' ? 'game' : 'free'); trim(room);
+      }
+      else if (d.t === 'imgq' && Array.isArray(d.ids)) { d.ids.slice(0, 12).forEach(id => sendImgTo(String(id), [from])); return; }
       else if (d.t === 'ready') p.ready = !!d.v;
       else if (d.t === 'nick' && typeof d.n === 'string' && d.n.trim() && !Game.badWord(d.n)) { const old = p.nick; p.nick = d.n.trim().slice(0, 10); sys(room, old + ' 님이 이름을 ' + p.nick + ro(p.nick) + ' 바꿨어요'); }
       else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'bbung', pid);
@@ -214,6 +237,9 @@ window.makePeerNet = function (joinRoom, opt) {
       }
       if (pending) { clearTimeout(pending.timer); const done = pending; pending = null; done.resolve({ ok: true }); }
       emit();
+      askImgs();
+    } else if (d.t === 'imgd' && typeof d.id === 'string' && from === hostPeer) {
+      keepImg(d.id, d.data); emit();
     } else if (d.t === 'err' && pending) {
       clearTimeout(pending.timer); const done = pending; pending = null;
       leaveRoom(true);
@@ -480,6 +506,15 @@ window.makePeerNet = function (joinRoom, opt) {
       if (isHost()) { const p = room.players[myId]; if (!p) return; Game.chatAs(room, p, text, Date.now(), ch); trim(room); broadcast(); }
       else send({ t: 'chat', text, ch }, hostPeer);
     },
+    img(data, ch) {
+      if (!room || !okImg(data)) return false;
+      const id = rid().replace(/[^\w-]/g, '').slice(0, 20) || String(Date.now());
+      keepImg(id, data); ch = ch === 'game' ? 'game' : 'free';
+      if (isHost()) { const p = room.players[myId]; if (!p) return false; sendImgTo(id, otherPeers()); Game.chatAs(room, p, '[[i:' + id + ']]', Date.now(), ch); trim(room); broadcast(); }
+      else send({ t: 'img', id, data, ch }, hostPeer);
+      return id;
+    },
+    imgOf(id) { return imgs[id] || ''; },
     react(k) {
       if (!room || !['boo', 'good', 'lol', 'clap', 'ready', 'wow', 'boing', 'dun', 'sad', 'cry', 'yay', 'mad', 'panic'].includes(k)) return;
       if (isHost()) { sys(room, k, 'react', myId); broadcast(); } else send({ t: 'react', k }, hostPeer);

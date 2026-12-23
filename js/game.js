@@ -83,16 +83,16 @@ window.Game = (() => {
     '프로필 사진 1일간 감자로 변경', '노래방 첫 곡 트로트 확정', '다음 약속 30분 먼저 도착'];
 
   const MISSIONS = [
-    { id: 'kk', text: "다른 사람이 'ㅋㅋ'를 5번 치게 만들기", need: 5, test: (t) => /ㅋㅋ/.test(t) },
+    { id: 'kk', text: "다른 사람이 'ㅋㅋ'를 2번 치게 만들기", need: 2, test: (t) => /ㅋㅋ/.test(t) },
     { id: 'name', text: '다른 사람이 내 닉네임을 3번 부르게 하기', need: 3, test: (t, me) => norm(t).includes(norm(me)) },
     { id: 'food', text: '다른 사람이 음식 이야기를 2번 하게 만들기', need: 2, test: t => /(치킨|피자|라면|떡볶이|밥|햄버거|마라탕|과자|김밥|고기|아이스크림|배고)/.test(t) },
     { id: 'sorry', text: '누군가에게 사과받기 (미안, 죄송, 쏘리)', need: 1, test: t => /(미안|죄송|쏘리|ㅈㅅ|sorry)/i.test(t) },
     { id: 'game', text: "다른 사람이 먼저 '게임'이라는 말을 하게 만들기", need: 1, test: t => t.includes('게임') },
-    { id: 'q', text: '다른 사람이 물음표로 질문을 4번 하게 만들기', need: 4, test: t => /\?|？/.test(t) },
+    { id: 'q', text: '다른 사람이 물음표로 질문을 2번 하게 만들기', need: 2, test: t => /\?|？/.test(t) },
     { id: 'why', text: "누군가 '왜'라고 2번 묻게 만들기", need: 2, test: t => t.includes('왜') },
-    { id: 'agree', text: "다른 사람이 '맞아'나 'ㅇㅇ'를 3번 말하게 하기", need: 3, test: t => /(맞아|ㅇㅇ|인정)/.test(t) },
+    { id: 'agree', text: "다른 사람이 '맞아'나 '인정'을 2번 말하게 하기", need: 2, test: t => /(맞아|ㅇㅇ|인정)/.test(t) },
     { id: 'sleep', text: "누군가 '졸려'나 '자고 싶다'라고 말하게 하기", need: 1, test: t => /(졸려|졸리|자고\s?싶)/.test(t) },
-    { id: 'wow', text: "다른 사람이 '헐'이나 '대박'을 3번 말하게 하기", need: 3, test: t => /(헐|대박)/.test(t) },
+    { id: 'wow', text: "다른 사람이 '헐'이나 '대박'을 2번 말하게 하기", need: 2, test: t => /(헐|대박)/.test(t) },
     // 룡 요청(12-24): 더 쉬운 미션
     { id: 'hi', text: "누군가 '안녕'이나 'ㅎㅇ'라고 말하게 하기", need: 1, test: t => /(안녕|ㅎㅇ|하이|hi)/i.test(t) },
     { id: 'cry', text: "다른 사람이 'ㅠ'나 'ㅜ'를 쓰게 만들기", need: 1, test: t => /[ㅠㅜ]/.test(t) },
@@ -104,7 +104,23 @@ window.Game = (() => {
     { id: 'what', text: "누군가 '뭐'라고 묻게 만들기", need: 1, test: t => t.includes('뭐') },
     { id: 'yes', text: "다른 사람이 '응'이나 'ㅇㅇ'로 대답하게 하기 (2번)", need: 2, test: t => /(응|웅|ㅇㅇ|ㅇㅋ|오키|그래)/.test(t) },
     { id: 'hungry', text: "누군가 '배고파'나 '먹고 싶다'라고 말하게 하기", need: 1, test: t => /(배고|먹고\s?싶)/.test(t) },
-    { id: 'real', text: "다른 사람이 '진짜'라는 말을 2번 하게 하기", need: 2, test: t => /(진짜|ㄹㅇ|레알)/.test(t) }
+    { id: 'real', text: "다른 사람이 '진짜'라는 말을 2번 하게 하기", need: 2, test: t => /(진짜|ㄹㅇ|레알)/.test(t) },
+    // 룡 요청(12-24): 여러 가지 종류로
+    { id: 'animal', text: '다른 사람이 동물 이야기를 하게 만들기', need: 1, test: t => /(강아지|개|고양이|냥|멍|토끼|햄스터|곰|호랑이|사자|새|물고기|돼지|오리|펭귄|동물)/.test(t) },
+    { id: 'weather', text: '누군가 날씨 이야기를 하게 만들기', need: 1, test: t => /(날씨|춥|추워|덥|더워|눈 와|눈와|비 와|비와|바람|맑)/.test(t) },
+    { id: 'song', text: "누군가 '노래' 이야기를 하게 만들기", need: 1, test: t => /(노래|음악|가수|플리|노래방)/.test(t) },
+    { id: 'love', text: "누군가 '좋아해'나 '사랑해'라고 말하게 하기", need: 1, test: t => /(좋아해|사랑해|사랑|조아|ㅅㄹㅎ)/.test(t) },
+    { id: 'no', text: "다른 사람이 '아니'라고 2번 말하게 하기", need: 2, test: t => /(아니|ㄴㄴ|노노)/.test(t) },
+    { id: 'eng', text: '다른 사람이 영어 단어를 쓰게 만들기', need: 1, test: t => /[a-zA-Z]{2,}/.test(t.replace(/\[\[[ei]:[^\]]*\]\]/g, '')) },
+    { id: 'emo', text: '다른 사람이 이모티콘을 보내게 만들기', need: 1, test: t => /^\[\[e:/.test(t) },
+    { id: 'pic', text: '누군가 사진을 올리게 만들기', need: 1, test: t => /^\[\[i:/.test(t) },
+    { id: 'color', text: '누군가 색깔 이야기를 하게 만들기', need: 1, test: t => /(빨강|빨간|파랑|파란|노랑|노란|초록|검정|검은|하얀|흰색|보라|분홍|핑크|색깔|무슨 색)/.test(t) },
+    { id: 'time', text: '누군가 시간 이야기를 하게 만들기 (몇 시, 새벽, 아침)', need: 1, test: t => /(몇\s?시|시간|새벽|아침|저녁|밤이|오늘 밤)/.test(t) },
+    { id: 'trip', text: '누군가 여행이나 놀러 간 이야기를 하게 만들기', need: 1, test: t => /(여행|바다|비행기|제주|놀러|캠핑|해외)/.test(t) },
+    { id: 'scary', text: '누군가 무섭다는 말을 하게 만들기', need: 1, test: t => /(무서|귀신|공포|소름|ㄷㄷ)/.test(t) },
+    { id: 'praise', text: '누군가에게 칭찬 듣기 (최고, 천재, 귀여워 등)', need: 1, test: t => /(잘한|최고|천재|멋있|멋져|귀여|예쁘|이쁘|잘생|짱)/.test(t) },
+    { id: 'lie', text: "누군가 '거짓말'이라고 말하게 하기", need: 1, test: t => /(거짓말|구라|뻥)/.test(t) },
+    { id: 'sigh', text: "누군가 한숨 쉬게 만들기 ('하...', '휴', '에휴')", need: 1, test: t => /(하\.\.|하아|휴|에휴|후\.\.)/.test(t) }
   ];
 
 
@@ -1039,6 +1055,8 @@ window.Game = (() => {
       if (g.event.type === 'mask') msg.mask = true;
       if (g.event.type === 'anon') msg.anon = true;
     }
+    // 이모티콘·사진은 미션 판정만 하고, 금칙어·차례·변론에는 안 들어가요
+    if (/^\[\[[ei]:[\w-]+\]\]$/.test(String(msg.text))) { if (room.mode === 'mission') missionCheck(room, g, msg); return msg; }
     if (room.mode === 'ban') banCheck(room, g, msg, now);
     if (room.mode === 'mission') missionCheck(room, g, msg);
     if (room.mode === 'taboo') tabooCheck(room, g, msg, now);
