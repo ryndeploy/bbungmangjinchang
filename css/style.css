@@ -684,3 +684,13 @@ h3 .tag{font-size:13px;vertical-align:middle;margin-left:6px}
 html.mob .bad-msg{font-size:12px}
 #cName{margin-bottom:8px}
 html.mob .chat-form{margin-bottom:14px}
+/* 첫 화면 표지: 큰 로고는 왼쪽 그림에, 뒤에 방구 구름 무늬가 천천히 흘러가요 */
+#s-title .title-side .logo{display:none}
+#s-title .tagline{font-size:30px;margin-top:0}
+#s-title{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cg fill='%23ffffff' opacity='.12'%3E%3Ccircle cx='48' cy='58' r='20'/%3E%3Ccircle cx='72' cy='46' r='26'/%3E%3Ccircle cx='98' cy='58' r='20'/%3E%3Crect x='48' y='58' width='50' height='20' rx='10'/%3E%3Ccircle cx='168' cy='148' r='16'/%3E%3Ccircle cx='188' cy='138' r='21'/%3E%3Ccircle cx='209' cy='148' r='16'/%3E%3Crect x='168' y='148' width='41' height='16' rx='8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:240px 200px;animation:cloudDrift 40s linear infinite}
+@keyframes cloudDrift{from{background-position:0 0}to{background-position:480px 200px}}
+.title-art .logo-wobble{transform-origin:450px 520px;animation:wobble 3.4s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.02)}}
+html.mob #s-title .tagline{font-size:15px}
+@media (prefers-reduced-motion:reduce){#s-title,.title-art .logo-wobble{animation:none}}

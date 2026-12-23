@@ -42,20 +42,24 @@
       <rect x="${x + tail - 14}" y="${y + 80}" width="52" height="10" fill="#fff"/>
       <text x="${x + w / 2}" y="${y + 62}" text-anchor="middle" font-family="Pretendard Variable, Pretendard, sans-serif" font-weight="800" font-size="48" fill="#0a1633">${text}</text></g>`;
   }
+  // 첫 화면 표지: 큰 로고 + 방구 구름 (배경 구름 무늬는 css의 #s-title)
   function titleArt() {
-    return `<svg viewBox="0 0 900 860" aria-hidden="true">
-      <ellipse cx="450" cy="800" rx="400" ry="40" fill="#0a1633" opacity=".12"/>
-      <g class="bob">${face(230, 560, 150, '#5ee7ff', 'smile')}${bubble(60, 270, 300, 'ㅋㅋㅋㅋ', 120)}</g>
-      <g class="bob2">${face(640, 600, 130, '#5b8cff', 'o')}${bubble(500, 330, 340, '방금 누구야', 90)}</g>
-      <g class="bob">${face(470, 260, 100, '#3ddc97', 'smug')}</g>
-      <g transform="translate(560 250)">
-        <circle cx="70" cy="30" r="46" fill="#bfe6ff" stroke="#0a1633" stroke-width="7"/>
-        <circle cx="140" cy="-6" r="56" fill="#bfe6ff" stroke="#0a1633" stroke-width="7"/>
-        <circle cx="200" cy="44" r="40" fill="#bfe6ff" stroke="#0a1633" stroke-width="7"/>
-        <text x="138" y="36" text-anchor="middle" font-family="Pretendard Variable, Pretendard, sans-serif" font-weight="800" font-size="74" fill="#1846e0" stroke="#0a1633" stroke-width="3">뿡</text>
-      </g>
+    const cloud = (cx, cy, r, fill) => [[-1.1, .25, .75], [-.45, -.35, 1], [.45, -.3, .9], [1.15, .2, .72], [0, .35, .95]]
+      .map(([x, y, k]) => `<circle cx="${cx + x * r}" cy="${cy + y * r}" r="${k * r}" fill="${fill}" stroke="#0a1633" stroke-width="10"/>`).join('')
+      + [[-1.1, .25, .75], [-.45, -.35, 1], [.45, -.3, .9], [1.15, .2, .72], [0, .35, .95]]
+        .map(([x, y, k]) => `<circle cx="${cx + x * r}" cy="${cy + y * r}" r="${k * r - 5}" fill="${fill}"/>`).join('');
+    const word = (t, x, y, size) => `<text x="${x + 16}" y="${y + 16}" text-anchor="middle" font-size="${size}" fill="#0a1633" stroke="#0a1633" stroke-width="26" stroke-linejoin="round">${t}</text>
+      <text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="#fff" stroke="#0a1633" stroke-width="26" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+    const puff = (x, y, cls, t) => `<g class="${cls}">${cloud(x, y, 34, '#e6f4ff')}<text x="${x}" y="${y + 14}" text-anchor="middle" font-size="40" fill="#1846e0">${t}</text></g>`;
+    return `<svg viewBox="0 0 900 860" aria-hidden="true" font-family="Pretendard Variable, Pretendard, sans-serif" font-weight="900">
+      <ellipse cx="450" cy="800" rx="380" ry="34" fill="#0a1633" opacity=".12"/>
+      <g class="bob2">${cloud(450, 430, 210, '#bfe6ff')}</g>
+      <g class="logo-wobble">${word('뿡망', 450, 390, 250)}${word('진창', 450, 650, 250)}</g>
+      ${puff(140, 170, 'bob', '뿡')}${puff(770, 150, 'bob2', '뿡!')}${puff(790, 720, 'bob', '뿡')}
+      <g class="bob">${face(130, 690, 70, '#3ddc97', 'smug')}</g>
     </svg>`;
   }
+
   /* ---------- 16:9 맞추기 ---------- */
   const stage = $('stage');
   // 좁은 화면(900px 미만)이나 세로로 든 휴대폰은 세로 모바일 화면, 나머지는 16:9 무대
