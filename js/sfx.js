@@ -2,10 +2,10 @@
 window.SFX = (() => {
   let ctx = null, master = null;
   // 설정: 켜기/끄기, 크기(0~100). 이 기기에 기억해요
-  let on = true, vol = 70, fvol = 60, bon = true, bvol = 40;
+  let on = true, vol = 70, fvol = 60, bon = true, bvol = 40, wvol = 16;   // wvol: 방 대기실 배경음 크기
   try { const s = JSON.parse(localStorage.getItem('bbung-sound') || 'null'); if (s) { on = s.on !== false; vol = Math.max(0, Math.min(100, +s.vol || 0)); if (s.fvol != null) fvol = Math.max(0, Math.min(100, +s.fvol || 0));
-    if (s.bon != null) bon = s.bon !== false; if (s.bvol != null) bvol = Math.max(0, Math.min(100, +s.bvol || 0)); } } catch (e) {}
-  const save = () => { try { localStorage.setItem('bbung-sound', JSON.stringify({ on, vol, fvol, bon, bvol })); } catch (e) {} };
+    if (s.bon != null) bon = s.bon !== false; if (s.bvol != null) bvol = Math.max(0, Math.min(100, +s.bvol || 0)); if (s.wvol != null) wvol = Math.max(0, Math.min(100, +s.wvol || 0)); } } catch (e) {}
+  const save = () => { try { localStorage.setItem('bbung-sound', JSON.stringify({ on, vol, fvol, bon, bvol, wvol })); } catch (e) {} };
   function ac() {
     if (!on) return null;
     if (!ctx) {
@@ -145,13 +145,13 @@ window.SFX = (() => {
   }
   // soft: 대기실처럼 잔잔하게 깔 때는 소리를 40%로
   let bgmSoft = false, bgmKey = '';
-  function bgmLevel() { return on && bon ? (bvol / 100) * 0.6 * (bgmSoft ? 0.4 : 1) : 0; }
+  function bgmLevel() { return on && bon ? ((bgmSoft ? wvol : bvol) / 100) * 0.6 : 0; }
   function bgm(play, soft) {
-    const key = (play ? 1 : 0) + ':' + (soft ? 1 : 0) + ':' + on + bon + bvol + ':' + !!bgmT;
+    const key = (play ? 1 : 0) + ':' + (soft ? 1 : 0) + ':' + on + bon + bvol + wvol + ':' + !!bgmT;
     if (key === bgmKey && (!play || bgmT)) return;   // 자주 불려도 같은 상태면 그대로
     bgmKey = key; bgmSoft = !!soft;
     bgmWant = !!play;
-    if (bgmWant && on && bon && bvol > 0) {
+    if (bgmWant && on && bon && (bgmSoft ? wvol : bvol) > 0) {
       const c = ac(); if (!c) return;
       if (!bgmGain) { bgmGain = c.createGain(); bgmGain.gain.value = 0; bgmGain.connect(master); }
       bgmGain.gain.cancelScheduledValues(c.currentTime);
@@ -177,9 +177,10 @@ window.SFX = (() => {
     get on() { return on; }, get vol() { return vol; }, get fvol() { return fvol; },
     setFvol(v) { fvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); },
     setOn(v) { on = !!v; save(); bgm(bgmWant, bgmSoft); },
-    get bon() { return bon; }, get bvol() { return bvol; },
+    get bon() { return bon; }, get bvol() { return bvol; }, get wvol() { return wvol; },
     setBon(v) { bon = !!v; save(); bgm(bgmWant, bgmSoft); },
     setBvol(v) { bvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (bgmGain && ctx) bgmGain.gain.setTargetAtTime(bgmLevel(), ctx.currentTime, 0.05); if (bgmWant && !bgmT) bgm(true, bgmSoft); if (!bvol) bgm(false), bgmWant = true; },
+    setWvol(v) { wvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (bgmSoft) { bgmKey = ''; bgm(bgmWant, true); if (bgmGain && ctx) bgmGain.gain.setTargetAtTime(bgmLevel(), ctx.currentTime, 0.05); } },
     bgm,
     setVol(v) { vol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (master) master.gain.value = vol / 70; },
     fart, react,

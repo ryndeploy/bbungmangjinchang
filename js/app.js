@@ -136,6 +136,7 @@
     $('sndVol').value = SFX.vol; $('sndVal').textContent = SFX.vol; $('sndVol').disabled = !SFX.on;
     $('setModal').querySelectorAll('[data-bgm]').forEach(b => b.classList.toggle('on', (b.dataset.bgm === '1') === SFX.bon));
     $('bgmVol').value = SFX.bvol; $('bgmVal').textContent = SFX.bvol; $('bgmVol').disabled = !SFX.on || !SFX.bon;
+    $('wbgmVol').value = SFX.wvol; $('wbgmVal').textContent = SFX.wvol; $('wbgmVol').disabled = !SFX.on || !SFX.bon;
     $('fartVol').value = SFX.fvol; $('fartVal').textContent = SFX.fvol; $('fartVol').disabled = $('fartTest').disabled = !SFX.on;
     // 화면 방식은 PC / 모바일 두 개. 아직 안 골랐으면 지금 보이는 화면이 켜져 있어요
     $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (isMob() ? 'mob' : 'pc')));
@@ -170,6 +171,7 @@
   $('sndVol').addEventListener('input', () => { SFX.setVol($('sndVol').value); $('sndVal').textContent = SFX.vol; });
   $('sndVol').addEventListener('change', () => SFX.click());
   $('bgmVol').addEventListener('input', () => { SFX.setBvol($('bgmVol').value); $('bgmVal').textContent = SFX.bvol; bgmNow(); });
+  $('wbgmVol').addEventListener('input', () => { SFX.setWvol($('wbgmVol').value); $('wbgmVal').textContent = SFX.wvol; bgmNow(); });
   $('fartVol').addEventListener('input', () => { SFX.setFvol($('fartVol').value); $('fartVal').textContent = SFX.fvol; });
   $('fartVol').addEventListener('change', () => SFX.fart());
   $('nickSetForm').addEventListener('submit', e => {
