@@ -115,7 +115,7 @@ h3{font-family:var(--font);font-weight:800;font-size:23px;margin:0 0 14px}
 .mode:disabled{cursor:default}
 .start-row{display:flex;gap:24px;justify-content:center;margin-top:40px}
 .btn.ready{background:var(--paper);color:var(--ink)}
-.btn.ready.on{background:var(--mint)}
+.btn.ready.on{background:var(--mint);color:var(--ink)}
 .center-note{text-align:center;margin-top:18px}
 .soon{padding:50px;text-align:center;font-size:20px;font-weight:700}
 
