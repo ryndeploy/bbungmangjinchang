@@ -1193,7 +1193,10 @@
     const html = list.map(m => msgHtml(m, roles, canPin)).join('');
     if (log._html === html) return;
     // 룡 요청(12-24): 위로 올려서 읽는 중이면 화면이 밀리지 않게 보던 자리를 지키고, 아래에 "새 메시지" 버튼을 띄워요
-    const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+    // 룡 요청(12-24): 기본은 늘 맨 아래로 따라가요. 직접 위로 올려서 읽는 중(최근 10초 안에 휠·터치로 올림)일 때만 자리를 지켜요
+    if (!log._watch) { log._watch = true; ['wheel', 'touchmove', 'mousedown', 'keydown'].forEach(ev => log.addEventListener(ev, () => { log._userAt = Date.now(); }, { passive: true })); }
+    const reading = log._userAt && Date.now() - log._userAt < 10000 && log.scrollHeight - log.scrollTop - log.clientHeight > 120;
+    const nearBottom = !reading;
     let anchor = null, off = 0;
     if (!nearBottom && !firstRender) {
       const top = log.getBoundingClientRect().top;
