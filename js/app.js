@@ -1426,21 +1426,38 @@
     // 룡 요청(12-24): 점수는 이미지에 넣지 않아요
     const noPts = t => String(t || '').replace(/\s*·?\s*[+-]\d+\s*$/, '').replace(/\s[+-]\d+(?=\s|·|$)/g, '');   // '최악의 답변 +50' → '최악의 답변'
     st = Object.assign({}, st, { sections: st.sections.map(sec => Object.assign({}, sec, { rows: (sec.rows || []).map(r => Object.assign({}, r, { s: noPts(r.s) })) })) });
-    const blocks = st.sections.filter(sec => !/점수/.test(sec.h || '')).map(sec => ({ h: wrap(sec.h, `800 32px ${F}`, TW),
-      rows: sec.rows.map(r => ({ r, t: richWrap(r.t, r.b, TW - 20), s: r.s ? wrap(r.s, `700 24px ${F}`, TW - 20) : [] })) }));
-    let H = pad + 40 + titleRows.length * 64 + 20;
-    blocks.forEach(b => { H += 30 + b.h.length * 42 + 10; b.rows.forEach(rw => { H += rw.t.length * 46 + rw.s.length * 32 + 24; }); });
-    H += 110;
-    c.width = W; c.height = H;
-    x.fillStyle = '#4d8bff'; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#ffffff'; x.fillRect(30, 30, W - 60, H - 60);
-    x.strokeStyle = '#0a1633'; x.lineWidth = 8; x.strokeRect(30, 30, W - 60, H - 60);
-    let y = pad + 40;
-    x.fillStyle = '#0a1633'; x.font = `800 52px ${F}`; titleRows.forEach(t => { x.fillText(t, pad, y); y += 64; });
-    y += 20;
+    // 룡 요청(12-24): 소설은 채팅창처럼 이름 + 말풍선으로 그려요
+    const BP = 22, BMAX = TW - 80;
+    const bubH = rw => BP * 2 + rw.t.length * 46 - 10;
+    const blocks = st.sections.filter(sec => !/점수/.test(sec.h || '')).map(sec => ({ h: wrap(sec.h, `800 32px ${F}`, TW), chat: !!sec.chat,
+      rows: sec.rows.map(r => ({ r, t: richWrap(r.t, r.b, sec.chat ? BMAX - BP * 2 : TW - 20), s: r.s ? wrap(r.s, `700 24px ${F}`, TW - 20) : [] })) }));
+    // 내용을 긴 그림 한 장에 먼저 그리고, 길면 여러 장으로 나눠 저장해요 (룡 요청 12-24)
+    let CH = 40;
+    blocks.forEach(b => { CH += 30 + b.h.length * 42 + 10; b.rows.forEach(rw => { CH += b.chat ? rw.s.length * 32 + 12 + bubH(rw) + 30 : rw.t.length * 46 + rw.s.length * 32 + 24; }); });
+    c.width = W; c.height = CH + 20;
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, c.height);
+    const cuts = [];
+    let y = 12;
     blocks.forEach(b => {
+      cuts.push(y);
       y += 30; x.fillStyle = '#1846e0'; x.font = `800 32px ${F}`; b.h.forEach(t => { x.fillText(t, pad, y); y += 42; }); y += 10;
+      if (b.chat) {
+        y += 6;
+        b.rows.forEach(({ r, t, s }) => {
+          cuts.push(y - 30);
+          x.fillStyle = r.dim ? '#8e9cba' : '#1846e0'; x.font = `800 24px ${F}`; s.forEach(l => { x.fillText(l, pad, y); y += 32; });
+          const top = y - 20, bw = Math.min(BMAX, Math.max(...t.map(l => l.reduce((a, q) => a + q.cw, 0))) + BP * 2), bh = bubH({ t });
+          x.beginPath(); if (x.roundRect) x.roundRect(pad, top, bw, bh, 18); else x.rect(pad, top, bw, bh);
+          x.fillStyle = r.hl ? '#fff3a8' : r.dim ? '#eef1f6' : '#eaf1ff'; x.fill();
+          x.lineWidth = 3; x.strokeStyle = '#0a1633'; x.stroke();
+          let ty = top + BP + 28;
+          t.forEach(l => { let xx = pad + BP; l.forEach(({ c, b: bold, cw }) => { x.font = bold ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : bold ? '#1846e0' : '#0a1633'; x.fillText(c, xx, ty); xx += cw; }); ty += 46; });
+          y = top + bh + 50;
+        });
+        return;
+      }
       b.rows.forEach(({ r, t, s }) => {
+        cuts.push(y - 42);
         const h = t.length * 46 + s.length * 32 + 12;
         if (r.hl) { x.fillStyle = '#dbe8ff'; x.fillRect(pad - 14, y - 36, TW + 28, h + 8); }
         t.forEach(l => { let xx = pad; l.forEach(({ c, b, cw }) => { x.font = b ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : b ? '#1846e0' : '#0a1633'; x.fillText(c, xx, y); xx += cw; }); y += 46; });
@@ -1448,14 +1465,34 @@
         y += 24;
       });
     });
-    x.fillStyle = '#5b6b8c'; x.font = `700 24px ${F}`;
-    x.fillText('뿡망진창 · ' + new Date(st.date).toLocaleDateString('ko-KR'), pad, H - 70);
-    c.toBlob(blob => {
+    cuts.push(c.height);
+    const PAGE = 1500, pages = [];
+    for (let st0 = 0; st0 < c.height - 30;) {
+      const fit = cuts.filter(v => v > st0 + 200 && v <= st0 + PAGE);
+      const end = st0 + PAGE + 350 >= c.height ? c.height : fit.length ? fit[fit.length - 1] : st0 + PAGE;   // 마지막 장이 너무 짧으면 앞 장에 붙여요
+      pages.push([st0, end]); st0 = end;
+    }
+    const files = pages.map(([p0, p1], i) => {
+      const pc = document.createElement('canvas'), px = pc.getContext('2d'), sh = p1 - p0;
+      const top = pad + 40 + titleRows.length * 64 + 10, PH = top + sh + 110;
+      pc.width = W; pc.height = PH;
+      px.fillStyle = '#4d8bff'; px.fillRect(0, 0, W, PH);
+      px.fillStyle = '#ffffff'; px.fillRect(30, 30, W - 60, PH - 60);
+      px.strokeStyle = '#0a1633'; px.lineWidth = 8; px.strokeRect(30, 30, W - 60, PH - 60);
+      let ty = pad + 40; px.fillStyle = '#0a1633'; px.font = `800 52px ${F}`; titleRows.forEach(t => { px.fillText(t, pad, ty); ty += 64; });
+      if (pages.length > 1) { px.fillStyle = '#5b6b8c'; px.font = `800 28px ${F}`; px.textAlign = 'right'; px.fillText(`${i + 1} / ${pages.length}`, W - pad, pad + 40); px.textAlign = 'left'; }
+      px.drawImage(c, 34, p0, W - 68, sh, 34, top, W - 68, sh);
+      px.fillStyle = '#5b6b8c'; px.font = `700 24px ${F}`;
+      px.fillText('뿡망진창 · ' + new Date(st.date).toLocaleDateString('ko-KR') + (pages.length > 1 ? ` · ${i + 1}/${pages.length}` : ''), pad, PH - 70);
+      return pc;
+    });
+    let done = 0;
+    files.forEach((pc, i) => setTimeout(() => pc.toBlob(blob => {
       if (!blob) { toast('이미지를 만들지 못했어요'); return; }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '뿡망진창-결과.png';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = files.length > 1 ? `뿡망진창-결과-${i + 1}.png` : '뿡망진창-결과.png';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast('이미지로 저장했어요');
-    }, 'image/png');
+      if (++done === files.length) toast(files.length > 1 ? `이미지 ${files.length}장으로 나눠 저장했어요` : '이미지로 저장했어요');
+    }, 'image/png'), i * 700));
   }
   /* ---------- 못 쓰는 말 거르기: 모든 입력칸 (채팅, 게임 답, 닉네임, 방 이름) ---------- */
   // 막히면 그 입력칸 바로 아래에 "금지어입니다."가 잠깐 떠요
