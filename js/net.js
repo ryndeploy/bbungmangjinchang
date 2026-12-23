@@ -232,7 +232,7 @@ window.Net = (() => {
 
     // 반응 (우우우, 좋다, ㅋㅋㅋ, 박수): 채팅엔 안 뜨고 프로필 위에만
     react(k) {
-      if (!myRoom || !['boo', 'good', 'lol', 'clap'].includes(k)) return;
+      if (!myRoom || !['boo', 'good', 'lol', 'clap', 'ready'].includes(k)) return;
       mutate(() => { const r = store.rooms[myRoom]; const p = r && r.players[myId]; if (p) sys(r, k, 'react', p.id); });
     },
     fart(fromId) {

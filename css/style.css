@@ -868,3 +868,9 @@ html.mob .set-modal .seg2.trk{gap:5px}
 .set-modal .seg2.trk button{padding:6px 4px;text-align:center}
 .set-modal .trk-row{align-items:flex-start}
 .set-modal .trk-lbl{padding-top:8px}
+.bbung-pop.r-ready{color:#ff6a00}
+/* 참가자 줄: 방장 넘기기·강퇴·차단을 한 줄에 같은 모양으로 */
+.pinfo .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.pinfo .acts .linkbtn{margin:0!important;opacity:1!important;color:var(--ink)!important;font-size:12px;font-weight:800;border:2px solid var(--line);background:#fff;padding:1px 8px;text-decoration:none;line-height:1.5}
+.pinfo .acts .linkbtn.kick{border-color:#c0392b;color:#c0392b!important}
+.block-toggle{align-self:flex-start;margin-bottom:6px}

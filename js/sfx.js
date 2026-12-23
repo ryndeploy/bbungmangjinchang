@@ -95,7 +95,8 @@ window.SFX = (() => {
   function react(k) {
     const c = ac(); if (!c) return;
     const t = c.currentTime + 0.01;
-    if (k === 'boo') { [0, 0.05, 0.1].forEach((dt, i) => tone(c, t + dt, 190 + i * 9, 120, 0.9, 'sawtooth', 0.05, 5)); }
+    if (k === 'ready') { [0, 0.16, 0.32].forEach((dt, i) => tone(c, t + dt, i === 2 ? 1175 : 880, i === 2 ? 1175 : 880, 0.12, 'square', 0.06)); }   // 삐 삐 삐: 준비해라!
+    else if (k === 'boo') { [0, 0.05, 0.1].forEach((dt, i) => tone(c, t + dt, 190 + i * 9, 120, 0.9, 'sawtooth', 0.05, 5)); }
     else if (k === 'good') { tone(c, t, 660, 660, 0.12, 'triangle', 0.18); tone(c, t + 0.11, 990, 990, 0.22, 'triangle', 0.18); }
     else if (k === 'lol') { [0, 0.11, 0.22].forEach(dt => tone(c, t + dt, 900, 700, 0.08, 'square', 0.06)); }
     else if (k === 'clap') {

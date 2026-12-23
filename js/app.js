@@ -130,6 +130,7 @@
   }
   const closeAsk = v => { $('askModal').hidden = true; const cb = askCb; askCb = null; cb && cb(v); };
   /* ---------- 설정 ---------- */
+  let blockOpen = false;   // 차단한 사람 목록은 눌러야 펼쳐져요
   function renderSettings() {
     if (!$('setModal')) return;
     $('setModal').querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', (b.dataset.snd === '1') === SFX.on));
@@ -144,6 +145,8 @@
     $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (isMob() ? 'mob' : 'pc')));
     $('setModal').querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('on', b.dataset.fs === fs));
     const bl = blocked();
+    $('blockToggle').textContent = `차단한 사람 ${bl.length}명 ${blockOpen ? '접기 ▴' : '보기 ▾'}`;
+    $('blockList').hidden = !blockOpen;
     $('blockList').innerHTML = bl.length ? bl.map(x => `<li><span>${esc(x.nick || '?')}</span><button class="btn tiny ghost" type="button" data-unblock="${esc(x.id)}">풀기</button></li>`).join('') : '<li class="muted">차단한 사람이 없어요</li>';
     const logged = !!Net.me;
     $('nickSet').disabled = !logged; $('nickSetForm').querySelector('button').disabled = !logged;
@@ -172,6 +175,7 @@
     else if (b.dataset.fs) setFs(b.dataset.fs);
     else if (b.id === 'fartTest') SFX.fart();
     else if (b.id === 'closeSet') $('setModal').hidden = true;
+    else if (b.id === 'blockToggle') { blockOpen = !blockOpen; renderSettings(); }
     else if (b.dataset.unblock) { setBlocked(blocked().filter(x => x.id !== b.dataset.unblock)); renderSettings(); if (Net.room()) renderRoom(); }
   });
   $('sndVol').addEventListener('input', () => { SFX.setVol($('sndVol').value); $('sndVal').textContent = SFX.vol; });
@@ -673,11 +677,13 @@
       if (roles[p.id]) sub.push(`<span class="tag role">${roles[p.id]}</span>`);
       if (!playing && p.id !== r.host) sub.push(`<span class="st ${p.ready ? 'ok' : ''}">${p.ready ? '준비 완료' : '대기'}</span>`);
       if (p.bot) sub.push('<span class="st">봇</span>');
-      if (isHost && p.id !== myId && !p.bot) sub.push(`<button class="linkbtn give-host" data-id="${p.id}" type="button">방장 넘기기</button>`);
-      if (isHost && p.id !== myId) sub.push(`<button class="linkbtn kick" data-id="${p.id}" type="button">강퇴</button>`);
-      if (p.id !== myId && !p.bot) sub.push(`<button class="linkbtn block" data-id="${p.id}" type="button">${isBlocked(p.id) ? '차단 풀기' : '차단'}</button>`);
+      // 룡 요청(12-24): 방장 넘기기·강퇴·차단은 따로 한 줄에 같은 모양으로 맞춰요
+      const acts = [];
+      if (isHost && p.id !== myId && !p.bot) acts.push(`<button class="linkbtn give-host" data-id="${p.id}" type="button">방장 넘기기</button>`);
+      if (isHost && p.id !== myId) acts.push(`<button class="linkbtn kick" data-id="${p.id}" type="button">강퇴</button>`);
+      if (p.id !== myId && !p.bot) acts.push(`<button class="linkbtn block" data-id="${p.id}" type="button">${isBlocked(p.id) ? '차단 풀기' : '차단'}</button>`);
       return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile')}
-        <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span></div>
+        <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span>${acts.length ? `<span class="acts">${acts.join('')}</span>` : ''}</div>
         <b class="pt">${score(r, p.id)} P</b></li>`;
     }).join('') + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length) }, () => '<li class="slot">빈 자리</li>').join(''));
     $('addBot').hidden = !Net.botTest || players.length >= r.max || playing;
@@ -1137,7 +1143,7 @@
   const isBlocked = id => blocked().some(x => x.id === id);
   const isFree = m => m.ch === 'free' || (m.sys && m.ch !== 'game');
   const shown = m => m.kind !== 'bbung' && m.kind !== 'react' && !(m.from && isBlocked(m.from));   // 뿡·반응 버튼: 채팅엔 안 띄우고 프로필 위에만
-  const REACTS = { boo: '우우우~', good: '좋다!', lol: 'ㅋㅋㅋ', clap: '짝짝짝' };
+  const REACTS = { boo: '우우우~', good: '좋다!', lol: 'ㅋㅋㅋ', clap: '짝짝짝', ready: '준비해라!' };
   // 변론·토론: 말하는 사람 말 아래 웃김·반전·노잼
   function mreacts(m) {
     const r = Net.room(), g = r && r.game; if (!g || !g.d || (r.mode !== 'plead' && r.mode !== 'debate')) return '';
