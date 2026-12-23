@@ -2,6 +2,8 @@
    주소 끝에 ?bots 를 붙이면 진짜 사이트에서도 혼자 테스트 모드로 열려요.
    ?p2p 를 붙이면 예전 방식(기기끼리 직접 연결, Trystero)으로 열려요.
    ?selftest 를 붙이면 이 기기 안에서 방장·친구 두 사람을 만들어 실제 중계 서버로 연결 시험을 해요. */
+// 새로 올린 파일을 바로 받도록 주소에 버전을 붙여요 (index.html의 boot.js?v=와 같은 값)
+const V = new URL(import.meta.url).searchParams.get('v') || '';
 (async () => {
   const q = location.search;
   const inPreview = /(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname);
@@ -13,12 +15,12 @@
         const m = await import('../vendor/trystero-0.27.0.js');
         window.Net = window.makePeerNet(m.joinRoom);
       } else {
-        const m = await import('./relay.js');
+        const m = await import('./relay.js' + (V ? '?v=' + V : ''));
         window.Net = window.makePeerNet(m.makeJoinRoom());
       }
     } catch (e) { console.warn('연결 준비 실패, 혼자 테스트 모드로 시작해요', e); }
   }
   const s = document.createElement('script');
-  s.src = 'js/app.js';
+  s.src = 'js/app.js' + (V ? '?v=' + V : '');
   document.body.appendChild(s);
 })();

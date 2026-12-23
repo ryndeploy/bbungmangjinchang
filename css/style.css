@@ -753,3 +753,7 @@ html.mob .score-bar{font-size:13px;padding:6px 10px;margin-top:6px}
 .full-tip{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--ink)}
 .full-tip .fullbtn{color:var(--ink);margin-left:6px}
 html.mob .fullbtn,html.mob .full-tip{display:none!important}
+
+/* 휴대폰 권장 안 함 안내: 휴대폰 타이틀에서만 */
+.mob-tip{display:none}
+html.mob .mob-tip{display:block;margin:10px 0 0;padding:8px 10px;background:var(--yel2);border:2px solid var(--line);font-size:13px;font-weight:800;color:var(--ink)}
