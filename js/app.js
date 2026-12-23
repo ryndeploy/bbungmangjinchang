@@ -591,7 +591,7 @@
     const g = r.game, now = Date.now();
     $('timer').textContent = isPlaying(r) && g.ends ? fmt(g.ends - now) : '--:--';
     $('timer').classList.toggle('hurry', !!(isPlaying(r) && g.ends && g.ends - now < 10000));
-    const ev = isPlaying(r) && g.event && now < g.event.ends ? g.event : null;
+    const ev = null;   // 룡 요청(12-24): 검열·익명 이벤트 없음. 예전 버전 방장이 보내도 표시하지 않아요
     $('eventChip').hidden = !ev;
     if (ev) $('eventChip').textContent = `${Game.EVENTS[ev.type].name} 이벤트 ${Math.ceil((ev.ends - now) / 1000)}초`;
   }
@@ -1052,10 +1052,11 @@
   function msgHtml(m, roles, canPin) {
     if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')}">${esc(m.text)}</div>`;
     const mine = m.from === Net.myId;
+    if (m.anon) m = Object.assign({}, m, { anon: false });
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
     return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon)}
-        <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}</span>${esc(m.mask ? masked(m) : m.text)}${pin}</div></div>`;
+        <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}</span>${esc(m.text)}${pin}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
     const html = list.map(m => msgHtml(m, roles, canPin)).join('');

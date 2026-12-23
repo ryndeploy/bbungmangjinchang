@@ -234,7 +234,7 @@ window.Game = (() => {
     worst: { label: '답 쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 },
     taboo: { label: '설명 시간', opts: [30, 45, 60, 90, 120], def: 60 },
     fake: { label: '쓰는 시간', opts: [45, 60, 90, 120], def: 90 },
-    draw: { label: '한 사람 그리는 시간', opts: [10, 15, 20, 30, 45], def: 20 },
+    draw: { label: '한 사람 그리는 시간', opts: [20, 30, 45, 60, 90], def: 30 },
     liar: { label: '한 사람 말하는 시간', opts: [15, 20, 30, 45], def: 20 },
     plead: { label: '한 사람 변론 시간', opts: [20, 30, 45, 60], def: 30 },
     debate: { label: '한 사람 발언 시간', opts: [30, 45, 60, 90], def: 60 },
