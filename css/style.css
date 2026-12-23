@@ -706,3 +706,8 @@ html.mob #askText{font-size:19px}
 html.mob #askSub{font-size:14px;margin-top:6px}
 html.mob #askModal .modal-btns{margin-top:18px}
 html.mob #askModal .modal-btns .btn{font-size:15px;padding:8px 16px}
+
+/* 방 위쪽 초대 링크 복사·가이드·설정: 잘 보이게 테두리 버튼으로 */
+.roomhead .linkbtn{border:2px solid var(--mint);padding:3px 12px;margin-left:8px;text-decoration:none;line-height:1.4;vertical-align:middle}
+.roomhead .linkbtn:hover{background:var(--mint);color:var(--ink)}
+html.mob .roomhead .linkbtn{padding:2px 8px;margin-left:4px}

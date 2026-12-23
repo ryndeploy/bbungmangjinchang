@@ -9,7 +9,10 @@ window.Net = (() => {
   const BOT_LINES = ['ㅋㅋㅋㅋㅋ', '아 진짜 웃기다', '나 이번엔 안 걸림', '누가 방금 뿡했어', '빨리 시작하자', '나 화장실 좀',
     '이거 무슨 게임이야', '오늘 MVP 내 거', '헐 대박', '배고프다', '조용히 해 봐', '아니 그게 아니라'];
 
-  const myId = 'p' + Math.random().toString(36).slice(2, 9);
+  // 새로고침해도 같은 사람으로: 이 탭에만 id를 기억해요 (탭마다 다른 사람)
+  let myId = '';
+  try { myId = sessionStorage.getItem('bbung-mock-pid') || ''; if (!myId) { myId = 'p' + Math.random().toString(36).slice(2, 9); sessionStorage.setItem('bbung-mock-pid', myId); } }
+  catch (e) { myId = 'p' + Math.random().toString(36).slice(2, 9); }
   let me = null, myRoom = null, subs = [], kicked = '';
   let store = { rooms: {} };
 
@@ -301,6 +304,19 @@ window.Net = (() => {
     }
   };
 
-  addEventListener('beforeunload', () => api.leave());
+  // 새로고침: 방에서 나가지 않고 닉네임과 방 코드를 이 탭에 기억해 두어요
+  const RS = 'bbung-resume';
+  addEventListener('pagehide', () => {
+    if (!me) return;
+    try { sessionStorage.setItem(RS, JSON.stringify({ nick: me.nick, code: myRoom || '', t: Date.now() })); } catch (e) {}
+  });
+  api.takeResume = () => {
+    let d = null;
+    try { d = JSON.parse(sessionStorage.getItem(RS) || 'null'); sessionStorage.removeItem(RS); } catch (e) {}
+    if (!d || typeof d.nick !== 'string') return null;
+    if (d.code && Date.now() - (+d.t || 0) > 25000) delete d.code;
+    return d;
+  };
+  api.resume = d => api.join(d.code);
   return api;
 })();

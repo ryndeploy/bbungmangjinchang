@@ -2,9 +2,10 @@
 window.SFX = (() => {
   let ctx = null, master = null;
   // 설정: 켜기/끄기, 크기(0~100). 이 기기에 기억해요
-  let on = true, vol = 70, fvol = 60;
-  try { const s = JSON.parse(localStorage.getItem('bbung-sound') || 'null'); if (s) { on = s.on !== false; vol = Math.max(0, Math.min(100, +s.vol || 0)); if (s.fvol != null) fvol = Math.max(0, Math.min(100, +s.fvol || 0)); } } catch (e) {}
-  const save = () => { try { localStorage.setItem('bbung-sound', JSON.stringify({ on, vol, fvol })); } catch (e) {} };
+  let on = true, vol = 70, fvol = 60, bon = true, bvol = 40;
+  try { const s = JSON.parse(localStorage.getItem('bbung-sound') || 'null'); if (s) { on = s.on !== false; vol = Math.max(0, Math.min(100, +s.vol || 0)); if (s.fvol != null) fvol = Math.max(0, Math.min(100, +s.fvol || 0));
+    if (s.bon != null) bon = s.bon !== false; if (s.bvol != null) bvol = Math.max(0, Math.min(100, +s.bvol || 0)); } } catch (e) {}
+  const save = () => { try { localStorage.setItem('bbung-sound', JSON.stringify({ on, vol, fvol, bon, bvol })); } catch (e) {} };
   function ac() {
     if (!on) return null;
     if (!ctx) {
@@ -108,6 +109,56 @@ window.SFX = (() => {
     }
   }
 
+
+  /* 배경음악: 타이틀·로비에서만 나오는 짧은 8비트풍 곡 (직접 만든 곡, 파일 없이 합성)
+     C - Am - F - G 진행, 8마디를 계속 반복해요. 한 칸 = 8분음표 */
+  const _ = null;
+  const MEL = [72, 76, 79, 76, 84, _, 79, _,  81, _, 79, 76, 72, _, 76, _,  77, 81, 84, 81, 77, _, 76, 74,  79, _, 74, _, 71, 74, 79, _,
+    76, 79, 84, 79, 76, _, 72, _,  81, 79, 76, 79, 81, _, 84, _,  77, _, 81, _, 79, _, 74, 71,  72, _, 76, 79, 72, _, _, _];
+  const ROOT = [48, 45, 41, 43, 48, 45, 41, 48];
+  const BASS = [0, _, 12, _, 0, 7, 12, _];
+  const STEP = 60 / 132 / 2;
+  let bgmGain = null, bgmT = null, bgmNext = 0, bgmI = 0, bgmWant = false;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function note(c, t, m, d, type, v) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(bgmGain); o.start(t); o.stop(t + d + 0.02);
+  }
+  function hat(c, t) {
+    const src = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = noise(c); hp.type = 'highpass'; hp.frequency.value = 6000;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    src.connect(hp).connect(g).connect(bgmGain); src.start(t, Math.random() * 0.5); src.stop(t + 0.05);
+  }
+  function bgmTick() {
+    const c = ctx; if (!c) return;
+    while (bgmNext < c.currentTime + 0.25) {
+      const i = bgmI % MEL.length, bar = Math.floor(i / 8), k = i % 8;
+      let root = ROOT[bar]; if (bar === 6 && k >= 4) root = 43;
+      if (MEL[i] != null) note(c, bgmNext, MEL[i], STEP * 0.9, 'square', 0.07);
+      if (BASS[k] != null) note(c, bgmNext, root + BASS[k], STEP * 0.8, 'triangle', 0.22);
+      if (k % 2 === 1) hat(c, bgmNext);
+      bgmNext += STEP; bgmI++;
+    }
+  }
+  function bgmLevel() { return on && bon ? (bvol / 100) * 0.6 : 0; }
+  function bgm(play) {
+    bgmWant = !!play;
+    if (bgmWant && on && bon && bvol > 0) {
+      const c = ac(); if (!c) return;
+      if (!bgmGain) { bgmGain = c.createGain(); bgmGain.gain.value = 0; bgmGain.connect(master); }
+      bgmGain.gain.cancelScheduledValues(c.currentTime);
+      bgmGain.gain.setTargetAtTime(bgmLevel(), c.currentTime, 0.3);
+      if (!bgmT) { bgmNext = c.currentTime + 0.1; bgmI = 0; bgmT = setInterval(bgmTick, 100); bgmTick(); }
+    } else if (bgmT) {
+      const c = ctx;
+      if (c && bgmGain) { bgmGain.gain.cancelScheduledValues(c.currentTime); bgmGain.gain.setTargetAtTime(0, c.currentTime, 0.15); }
+      clearInterval(bgmT); bgmT = null;
+    }
+  }
+
   function blip(freq, dur, type) {
     const c = ac(); if (!c) return;
     const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
@@ -120,7 +171,11 @@ window.SFX = (() => {
     unlock: ac,
     get on() { return on; }, get vol() { return vol; }, get fvol() { return fvol; },
     setFvol(v) { fvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); },
-    setOn(v) { on = !!v; save(); },
+    setOn(v) { on = !!v; save(); bgm(bgmWant); },
+    get bon() { return bon; }, get bvol() { return bvol; },
+    setBon(v) { bon = !!v; save(); bgm(bgmWant); },
+    setBvol(v) { bvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (bgmGain && ctx) bgmGain.gain.setTargetAtTime(bgmLevel(), ctx.currentTime, 0.05); if (bgmWant && !bgmT) bgm(true); if (!bvol) bgm(false), bgmWant = true; },
+    bgm,
     setVol(v) { vol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (master) master.gain.value = vol / 70; },
     fart, react,
     msg: () => blip(880, 0.06, 'triangle'),

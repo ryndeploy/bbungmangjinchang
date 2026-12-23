@@ -130,6 +130,8 @@
     if (!$('setModal')) return;
     $('setModal').querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', (b.dataset.snd === '1') === SFX.on));
     $('sndVol').value = SFX.vol; $('sndVal').textContent = SFX.vol; $('sndVol').disabled = !SFX.on;
+    $('setModal').querySelectorAll('[data-bgm]').forEach(b => b.classList.toggle('on', (b.dataset.bgm === '1') === SFX.bon));
+    $('bgmVol').value = SFX.bvol; $('bgmVal').textContent = SFX.bvol; $('bgmVol').disabled = !SFX.on || !SFX.bon;
     $('fartVol').value = SFX.fvol; $('fartVal').textContent = SFX.fvol; $('fartVol').disabled = $('fartTest').disabled = !SFX.on;
     // 화면 방식은 PC / 모바일 두 개. 아직 안 골랐으면 지금 보이는 화면이 켜져 있어요
     $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (isMob() ? 'mob' : 'pc')));
@@ -142,7 +144,8 @@
   document.addEventListener('click', e => {
     if (e.target.closest('.setbtn')) { SFX.click(); renderSettings(); $('setModal').hidden = false; return; }
     const b = e.target.closest('#setModal button'); if (!b) return;
-    if (b.dataset.snd) { SFX.setOn(b.dataset.snd === '1'); renderSettings(); SFX.click(); }
+    if (b.dataset.snd) { SFX.setOn(b.dataset.snd === '1'); renderSettings(); SFX.click(); bgmNow(); }
+    else if (b.dataset.bgm) { SFX.setBon(b.dataset.bgm === '1'); renderSettings(); bgmNow(); }
     else if (b.dataset.view) setView(b.dataset.view);
     else if (b.dataset.fs) setFs(b.dataset.fs);
     else if (b.id === 'fartTest') SFX.fart();
@@ -150,6 +153,7 @@
   });
   $('sndVol').addEventListener('input', () => { SFX.setVol($('sndVol').value); $('sndVal').textContent = SFX.vol; });
   $('sndVol').addEventListener('change', () => SFX.click());
+  $('bgmVol').addEventListener('input', () => { SFX.setBvol($('bgmVol').value); $('bgmVal').textContent = SFX.bvol; bgmNow(); });
   $('fartVol').addEventListener('input', () => { SFX.setFvol($('fartVol').value); $('fartVal').textContent = SFX.fvol; });
   $('fartVol').addEventListener('change', () => SFX.fart());
   $('nickSetForm').addEventListener('submit', e => {
@@ -171,7 +175,11 @@
     if (cur === id) return;
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
     cur = id;
+    bgmNow();
   }
+  // 배경음악은 타이틀·로비에서만. 브라우저 규칙상 첫 클릭(터치) 뒤부터 소리가 나요
+  function bgmNow() { SFX.bgm(cur === 's-title' || cur === 's-lobby'); }
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, function once() { SFX.unlock(); bgmNow(); removeEventListener(ev, once, true); }, true));
   let toastT;
   function toast(t) {
     const el = $('toast'); el.textContent = t; el.hidden = false;
@@ -206,12 +214,15 @@
     const n = $('nickInput').value.trim();
     if (!n) { $('nickErr').textContent = '닉네임을 적어 주세요'; return; }
     $('nickErr').textContent = '';
+    loginAs(n);
+    if (pendingCode) { tryJoin(pendingCode); pendingCode = ''; }
+  });
+  function loginAs(n) {
     Net.login(n);
     window.claude?.hot?.snapshot(() => ({ nick: n }));
     $('lobbyMe').textContent = n + ' 님' + (Net.p2p ? '' : ' · 혼자 테스트 모드(봇)');
     show('s-lobby'); renderLobby();
-    if (pendingCode) { tryJoin(pendingCode); pendingCode = ''; }
-  });
+  }
 
   /* ---------- 로비 ---------- */
   const modeName = id => (MODES.find(m => m.id === id) || {}).name || '';
@@ -1157,6 +1168,18 @@
 
   function start(data) {
     if (data && data.nick) $('nickInput').value = data.nick;
+    // 새로고침이면 타이틀을 건너뛰고 로비나 하던 방으로 바로 돌아가요
+    const rs = Net.takeResume && Net.takeResume();
+    if (rs && rs.nick && !Game.badWord(rs.nick)) {
+      $('nickInput').value = rs.nick;
+      loginAs(rs.nick);
+      if (rs.code && Net.resume) {
+        const res0 = Net.resume(rs);
+        const done = res => { joining = false; if (res && res.ok) enterRoom(); else toast((res && res.err) || '방에 다시 들어가지 못했어요'); };
+        if (res0 && typeof res0.then === 'function') { joining = true; toast('하던 방으로 돌아가는 중이에요...'); res0.then(done); } else done(res0);
+      } else if (pendingCode) { tryJoin(pendingCode); pendingCode = ''; }
+      return;
+    }
     show('s-title');
   }
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

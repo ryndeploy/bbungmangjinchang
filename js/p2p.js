@@ -13,8 +13,9 @@ window.makePeerNet = function (joinRoom, opt) {
   const BOT_LINES = ['ㅋㅋㅋㅋㅋ', '아 진짜 웃기다', '나 이번엔 안 걸림', '누가 방금 뿡했어', '빨리 시작하자', '나 화장실 좀',
     '이거 무슨 게임이야', '오늘 MVP 내 거', '헐 대박', '배고프다', '조용히 해 봐', '아니 그게 아니라'];
   const JOIN_WAIT = opt.joinWait || 15000;   // 방장 답을 기다리는 시간
-  const AWAY_MS = opt.awayMs || 8000;        // 연결이 끊긴 사람을 내보내기까지 기다리는 시간
-  const HOST_GONE_MS = opt.hostGoneMs || 4000;
+  const AWAY_MS = opt.awayMs || 15000;       // 연결이 끊긴 사람을 내보내기까지 기다리는 시간 (새로고침하고 돌아올 시간 포함)
+  const HOST_GONE_MS = opt.hostGoneMs || 15000;   // 방장 연결이 끊기면 이만큼 기다렸다가 방을 닫아요 (방장 새로고침 시간 포함)
+  const RELOAD_MS = opt.reloadMs || 25000;    // 새로고침하는 사람을 기다려 주는 시간
   const rid = () => Math.random().toString(36).slice(2, 9);
   const clone = o => JSON.parse(JSON.stringify(o));
 
@@ -74,7 +75,7 @@ window.makePeerNet = function (joinRoom, opt) {
   let rt = null, msgAct = null, code = null, room = null, hostPeer = null, myPeer = null;
   let pending = null;          // 들어가는 중: { pass, resolve, timer }
   let kicked = '';             // 강퇴되거나 방이 없어졌을 때 한 번 보여 줄 안내
-  let hostGoneAt = 0, lastState = 0, skip = [];
+  let hostGoneAt = 0, lastState = 0, skip = [], hostBrb = false;
   const peerOf = {};           // (방장) peerId → 참가자 id
   const isHost = () => !!room && room.host === myId;
 
@@ -191,6 +192,7 @@ window.makePeerNet = function (joinRoom, opt) {
       else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'bbung', pid);
       else if (d.t === 'react' && ['boo', 'good', 'lol', 'clap'].includes(d.k)) sys(room, d.k, 'react', pid);
       else if (d.t === 'leave') { removePlayer(pid); }
+      else if (d.t === 'brb') { p.away = now; p.brb = true; }
       else return;
       broadcast();
       return;
@@ -201,7 +203,7 @@ window.makePeerNet = function (joinRoom, opt) {
       room = d.room;
       const h = room.players[room.host];
       hostPeer = (h && h.peer) || from;
-      hostGoneAt = 0; lastState = Date.now(); skip = [];
+      hostGoneAt = 0; hostBrb = false; lastState = Date.now(); skip = [];
       if (!room.players[myId]) { // 내가 방에서 빠졌어요
         if (!pending && (room.banned || []).includes(myId)) kicked = '방장이 방에서 내보냈어요';
         const done = pending; pending = null;
@@ -228,6 +230,9 @@ window.makePeerNet = function (joinRoom, opt) {
       // 방장이 나가서 방이 없어졌어요
       kicked = '방장이 나가서 방이 없어졌어요';
       leaveRoom(true); emit();
+    } else if (d.t === 'brb' && from === hostPeer && room) {
+      // 방장이 새로고침해요: 조금 더 기다려 줘요
+      hostBrb = true; hostGoneAt = Date.now();
     } else if (d.t === 'bye' && from === hostPeer) {
       hostGoneAt = Date.now() - HOST_GONE_MS;
     }
@@ -243,7 +248,7 @@ window.makePeerNet = function (joinRoom, opt) {
     const old = r.players[pid];
     if (old) {   // 새로고침하고 다시 들어온 사람
       Object.keys(peerOf).forEach(k => { if (peerOf[k] === pid) delete peerOf[k]; });
-      old.peer = from; old.away = 0; old.seen = now;
+      old.peer = from; old.away = 0; old.brb = false; old.seen = now;
       peerOf[from] = pid;
       if (old.awaySaid) { sys(r, old.nick + ' 님이 다시 연결됐어요', 'join'); old.awaySaid = false; }
       broadcast(); announce();
@@ -262,6 +267,11 @@ window.makePeerNet = function (joinRoom, opt) {
   function onPeerJoin({ peerId }) {
     // 들어가는 중이면 새로 연결된 모든 사람에게 인사. 방장만 답해요.
     if (pending && me) send({ t: 'hello', pid: myId, nick: me.nick, pass: pending.pass || '' }, peerId);
+    // (방장) 새로고침하고 돌아왔을 때: 그대로 남아 있던 사람을 다시 알아봐요
+    if (isHost()) {
+      const p = peerOf[peerId] && room.players[peerOf[peerId]];
+      if (p && p.away) { p.away = 0; p.brb = false; if (p.awaySaid) { p.awaySaid = false; } broadcast(); }
+    }
   }
   function onPeerLeave({ peerId }) {
     if (isHost()) {
@@ -320,12 +330,12 @@ window.makePeerNet = function (joinRoom, opt) {
     if (isHost()) {
       let changed = false;
       Object.values(room.players).forEach(p => {
-        if (p.away && now - p.away > AWAY_MS) { removePlayer(p.id); changed = true; }
+        if (p.away && now - p.away > (p.brb ? RELOAD_MS : AWAY_MS)) { removePlayer(p.id); changed = true; }
         else if (p.away && !p.awaySaid && now - p.away > 2500) { p.awaySaid = true; sys(room, p.nick + ' 님 연결이 끊겼어요. 잠시 기다려요'); changed = true; }
       });
       if (room.status === 'play' && Game.tick(room, now)) { trim(room); changed = true; }
       if (changed) { broadcast(); announce(); }
-    } else if (hostGoneAt && now - hostGoneAt >= HOST_GONE_MS) {
+    } else if (hostGoneAt && now - hostGoneAt >= (hostBrb ? RELOAD_MS : HOST_GONE_MS)) {
       // 방장 연결이 끊기면 방이 없어져요 (방장을 넘기고 나간 게 아니면 방은 방장 것)
       kicked = '방장 연결이 끊겨서 방이 없어졌어요';
       leaveRoom(true); emit();
@@ -354,8 +364,24 @@ window.makePeerNet = function (joinRoom, opt) {
     const r = rt;
     room = null; code = null;
     if (r) setTimeout(() => { try { r.leave(); } catch (e) {} }, 300);
-    rt = null; msgAct = null; hostPeer = null; hostGoneAt = 0; skip = [];
+    rt = null; msgAct = null; hostPeer = null; hostGoneAt = 0; hostBrb = false; skip = [];
     Object.keys(peerOf).forEach(k => delete peerOf[k]);
+  }
+
+  /* ---------- 새로고침: 닉네임과 방을 이 탭에 기억해 두었다가 이어서 ---------- */
+  const RS = 'bbung-resume';
+  function onUnload() {
+    if (!me) return;
+    const d = { nick: me.nick, t: Date.now() };
+    if (room && code) {
+      d.code = code;
+      if (isHost()) {
+        d.room = room;
+        Object.values(room.players).forEach(p => { if (p.peer && p.id !== myId && !p.bot) send({ t: 'brb' }, p.peer); });
+      } else send({ t: 'brb' }, hostPeer);
+    }
+    try { sessionStorage.setItem(RS, JSON.stringify(d)); } catch (e) {}
+    if (rt) { try { rt.leave(); } catch (e) {} }
   }
 
   /* ================= app.js가 쓰는 함수 ================= */
@@ -364,6 +390,27 @@ window.makePeerNet = function (joinRoom, opt) {
     get myId() { return myId; },
     mock: false, p2p: true, shared: true,
 
+    takeResume() {
+      let d = null;
+      try { d = JSON.parse(sessionStorage.getItem(RS) || 'null'); sessionStorage.removeItem(RS); } catch (e) {}
+      if (!d || typeof d.nick !== 'string') return null;
+      if (d.code && Date.now() - (+d.t || 0) > RELOAD_MS) { delete d.code; delete d.room; }   // 너무 오래 지났으면 방은 빼고
+      return d;
+    },
+    // 새로고침 뒤 다시 들어가기. 방장이었으면 저장해 둔 방을 이어서 진행해요
+    resume(d) {
+      if (d.room && d.room.host === myId && d.room.code === d.code && d.room.players && d.room.players[myId]) {
+        if (room) leaveRoom(true);
+        code = d.code; room = d.room;
+        Object.values(room.players).forEach(p => { if (!p.bot && p.id !== myId) { p.away = Date.now(); p.brb = true; p.awaySaid = true; } });
+        sys(room, me.nick + ' 님(방장)이 새로고침했어요');
+        rebuildPeers();
+        connect(code);
+        emit(); announce();
+        return { ok: true };
+      }
+      return api.join(d.code);
+    },
     login(nick) { if (Game.badWord(nick)) return; me = { id: myId, nick }; openLobby(); },
     takeKicked() { const k = kicked; kicked = ''; return k; },
     kick(id) {
@@ -501,6 +548,6 @@ window.makePeerNet = function (joinRoom, opt) {
     }
   };
 
-  addEventListener('beforeunload', () => { try { api.leave(); } catch (e) {} });
+  addEventListener('pagehide', () => { try { onUnload(); } catch (e) {} });
   return api;
 };
