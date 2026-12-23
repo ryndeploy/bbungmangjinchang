@@ -235,7 +235,7 @@ window.Game = (() => {
     taboo: { label: '설명 시간', opts: [30, 45, 60, 90, 120], def: 60 },
     fake: { label: '쓰는 시간', opts: [45, 60, 90, 120], def: 90 },
     draw: { label: '한 사람 그리는 시간', opts: [10, 15, 20, 30, 45], def: 20 },
-    liar: { label: '대화 시간', opts: [60, 90, 120, 150, 180], def: 120 },
+    liar: { label: '한 사람 말하는 시간', opts: [15, 20, 30, 45], def: 20 },
     plead: { label: '한 사람 변론 시간', opts: [20, 30, 45, 60], def: 30 },
     debate: { label: '한 사람 발언 시간', opts: [30, 45, 60, 90], def: 60 },
     who: { label: '게임 시간', opts: [60, 120, 180, 240, 300], def: 180 },
@@ -268,6 +268,7 @@ window.Game = (() => {
     { id: 'bid', name: '비밀 입찰', desc: '가치를 모르는 황당한 물건에 몰래 값을 써요. 끝에 코인과 물건 가치로 승부', min: 3, secs: 0 }
   ];
 
+  const EVENTS_ON = false;
   const EVENTS = {
     mask: { name: '검열', text: '20초 동안 모든 메시지 일부가 가려져요' },
     anon: { name: '익명', text: '20초 동안 누가 보냈는지 안 보여요' }
@@ -670,9 +671,20 @@ window.Game = (() => {
       sys(room, `차례대로 한 사람씩 ${fmtS(T(room, 20))} 동안 그림판에 그려요. 단어는 쓰지 말고 그림으로만! ${g.d.laps}바퀴 돈 뒤 라이어 투표`);
       drawTurn(room, g, now);
     } else {
-      g.phase = 'talk'; g.ends = now + T(room, 120) * S;
-      sys(room, `단어를 직접 말하면 -10. 한 마디씩 단어 설명을 해 보세요. ${fmtS(T(room, 120))} 대화 뒤 라이어 투표`);
+      // 룡 요청(12-24): 라이어도 정해진 순서대로 한 사람씩 말해요. 내 차례에 한 마디 치면 바로 다음 사람
+      g.d.order = shuffle(ids); g.d.turn = 0; g.d.laps = ids.length <= 4 ? 2 : 1; g.d.talkDone = false;
+      sys(room, `순서대로 한 사람씩 ${fmtS(T(room, 20))} 안에 단어를 한 마디로 설명해요. 단어를 직접 말하면 -10. ${g.d.laps}바퀴 돈 뒤 ${LIAR_FREE}초 자유 토론, 그다음 라이어 투표`);
+      talkTurn(room, g, now);
     }
+  }
+  const LIAR_FREE = 30;
+  function talkTurn(room, g, now) {
+    const total = g.d.order.length * g.d.laps;
+    while (g.d.turn < total && !room.players[drawer(g)]) g.d.turn++;
+    g.phase = 'talk';
+    if (g.d.turn >= total) { g.d.talkDone = true; g.ends = now + LIAR_FREE * S; sys(room, `모두 말했어요! ${LIAR_FREE}초 자유 토론 뒤 라이어 투표`, 'start'); return; }
+    g.ends = now + T(room, 20) * S;
+    sys(room, `말하기 ${g.d.turn + 1}/${total} · ${nick(room, drawer(g))} 님 차례`, 'q');
   }
   // 그림 라이어: 한 사람씩 그리기
   const drawer = g => g.d.order[g.d.turn % g.d.order.length];
@@ -928,7 +940,7 @@ window.Game = (() => {
   function onChat(room, msg, now) {
     const g = room.game;
     if (room.status !== 'play' || !g || g.phase === 'done') return msg;
-    if (g.event && now < g.event.ends) {
+    if (EVENTS_ON && g.event && now < g.event.ends) {
       if (g.event.type === 'mask') msg.mask = true;
       if (g.event.type === 'anon') msg.anon = true;
     }
@@ -936,6 +948,11 @@ window.Game = (() => {
     if (room.mode === 'mission') missionCheck(room, g, msg);
     if (room.mode === 'taboo') tabooCheck(room, g, msg, now);
     if (room.mode === 'liar' || room.mode === 'draw') liarCheck(room, g, msg);
+    // 라이어: 내 차례에 한 마디 하면 바로 다음 사람 차례
+    if (room.mode === 'liar' && g.phase === 'talk' && g.d.order && !g.d.talkDone && msg.from === drawer(g)) {
+      if (!msg.pushed) { room.chat.push(msg); msg.pushed = true; }
+      g.d.turn++; talkTurn(room, g, now);
+    }
     if ((room.mode === 'plead' || room.mode === 'debate') && g.phase === 'talk' && g.d.order && msg.from === g.d.order[g.d.turn]) {
       (g.d.lines[msg.from] = g.d.lines[msg.from] || []).push(String(msg.text).slice(0, 80));
     }
@@ -1079,7 +1096,8 @@ window.Game = (() => {
 
     // 방해 이벤트
     if (g.event && now >= g.event.ends) { g.event = null; sys(room, '이벤트 끝'); changed = true; }
-    if (!g.event && now >= g.nextEvent && g.phase !== 'pick' && g.phase !== 'side' && g.phase !== 'vote' && g.phase !== 'reveal' && g.phase !== 'story' && g.phase !== 'guess') {
+    // 룡 요청(12-24): 검열(글자 가림)·익명 같은 방해 이벤트는 모두 뺐어요. 메시지는 늘 그대로 보여요
+    if (EVENTS_ON && !g.event && now >= g.nextEvent && g.phase !== 'pick' && g.phase !== 'side' && g.phase !== 'vote' && g.phase !== 'reveal' && g.phase !== 'story' && g.phase !== 'guess') {
       const type = pick(Object.keys(EVENTS));
       g.event = { type, ends: now + 20 * S }; g.nextEvent = now + (45 + rnd(20)) * S;
       sys(room, `이벤트! ${EVENTS[type].name}: ${EVENTS[type].text}`, 'event'); changed = true;
@@ -1116,6 +1134,7 @@ window.Game = (() => {
       else finish(room, g, now);
     } else if (m === 'liar' || m === 'draw') {
       if (g.phase === 'draw') { g.d.turn++; drawTurn(room, g, now); }
+      else if (g.phase === 'talk' && m === 'liar' && g.d.order && !g.d.talkDone) { g.d.turn++; talkTurn(room, g, now); }
       else if (g.phase === 'talk') liarVote(room, g, now);
       else if (g.phase === 'vote') liarVerdict(room, g, now);
       else if (g.phase === 'guess') liarDone(room, g, now, true);
@@ -1200,8 +1219,8 @@ window.Game = (() => {
       for (let i = 0; i < 25; i++) { x = Math.max(20, Math.min(980, x + rnd(81) - 40)); y = Math.max(20, Math.min(980, y + rnd(81) - 40)); pts.push([x, y]); }
       act(room, b.id, 'stroke', { pts, w: 8 }, now); return true;
     }
-    if (room.mode === 'liar' && g.phase === 'talk' && !g.d['said' + b.id] && Math.random() < 0.1) {
-      g.d['said' + b.id] = 1; const s0 = g.sec[b.id];
+    if (room.mode === 'liar' && g.phase === 'talk' && !g.d.talkDone && g.d.order && drawer(g) === b.id && Math.random() < 0.3) {
+      const s0 = g.sec[b.id];
       chatAs(room, b, s0.liar ? pick(['음 그거 다들 알지?', '나도 좋아해 그거', '자주 보는 거 아님?']) : pick(['나 어제 그거 봤어', '이거 생각보다 크지 않아?', '난 이거 별로', '어릴 때 많이 봤던 거']), now); return true;
     }
     if (room.mode === 'who' && g.phase === 'talk' && g.sec[b.id] && !g.sec[b.id].done) {
@@ -1251,7 +1270,7 @@ window.Game = (() => {
   function teleQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1][0] : ''; }
   // 그림 라이어: 지금 그리는 사람, 몇 번째인지, 그림
   function drawInfo(g) { return g && g.d.order && g.d.strokes ? { drawer: g.phase === 'draw' ? drawer(g) : '', turn: g.d.turn, total: g.d.order.length * g.d.laps, order: g.d.order, strokes: g.d.strokes, cat: g.d.cat } : null; }
-  function speakInfo(g) { return g && g.d.order ? { speaker: g.phase === 'talk' ? g.d.order[g.d.turn] : '', order: g.d.order, topic: g.d.topic, turn: g.d.turn } : null; }
+  function speakInfo(g) { return g && g.d.order ? { speaker: g.phase === 'talk' && !g.d.talkDone ? g.d.order[g.d.turn % g.d.order.length] : '', order: g.d.order, topic: g.d.topic, turn: g.d.turn } : null; }
   function bidInfo(g, my) { if (!g || !g.d.items) return null; const it = g.d.items[g.round - 1]; return { name: it.name, lo: it.lo, hi: it.hi, coins: (g.d.coins || {})[my] || 0, goods: (g.d.goods || {})[my] || 0, mine: g.d.ans ? g.d.ans[my] : undefined }; }
   function worstQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1] : ''; }
   function tabooInfo(g) { return g && g.d.order ? { desc: g.d.order[g.round - 1], len: g.d.len || 0 } : null; }

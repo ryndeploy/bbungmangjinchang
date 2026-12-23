@@ -283,9 +283,8 @@
   const GUIDE_BASIC = [
     ['방 만들기', '공개방은 목록에 보이고 누르면 바로 들어와요. 비공개방은 이름만 보이고, 방 코드를 알아야 들어와요.'],
     ['시작하기', '3명부터 할 수 있어요. 방장이 모드와 시간(초)을 고르고, 나머지가 준비를 누르면 시작해요.'],
-    ['채팅', '채팅은 하나예요. 게임 중에는 이번 판 참가자가 쓴 말로 게임 판정(금칙어, 정답 맞히기 등)을 해요. 말 거르기(검열)는 없어요. 마음에 안 드는 사람은 방장이 강퇴하거나 각자 차단하면 돼요.'],
+    ['채팅', '채팅은 하나예요. 게임 중에는 이번 판 참가자가 쓴 말로 게임 판정(금칙어, 정답 맞히기 등)을 해요. 말을 거르거나 가리는 기능은 없어요. 마음에 안 드는 사람은 방장이 강퇴하거나 각자 차단하면 돼요.'],
     ['내 카드', '내 카드(비밀 정보)는 나만 봐요. 휴대폰에서는 내 카드 탭에 있어요.'],
-    ['방해 이벤트', '가끔 20초 동안 검열(글자 일부 가림)이나 익명(보낸 사람 이름 숨김)이 생겨요. 메시지는 언제나 바로 가요.'],
     ['팀전', '방장이 대기실에서 팀전을 고르면 레드와 블루로 나뉘고, 팀원 점수를 합쳐 이긴 팀을 정해요. 4명부터 돼요. 설명 금지는 우리 팀만 맞힐 수 있고, 텔레파시는 팀원끼리 같은 답이어야 점수, 금칙어 사냥은 상대 팀을 걸리게 해야 점수예요.'],
     ['반응', '채팅 위 뿡!, 우우우, 좋다, ㅋㅋㅋ, 박수 버튼을 누르면 채팅엔 안 뜨고 내 프로필 위에 글자가 떠오르고 소리가 나요.'],
     ['뿡과 흑역사', '뿡! 버튼을 누르면 내 프로필 위로 뿡이 떠요. 웃긴 말풍선을 눌러 박제하면 흑역사로 남아요.'],
@@ -318,7 +317,8 @@
     liar: ['mind', '라이어만 단어를 몰라요. 주제만 보고 아는 척하고, 나머지는 라이어를 찾아요.', [
       '라운드마다 주제가 공개돼요. 예: 음식',
       '라이어가 아닌 사람은 내 카드에 단어가 보여요. 예: 치킨. 라이어 카드엔 "나는 라이어"와 주제만 나와요.',
-      '대화 시간(기본 120초) 동안 채팅으로 단어를 직접 말하지 않고 한 마디씩 설명해요. 라이어는 남의 말을 듣고 아는 척해요.',
+      '정해진 순서대로 한 사람씩, 내 차례(기본 20초)에 채팅으로 단어를 한 마디로 설명해요. 한 마디 치면 바로 다음 사람 차례예요. 단어를 직접 말하면 안 돼요. 라이어는 남의 말을 듣고 아는 척해요.',
+      '3~4명이면 두 바퀴, 5명 이상이면 한 바퀴 돌고 30초 자유 토론 뒤 투표해요.',
       '시간이 끝나면 30초 동안 라이어라고 생각하는 사람에게 투표해요.',
       '라이어가 잡히면 20초 안에 내 카드에 단어를 써서 맞힐 수 있어요.',
       '4명 이상이면 2라운드, 3명이면 1라운드예요.'],
@@ -529,7 +529,9 @@
     if (r.mode === 'taboo') { const t = Game.tabooInfo(g); return t && t.desc === my && s.word ? `내 제시어: ${s.word} · 금지어 ${s.ban.join(', ')}` : t ? `${nick(r, t.desc)} 님 설명 중 · ${t.len}글자 · 채팅으로 맞혀요` : ''; }
     if (r.mode === 'liar' || r.mode === 'draw') {
       if (g.phase === 'guess' && s.caught) return '잡혔어요! 내 카드에서 단어 맞히기';
-      const di = r.mode === 'draw' ? Game.drawInfo(g) : null, turn = di && di.drawer ? (di.drawer === my ? ' · 내 차례! 내 카드에서 그려요' : ' · ' + nick(r, di.drawer) + ' 님이 그리는 중') : '';
+      const di = r.mode === 'draw' ? Game.drawInfo(g) : null, sp = r.mode === 'liar' ? Game.speakInfo(g) : null;
+      const turn = di && di.drawer ? (di.drawer === my ? ' · 내 차례! 내 카드에서 그려요' : ' · ' + nick(r, di.drawer) + ' 님이 그리는 중')
+        : sp && sp.speaker ? (sp.speaker === my ? ' · 내 차례! 채팅으로 한 마디' : ' · ' + nick(r, sp.speaker) + ' 님이 말할 차례') : '';
       return (s.liar ? `나는 라이어! 주제: ${s.cat}` : `주제: ${s.cat || ''} · 내 단어: ${s.word || ''}`) + turn;
     }
     if (r.mode === 'debate' && g.phase === 'side') return g.d.order && g.d.order.includes(my) ? '내 카드에서 찬성·반대를 골라요' + (g.d.sides && g.d.sides[my] ? ' · 고름' : '') : '두 사람이 찬성·반대를 고르는 중';
@@ -1068,6 +1070,7 @@
     if (r.mode === 'ban' && g.phase === 'pick') { const tg = g.d.pickFor && g.d.pickFor[my]; if (tg && !(g.sec[tg] && g.sec[tg].word)) return '금칙어 정할 차례!'; }
     if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return '내가 이어 쓸 차례!';
     if (r.mode === 'draw' && g.phase === 'draw' && (Game.drawInfo(g) || {}).drawer === my) return '내가 그릴 차례!';
+    if (r.mode === 'liar' && (Game.speakInfo(g) || {}).speaker === my) return '내가 말할 차례!';
     return '';
   }
   function renderChat(r) {
@@ -1094,12 +1097,16 @@
     wasPlaying = playing; wasTwo = two;
     const can = playing && Game.gameChatOk(r, Net.myId);
     $('chatInput').disabled = !can;
-    const card = playing && cardTurn(r);
+    const turnCard = playing && cardTurn(r), say = turnCard === '내가 말할 차례!', card = say ? '' : turnCard;
     $('chatInput').placeholder = !can ? '이번 판 참가자만 쓸 수 있어요. 기본 채팅을 써 주세요' : card ? '여기는 수다! 답은 내 카드에 적어요' : (r.mode === 'ban' ? '게임 채팅 (금칙어 조심!)' : '게임 채팅...');
-    $('freeInput').placeholder = playing && card ? '여기는 수다! 답은 내 카드에 적어요' : playing && r.mode === 'ban' ? '채팅 (금칙어 조심!)' : '메시지를 입력해...';
+    $('freeInput').placeholder = say ? '내 차례! 단어를 한 마디로 설명해요 (단어는 말하면 안 돼요)' : playing && card ? '여기는 수다! 답은 내 카드에 적어요' : playing && r.mode === 'ban' ? '채팅 (금칙어 조심!)' : '메시지를 입력해...';
     // 답을 내 카드에 써야 할 때: 채팅 위에 안내, 휴대폰은 내 카드 탭으로 한 번 넘겨 줘요
-    $('ansHint').hidden = !card;
-    if (card) {
+    $('ansHint').hidden = !turnCard;
+    if (say) {
+      $('ansHint').textContent = '내가 말할 차례! → 아래 채팅으로 단어를 한 마디로 설명해요';
+      const key = r.mode + g.round + 'say' + g.d.turn;
+      if (key !== autoTabKey) { autoTabKey = key; SFX.join(); if (isMob() && tab !== 'chat') setTab('chat'); }
+    } else if (card) {
       const verb = /그릴/.test(card) ? '그려요' : '써요';
       $('ansHint').textContent = isMob() ? card + ` → 위쪽 "내 카드" 탭에서 ${verb}` : card + ` → 오른쪽 "내 비밀 카드"에서 ${verb}`;
       const key = r.mode + g.round + g.phase + (g.d.turn || '');
