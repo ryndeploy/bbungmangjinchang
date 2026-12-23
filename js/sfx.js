@@ -113,6 +113,7 @@ window.SFX = (() => {
   /* 배경음악: 직접 만든 짧은 곡들 (파일 없이 합성). 한 곡 = 8마디, 한 칸 = 8분음표, 계속 반복해요
      룡 요청(12-24): 곡을 여러 개 두고 타이틀·로비 곡과 방 대기실 곡을 따로 고를 수 있어요 */
   const _ = null;
+  const M7 = [0, 4, 7, 11], m7 = [0, 3, 7, 10], D7 = [0, 4, 7, 10];   // 화음 모양
   const TRACKS = [
     { name: '뿡뿡 행진', bpm: 132, lead: 'square', lv: 0.07, bassType: 'triangle', bv: 0.22, hat: k => k % 2 === 1,
       mel: [72, 76, 79, 76, 84, _, 79, _,  81, _, 79, 76, 72, _, 76, _,  77, 81, 84, 81, 77, _, 76, 74,  79, _, 74, _, 71, 74, 79, _,
@@ -129,15 +130,29 @@ window.SFX = (() => {
     { name: '밤 산책', bpm: 100, lead: 'triangle', lv: 0.15, bassType: 'triangle', bv: 0.24, hat: k => k === 2 || k === 6,
       mel: [69, _, 72, _, 76, _, 74, 72,  72, _, _, 69, _, _, 65, _,  67, _, 72, _, 76, _, 79, _,  74, _, _, _, 71, _, _, _,
         76, _, 74, _, 72, _, 69, _,  72, _, 69, _, 65, _, 69, _,  72, _, 76, _, 79, _, 76, 72,  74, _, 71, _, 67, _, _, _],
-      root: [45, 41, 48, 43, 45, 41, 48, 43], bass: [0, _, 7, _, 12, _, 7, _] }
+      root: [45, 41, 48, 43, 45, 41, 48, 43], bass: [0, _, 7, _, 12, _, 7, _] },
+    // 룡 요청(12-24): 감미로운 곡들 (부드러운 소리 + 깔리는 화음)
+    { name: '별빛 오르골', bpm: 76, lead: 'sine', lv: 0.13, bassType: 'sine', bv: 0.2, hat: () => false, soft: true,
+      mel: [84, _, 79, _, 76, _, 79, _,  81, _, 76, _, 72, _, 76, _,  77, _, 81, _, 84, _, 81, _,  79, _, _, _, 74, _, _, _,
+        84, _, 86, _, 88, _, 84, _,  81, _, 84, _, 88, _, _, _,  89, _, 88, _, 84, _, 81, _,  83, _, 79, _, 74, _, _, _],
+      root: [48, 45, 41, 43, 48, 45, 41, 43], bass: [0, _, _, _, 7, _, _, _], pad: [M7, m7, M7, D7, M7, m7, M7, D7] },
+    { name: '포근한 밤', bpm: 68, lead: 'triangle', lv: 0.12, bassType: 'sine', bv: 0.22, hat: () => false, soft: true,
+      mel: [76, _, _, _, 72, _, 74, _,  71, _, _, _, 67, _, _, _,  72, _, _, _, 69, _, 65, _,  67, _, _, _, _, _, _, _,
+        76, _, 79, _, 77, _, 76, _,  74, _, _, _, 71, _, _, _,  72, _, 74, _, 72, _, 69, _,  72, _, _, _, _, _, _, _],
+      root: [41, 40, 38, 36, 41, 40, 38, 36], bass: [0, _, _, _, _, _, 7, _], pad: [M7, m7, m7, M7, M7, m7, m7, M7] },
+    { name: '코코아 재즈', bpm: 84, lead: 'sine', lv: 0.13, bassType: 'triangle', bv: 0.2, hat: k => k === 2 || k === 6, soft: true,
+      mel: [77, _, 76, 74, 72, _, 74, _,  77, _, _, 74, 71, _, 67, _,  76, _, _, _, 71, _, 72, _,  73, _, 76, _, 79, _, 76, _,
+        74, _, 77, _, 81, _, 79, 77,  76, _, 74, _, 71, _, _, _,  72, _, 76, _, 79, _, 83, _,  84, _, _, _, _, _, _, _],
+      root: [38, 43, 36, 45, 38, 43, 36, 36], bass: [0, _, 7, _, 12, _, 7, _], pad: [m7, D7, M7, D7, m7, D7, M7, M7] }
   ];
   let trk = TRACKS[0], STEP = 60 / trk.bpm / 2;
   let bgmGain = null, bgmT = null, bgmNext = 0, bgmI = 0, bgmWant = false;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-  function note(c, t, m, d, type, v) {
+  function note(c, t, m, d, type, v, soft) {
     const o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.value = hz(m);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    if (soft) d *= 1.8;   // 부드러운 곡: 천천히 커지고 길게 사라져요
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (soft ? 0.05 : 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g).connect(bgmGain); o.start(t); o.stop(t + d + 0.02);
   }
   function hat(c, t) {
@@ -151,8 +166,9 @@ window.SFX = (() => {
     while (bgmNext < c.currentTime + 0.25) {
       const i = bgmI % trk.mel.length, bar = Math.floor(i / 8), k = i % 8;
       const root = (trk.fix && trk.fix(bar, k)) || trk.root[bar];
-      if (trk.mel[i] != null) note(c, bgmNext, trk.mel[i], STEP * 0.9, trk.lead, trk.lv);
-      if (trk.bass[k] != null) note(c, bgmNext, root + trk.bass[k], STEP * 0.8, trk.bassType, trk.bv);
+      if (trk.mel[i] != null) note(c, bgmNext, trk.mel[i], STEP * 0.9, trk.lead, trk.lv, trk.soft);
+      if (trk.bass[k] != null) note(c, bgmNext, root + trk.bass[k], STEP * 0.8, trk.bassType, trk.bv, trk.soft);
+      if (trk.pad && k === 0) trk.pad[bar].forEach(iv => note(c, bgmNext, root + 12 + iv, STEP * 7.5, 'sine', 0.035, false));
       if (trk.hat(k)) hat(c, bgmNext);
       bgmNext += STEP; bgmI++;
     }
