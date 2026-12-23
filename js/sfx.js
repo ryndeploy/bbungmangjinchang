@@ -119,17 +119,19 @@ window.SFX = (() => {
     else if (k === 'good') { tone(c, t, 660, 660, 0.12, 'triangle', 0.18); tone(c, t + 0.11, 990, 990, 0.22, 'triangle', 0.18); }
     else if (k === 'lol') { [0, 0.11, 0.22].forEach(dt => tone(c, t + dt, 900, 700, 0.08, 'square', 0.06)); }
     else if (k === 'clap') {
-      // 룡 요청(12-24): 더 울리고 경쾌하게. 밝은 찰싹 소리 5번을 빠르게 + 방 안처럼 울림(잔향)
-      const buf = noise(c), out = verb(c);
-      [0, 0.13, 0.26, 0.39, 0.52].forEach(dt => {
-        const at = t + dt + Math.random() * 0.02;
-        const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
-        src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1500 + Math.random() * 500; bp.Q.value = 0.7;
+      // 룡 결정(12-24): 이 찰싹 소리로 (밝고 울리는 버전은 캐스터네츠 같아서 되돌림). 키보드 소리처럼 딸깍이지 않고 '찰싹' 퍼지는 손뼉 소리.
+      // 한 번 칠 때: 아주 빠른 3번 터짐(손바닥이 붙는 순간) + 넓게 퍼지며 사라지는 꼬리, 넓은 대역 + 낮은 몸통 소리
+      const buf = noise(c);
+      [0, 0.2, 0.4].forEach(dt => {
+        const at = t + dt + Math.random() * 0.025;
+        const src = c.createBufferSource(), bp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1000 + Math.random() * 250; bp.Q.value = 0.55;
+        lp.type = 'lowpass'; lp.frequency.value = 6000;
         const G = g.gain; G.setValueAtTime(0.0001, at);
-        [0, 0.008, 0.016].forEach(o => { G.setValueAtTime(1.5, at + o); G.exponentialRampToValueAtTime(0.3, at + o + 0.007); });
-        G.setValueAtTime(1.2, at + 0.024); G.exponentialRampToValueAtTime(0.0001, at + 0.16);
-        src.connect(bp).connect(g); g.connect(master); g.connect(out);
-        src.start(at, Math.random() * 0.4); src.stop(at + 0.2);
+        [0, 0.011, 0.022].forEach(o => { G.setValueAtTime(1.4, at + o); G.exponentialRampToValueAtTime(0.25, at + o + 0.009); });
+        G.setValueAtTime(1.1, at + 0.031); G.exponentialRampToValueAtTime(0.0001, at + 0.22);
+        src.connect(bp).connect(lp).connect(g).connect(master); src.start(at, Math.random() * 0.4); src.stop(at + 0.25);
+        tone(c, at, 210, 140, 0.05, 'sine', 0.12);   // 손바닥 몸통의 낮은 '퍽'
       });
     }
     else if (k === 'wow') { tone(c, t, 300, 1100, 0.28, 'sine', 0.22); tone(c, t + 0.02, 450, 1500, 0.24, 'triangle', 0.08); }   // 헐: 휙 올라감
