@@ -903,3 +903,8 @@ html.mob .set-modal .seg2.trk{gap:5px}
 .side .opt-row .seg2.maxrow .maxv:only-child{border:3px solid var(--line)}
 /* 긴 답 입력칸 */
 textarea.grow{flex:1;min-width:0;font:inherit;font-size:17px;line-height:1.45;padding:10px 12px;border:3px solid var(--line);resize:none;overflow-y:auto;min-height:48px}
+.secret .hint{margin-top:8px;color:#ffe66d}.secret .hint b{font-size:1.3em;letter-spacing:4px}
+.who-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.who-btns .lbl{width:100%;margin:0}
+.who-btns .btn{flex:1 1 0;min-width:72px}
+.who-btns .btn.on{background:#ffe66d;color:#111}

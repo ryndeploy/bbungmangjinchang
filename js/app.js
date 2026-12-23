@@ -308,7 +308,7 @@
     ['팀전', '방장이 대기실에서 팀전을 고르면 레드와 블루로 나뉘고, 팀원 점수를 합쳐 이긴 팀을 정해요. 4명부터 돼요. 설명 금지는 우리 팀만 맞힐 수 있고, 텔레파시는 팀원끼리 같은 답이어야 점수, 금칙어 사냥은 상대 팀을 걸리게 해야 점수예요.'],
     ['반응', '채팅 위 뿡!, 우우우, 좋다, ㅋㅋㅋ, 박수 버튼을 누르면 채팅엔 안 뜨고 내 프로필 위에 글자가 떠오르고 소리가 나요.'],
     ['뿡과 흑역사', '뿡! 버튼을 누르면 내 프로필 위로 뿡이 떠요. 웃긴 말풍선을 눌러 박제하면 흑역사로 남아요.'],
-    ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 결과 화면에 이번 판 기록이 나와요. 소설 이어쓰기는 완성된 소설을 이미지로 저장할 수 있어요.'],
+    ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 결과 화면에 이번 판 기록이 나와요. 소설 이어쓰기와 최악의 답변은 결과를 이미지로 저장할 수 있어요 (점수는 빼고).'],
     ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요. 방장이 나가거나 방장 연결이 끊기면 방이 없어지고 모두 로비로 가요. 방을 남기려면 먼저 방장을 넘기고 나가요.'],
     ['강퇴', '방장은 참가자 목록의 "강퇴"로 사람을 내보낼 수 있어요. 대기실에서도 게임 중에도 돼요. 내보낸 사람은 그 방이 없어질 때까지 다시 못 들어오고, 게임 중이었다면 그 사람의 이번 판 점수는 지워져요.'],
     ['설정', '소리, 뿡 소리 크기, 닉네임, 화면 방식(자동, PC, 모바일), 글자 크기를 바꿀 수 있어요.']];
@@ -363,7 +363,10 @@
       '내 카드에 다른 사람들 정체가 보이고 내 건 가려져요.',
       '채팅으로 "나 사람이야?" 같은 예/아니오 질문을 하면 다른 사람들이 답해 줘요.',
       '질문 방식 "차례대로"(기본): 30초씩 정해진 사람이 정해진 사람에게 질문하고 다음 사람으로 넘어가요. "자유"는 순서 없이 아무나 물어요.',
+      '내 정체의 초성 힌트가 처음부터 보여요. 예: 고양이 → ㄱㅇㅇ',
+      '질문받은 사람은 채팅으로 답하거나 [예] [아니오] [애매해] [몰라] 버튼을 눌러요. 질문한 사람은 [다 들었어]를 누르면 다음 차례로 넘어가요.',
       '알 것 같으면 내 카드 정답 칸에 써요. 틀려도 다시 쓸 수 있어요.',
+      '시간이 끝나면 못 맞힌 사람은 30초 동안 마지막으로 딱 한 번 찍을 수 있어요 (맞히면 +20).',
       '모두 맞히거나 게임 시간(기본 3분)이 끝나면 정체를 공개해요.'],
       '처음 맞힌 사람 +50, 그다음부터 +30. 틀릴 때마다 -10.',
       '다른 사람 질문에는 솔직하게 답해 줘야 게임이 굴러가요.',
@@ -562,6 +565,7 @@
     if (r.mode === 'debate' && g.phase === 'side') return g.d.order && g.d.order.includes(my) ? '내 카드에서 찬성·반대를 골라요' + (g.d.sides && g.d.sides[my] ? ' · 고름' : '') : '두 사람이 찬성·반대를 고르는 중';
     if (r.mode === 'plead' || r.mode === 'debate') { const sp = Game.speakInfo(g); return sp && sp.speaker ? (sp.speaker === my ? '내 차례! 채팅으로 말해요' : nick(r, sp.speaker) + ' 님이 말하는 중') + ' · ' + sp.topic : (sp ? sp.topic : ''); }
     if (r.mode === 'who' && g.phase === 'talk' && (Game.whoInfo(g) || {}).q) { const q = Game.whoInfo(g).q; if (q.asker === my) return `내 질문 차례 → ${nick(r, q.target)} 님에게 물어봐요`; if (q.target === my) return `${nick(r, q.asker)} 님이 나에게 질문해요`; }
+    if (r.mode === 'who' && g.phase === 'final' && !s.done) return '마지막 찍기! 내 카드에서 정체를 한 번 적어요';
     if (r.mode === 'who') return s.done ? `내 정체: ${s.who} (맞힘)` : '내 정체: ??? · 질문하고 내 카드에서 맞히기';
     if (r.mode === 'bid') { const b = Game.bidInfo(g, my); return b ? `물건: ${b.name} · 힌트 ${b.lo}~${b.hi} · 내 코인 ${b.coins}` : ''; }
     if (r.mode === 'fake') return (s.real ? `나는 진짜 담당! '${g.d.topic || ''}' 진짜 내 이야기 쓰기` : `주제 '${g.d.topic || ''}' · 진짜 같은 가짜 이야기 쓰기`) + (g.d.ans && g.d.ans[my] ? ' · 제출함' : '');
@@ -587,7 +591,7 @@
   });
 
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중' };
+  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중', final: '마지막 찍기' };
   // 점수가 바뀌면 바로 보여 줘요: 채팅 위 한 줄 + 프로필 위 +점수
   let lastPts = null, lastPtsGame = null, scoreBarT = null;
   function showScoreChanges(r) {
@@ -973,14 +977,21 @@
         ${r.mode === 'plead' && sp ? `<ul class="wordlist">${sp.order.map((id, i) => `<li><span>${i + 1}. ${esc(nick(r, id))}</span><b>${i < sp.turn ? '끝' : i === sp.turn && g.phase === 'talk' ? '말하는 중' : g.phase === 'talk' ? '대기' : '끝'}</b></li>`).join('')}</ul>` : ''}`;
     } else if (r.mode === 'who') {
       const others = Object.keys(g.sec).filter(id => id !== myId && r.players[id]);
-      const wq = (Game.whoInfo(g) || {}).q;
-      const turnBox = wq && g.phase === 'talk' ? (wq.asker === myId ? `<div class="secret bad"><span class="lbl">내 질문 차례!</span><b class="q">${esc(nick(r, wq.target))} 님에게 예/아니오로 물어봐요</b></div>`
-        : wq.target === myId ? `<div class="secret bad"><span class="lbl">내가 대답할 차례!</span><b class="q">${esc(nick(r, wq.asker))} 님 질문에 대답해요</b></div>`
-        : `<p class="small">질문 차례: <b>${esc(nick(r, wq.asker))}</b> → <b>${esc(nick(r, wq.target))}</b></p>`) : '';
-      card = turnBox + `<div class="secret"><span class="lbl">내 정체</span><b class="big">${s.done ? esc(s.who) : '???'}</b>
+      const wi = Game.whoInfo(g) || {}, wq = wi.q, ansBtns = (wi.ANS || []).map(a => `<button type="button" class="btn ghost ${wq && wq.answered === a ? 'on' : ''}" data-wans="${a}">${a}</button>`).join('');
+      const turnBox = wq && g.phase === 'talk' ? (wq.asker === myId ? `<div class="secret bad"><span class="lbl">내 질문 차례!</span><b class="q">${esc(nick(r, wq.target))} 님에게 예/아니오로 물어봐요</b>
+            ${wq.answered ? `<p class="small">대답: <b>${esc(wq.answered)}</b></p>` : ''}<div class="who-btns"><button type="button" class="btn" data-wdone="1">다 들었어 (다음 차례로)</button></div></div>`
+        : wq.target === myId ? `<div class="secret bad"><span class="lbl">내가 대답할 차례!</span><b class="q">${esc(nick(r, wq.asker))} 님 질문에 대답해요</b>
+            <p class="small">채팅으로 말해도 되고 버튼을 눌러도 돼요</p><div class="who-btns">${ansBtns}</div></div>`
+        : `<p class="small">질문 차례: <b>${esc(nick(r, wq.asker))}</b> → <b>${esc(nick(r, wq.target))}</b>${wq.answered ? ` · 대답: <b>${esc(wq.answered)}</b>` : ''}</p>`)
+        : !wi.turns && g.phase === 'talk' ? `<div class="who-btns"><span class="lbl">방금 질문에 대답</span>${ansBtns}</div>` : '';
+      const fin = wi.fin || {}, finSent = g.phase === 'final' && fin[myId];
+      card = turnBox + `<div class="secret"><span class="lbl">내 정체</span><b class="big">${s.done ? esc(s.who) : '???'}</b>${!s.done && s.hint ? `<p class="small hint">초성 힌트: <b>${esc(s.hint)}</b></p>` : ''}
           <p class="small">${s.done ? '맞혔어요! 남들 질문에 답해 주세요' : '나만 몰라요. 채팅으로 예/아니오 질문을 해요'}</p></div>
         ${!s.done && g.phase === 'talk' ? `<form class="tele-form" id="guessForm" autocomplete="off"><input id="guessInput" maxlength="20" placeholder="내 정체는..." aria-label="내 정체 맞히기">
-          <button class="btn" type="submit">정답 맞히기</button></form><p class="muted small">처음 맞히면 +50, 그다음 +30, 틀리면 -10</p>` : ''}
+          <button class="btn" type="submit">정답 맞히기</button></form><p class="muted small">처음 맞히면 +50, 그다음 +30, 틀리면 -10. 시간이 끝나면 마지막으로 한 번 더 찍을 수 있어요</p>` : ''}
+        ${!s.done && g.phase === 'final' ? (finSent ? `<p class="small">마지막 찍기 제출: <b>${esc(fin[myId])}</b> · 다른 사람을 기다려요</p>`
+          : `<div class="secret bad"><span class="lbl">마지막 찍기!</span><b class="q">딱 한 번만 적을 수 있어요 (맞히면 +20)</b></div>
+          <form class="tele-form" id="guessForm" autocomplete="off"><input id="guessInput" maxlength="20" placeholder="내 정체는..." aria-label="마지막 찍기"><button class="btn" type="submit">마지막 찍기</button></form>`) : ''}
         <span class="lbl">다른 사람 정체</span>
         <ul class="wordlist">${others.map(id => `<li><span>${esc(nick(r, id))}</span><b>${esc(g.sec[id].who || '')}${g.sec[id].done ? ' ✓' : ''}</b></li>`).join('')}</ul>`;
     } else if (r.mode === 'bid') {
@@ -1001,7 +1012,7 @@
   function sideResult(r, g) {
     const res = g.result || { rows: [], titles: [] }, isHost = r.host === Net.myId;
     const title = id => res.titles.filter(t => t.id === id).map(t => `<span class="tag ${t.t.includes('MVP') ? 'mvp' : 'low'}">${t.t}</span>`).join('');
-    // 이미지로 저장은 남길 거리가 있는 모드에만 (지금은 소설 이어쓰기)
+    // 이미지로 저장은 남길 거리가 있는 모드에만 (소설 이어쓰기, 최악의 답변)
     const img = g.record && IMG_MODES.includes(g.record.mode);
     const story = g.record ? `<div class="story-box">${recordBody(g.record, ['점수', '흑역사'])}
         ${img ? '<div class="story-btns"><button class="btn tiny" data-act="saveImg" type="button">이미지로 저장</button></div>' : ''}</div>` : '';
@@ -1048,6 +1059,8 @@
     else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
     else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
+    else if (b.dataset.wans) Net.act('wans', b.dataset.wans);
+    else if (b.dataset.wdone) Net.act('wdone', 1);
     else if (b.dataset.music) Net.setMusic(+b.dataset.music);
     else if (b.dataset.max) Net.setMax(+b.dataset.max);
     else if (b.dataset.rounds) Net.setRounds(+b.dataset.rounds);
@@ -1362,7 +1375,7 @@
 
   /* ---------- 결과 기록, 이미지 저장 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
-  const IMG_MODES = ['novel'];
+  const IMG_MODES = ['novel', 'worst'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>
@@ -1393,6 +1406,8 @@
       if (line.length) out.push(line); return out; };
     const titleRows = wrap(st.title, `800 52px ${F}`, TW);
     // 룡 요청(12-24): 점수는 이미지에 넣지 않아요
+    const noPts = t => String(t || '').replace(/\s*·?\s*[+-]\d+\s*$/, '').replace(/\s[+-]\d+(?=\s|·|$)/g, '');   // '최악의 답변 +50' → '최악의 답변'
+    st = Object.assign({}, st, { sections: st.sections.map(sec => Object.assign({}, sec, { rows: (sec.rows || []).map(r => Object.assign({}, r, { s: noPts(r.s) })) })) });
     const blocks = st.sections.filter(sec => !/점수/.test(sec.h || '')).map(sec => ({ h: wrap(sec.h, `800 32px ${F}`, TW),
       rows: sec.rows.map(r => ({ r, t: richWrap(r.t, r.b, TW - 20), s: r.s ? wrap(r.s, `700 24px ${F}`, TW - 20) : [] })) }));
     let H = pad + 40 + titleRows.length * 64 + 20;

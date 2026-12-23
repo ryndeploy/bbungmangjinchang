@@ -7,6 +7,9 @@ window.Game = (() => {
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const uid = () => Math.random().toString(36).slice(2);
   const norm = s => String(s).replace(/\s+/g, '').toLowerCase();
+  // 초성: '고양이' → 'ㄱㅇㅇ' (한글이 아닌 글자는 그대로, 띄어쓰기는 유지)
+  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const chosung = s => [...String(s)].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('');
   const S = 1000;
 
   function sys(room, text, kind, pid) {
@@ -121,7 +124,16 @@ window.Game = (() => {
   const WORST_Q = ['세상에서 제일 쓸모없는 발명품은?', '첫 데이트에서 절대 하면 안 되는 말은?', '선생님한테 혼날 때 최악의 대답은?',
     '면접 자기소개 첫마디로 최악인 것은?', '단톡방에 실수로 보내면 큰일 나는 메시지는?', '할머니 댁에 가져가면 안 되는 선물은?',
     '편의점 알바생이 손님에게 하면 안 되는 말은?', '결혼식 축사 첫 문장으로 최악인 것은?', '외계인을 처음 만났을 때 하면 안 되는 말은?',
-    '헬스장에서 절대 외치면 안 되는 말은?', '택시 기사님께 하면 안 되는 말은?', '조별 과제 첫 모임에서 최악의 한마디는?'];
+    '헬스장에서 절대 외치면 안 되는 말은?', '택시 기사님께 하면 안 되는 말은?', '조별 과제 첫 모임에서 최악의 한마디는?',
+    // 룡 요청(12-24): 더 웃긴 주제
+    '소개팅 상대 프로필 사진에 대한 최악의 칭찬은?', '엄마한테 성적표 보여 주면서 할 최악의 변명은?', '치과 의자에 누워서 의사에게 할 최악의 말은?',
+    '첫 출근 날 사장님께 보내면 큰일 나는 카톡은?', '전 애인 결혼식 방명록에 남길 최악의 한 줄은?', '고양이가 사람 말을 하게 됐을 때 첫마디로 최악인 것은?',
+    '세상에서 제일 쓸데없는 초능력은?', '라면 끓이다 망한 이유로 제일 황당한 것은?', '산타 할아버지가 받으면 서운할 편지 첫 줄은?',
+    '수능 날 아침에 엄마가 하면 안 되는 말은?', '노래방에서 첫 곡으로 부르면 분위기 끝나는 노래 제목은 (지어내도 됨)?', '영화관에서 옆 사람에게 속삭이면 안 되는 말은?',
+    '반려견이 일기를 쓴다면 제일 무서운 한 줄은?', '단골 식당 사장님이 나를 기억하는 최악의 방법은?', '로또 1등 당첨 후 회사에 보내는 최악의 퇴사 문자는?',
+    '미용실에서 "알아서 해 주세요" 했을 때 최악의 결과는?', '우주 정거장에서 절대 하면 안 되는 행동은?', '좀비 사태에서 제일 먼저 탈락할 이유는?',
+    '부모님 휴대폰에 내 이름이 저장된 최악의 이름은?', '가족 단톡방에 잘못 보낸 최악의 사진 설명은?', '첫 월급으로 산 최악의 물건은?',
+    '중요한 발표 도중 화면에 뜨면 안 되는 알림은?', '배달 앱 요청사항에 쓰면 안 되는 말은?', '귀신이 나에게 할 수 있는 가장 김빠지는 말은?'];
   const WORST_BOT = ['저 사실 방구 대장입니다', '제 꿈은 치킨이에요', '엄마한테 이를 거예요', '와이파이 비번 뭐예요?', '저 오늘 양말 안 신었어요',
     '일단 배고파요', '그건 제 쌍둥이가 한 거예요', '저는 붕어빵 팥파입니다', '잠깐 화장실 좀', '아 그거 제가 먹었어요'];
   const TABOO = [
@@ -382,7 +394,7 @@ window.Game = (() => {
     } else if (g.mode === 'plead' || g.mode === 'debate') {
       (d.hist || []).forEach((h, i) => secs.push({ h: g.mode === 'plead' ? `주제: ${h.topic}` : `${i + 1}. ${h.topic}`, rows: h.items.map(x => ({ t: x.who + (x.side ? ' (' + x.side + ')' : '') + ': ' + (x.lines.join(' / ') || '(말 없음)'), s: (x.votes ? x.votes + '표' : '0표') + (x.win ? ' · 승리 +50' : ''), hl: x.win })) }));
     } else if (g.mode === 'who') {
-      secs.push({ h: '각자의 정체', rows: Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => ({ t: N(id) + ': ' + x.who, s: x.done ? `맞힘 (${x.rank}등)` + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : '') : '못 맞힘' + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : ''), hl: x.done })) });
+      secs.push({ h: '각자의 정체', rows: Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => ({ t: N(id) + ': ' + x.who, s: x.done ? (x.last ? '마지막 찍기로 맞힘' : `맞힘 (${x.rank}등)`) + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : '') : '못 맞힘' + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : ''), hl: x.done })) });
     } else if (g.mode === 'bid') {
       (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. ${h.item} (진짜 가치 ${h.value}코인)`, rows: h.bids.length ? h.bids.map(b => ({ t: `${b.nick} ${b.bid}코인`, s: b.win ? `낙찰 · ${h.value - b.bid >= 0 ? '+' : ''}${h.value - b.bid}` : '', hl: b.win })) : [{ t: '아무도 입찰 안 함', s: '유찰' }] }));
       secs.push({ h: '최종 자산', rows: Object.keys(d.coins || {}).filter(id => room.players[id]).map(id => ({ t: N(id), s: `코인 ${d.coins[id]} + 물건 ${d.goods[id] || 0} = ${d.coins[id] + (d.goods[id] || 0)}` })) });
@@ -826,7 +838,7 @@ window.Game = (() => {
   /* 나는 누구일까 */
   SETUP.who = (room, g, ps, now) => {
     const list = shuffle(WHO_LIST);
-    ps.forEach((p, i) => { g.sec[p.id] = { who: list[i], done: false, wrong: 0, rank: 0 }; });
+    ps.forEach((p, i) => { g.sec[p.id] = { who: list[i], hint: chosung(list[i]), done: false, wrong: 0, rank: 0 }; });   // 룡 요청(12-24): 초성 힌트
     g.d = { rank: 0 };
     g.ends = now + T(room, 180) * S;
     sys(room, '나는 누구일까! 남의 정체는 내 카드에 보이고 내 것만 안 보여요. 채팅으로 예/아니오 질문을 하고, 내 카드에서 정답을 맞혀요', 'case');
@@ -853,7 +865,24 @@ window.Game = (() => {
     }
     g.d.q = null;
   }
-  function whoInfo(g) { return g && g.mode === 'who' && g.d ? { q: g.d.q || null, turns: !!g.d.order } : null; }
+  function whoInfo(g) { return g && g.mode === 'who' && g.d ? { q: g.d.q || null, turns: !!g.d.order, fin: g.d.fin || null, ANS: WHO_ANS } : null; }
+  // 룡 요청(12-24): 질문받은 사람의 대답 버튼, 질문한 사람의 '다 들었어' 버튼, 끝날 때 한 번씩 마지막 찍기
+  const WHO_ANS = ['예', '아니오', '애매해', '몰라'];
+  const WHO_FINAL_SECS = 30;
+  function whoFinalStart(room, g, now) {
+    g.phase = 'final'; g.d.q = null; g.d.fin = {}; g.ends = now + WHO_FINAL_SECS * S;
+    sys(room, `마지막 찍기! 아직 못 맞힌 사람은 ${WHO_FINAL_SECS}초 안에 내 카드에서 정체를 딱 한 번 적어요 (맞히면 +20)`, 'q');
+  }
+  function whoFinal(room, g, now) {
+    Object.keys(g.sec).filter(id => room.players[id] && !g.sec[id].done).forEach(id => {
+      const s = g.sec[id], t = (g.d.fin || {})[id];
+      const a = norm(t || ''), b = norm(s.who);
+      if (a && (a === b || (a.length >= 2 && a.includes(b)))) { s.done = true; s.rank = ++g.d.rank; s.last = true; addPts(g, id, 20); sys(room, `마지막 찍기 성공! ${nick(room, id)} 님은 '${s.who}' (+20)`, 'verdict'); }
+      else if (t) { s.wrong++; sys(room, `${nick(room, id)} 님 마지막 찍기 '${String(t).slice(0, 20)}' → 땡! 정답은 '${s.who}'`, 'fart', id); }
+    });
+    sys(room, '정체 공개: ' + Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => nick(room, id) + ' = ' + x.who).join(', '), 'reveal');
+    finish(room, g, now);
+  }
   function whoGuess(room, g, pid, text) {
     const s = g.sec[pid]; if (!s || s.done) return;
     const a = norm(text), b = norm(s.who);
@@ -1083,6 +1112,25 @@ window.Game = (() => {
       for (let i = g.d.strokes.length - 1; i >= 0; i--) if (g.d.strokes[i].by === pid && g.d.strokes[i].turn === g.d.turn) { g.d.strokes.splice(i, 1); break; }
     }
     if (type === 'drawn' && room.mode === 'draw' && g.phase === 'draw' && drawer(g) === pid) { g.d.turn++; drawTurn(room, g, now); }
+    if (type === 'guess' && room.mode === 'who' && g.phase === 'final' && g.sec[pid] && !g.sec[pid].done && !(g.d.fin || {})[pid]) {
+      const t = String(data || '').trim().slice(0, 20); if (!t) return;
+      g.d.fin = Object.assign({}, g.d.fin, { [pid]: t });
+      sys(room, `${nick(room, pid)} 님 마지막 찍기 완료`);
+      if (Object.keys(g.sec).filter(id => room.players[id] && !g.sec[id].done).every(id => g.d.fin[id])) whoFinal(room, g, now);
+      return;
+    }
+    if (type === 'wans' && room.mode === 'who' && g.phase === 'talk' && WHO_ANS.includes(data) && room.players[pid]) {
+      const q = g.d.q;
+      if (q && q.target !== pid) return;   // 차례대로일 때는 질문받은 사람만
+      if (q && q.answered === data) return;
+      if (q) q.answered = data;
+      sys(room, q ? `${nick(room, pid)} 님의 대답 → ${nick(room, q.asker)}: ${data}` : `${nick(room, pid)} 님의 대답: ${data}`, 'q');
+      return;
+    }
+    if (type === 'wdone' && room.mode === 'who' && g.phase === 'talk' && g.d.q && g.d.q.asker === pid) {
+      sys(room, `${nick(room, pid)} 님: 다 들었어요! 다음 차례로`);
+      whoTurn(room, g, now); return;
+    }
     if (type === 'guess' && room.mode === 'who' && g.phase === 'talk') {
       const t = String(data || '').trim().slice(0, 20); if (t) whoGuess(room, g, pid, t);
       if (Object.values(g.sec).filter((x, i) => room.players[Object.keys(g.sec)[i]]).every(x => x.done)) finish(room, g, now);
@@ -1197,7 +1245,9 @@ window.Game = (() => {
       else if (g.phase === 'vote') speakResult(room, g, now);
       else if (m === 'debate' && g.round < g.rounds) { g.round++; debateOpen(room, g, now); }
       else finish(room, g, now);
-    } else if (m === 'who') {
+    } else if (m === 'who' && g.phase === 'final') whoFinal(room, g, now);
+    else if (m === 'who' && Object.keys(g.sec).some(id => room.players[id] && !g.sec[id].done)) { sys(room, '질문 시간 끝!', 'start'); whoFinalStart(room, g, now); }
+    else if (m === 'who') {
       sys(room, '시간 끝! 정체 공개: ' + Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => nick(room, id) + ' = ' + x.who).join(', '), 'reveal');
       finish(room, g, now);
     } else if (m === 'bid') {
@@ -1278,6 +1328,8 @@ window.Game = (() => {
       if (Math.random() < 0.05) { chatAs(room, b, pick(WHO_BOT_Q), now); return true; }
       if (Math.random() < 0.03) { act(room, b.id, 'guess', Math.random() < 0.4 ? g.sec[b.id].who : pick(WHO_LIST), now); return true; }
     }
+    if (room.mode === 'who' && g.phase === 'talk' && g.d.q && g.d.q.target === b.id && !g.d.q.answered && Math.random() < 0.2) { act(room, b.id, 'wans', pick(WHO_ANS), now); return true; }
+    if (room.mode === 'who' && g.phase === 'final' && g.sec[b.id] && !g.sec[b.id].done && !(g.d.fin || {})[b.id] && Math.random() < 0.2) { act(room, b.id, 'guess', Math.random() < 0.3 ? g.sec[b.id].who : pick(WHO_LIST), now); return true; }
     if (Math.random() > 0.12) return false;
     if (g.phase === 'answer' && room.mode === 'bid' && !(b.id in g.d.ans)) {
       const it = g.d.items[g.round - 1]; act(room, b.id, 'bid', Math.min(g.d.coins[b.id] || 0, rnd(Math.floor(it.hi * 0.8) + 1)), now); return true;
