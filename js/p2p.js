@@ -42,8 +42,8 @@ window.makePeerNet = function (joinRoom, opt) {
       const key = priv ? d.aid : d.code;
       if (typeof key !== 'string' || !(priv ? /^a[a-z0-9]{4,12}$/ : /^[A-Z0-9]{6}$/).test(key)) return;
       ads[key] = {
-        code: priv ? '' : d.code, aid: priv ? key : '', priv, name: String(d.name || '').slice(0, 20), hostNick: String(d.host || '').slice(0, 10), pass: !!d.pass, max: Math.min(8, Math.max(3, +d.max || 6)),
-        n: Math.min(8, Math.max(0, +d.n || 0)), mode: String(d.mode || ''), status: d.status === 'play' ? 'play' : 'wait',
+        code: priv ? '' : d.code, aid: priv ? key : '', priv, name: String(d.name || '').slice(0, 20), hostNick: String(d.host || '').slice(0, 10), pass: !!d.pass, max: Math.min(12, Math.max(2, +d.max || 6)),
+        n: Math.min(12, Math.max(0, +d.n || 0)), mode: String(d.mode || ''), status: d.status === 'play' ? 'play' : 'wait',
         created: +d.created || 0, seen: Date.now(), peer: ctx.peerId
       };
       emit();
@@ -186,7 +186,7 @@ window.makePeerNet = function (joinRoom, opt) {
       const p = pid && room.players[pid];
       if (!p) return;
       const now = Date.now();
-      if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 120), now, d.ch === 'game' ? 'game' : 'free'); trim(room); }
+      if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 300), now, d.ch === 'game' ? 'game' : 'free'); trim(room); }
       else if (d.t === 'act' && typeof d.type === 'string') Game.act(room, pid, d.type, d.data, now);
       else if (d.t === 'ready') p.ready = !!d.v;
       else if (d.t === 'nick' && typeof d.n === 'string' && d.n.trim() && !Game.badWord(d.n)) { const old = p.nick; p.nick = d.n.trim().slice(0, 10); sys(room, old + ' 님이 이름을 ' + p.nick + ro(p.nick) + ' 바꿨어요'); }
@@ -519,6 +519,8 @@ window.makePeerNet = function (joinRoom, opt) {
     setTeams(v) { hostDo(r => { if (r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sysSet(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
     shuffleTeams() { hostDo(r => { if (r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sysSet(r, '팀을 다시 섞었어요'); }); },
     setRounds(n) { hostDo(r => { const o = Game.ROUND_OPTS[r.mode]; if (r.status === 'play' || !o || !(n === 0 || o.opts.includes(n))) return; r.rounds = Object.assign({}, r.rounds, { [r.mode]: n }); sysSet(r, (o.unit === '판' ? '판 수: ' : o.unit === '바퀴' ? '바퀴 수: ' : '라운드 수: ') + (n ? n + o.unit : '기본')); }); },
+    // 룡 요청(12-24): 방장이 방에서 최대 인원을 바꿔요 (지금 인원보다 적게는 못 해요)
+    setMax(n) { hostDo(r => { n = n | 0; if (n < 2 || n > 12 || n < Object.keys(r.players).length) return; r.max = n; sysSet(r, '최대 인원: ' + n + '명'); }); },
     setMusic(i) { hostDo(r => { i = i | 0; if (i < 0 || i > 20) return; r.music = i; sysSet(r, '대기실 배경음: ' + ((window.SFX && SFX.TRACKS[i]) || (i + 1) + '번 곡')); }); },
     setWhoFree(v) { hostDo(r => { if (r.status === 'play') return; r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); }); },
     setBanPick(v) { hostDo(r => { if (r.status === 'play') return; r.banPick = !!v; sysSet(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); }); },

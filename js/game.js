@@ -970,12 +970,12 @@ window.Game = (() => {
     // 라이어: 내 차례에 한 마디 하면 바로 다음 사람 차례
     if (room.mode === 'liar' && g.phase === 'talk' && g.d.order && !g.d.talkDone && msg.from === drawer(g)) {
       if (!msg.pushed) { room.chat.push(msg); msg.pushed = true; }
-      (g.d.said = g.d.said || []).push({ by: msg.from, nick: msg.nick, text: String(msg.text).slice(0, 80) });
+      (g.d.said = g.d.said || []).push({ by: msg.from, nick: msg.nick, text: String(msg.text).slice(0, 150) });
       g.d.turn++; talkTurn(room, g, now);
     }
     if ((room.mode === 'plead' || room.mode === 'debate') && g.phase === 'talk' && g.d.order && msg.from === g.d.order[g.d.turn]) {
       msg.spk = true;   // 말하는 사람의 말: 다른 사람이 웃김·반전·노잼을 누를 수 있어요
-      (g.d.lines[msg.from] = g.d.lines[msg.from] || []).push(String(msg.text).slice(0, 80));
+      (g.d.lines[msg.from] = g.d.lines[msg.from] || []).push(String(msg.text).slice(0, 150));
     }
     return msg;
   }
@@ -1064,7 +1064,7 @@ window.Game = (() => {
       if (first) sys(room, `${nick(room, pid)} 님 답 제출 (${Object.keys(g.d.ans).length}/${players(room).length})`);
     }
     if (type === 'text' && (room.mode === 'worst' || room.mode === 'fake') && g.phase === 'answer' && room.players[pid]) {
-      const t = String(data || '').trim().slice(0, room.mode === 'fake' ? 80 : 50); if (!t) return;
+      const t = String(data || '').trim().slice(0, room.mode === 'fake' ? 150 : 100); if (!t) return;
       const first = !(pid in g.d.ans); g.d.ans[pid] = t;
       const need = players(room).length;
       if (first) sys(room, `${nick(room, pid)} 님 제출 (${Object.keys(g.d.ans).length}/${need})`);
@@ -1093,7 +1093,7 @@ window.Game = (() => {
       if (first) sys(room, `${nick(room, pid)} 님 입찰 완료 (${Object.keys(g.d.ans).length}/${players(room).length})`);
     }
     // 소설: 쓰는 사람이 지금 몇 글자째인지 / 기다리는 사람의 단어 찍기 / 공개된 문장에 반응
-    if (type === 'ntype' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) { g.d.typing = Math.max(0, Math.min(60, data | 0)); }
+    if (type === 'ntype' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) { g.d.typing = Math.max(0, Math.min(150, data | 0)); }
     if (type === 'nguess' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) !== pid && room.players[pid]) {
       const w = String(data || '').trim().slice(0, 10); if (!norm(w)) return;
       const first = !(g.d.guess || {})[pid]; g.d.guess = Object.assign({}, g.d.guess, { [pid]: w });
@@ -1123,7 +1123,7 @@ window.Game = (() => {
       o.k[data].push(pid);
     }
     if (type === 'line' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) {
-      const t = String(data || '').trim().slice(0, 60); if (!t || !novelHas(t, g.d.need)) return;
+      const t = String(data || '').trim().slice(0, 150); if (!t || !novelHas(t, g.d.need)) return;   // 룡 요청(12-24): 한 문장 150자까지
       novelAdd(room, g, pid, t, now);
     }
     if (type === 'vote' && g.phase === 'vote' && g.vote && g.vote.voters.includes(pid) && g.vote.opts.some(o => o.id === data && o.by !== pid)) {

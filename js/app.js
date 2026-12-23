@@ -773,7 +773,7 @@
     const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
-    if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); }
+    if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); if ($(kid).tagName === 'TEXTAREA') growTa($(kid)); }
   }
 
   let modeTab = 'word', modeTabFor = '';
@@ -808,7 +808,9 @@
       ${talkOnly ? '' : `<div class="opt-row"><span>팀</span>
         <div class="seg2"><button type="button" data-teams="0" class="${r.teams ? '' : 'on'}" ${isHost ? '' : 'disabled'}>개인전</button><button type="button" data-teams="1" class="${r.teams ? 'on' : ''}" ${isHost ? '' : 'disabled'}>팀전</button>${isHost && r.teams ? '<button type="button" data-act="shuffleTeams">팀 섞기</button>' : ''}</div></div>
       ${r.teams ? `<p class="muted small">레드 vs 블루, 팀원 점수를 합쳐요. 4명부터 팀전이 돼요${{ taboo: '. 설명 금지는 우리 팀만 맞힐 수 있어요', tele: '. 텔레파시는 팀원끼리 같은 답이어야 점수', ban: '. 금칙어는 상대 팀을 걸리게 해야 점수' }[r.mode] || ''}</p>` : ''}
-      `}<div class="opt-row"><span>대기실 배경음 ${isHost ? '' : '<i>(방장이 골라요)</i>'}</span>
+      `}<div class="opt-row"><span>최대 인원 ${isHost ? '' : '<i>(방장이 정해요)</i>'}</span>
+        <div class="seg2 maxrow">${isHost ? `<button type="button" data-max="${r.max - 1}" ${r.max - 1 < Math.max(2, Object.keys(r.players).length) ? 'disabled' : ''}>−</button>` : ''}<b class="maxv">${r.max}명</b>${isHost ? `<button type="button" data-max="${r.max + 1}" ${r.max >= 12 ? 'disabled' : ''}>+</button>` : ''}</div></div>
+      <div class="opt-row"><span>대기실 배경음 ${isHost ? '' : '<i>(방장이 골라요)</i>'}</span>
         <div class="seg2 four">${SFX.TRACKS.map((n, i) => `<button type="button" data-music="${i}" class="${(r.music != null ? r.music : SFX.wt) === i ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
       ${talkOnly ? '' : `<div class="opt-row"><span>투표 방식</span>
         <div class="seg2"><button type="button" data-anon="1" class="${anon ? 'on' : ''}" ${isHost ? '' : 'disabled'}>익명</button><button type="button" data-anon="0" class="${anon ? '' : 'on'}" ${isHost ? '' : 'disabled'}>공개</button></div></div>`}
@@ -890,7 +892,7 @@
         card = `<div class="secret"><span class="lbl">내 차례! 바로 앞 문장</span><b class="q">${esc(n.prev)}</b></div>${keyLine}
           ${n.need ? `<div class="secret bad"><span class="lbl">${n.kind === 'friend' ? '꼭 넣을 친구' : '꼭 넣을 단어'}</span><b class="big">${esc(n.need)}</b></div>` : ''}
           <form class="tele-form" id="novelForm" autocomplete="off">
-            <input id="novelInput" maxlength="60" placeholder="다음 문장을 이어 써요" aria-label="이어 쓸 문장">
+            <textarea id="novelInput" class="grow" rows="2" maxlength="150" placeholder="다음 문장을 이어 써요 (엔터로 쓰기)" aria-label="이어 쓸 문장"></textarea>
             <button class="btn" type="submit">쓰기</button></form>
           <p class="muted small">시간이 지나면 "방구만 뀌었다"로 넘어가요</p>`;
       } else if (g.phase === 'write') {
@@ -917,7 +919,7 @@
         : `<div class="secret"><span class="lbl">주제: ${esc(g.d.topic || '')}</span><b class="q">진짜 있었던 일처럼 가짜 이야기를 지어내요</b>
             <p class="small">누군가 한 명은 진짜를 써요. 내 가짜에 속은 표마다 +20</p></div>`;
       const form = g.phase === 'answer' ? `<form class="tele-form" id="textForm" autocomplete="off">
-          <input id="textInput" maxlength="${isFake ? 80 : 50}" placeholder="${r.mode === 'worst' ? '제일 황당한 답' : isRep ? '진짜 있었던 내 이야기 (한두 줄)' : '진짜처럼 지어낸 이야기 (한두 줄)'}" aria-label="내 답">
+          <textarea id="textInput" class="grow" rows="2" maxlength="${isFake ? 150 : 100}" placeholder="${r.mode === 'worst' ? '제일 황당한 답' : isRep ? '진짜 있었던 내 이야기 (한두 줄)' : '진짜처럼 지어낸 이야기 (한두 줄)'}" aria-label="내 답"></textarea>
           <button class="btn" type="submit">${mine ? '바꾸기' : '제출'}</button></form>
           ${mine ? `<p class="small">제출한 답: <b>${esc(mine)}</b></p>` : ''}` : '';
       card = head + form;
@@ -1023,6 +1025,14 @@
 
   // 소설: 쓰는 동안 글자 수만 1초에 한 번 보내요 (내용은 안 보내요)
   let typeSent = 0, typeT = 0;
+  // 룡 요청(12-24): 긴 문장도 다 보이게 입력칸이 글에 맞춰 늘어나요. 엔터는 보내기, 줄바꿈은 안 써요
+  function growTa(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 4, 220) + 'px'; }
+  $('sidePanel').addEventListener('input', e => { if (e.target.matches && e.target.matches('textarea.grow')) growTa(e.target); });
+  $('sidePanel').addEventListener('keydown', e => {
+    if (e.target.matches && e.target.matches('textarea.grow') && e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault(); const f = e.target.closest('form'); if (f) f.requestSubmit();
+    }
+  });
   $('sidePanel').addEventListener('input', e => {
     if (e.target.id !== 'novelInput') return;
     clearTimeout(typeT);
@@ -1039,6 +1049,7 @@
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
     else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
     else if (b.dataset.music) Net.setMusic(+b.dataset.music);
+    else if (b.dataset.max) Net.setMax(+b.dataset.max);
     else if (b.dataset.rounds) Net.setRounds(+b.dataset.rounds);
     else if (b.dataset.teams) Net.setTeams(b.dataset.teams === '1');
     else if (b.dataset.act === 'shuffleTeams') Net.shuffleTeams();
