@@ -130,7 +130,6 @@
   }
   const closeAsk = v => { $('askModal').hidden = true; const cb = askCb; askCb = null; cb && cb(v); };
   /* ---------- 설정 ---------- */
-  let blockOpen = false;   // 차단한 사람 목록은 눌러야 펼쳐져요
   function renderSettings() {
     if (!$('setModal')) return;
     $('setModal').querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', (b.dataset.snd === '1') === SFX.on));
@@ -145,8 +144,7 @@
     $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (isMob() ? 'mob' : 'pc')));
     $('setModal').querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('on', b.dataset.fs === fs));
     const bl = blocked();
-    $('blockToggle').textContent = `차단한 사람 ${bl.length}명 ${blockOpen ? '접기 ▴' : '보기 ▾'}`;
-    $('blockList').hidden = !blockOpen;
+    $('blockToggle').textContent = `차단한 사람 ${bl.length}명 보기`;
     $('blockList').innerHTML = bl.length ? bl.map(x => `<li><span>${esc(x.nick || '?')}</span><button class="btn tiny ghost" type="button" data-unblock="${esc(x.id)}">풀기</button></li>`).join('') : '<li class="muted">차단한 사람이 없어요</li>';
     const logged = !!Net.me;
     $('nickSet').disabled = !logged; $('nickSetForm').querySelector('button').disabled = !logged;
@@ -164,7 +162,8 @@
   document.addEventListener('click', e => {
     if (e.target.closest('.fullbtn')) { SFX.click(); toggleFull(); return; }
     if (e.target.closest('.setbtn')) { SFX.click(); renderSettings(); $('setModal').hidden = false; return; }
-    const b = e.target.closest('#setModal button'); if (!b) return;
+    if (e.target.closest('#closeBlock') || e.target.id === 'blockModal') { $('blockModal').hidden = true; return; }
+    const b = e.target.closest('#setModal button, #blockModal button'); if (!b) return;
     if (b.dataset.snd) { SFX.setOn(b.dataset.snd === '1'); renderSettings(); SFX.click(); bgmNow(); }
     else if (b.dataset.trk) {   // 곡을 고르면 8초 미리 듣고, 원래 상황 소리로 돌아가요
       const [w, i] = b.dataset.trk.split(':'); SFX.setTrack(w, +i); renderSettings();
@@ -175,7 +174,7 @@
     else if (b.dataset.fs) setFs(b.dataset.fs);
     else if (b.id === 'fartTest') SFX.fart();
     else if (b.id === 'closeSet') $('setModal').hidden = true;
-    else if (b.id === 'blockToggle') { blockOpen = !blockOpen; renderSettings(); }
+    else if (b.id === 'blockToggle') { renderSettings(); $('blockModal').hidden = false; }
     else if (b.dataset.unblock) { setBlocked(blocked().filter(x => x.id !== b.dataset.unblock)); renderSettings(); if (Net.room()) renderRoom(); }
   });
   $('sndVol').addEventListener('input', () => { SFX.setVol($('sndVol').value); $('sndVal').textContent = SFX.vol; });
@@ -210,7 +209,7 @@
   function bgmNow() {
     const r = cur === 's-room' && window.Net && Net.room && Net.room();
     const wait = !!r && (r.status !== 'play' || !r.game || r.game.phase === 'done');
-    SFX.bgm(cur === 's-title' || cur === 's-lobby' || wait, wait);
+    SFX.bgm(cur === 's-title' || cur === 's-lobby' || wait, wait, r && r.music != null ? r.music : undefined);
   }
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, function once() { SFX.unlock(); bgmNow(); removeEventListener(ev, once, true); }, true));
   let toastT;
@@ -765,7 +764,7 @@
   function renderSide(r) {
     const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
-    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput') ? ae.id : '', keep = kid ? ae.value : null;
+    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); }
@@ -802,6 +801,8 @@
       <div class="opt-row"><span>팀</span>
         <div class="seg2"><button type="button" data-teams="0" class="${r.teams ? '' : 'on'}" ${isHost ? '' : 'disabled'}>개인전</button><button type="button" data-teams="1" class="${r.teams ? 'on' : ''}" ${isHost ? '' : 'disabled'}>팀전</button>${isHost && r.teams ? '<button type="button" data-act="shuffleTeams">팀 섞기</button>' : ''}</div></div>
       ${r.teams ? `<p class="muted small">레드 vs 블루, 팀원 점수를 합쳐요. 4명부터 팀전이 돼요${{ taboo: '. 설명 금지는 우리 팀만 맞힐 수 있어요', tele: '. 텔레파시는 팀원끼리 같은 답이어야 점수', ban: '. 금칙어는 상대 팀을 걸리게 해야 점수' }[r.mode] || ''}</p>` : ''}
+      <div class="opt-row"><span>대기실 배경음 ${isHost ? '' : '<i>(방장이 골라요)</i>'}</span>
+        <div class="seg2 four">${SFX.TRACKS.map((n, i) => `<button type="button" data-music="${i}" class="${(r.music != null ? r.music : SFX.wt) === i ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
       <div class="opt-row"><span>투표 방식</span>
         <div class="seg2"><button type="button" data-anon="1" class="${anon ? 'on' : ''}" ${isHost ? '' : 'disabled'}>익명</button><button type="button" data-anon="0" class="${anon ? '' : 'on'}" ${isHost ? '' : 'disabled'}>공개</button></div></div>
       ${r.mode === 'novel' ? `<div class="opt-row"><span>소설 방식</span>
@@ -818,7 +819,9 @@
       ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
         <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>` : ''}
-      ${Game.TIME_OPTS[r.mode] ? `<div class="opt-row"><span>${Game.TIME_OPTS[r.mode].label}</span><div class="seg2">${Game.TIME_OPTS[r.mode].opts.map(n => `<button type="button" data-secs="${n}" class="${Game.secsFor(r) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div></div>` : ''}
+      ${Game.TIME_OPTS[r.mode] ? `<div class="opt-row"><span>${Game.TIME_OPTS[r.mode].label}</span><div class="seg2">${Game.TIME_OPTS[r.mode].opts.map(n => `<button type="button" data-secs="${n}" class="${Game.secsFor(r) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div></div>
+        ${isHost ? `<form class="set-row secs-form" id="secsForm" autocomplete="off"><input id="secsInput" type="number" min="10" max="600" step="5" placeholder="직접 입력 (10~600초)" aria-label="시간 직접 입력"><button class="btn tiny" type="submit">적용</button></form>` : ''}
+        ${Game.TIME_OPTS[r.mode].opts.includes(Game.secsFor(r)) ? '' : `<p class="muted small">지금: 직접 정한 ${Game.secsFor(r)}초</p>`}` : ''}
       ${last ? `<p class="muted small center-note">지난 판 MVP: ${esc(last.nick)} 님</p>` : ''}`;
   }
 
@@ -1028,6 +1031,7 @@
     else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
     else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
+    else if (b.dataset.music) Net.setMusic(+b.dataset.music);
     else if (b.dataset.rounds) Net.setRounds(+b.dataset.rounds);
     else if (b.dataset.teams) Net.setTeams(b.dataset.teams === '1');
     else if (b.dataset.act === 'shuffleTeams') Net.shuffleTeams();
@@ -1067,6 +1071,12 @@
       e.preventDefault();
       const inp = $('textInput'), v = inp.value.trim(); if (!v) return;
       inp.value = ''; SFX.click(); Net.act('text', v); return;
+    }
+    if (e.target.id === 'secsForm') {
+      e.preventDefault();
+      const v = Math.round(+$('secsInput').value);
+      if (!Game.secsOk(v)) { toast('10초에서 600초 사이로 적어 주세요'); return; }
+      $('secsInput').value = ''; SFX.click(); Net.setSecs(v); return;
     }
     if (e.target.id === 'nguessForm') {
       e.preventDefault();

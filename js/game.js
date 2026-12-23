@@ -211,11 +211,12 @@ window.Game = (() => {
     who: { label: '게임 시간', opts: [60, 120, 180, 240, 300], def: 180 },
     bid: { label: '입찰 시간', opts: [10, 15, 20, 30], def: 20 }
   };
+  const secsOk = v => Number.isInteger(v) && v >= 10 && v <= 600;
   function secsFor(room, mode) {
     const o = TIME_OPTS[mode || room.mode]; if (!o) return 60;
     let v = room.secs && room.secs[mode || room.mode];
     if ((mode || room.mode) === 'novel' && v == null) v = room.turnSecs;   // 예전 설정
-    return o.opts.includes(v) ? v : o.def;
+    return secsOk(v) ? v : o.def;   // 룡 요청(12-24): 버튼에 없는 시간도 직접 입력 가능 (10~600초)
   }
   const T = (room, base) => TIME_OPTS[room.mode] ? secsFor(room) : base;
   const turnSecs = room => secsFor(room, 'novel');
@@ -1329,5 +1330,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

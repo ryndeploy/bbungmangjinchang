@@ -271,10 +271,11 @@ window.Net = (() => {
     setTeams(v) { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sysSet(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
     shuffleTeams() { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sysSet(r, '팀을 다시 섞었어요'); }); },
     setRounds(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.ROUND_OPTS[r.mode]; if (r && r.host === myId && r.status !== 'play' && o && (n === 0 || o.opts.includes(n))) { r.rounds = Object.assign({}, r.rounds, { [r.mode]: n }); sysSet(r, (o.unit === '판' ? '판 수: ' : o.unit === '바퀴' ? '바퀴 수: ' : '라운드 수: ') + (n ? n + o.unit : '기본')); } }); },
+    setMusic(i) { mutate(() => { const r = store.rooms[myRoom]; i = i | 0; if (r && r.host === myId && i >= 0 && i <= 20) { r.music = i; sysSet(r, '대기실 배경음: ' + ((window.SFX && SFX.TRACKS[i]) || (i + 1) + '번 곡')); } }); },
     setWhoFree(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); } }); },
     setBanPick(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.banPick = !!v; sysSet(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); } }); },
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sysSet(r, '투표: ' + (v ? '익명' : '공개')); } }); },
-    setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sysSet(r, o.label + ' ' + n + '초'); } }); },
+    setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && Game.secsOk(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sysSet(r, o.label + ' ' + n + '초'); } }); },
     setNick(n) {
       n = String(n || '').trim().slice(0, 10); if (!n || !me || Game.badWord(n)) return;
       const old = me.nick; me.nick = n;

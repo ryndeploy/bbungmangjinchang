@@ -100,12 +100,18 @@ window.SFX = (() => {
     else if (k === 'good') { tone(c, t, 660, 660, 0.12, 'triangle', 0.18); tone(c, t + 0.11, 990, 990, 0.22, 'triangle', 0.18); }
     else if (k === 'lol') { [0, 0.11, 0.22].forEach(dt => tone(c, t + dt, 900, 700, 0.08, 'square', 0.06)); }
     else if (k === 'clap') {
+      // 룡 요청(12-24): 진짜 손뼉 소리처럼. 한 번 칠 때 아주 짧은 '탁' 소리 3겹 + 약간씩 다른 간격으로 짝짝짝짝
       const buf = noise(c);
-      [0, 0.13, 0.26].forEach(dt => {
-        const src = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain();
-        src.buffer = buf; hp.type = 'bandpass'; hp.frequency.value = 1400; hp.Q.value = 0.8;
-        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.9, t + dt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.09);
-        src.connect(hp).connect(g).connect(master); src.start(t + dt, Math.random() * 0.5); src.stop(t + dt + 0.1);
+      [0, 0.17, 0.33, 0.5].forEach((dt, n) => {
+        const at = t + dt + Math.random() * 0.02;
+        [0, 0.009, 0.019].forEach((off, j) => {
+          const src = c.createBufferSource(), bp = c.createBiquadFilter(), hp = c.createBiquadFilter(), g = c.createGain();
+          src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1150 + Math.random() * 500; bp.Q.value = 1.1;
+          hp.type = 'highpass'; hp.frequency.value = 600;
+          const s0 = at + off, peak = j === 2 ? 1.6 : 0.9, len = j === 2 ? 0.07 : 0.012;
+          g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(peak, s0 + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, s0 + len);
+          src.connect(hp).connect(bp).connect(g).connect(master); src.start(s0, Math.random() * 0.5); src.stop(s0 + len + 0.02);
+        });
       });
     }
   }
@@ -177,11 +183,11 @@ window.SFX = (() => {
   // soft: 대기실처럼 잔잔하게 깔 때는 소리를 40%로
   let bgmSoft = false, bgmKey = '';
   function bgmLevel() { return on && bon ? ((bgmSoft ? wvol : bvol) / 100) * 0.6 : 0; }
-  function bgm(play, soft) {
-    const key = (play ? 1 : 0) + ':' + (soft ? 1 : 0) + ':' + on + bon + bvol + wvol + bt + wt + ':' + !!bgmT;
+  function bgm(play, soft, room) {   // room: 방장이 고른 대기실 곡 번호 (없으면 내 설정)
+    const key = (play ? 1 : 0) + ':' + (soft ? 1 : 0) + ':' + on + bon + bvol + wvol + bt + wt + ':' + room + ':' + !!bgmT;
     if (key === bgmKey && (!play || bgmT)) return;   // 자주 불려도 같은 상태면 그대로
     bgmKey = key; bgmSoft = !!soft;
-    const want = TRACKS[(soft ? wt : bt) % TRACKS.length];
+    const want = TRACKS[(soft ? (room != null && TRACKS[room] ? room : wt) : bt) % TRACKS.length];
     if (want !== trk) { trk = want; STEP = 60 / trk.bpm / 2; bgmI = 0; }
     bgmWant = !!play;
     if (bgmWant && on && bon && (bgmSoft ? wvol : bvol) > 0) {

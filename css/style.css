@@ -874,3 +874,10 @@ html.mob .set-modal .seg2.trk{gap:5px}
 .pinfo .acts .linkbtn{margin:0!important;opacity:1!important;color:var(--ink)!important;font-size:12px;font-weight:800;border:2px solid var(--line);background:#fff;padding:1px 8px;text-decoration:none;line-height:1.5}
 .pinfo .acts .linkbtn.kick{border-color:#c0392b;color:#c0392b!important}
 .block-toggle{align-self:flex-start;margin-bottom:6px}
+.side .opt-row .seg2.four{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+.side .opt-row .seg2.four button{font-size:13px;padding:6px 2px}
+.side .opt-row>span i{font-style:normal;font-weight:700;color:var(--muted);font-size:.85em}
+.secs-form{display:flex;gap:8px;margin-top:8px}
+.secs-form input{flex:1;min-width:0;font:inherit;font-size:15px;border:3px solid var(--line);padding:6px 10px}
+#blockModal{z-index:7}
+.block-modal{max-width:560px}

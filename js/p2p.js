@@ -517,10 +517,11 @@ window.makePeerNet = function (joinRoom, opt) {
     setTeams(v) { hostDo(r => { if (r.status === 'play') return; r.teams = !!v; if (v) Game.balanceTeams(r, true); sysSet(r, v ? '팀전으로 바꿨어요 (레드 vs 블루)' : '개인전으로 바꿨어요'); }); },
     shuffleTeams() { hostDo(r => { if (r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sysSet(r, '팀을 다시 섞었어요'); }); },
     setRounds(n) { hostDo(r => { const o = Game.ROUND_OPTS[r.mode]; if (r.status === 'play' || !o || !(n === 0 || o.opts.includes(n))) return; r.rounds = Object.assign({}, r.rounds, { [r.mode]: n }); sysSet(r, (o.unit === '판' ? '판 수: ' : o.unit === '바퀴' ? '바퀴 수: ' : '라운드 수: ') + (n ? n + o.unit : '기본')); }); },
+    setMusic(i) { hostDo(r => { i = i | 0; if (i < 0 || i > 20) return; r.music = i; sysSet(r, '대기실 배경음: ' + ((window.SFX && SFX.TRACKS[i]) || (i + 1) + '번 곡')); }); },
     setWhoFree(v) { hostDo(r => { if (r.status === 'play') return; r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); }); },
     setBanPick(v) { hostDo(r => { if (r.status === 'play') return; r.banPick = !!v; sysSet(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); }); },
     setVoteAnon(v) { hostDo(r => { r.voteAnon = v; sysSet(r, '투표: ' + (v ? '익명' : '공개')); }); },
-    setSecs(n) { hostDo(r => { const o = Game.TIME_OPTS[r.mode]; if (o && o.opts.includes(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sysSet(r, o.label + ' ' + n + '초'); } }); },
+    setSecs(n) { hostDo(r => { const o = Game.TIME_OPTS[r.mode]; if (o && Game.secsOk(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sysSet(r, o.label + ' ' + n + '초'); } }); },
     start() { hostDo(r => { r.status = 'play'; Game.start(r, Date.now()); }); },
     end() {
       hostDo(r => {
