@@ -324,7 +324,9 @@ window.makePeerNet = function (joinRoom, opt) {
       if (room.status === 'play' && Game.tick(room, now)) { trim(room); changed = true; }
       if (changed) { broadcast(); announce(); }
     } else if (hostGoneAt && now - hostGoneAt >= HOST_GONE_MS) {
-      electHost();
+      // 방장 연결이 끊기면 방이 없어져요 (방장을 넘기고 나간 게 아니면 방은 방장 것)
+      kicked = '방장 연결이 끊겨서 방이 없어졌어요';
+      leaveRoom(true); emit();
     }
   }, 1000);
 

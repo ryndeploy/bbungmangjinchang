@@ -97,8 +97,9 @@ window.Net = (() => {
       // 오래 응답 없는 사람(창 닫은 탭) 정리
       Object.values(r.players).forEach(p => {
         if (!p.bot && p.id !== myId && Date.now() - p.seen > 20000) {
+          // 방장 탭이 사라지면 방도 없어져요
+          if (r.host === p.id && !r.sample) { delete store.rooms[myRoom]; return; }
           delete r.players[p.id]; sys(r, p.nick + ' 님이 나갔어요');
-          if (r.host === p.id) passHost(r);
         }
       });
     });
