@@ -67,7 +67,7 @@
   // 화면 방식: 자동 / PC 화면 / 모바일 화면 (이 기기에 기억)
   let view = 'auto', fs = 'm';
   try { view = localStorage.getItem('bbung-view') || 'auto'; fs = localStorage.getItem('bbung-fs') || 'm'; } catch (e) {}
-  const FS = { s: 0.88, m: 1, l: 1.15 };   // 글자 크기: 화면 전체를 이 배율로
+  const FS = { s: 0.88, m: 1, l: 1.15, xl: 1.3 };   // 글자 크기: 화면 전체를 이 배율로
   function setView(v) {
     view = v; try { localStorage.setItem('bbung-view', v); } catch (e) {}
     fit(); renderSettings();
@@ -102,13 +102,13 @@
       // PC 화면 고정: 1920x1080 모니터의 크롬 창(안쪽 1920x880 이상)과 같은 크기가 가장 작은 크기예요.
       // 창을 그보다 줄이면 화면은 그대로 두고 스크롤로 봐요. 창이 크면 같은 비율로 키워요.
       const k = Math.max(Math.min(w / 2560, h / 1173), PC_MIN) * z;
-      let W = Math.max(w, 1920 * z), H = Math.max(h, 880 * z);
+      let W = Math.max(w, 1920), H = Math.max(h, 880);
       const scroll = W > w + 1 || H > h + 1;
       document.documentElement.classList.toggle('pc-scroll', scroll);
       sizer.style.width = scroll ? W + 'px' : '0'; sizer.style.height = scroll ? H + 'px' : '0';
       if (scroll) {   // 스크롤바가 차지한 만큼 빼고 다시 맞춰요
         const fr = stage.parentNode;
-        W = Math.max(fr.clientWidth, 1920 * z); H = Math.max(fr.clientHeight, 880 * z);
+        W = Math.max(fr.clientWidth, 1920); H = Math.max(fr.clientHeight, 880);
         sizer.style.width = W + 'px'; sizer.style.height = H + 'px';
       }
       stage.style.top = '';
@@ -374,15 +374,15 @@
       '최악의 답으로 뽑히면 +50.',
       '말이 되긴 하는데 묘하게 틀린 답이 표를 많이 받아요.',
       '질문 \'첫 데이트 장소로 좋은 곳은?\' 답: "새벽 4시 수산시장 경매장" → 최악의 답으로 뽑혀 +50.'],
-    fake: ['make', '한 명만 진짜 사실을 받고, 나머지는 그럴듯한 가짜 뉴스를 써서 섞어요.', [
-      '라운드마다 주제가 나오고 한 명만 내 카드에 진짜 사실을 받아요.',
-      '나머지는 쓰는 시간(기본 60초) 안에 진짜처럼 보이는 가짜를 내 카드에 써요.',
-      '진짜와 가짜를 섞어서 번호를 붙여 공개해요.',
-      '진짜를 받은 사람 빼고 모두 30초 동안 진짜라고 생각하는 번호에 투표해요.',
-      '최대 3라운드, 진짜를 받는 사람은 매번 바뀌어요.'],
-      '진짜를 맞히면 +30. 내 가짜에 받은 표마다 +20. 진짜를 받은 사람은 가짜에 속은 표마다 +10.',
-      '진짜 사실도 황당한 게 많아서, 너무 그럴듯한 게 오히려 가짜일 수 있어요.',
-      '주제 \'문어\'. 진짜: "문어는 심장이 3개다" 가짜: "문어는 하루에 8시간 잔다" → 가짜에 3표 받으면 +60.'],
+    fake: ['make', '모두 같은 주제로 "내 이야기"를 써요. 몰래 정해진 한 명만 진짜, 나머지는 지어낸 가짜예요.', [
+      '라운드마다 "내가 겪은 제일 황당한 일" 같은 주제가 나와요. 지식은 필요 없어요.',
+      '내 카드에 이번에 내가 진짜 담당인지 가짜 담당인지 떠요. 누가 진짜 담당인지는 아무도 몰라요.',
+      '진짜 담당은 진짜 있었던 내 이야기를, 나머지는 진짜 같은 가짜 이야기를 쓰는 시간(기본 90초) 안에 내 카드에 써요.',
+      '모두의 이야기를 섞어서 번호를 붙여 공개해요. 진짜 담당 빼고 모두 진짜라고 생각하는 번호에 투표해요.',
+      '진짜 담당은 라운드마다 바뀌어요. 라운드 수는 방장이 골라요(기본 최대 3).'],
+      '진짜를 맞히면 +30. 내 가짜에 받은 표마다 +20. 진짜 담당은 가짜에 속은 표마다 +10.',
+      '진짜 담당은 너무 평범하게, 가짜 담당은 너무 황당하지 않게 쓰는 게 요령이에요.',
+      '주제 \'제일 민망했던 순간\'. 진짜: "버스에서 엄마인 줄 알고 모르는 아줌마 손을 잡았어" 가짜: "졸업사진 찍는 날 바지 지퍼가 열려 있었어" → 가짜에 3표 받으면 +60.'],
     court: ['talk', '피고인, 검사, 변호사, 판사, 배심원 역할을 랜덤으로 받아 황당한 죄목으로 재판해요.', [
       '재판마다 피고인이 돌아가며 정해지고 나머지 역할은 랜덤이에요. 3명이면 피고인, 검사, 판사만 있어요.',
       '죄목이 공개되면 변론 시간(기본 100초) 동안 게임 채팅으로 공격하고 변호해요.',
@@ -404,7 +404,7 @@
       '두 사람은 15초 안에 내 카드에서 찬성이나 반대 버튼을 눌러요. 둘이 같은 쪽을 고르거나 안 고르면 랜덤으로 나눠요.',
       '찬성이 먼저, 반대가 다음으로 한 사람씩(기본 60초) 게임 채팅으로 설득해요.',
       '둘을 뺀 나머지가 30초 동안 더 설득력 있던 쪽에 투표해요.',
-      '최대 3라운드, 사람이 적으면 줄어들어요.'],
+      '라운드 수는 방장이 골라요(기본 최대 3). 사람이 적으면 줄어들어요.'],
       '이긴 쪽 +50. 동점이면 둘 다 +20.',
       '상대 말을 받아치면서 시작하면 투표하는 사람 눈에 잘 띄어요.',
       '주제 \'탕수육은 부먹이다\'. 찬성: "바삭함보다 촉촉함!" 반대: "소스는 찍어야 내 맘대로" → 나머지가 투표.'],
@@ -535,7 +535,7 @@
     if (r.mode === 'who' && g.phase === 'talk' && (Game.whoInfo(g) || {}).q) { const q = Game.whoInfo(g).q; if (q.asker === my) return `내 질문 차례 → ${nick(r, q.target)} 님에게 물어봐요`; if (q.target === my) return `${nick(r, q.asker)} 님이 나에게 질문해요`; }
     if (r.mode === 'who') return s.done ? `내 정체: ${s.who} (맞힘)` : '내 정체: ??? · 질문하고 내 카드에서 맞히기';
     if (r.mode === 'bid') { const b = Game.bidInfo(g, my); return b ? `물건: ${b.name} · 힌트 ${b.lo}~${b.hi} · 내 코인 ${b.coins}` : ''; }
-    if (r.mode === 'fake') return s.real ? '진짜 사실 받음: ' + s.fact : `주제 '${g.d.topic || ''}' · 가짜 사실 쓰기`;
+    if (r.mode === 'fake') return (s.real ? `나는 진짜 담당! '${g.d.topic || ''}' 진짜 내 이야기 쓰기` : `주제 '${g.d.topic || ''}' · 진짜 같은 가짜 이야기 쓰기`) + (g.d.ans && g.d.ans[my] ? ' · 제출함' : '');
     if (r.mode === 'novel') {
       const n = Game.novelInfo(g, my);
       if (g.phase === 'write') return n.writer === my ? '내 차례! 앞 문장: ' + n.prev + (n.need ? ' · 꼭 넣을 말: ' + n.need : '') : nick(r, n.writer) + ' 님이 이어 쓰는 중' + (n.key ? ' · 키워드 ' + n.key : '');
@@ -747,7 +747,9 @@
       ${r.mode === 'ban' ? `<div class="opt-row"><span>금칙어</span>
         <div class="seg2"><button type="button" data-banpick="0" class="${r.banPick ? '' : 'on'}" ${isHost ? '' : 'disabled'}>랜덤</button><button type="button" data-banpick="1" class="${r.banPick ? 'on' : ''}" ${isHost ? '' : 'disabled'}>우리가 정하기</button></div></div>
         ${r.banPick ? '<p class="muted small">시작하면 각자 다른 한 사람의 금칙어를 직접 써 줘요. 내 건 누가 정했는지 몰라요</p>' : ''}` : ''}
-      ${Game.ROUND_OPTS[r.mode] ? `<div class="opt-row"><span>라운드 수</span><div class="seg2">${Game.ROUND_OPTS[r.mode].map(n => `<button type="button" data-rounds="${n}" class="${((r.rounds || {})[r.mode] || 3) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}라운드</button>`).join('')}</div></div>` : ''}
+      ${(() => { const ro = Game.ROUND_OPTS[r.mode]; if (!ro) return ''; const v = (r.rounds || {})[r.mode] || 0, lb = ro.unit === '판' ? '판 수' : ro.unit === '바퀴' ? '바퀴 수' : '라운드 수';
+        return `<div class="opt-row"><span>${lb}</span><div class="seg2"><button type="button" data-rounds="0" class="${ro.opts.includes(v) ? '' : 'on'}" ${isHost ? '' : 'disabled'}>기본</button>${ro.opts.map(n => `<button type="button" data-rounds="${n}" class="${v === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}${ro.unit}</button>`).join('')}</div></div>
+          <p class="muted small">기본: ${ro.def}${ro.unit}${ro.unit === '판' ? ' · 여러 판이면 한 판이 끝나고 12초 뒤 새로 시작해요. 점수는 이어서 합쳐요' : ro.unit === '바퀴' ? ' · 한 바퀴 = 모두 한 번씩' : ''}</p>`; })()}
       ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
         <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>` : ''}
@@ -826,17 +828,17 @@
           <p class="small">다 공개되면 제일 웃긴 문장에 투표해요. 1등 문장을 쓴 사람 +50</p></div>`;
       }
     } else if (r.mode === 'worst' || r.mode === 'fake') {
-      const mine = g.d.ans && g.d.ans[myId], isRep = r.mode === 'fake' && s.real;
+      const mine = g.d.ans && g.d.ans[myId], isRep = r.mode === 'fake' && s.real, isFake = r.mode === 'fake';
       const head = r.mode === 'worst'
         ? `<div class="secret"><span class="lbl">질문 ${g.round}/${g.rounds}</span><b class="q">${esc(Game.worstQ(g))}</b></div>`
-        : isRep ? `<div class="secret bad"><span class="lbl">당신만 받은 진짜 사실! 들키지 마세요</span><b class="q">${esc(s.fact)}</b>
-            <p class="small">이 문장이 그대로 뉴스 목록에 들어가요. 남들이 가짜에 속을수록 +10</p></div>`
-        : `<div class="secret"><span class="lbl">주제: ${esc(g.d.topic || '')}</span><b class="q">그럴듯한 가짜 사실을 한 줄로 써요</b>
-            <p class="small">진짜 사실이 하나 섞여 있어요. 내 가짜에 속은 표마다 +20</p></div>`;
-      const form = g.phase === 'answer' && !isRep ? `<form class="tele-form" id="textForm" autocomplete="off">
-          <input id="textInput" maxlength="50" placeholder="${r.mode === 'worst' ? '제일 황당한 답' : esc(g.d.topic || '') + '에 대한 가짜 사실'}" aria-label="내 답">
+        : isRep ? `<div class="secret bad"><span class="lbl">이번엔 내가 진짜 담당! 들키지 마세요</span><b class="q">주제: ${esc(g.d.topic || '')}</b>
+            <p class="small">진짜 있었던 내 이야기를 써요. 남들이 가짜에 속을수록 +10</p></div>`
+        : `<div class="secret"><span class="lbl">주제: ${esc(g.d.topic || '')}</span><b class="q">진짜 있었던 일처럼 가짜 이야기를 지어내요</b>
+            <p class="small">누군가 한 명은 진짜를 써요. 내 가짜에 속은 표마다 +20</p></div>`;
+      const form = g.phase === 'answer' ? `<form class="tele-form" id="textForm" autocomplete="off">
+          <input id="textInput" maxlength="${isFake ? 80 : 50}" placeholder="${r.mode === 'worst' ? '제일 황당한 답' : isRep ? '진짜 있었던 내 이야기 (한두 줄)' : '진짜처럼 지어낸 이야기 (한두 줄)'}" aria-label="내 답">
           <button class="btn" type="submit">${mine ? '바꾸기' : '제출'}</button></form>
-          ${mine ? `<p class="small">제출한 답: <b>${esc(mine)}</b></p>` : ''}` : (g.phase === 'answer' ? '<p class="muted small">다른 사람들이 가짜를 쓰는 중이에요</p>' : '');
+          ${mine ? `<p class="small">제출한 답: <b>${esc(mine)}</b></p>` : ''}` : '';
       card = head + form;
     } else if (r.mode === 'taboo') {
       const t = Game.tabooInfo(g);
@@ -1059,7 +1061,7 @@
   function cardTurn(r) {
     const g = r.game, my = Net.myId; if (!g || !g.d) return '';
     const ans = g.d.ans || {};
-    if ((r.mode === 'worst' || r.mode === 'tele' || (r.mode === 'fake' && g.d.rep !== my)) && g.phase === 'answer' && !(my in ans) && r.players[my]) return '답 쓸 차례!';
+    if ((r.mode === 'worst' || r.mode === 'tele' || r.mode === 'fake') && g.phase === 'answer' && !(my in ans) && r.players[my]) return '답 쓸 차례!';
     if (r.mode === 'ban' && g.phase === 'pick') { const tg = g.d.pickFor && g.d.pickFor[my]; if (tg && !(g.sec[tg] && g.sec[tg].word)) return '금칙어 정할 차례!'; }
     return '';
   }

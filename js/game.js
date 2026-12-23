@@ -175,15 +175,15 @@ window.Game = (() => {
     ['비행기', ['하늘', '공항', '날개'], ['여권 들고 타는 거', '창가 자리 좋아']],
     ['축구', ['공차', '골키퍼', '월드컵'], ['손 쓰면 반칙', '11명이 한 팀']],
     ['졸업식', ['졸업', '꽃다발', '학교'], ['사진 엄청 찍는 날', '끝나고 짜장면']]];
-  // 가짜 뉴스 공장의 진짜 사실 (널리 알려진 사실만)
-  const TRUE_FACTS = [['문어', '문어는 심장이 3개다'], ['꿀', '꿀은 아주 오래 두어도 잘 상하지 않는다'], ['바나나', '바나나는 식물학적으로 베리류에 들어간다'],
-    ['소', '소의 위는 네 칸으로 나뉘어 있다'], ['펭귄', '펭귄에게도 무릎이 있다'], ['상어', '상어는 나무보다 먼저 지구에 나타났다'],
-    ['벌새', '벌새는 뒤로도 날 수 있다'], ['고양이', '고양이는 단맛을 거의 느끼지 못한다'], ['코알라', '코알라 지문은 사람 지문과 아주 비슷하다'],
-    ['오리너구리', '오리너구리는 알을 낳는 포유류다'], ['에펠탑', '에펠탑은 여름에 열 때문에 조금 높아진다'], ['토마토', '토마토는 식물학적으로 열매(과일)다']];
+  // 진짜 썰 찾기 주제: 지식 없이 누구나 쓸 수 있는 내 이야기
+  const STORY_TOPICS = ['내가 겪은 제일 황당한 일', '어릴 때 했던 제일 이상한 짓', '최근에 먹은 제일 이상한 음식', '받아 본 선물 중 제일 웃긴 것',
+    '나만 있는 이상한 습관', '학교에서 있었던 제일 웃긴 일', '부모님께 혼났던 이유 중 제일 웃긴 것', '꿈에서 본 제일 이상한 장면',
+    '편의점이나 가게에서 생긴 일', '잘못 사서 후회한 물건', '나만의 이상한 입맛', '제일 민망했던 순간', '길 잃었던 이야기', '처음 해 본 알바나 일 이야기'];
+  const STORY_BOT = ['초등학생 때 친구 집 강아지랑 같이 개집에서 잠든 적 있어', '라면에 초코우유 넣어서 먹어 봤는데 생각보다 괜찮았어',
+    '수학여행 때 버스를 혼자 잘못 타서 다른 학교랑 하루 다녔어', '엄마 생일 선물로 내 사진 붙인 달력을 줬다가 혼났어',
+    '자기 전에 양말을 꼭 왼쪽부터 벗어야 잠이 와', '편의점에서 1+1 행사 하는 줄 알고 두 개 샀는데 아니었어',
+    '꿈에서 내가 붕어빵 가게 사장이었는데 손님이 다 비둘기였어', '버스에서 졸다가 종점까지 가서 기사님이랑 같이 돌아왔어'];
   const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
-  const FAKE_BOT = [t => josa(t, '은', '는') + ' 사실 밤마다 몰래 춤을 춘다', t => josa(t, '은', '는') + ' 원래 파란색이었다',
-    t => josa(t, '은', '는') + ' 방구로 대화한다', t => josa(t, '은', '는') + ' 옛날에 돈으로 쓰였다', t => josa(t, '은', '는') + ' 하루에 18시간을 잔다',
-    t => josa(t, '은', '는') + ' 보름달이 뜨면 조금 커진다'];
 
   // 라이어 단어: 주제별. 그림 라이어에도 써서 그릴 수 있는 것 위주
   const LIAR_WORDS = {
@@ -215,8 +215,16 @@ window.Game = (() => {
   const BID_VALUES = [0, 10, 30, 50, 80, 100, 120, 150, 200, 300];
 
   // 방장이 모드마다 고르는 시간(초). 투표·공개 시간은 그대로예요
-  // 라운드 수를 고를 수 있는 모드
-  const ROUND_OPTS = { worst: [3, 5, 7] };
+  // 라운드 수를 고를 수 있는 모드. unit: 라운드 / 바퀴(모두 한 번씩) / 판(게임 전체를 이어서 다시)
+  // 0 = 기본(사람 수에 맞춰 자동)
+  const ROUND_OPTS = {
+    tele: { opts: [3, 5, 7], unit: '라운드', def: '5' }, bid: { opts: [3, 5, 7], unit: '라운드', def: '5' }, worst: { opts: [3, 5, 7], unit: '라운드', def: '3' },
+    court: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' }, fake: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' },
+    liar: { opts: [1, 2, 3, 5], unit: '라운드', def: '1~2' }, draw: { opts: [1, 2, 3, 5], unit: '라운드', def: '1~2' }, debate: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' },
+    taboo: { opts: [1, 2], unit: '바퀴', def: '1' }, novel: { opts: [2, 3, 4], unit: '바퀴', def: '2~3' },
+    ban: { opts: [1, 2, 3], unit: '판', def: '1' }, mission: { opts: [1, 2, 3], unit: '판', def: '1' }, who: { opts: [1, 2, 3], unit: '판', def: '1' }, plead: { opts: [1, 2, 3], unit: '판', def: '1' }
+  };
+  function roundsFor(room, mode, def) { const o = ROUND_OPTS[mode], v = room.rounds && room.rounds[mode]; return o && o.opts.includes(v) ? v : def; }
   const TIME_OPTS = {
     ban: { label: '게임 시간', opts: [60, 120, 180, 240, 300], def: 180 },
     tele: { label: '답 쓰는 시간', opts: [15, 20, 30, 45, 60], def: 30 },
@@ -225,7 +233,7 @@ window.Game = (() => {
     novel: { label: '한 차례 시간', opts: [20, 30, 40, 60, 90], def: 40 },
     worst: { label: '답 쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 },
     taboo: { label: '설명 시간', opts: [30, 45, 60, 90, 120], def: 60 },
-    fake: { label: '쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 },
+    fake: { label: '쓰는 시간', opts: [45, 60, 90, 120], def: 90 },
     draw: { label: '한 사람 그리는 시간', opts: [10, 15, 20, 30, 45], def: 20 },
     liar: { label: '대화 시간', opts: [60, 90, 120, 150, 180], def: 120 },
     plead: { label: '한 사람 변론 시간', opts: [20, 30, 45, 60], def: 30 },
@@ -251,7 +259,7 @@ window.Game = (() => {
     { id: 'novel', name: '소설 이어쓰기', desc: '바로 앞 문장 하나만 보고 다음 문장을 써요. 끝나면 완성된 막장 소설 공개', min: 3, secs: 0 },
     { id: 'worst', name: '최악의 답변', desc: '질문에 일부러 제일 황당한 답을 써요. 최악의 답에 뽑히면 +50', min: 3, secs: 0 },
     { id: 'taboo', name: '설명 금지', desc: '제시어를 금지어 없이 설명해요. 맞힌 사람과 설명한 사람 +30', min: 3, secs: 0 },
-    { id: 'fake', name: '가짜 뉴스 공장', desc: '한 명만 진짜 사실을 받고, 나머지는 그럴듯한 가짜를 써요. 진짜를 찾아요', min: 3, secs: 0 },
+    { id: 'fake', name: '진짜 썰 찾기', desc: '주제에 맞는 내 이야기를 써요. 한 명만 진짜, 나머지는 지어낸 가짜! 진짜 썰을 찾아요', min: 3, secs: 0 },
     { id: 'liar', name: '라이어', desc: '라이어만 단어를 몰라요. 주제만 보고 아는 척, 나머지는 라이어를 찾아요', min: 3, secs: 0 },
     { id: 'draw', name: '그림 라이어', desc: '라이어만 단어를 모른 채 한 붓씩 같이 그려요. 그림으로 라이어를 찾아요', min: 3, secs: 0 },
     { id: 'plead', name: '최후의 변론', desc: '황당한 상황에서 한 명씩 나를 살려야 하는 이유를 말하고 생존자를 뽑아요', min: 3, secs: 0 },
@@ -299,7 +307,10 @@ window.Game = (() => {
     const g = room.game = newGame(room, room.mode, now);
     if (room.teams && ps.length >= 4) { balanceTeams(room, false); g.teams = {}; ps.forEach(p => { g.teams[p.id] = p.team; }); }
     ps.forEach(p => { g.pts[p.id] = 0; });
-    sys(room, '게임 시작! ' + MODES.find(m => m.id === room.mode).name, 'start');
+    const of = ROUND_OPTS[room.mode] && ROUND_OPTS[room.mode].unit === '판' ? roundsFor(room, room.mode, 1) : 1;
+    if (of > 1) g.set = { no: Math.min(room.setNo || 1, of), of };
+    room.setNo = 0;
+    sys(room, '게임 시작! ' + MODES.find(m => m.id === room.mode).name + (g.set ? ` (${g.set.no}/${g.set.of}판)` : ''), 'start');
     SETUP[room.mode](room, g, ps, now);
   }
 
@@ -331,6 +342,7 @@ window.Game = (() => {
 
   function finish(room, g, now) {
     g.phase = 'done'; g.ends = 0; g.event = null;
+    if (g.set && g.set.no < g.set.of) { g.nextAt = (now || Date.now()) + 12 * S; }
     room.total = room.total || {};
     Object.entries(g.pts).forEach(([id, n]) => { room.total[id] = (room.total[id] || 0) + n; });
     const rows = Object.keys(g.pts).filter(id => room.players[id])
@@ -347,6 +359,7 @@ window.Game = (() => {
     }
     try { g.record = makeRecord(room, g, rows, titles, now); } catch (e) { g.record = null; }
     sys(room, '게임 끝! MVP는 ' + (rows[0] ? rows[0].nick : '없음') + ' 님', 'end');
+    if (g.nextAt) sys(room, `${g.set.no}/${g.set.of}판 끝! 12초 뒤 ${g.set.no + 1}판을 시작해요. 점수는 이어서 합쳐요`, 'start');
   }
 
   /* ================= 게임 기록 (결과 화면, 복사, 이미지, 보관함) ================= */
@@ -393,7 +406,7 @@ window.Game = (() => {
       (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. ${h.item} (진짜 가치 ${h.value}코인)`, rows: h.bids.length ? h.bids.map(b => ({ t: `${b.nick} ${b.bid}코인`, s: b.win ? `낙찰 · ${h.value - b.bid >= 0 ? '+' : ''}${h.value - b.bid}` : '', hl: b.win })) : [{ t: '아무도 입찰 안 함', s: '유찰' }] }));
       secs.push({ h: '최종 자산', rows: Object.keys(d.coins || {}).filter(id => room.players[id]).map(id => ({ t: N(id), s: `코인 ${d.coins[id]} + 물건 ${d.goods[id] || 0} = ${d.coins[id] + (d.goods[id] || 0)}` })) });
     } else if (g.mode === 'fake') {
-      (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. 주제: ${h.topic}`, rows: h.items.map(x => ({ t: x.text, s: (x.real ? '진짜 사실 · ' : '가짜 · ') + x.nick + (x.votes ? ` · ${x.votes}표` : ''), hl: x.real })) }));
+      (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}. 주제: ${h.topic}`, rows: h.items.length ? h.items.map(x => ({ t: x.text, s: (x.real ? '진짜 썰 · ' : '가짜 · ') + x.nick + ` · ${x.votes || 0}표`, hl: x.real })) : [{ t: '진짜 이야기가 안 나와서 넘어갔어요', s: '' }] }));
     }
     if (g.log && g.log.length) secs.push({ h: '흑역사', rows: g.log.slice(-10).map(l => ({ t: `${l.who}: "${l.text}"`, s: l.why })) });
     if (g.teams && g.result && g.result.teams) {
@@ -440,11 +453,11 @@ window.Game = (() => {
       banGo(room, g, now || Date.now());
     },
     tele(room, g, ps, now) {
-      g.rounds = 5; g.d.qs = shuffle(TELE_Q).slice(0, 5);
+      g.rounds = roundsFor(room, 'tele', 5); g.d.qs = shuffle(TELE_Q).slice(0, g.rounds);
       teleAsk(room, g, now);
     },
     court(room, g, ps, now) {
-      g.rounds = Math.min(3, ps.length);
+      g.rounds = roundsFor(room, 'court', Math.min(3, ps.length));
       g.d.order = shuffle(ps.map(p => p.id));
       courtOpen(room, g, now);
     },
@@ -457,7 +470,7 @@ window.Game = (() => {
 
   /* 소설 이어쓰기 */
   SETUP.novel = (room, g, ps, now) => {
-    const order = shuffle(ps.map(p => p.id)), laps = order.length <= 4 ? 3 : 2;
+    const order = shuffle(ps.map(p => p.id)), laps = roundsFor(room, 'novel', order.length <= 4 ? 3 : 2);
     const kind = NOVEL_KINDS[room.novelKind] ? room.novelKind : 'free';
     const star = kind === 'friend' ? nick(room, pick(order)) : '';
     const opener = kind === 'friend' ? pick(NOVEL_FRIEND_START)(star) : pick(NOVEL_START);
@@ -518,7 +531,7 @@ window.Game = (() => {
 
   /* 최악의 답변 */
   SETUP.worst = (room, g, ps, now) => {
-    g.rounds = ROUND_OPTS.worst.includes(room.rounds && room.rounds.worst) ? room.rounds.worst : 3;
+    g.rounds = roundsFor(room, 'worst', 3);
     g.d = { qs: shuffle(WORST_Q).slice(0, g.rounds), hist: [] };
     worstAsk(room, g, now);
   };
@@ -549,7 +562,9 @@ window.Game = (() => {
 
   /* 설명 금지 */
   SETUP.taboo = (room, g, ps, now) => {
-    const order = shuffle(ps.map(p => p.id)).slice(0, 5);
+    const laps = roundsFor(room, 'taboo', 1);
+    const base = shuffle(ps.map(p => p.id)).slice(0, laps === 1 ? 5 : 8);
+    const order = []; for (let k = 0; k < laps; k++) order.push(...base);   // 두 바퀴면 모두 두 번씩
     g.rounds = order.length; g.d = { order, words: shuffle(TABOO).slice(0, order.length).map(w => TABOO.indexOf(w)), hist: [] };
     sys(room, '한 명씩 돌아가며 제시어를 설명해요. 금지어를 말하면 뿡! 나머지는 채팅으로 맞혀요');
     tabooTurn(room, g, now);
@@ -589,29 +604,35 @@ window.Game = (() => {
     }
   }
 
-  /* 가짜 뉴스 공장 */
+  /* 진짜 썰 찾기 (예전 가짜 뉴스 공장) */
   SETUP.fake = (room, g, ps, now) => {
-    g.rounds = Math.min(3, ps.length);
-    g.d = { order: shuffle(ps.map(p => p.id)), facts: shuffle(TRUE_FACTS).slice(0, 3).map(f => TRUE_FACTS.indexOf(f)), hist: [] };
+    g.rounds = roundsFor(room, 'fake', Math.min(3, ps.length));
+    g.d = { order: shuffle(ps.map(p => p.id)), topics: shuffle(STORY_TOPICS).slice(0, g.rounds), hist: [] };
     fakeAsk(room, g, now);
   };
+  // 진짜 썰 찾기: 모두 같은 주제로 '내 이야기'를 써요. 몰래 정해진 한 명만 진짜를, 나머지는 지어낸 가짜를 써요
   function fakeAsk(room, g, now) {
-    const f = TRUE_FACTS[g.d.facts[g.round - 1]];
+    const topic = g.d.topics[(g.round - 1) % g.d.topics.length];
     const ids = g.d.order.filter(id => room.players[id]);
     const rep = ids[(g.round - 1) % ids.length];
     Object.keys(g.sec).forEach(id => delete g.sec[id]);
-    ids.forEach(id => { g.sec[id] = id === rep ? { real: true, fact: f[1] } : { real: false }; });
-    g.d.topic = f[0]; g.d.rep = rep; g.d.ans = {};
-    g.phase = 'answer'; g.ends = now + T(room, 60) * S;
-    sys(room, `가짜 뉴스 공장 ${g.round}/${g.rounds}: 주제는 '${f[0]}'! 한 명만 진짜 사실을 받았어요. 나머지는 그럴듯한 가짜를 써요`, 'q');
+    ids.forEach(id => { g.sec[id] = { real: id === rep }; });
+    g.d.topic = topic; g.d.rep = rep; g.d.ans = {};
+    g.phase = 'answer'; g.ends = now + T(room, 90) * S;
+    sys(room, `진짜 썰 찾기 ${g.round}/${g.rounds}: 주제는 '${topic}'! 몰래 한 명만 진짜 내 이야기를, 나머지는 지어낸 가짜를 써요. 내가 진짜 담당인지는 내 카드에서 확인해요`, 'q');
   }
   function fakeVote(room, g, now) {
-    const f = TRUE_FACTS[g.d.facts[g.round - 1]];
-    const ent = [{ by: g.d.rep, text: f[1], real: true }].concat(Object.keys(g.d.ans).filter(id => id !== g.d.rep && room.players[id]).map(id => ({ by: id, text: g.d.ans[id], real: false })));
+    const realText = g.d.ans[g.d.rep];
+    if (!realText || !room.players[g.d.rep]) {
+      sys(room, '진짜를 쓸 사람이 이야기를 안 내서 이번 라운드는 넘어가요');
+      g.d.hist.push({ topic: g.d.topic, items: [] });
+      g.phase = 'reveal'; g.ends = now + 3 * S; return;
+    }
+    const ent = Object.keys(g.d.ans).filter(id => room.players[id]).map(id => ({ by: id, text: g.d.ans[id], real: id === g.d.rep }));
     g.d.items = shuffle(ent).map((x, i) => Object.assign({ id: 'F' + i }, x));
-    sys(room, `'${g.d.topic}' 뉴스: ` + g.d.items.map((x, i) => `${i + 1}. ${x.text}`).join(' / '), 'reveal');
+    sys(room, `'${g.d.topic}' 썰: ` + g.d.items.map((x, i) => `${i + 1}. ${x.text}`).join(' / '), 'reveal');
     const voters = players(room).map(p => p.id).filter(id => id !== g.d.rep);
-    openVote(room, g, '진짜 사실은 몇 번일까요?', g.d.items.map((x, i) => ({ id: x.id, by: x.by, label: `${i + 1}. ${x.text}` })), voters, 30, now);
+    openVote(room, g, '진짜 있었던 이야기는 몇 번일까요?', g.d.items.map((x, i) => ({ id: x.id, by: x.by, label: `${i + 1}. ${x.text}` })), voters, 40, now);
   }
   function fakeVerdict(room, g, now) {
     const real = g.d.items.find(x => x.real), cnt = {};
@@ -619,16 +640,20 @@ window.Game = (() => {
     g.d.items.forEach(x => { if (!x.real && cnt[x.id]) addPts(g, x.by, 20 * cnt[x.id]); });
     const fooled = Object.values(g.votes).filter(o => o !== real.id).length;
     if (fooled) addPts(g, real.by, 10 * fooled);
-    sys(room, `진짜는 "${real.text}" (${nick(room, real.by)} 님이 받은 사실). 맞힌 사람 +30, 가짜에 속인 표마다 +20` + voteLine(room, g), 'verdict');
-    g.d.hist.push({ topic: g.d.topic, items: g.d.items.map(x => ({ text: x.text, nick: nick(room, x.by), real: x.real, votes: cnt[x.id] || 0 })) });
+    sys(room, `진짜 썰은 "${real.text}" (${nick(room, real.by)} 님 이야기). 맞힌 사람 +30, 가짜에 속인 표마다 +20, 진짜 주인은 속은 표마다 +10` + voteLine(room, g), 'verdict');
+    g.d.hist.push({ topic: g.d.topic, items: g.d.items.map(x => ({ text: x.text, nick: nick(room, x.by), real: x.real, votes: cnt[x.id] || 0 })).sort((a, b) => b.votes - a.votes) });
     g.vote = null; g.phase = 'reveal'; g.ends = now + 5 * S;
   }
 
   /* 라이어, 그림 라이어: 라이어만 단어를 몰라요 (주제는 알아요) */
   function liarSetup(room, g, ps, now) {
-    g.rounds = ps.length >= 4 ? 2 : 1;
-    const cats = shuffle(Object.keys(LIAR_WORDS)).slice(0, 2);
-    g.d = { topics: cats.map(c => [c, pick(LIAR_WORDS[c])]), hist: [] };
+    g.rounds = roundsFor(room, room.mode, ps.length >= 4 ? 2 : 1);
+    const keys = shuffle(Object.keys(LIAR_WORDS)), used = new Set(), topics = [];
+    for (let i = 0; i < g.rounds; i++) {   // 라운드마다 주제를 돌려 쓰고, 단어는 겹치지 않게
+      const c = keys[i % keys.length], left = LIAR_WORDS[c].filter(w => !used.has(w)), w = pick(left.length ? left : LIAR_WORDS[c]);
+      used.add(w); topics.push([c, w]);
+    }
+    g.d = { topics, hist: [] };
     liarOpen(room, g, now);
   }
   SETUP.liar = liarSetup;
@@ -709,9 +734,10 @@ window.Game = (() => {
   SETUP.debate = (room, g, ps, now) => {
     const ids = shuffle(ps.map(p => p.id));
     const pairs = [];
-    for (let i = 0; i < 3; i++) { const a = ids[(i * 2) % ids.length], b = ids[(i * 2 + 1) % ids.length]; if (a !== b) pairs.push([a, b]); }
-    g.rounds = Math.min(3, pairs.length, Math.max(1, ps.length - 2));
-    g.d = { topics: shuffle(DEBATE_TOPICS).slice(0, 3), pairs, hist: [] };
+    const want = roundsFor(room, 'debate', 0);
+    for (let i = 0; i < Math.max(3, want); i++) { const a = ids[(i * 2) % ids.length], b = ids[(i * 2 + 1) % ids.length]; if (a !== b) pairs.push([a, b]); }
+    g.rounds = want ? Math.min(want, pairs.length) : Math.min(3, pairs.length, Math.max(1, ps.length - 2));
+    g.d = { topics: shuffle(DEBATE_TOPICS).slice(0, Math.max(3, g.rounds)), pairs, hist: [] };
     debateOpen(room, g, now);
   };
   // 라운드 시작: 두 사람이 내 카드에서 찬성·반대를 직접 골라요(15초). 겹치거나 안 고르면 랜덤
@@ -813,8 +839,8 @@ window.Game = (() => {
 
   /* 비밀 입찰 */
   SETUP.bid = (room, g, ps, now) => {
-    g.rounds = 5;
-    g.d = { items: shuffle(BID_ITEMS).slice(0, 5).map(name => { const v = pick(BID_VALUES); const lo = Math.max(0, v - rnd(4) * 30); return { name, value: v, lo, hi: lo + 120 }; }),
+    g.rounds = roundsFor(room, 'bid', 5);
+    g.d = { items: shuffle(BID_ITEMS).slice(0, g.rounds).map(name => { const v = pick(BID_VALUES); const lo = Math.max(0, v - rnd(4) * 30); return { name, value: v, lo, hi: lo + 120 }; }),
       coins: {}, goods: {}, hist: [] };
     ps.forEach(p => { g.d.coins[p.id] = 300; g.d.goods[p.id] = 0; });
     sys(room, '비밀 입찰! 모두 300코인으로 시작해요. 가치를 모르는 물건에 몰래 값을 써요. 끝에 코인과 산 물건 가치를 합쳐요', 'case');
@@ -999,10 +1025,10 @@ window.Game = (() => {
       g.d.ans[pid] = a;
       if (first) sys(room, `${nick(room, pid)} 님 답 제출 (${Object.keys(g.d.ans).length}/${players(room).length})`);
     }
-    if (type === 'text' && (room.mode === 'worst' || room.mode === 'fake') && g.phase === 'answer' && room.players[pid] && !(room.mode === 'fake' && pid === g.d.rep)) {
-      const t = String(data || '').trim().slice(0, 50); if (!t) return;
+    if (type === 'text' && (room.mode === 'worst' || room.mode === 'fake') && g.phase === 'answer' && room.players[pid]) {
+      const t = String(data || '').trim().slice(0, room.mode === 'fake' ? 80 : 50); if (!t) return;
       const first = !(pid in g.d.ans); g.d.ans[pid] = t;
-      const need = room.mode === 'fake' ? players(room).length - 1 : players(room).length;
+      const need = players(room).length;
       if (first) sys(room, `${nick(room, pid)} 님 제출 (${Object.keys(g.d.ans).length}/${need})`);
     }
     if (type === 'text' && (room.mode === 'liar' || room.mode === 'draw') && g.phase === 'guess' && pid === g.d.liar) {
@@ -1042,6 +1068,10 @@ window.Game = (() => {
   /* ================= 시간 흐름 (방장 기기에서 1초마다) ================= */
   function tick(room, now) {
     const g = room.game;
+    // 여러 판: 한 판이 끝나고 12초 뒤 다음 판 (점수는 합쳐져요)
+    if (room.status === 'play' && g && g.phase === 'done' && g.nextAt && now >= g.nextAt) {
+      room.setNo = g.set.no + 1; room.lastGame = g; start(room, now); return true;
+    }
     if (room.status !== 'play' || !g || g.phase === 'done') return false;
     let changed = false;
     // 봇 행동
@@ -1057,7 +1087,7 @@ window.Game = (() => {
 
     if (room.mode === 'novel' && g.phase === 'write' && !room.players[novelWriter(g)]) { novelTurn(room, g, now); changed = true; }
     const all = players(room).length;
-    const needAns = room.mode === 'fake' ? all - 1 : all;
+    const needAns = all;
     if (room.mode === 'who' && g.phase === 'talk' && Object.keys(g.sec).filter(id => room.players[id]).every(id => g.sec[id].done)) { finish(room, g, now); return true; }
     if (room.mode === 'who' && g.phase === 'talk' && g.d.order) {
       const q = g.d.q;
@@ -1187,7 +1217,7 @@ window.Game = (() => {
       const o = Math.random() < 0.4 && g.d.liar !== b.id ? g.d.liar : pick(others).id; act(room, b.id, 'vote', o, now); return true;
     }
     if (g.phase === 'answer' && room.mode === 'worst' && !(b.id in g.d.ans)) { act(room, b.id, 'text', pick(WORST_BOT), now); return true; }
-    if (g.phase === 'answer' && room.mode === 'fake' && b.id !== g.d.rep && !(b.id in g.d.ans)) { act(room, b.id, 'text', pick(FAKE_BOT)(g.d.topic), now); return true; }
+    if (g.phase === 'answer' && room.mode === 'fake' && !(b.id in g.d.ans)) { act(room, b.id, 'text', pick(STORY_BOT), now); return true; }
     if (g.phase === 'answer' && room.mode === 'tele' && !(b.id in g.d.ans)) {
       act(room, b.id, 'answer', pick(g.d.qs[g.round - 1][1]), now); return true;
     }
