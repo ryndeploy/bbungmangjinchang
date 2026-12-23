@@ -473,7 +473,7 @@ window.Game = (() => {
     if (g.d.turn >= g.rounds) { g.phase = 'story'; g.ends = now + 2 * S; g.d.shown = 0; sys(room, '소설 완성! 한 문장씩 공개할게요', 'start'); return; }
     g.round = g.d.turn + 1; g.phase = 'write'; g.ends = now + turnSecs(room) * S;
     g.d.need = novelNeed(room, g);
-    sys(room, `${g.round}/${g.rounds} · ${nick(room, novelWriter(g))} 님이 쓰는 중...` + (g.d.need ? ` (꼭 넣을 말: ${g.d.need})` : ''));
+    sys(room, `${g.round}/${g.rounds} · ${nick(room, novelWriter(g))} 님이 쓰는 중...` + (g.d.need ? ` (꼭 넣을 말: ${g.d.need})` : ''), 'q');
   }
   function novelAdd(room, g, pid, text, now, skipped) {
     g.d.lines.push({ by: pid, nick: nick(room, pid), text, skipped: !!skipped, need: skipped ? '' : (g.d.need || '') });
@@ -661,7 +661,7 @@ window.Game = (() => {
     while (g.d.turn < total && !room.players[drawer(g)]) g.d.turn++;
     if (g.d.turn >= total) { g.phase = 'talk'; g.ends = now + 3 * S; g.d.drawDone = true; sys(room, '그림 완성! 곧 라이어 투표예요', 'start'); return; }
     g.phase = 'draw'; g.ends = now + T(room, 20) * S;
-    sys(room, `${g.d.turn + 1}/${total} · ${nick(room, drawer(g))} 님이 그리는 중`);
+    sys(room, `그리기 ${g.d.turn + 1}/${total} · ${nick(room, drawer(g))} 님이 그릴 차례`, 'q');
   }
   function liarVote(room, g, now) {
     const ids = players(room).map(p => p.id);
@@ -698,7 +698,12 @@ window.Game = (() => {
       if (ok) addPts(g, g.d.liar, 50);
       sys(room, `라이어의 답: '${g.d.guess || '(안 씀)'}' → ${ok ? '정답! +50' : '땡!'} 단어는 '${word}'였어요`, 'reveal');
     }
-    g.d.hist.push({ cat, word, liar: nick(room, g.d.liar), caught, guess: g.d.guess, guessOk: ok, votes: g.d.voteText });
+    // 그림 라이어: 끝나고 누가 뭘 그렸는지 볼 수 있게 그림을 줄여서 남겨요 (선마다 그린 사람과 색)
+    const pic = room.mode === 'draw' && g.d.strokes ? g.d.strokes.slice(-150).map(x => {
+      const step = Math.max(1, Math.ceil(x.pts.length / 30));
+      return { c: x.color, w: x.w, by: nick(room, x.by), p: x.pts.filter((q, i) => i % step === 0 || i === x.pts.length - 1) };
+    }) : null;
+    g.d.hist.push({ cat, word, liar: nick(room, g.d.liar), caught, guess: g.d.guess, guessOk: ok, votes: g.d.voteText, pic });
     Object.values(g.sec).forEach(x => { delete x.caught; });
     g.phase = 'reveal'; g.ends = now + 5 * S;
   }

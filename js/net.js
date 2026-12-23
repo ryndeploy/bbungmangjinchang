@@ -55,6 +55,7 @@ window.Net = (() => {
     const used = Object.values(room.players).map(p => p.color);
     return COLORS.find(c => !used.includes(c)) || COLORS[Math.floor(Math.random() * COLORS.length)];
   }
+  const sysSet = (r, text) => sys(r, text, "set");   // 방장이 바꾼 설정 알림은 다른 색
   function sys(room, text, kind, pid) {
     room.chat.push({ id: Math.random().toString(36).slice(2), sys: true, text, kind: kind || 'sys', t: Date.now(), pid: pid || '' });
     if (room.chat.length > 200) room.chat.splice(0, room.chat.length - 200);

@@ -788,7 +788,7 @@ html.mob .msg .bub{max-width:80%}
 #newVer{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;background:#5ce1e6;color:#0b1433;border:3px solid #0b1433;padding:8px 12px;font-weight:800;font-size:15px;box-shadow:4px 4px 0 #0b1433;max-width:calc(100vw - 20px)}
 #newVer button{font:inherit;font-size:14px;border:2px solid #0b1433;background:#fff;padding:4px 10px;cursor:pointer;white-space:nowrap}
 /* 차례 알림: 화면 가운데 위에 크게 */
-#turnPop{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;background:#0b1433;color:#fff;border:4px solid #fff;padding:14px 26px;font-weight:900;font-size:clamp(18px,2.2vw,30px);box-shadow:6px 6px 0 rgba(0,0,0,.35);pointer-events:none;animation:tpop .25s ease-out}
+#turnPop{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;background:#0b1433;color:#fff;border:4px solid #fff;padding:14px 26px;font-weight:900;font-size:clamp(18px,2.2vw,30px);box-shadow:6px 6px 0 rgba(0,0,0,.35);pointer-events:none;animation:tpop .25s ease-out}
 #turnPop[hidden]{display:none}
 #turnPop i{width:.9em;height:.9em;border:3px solid #fff;display:inline-block;flex:none}
 #turnPop span{font-size:.7em;color:#5ce1e6}
@@ -800,3 +800,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 p,span,b,li,.mode-row span,.secret,.muted,.sys,.bub,h1,h2,h3{text-wrap:pretty}
 /* 방장이 바꾼 설정 알림(모드, 팀, 라운드, 시간 등): 채팅과 다른 색 */
 .sys.k-set{color:#1f5fd6;background:#e6efff;border:2px dashed #7fa6ef;font-weight:800;margin:2px 0}
+/* 그림 라이어 결과: 라운드별 완성 그림 */
+.pic-box{border:3px solid var(--line);background:#fff;padding:8px;margin:6px 0 12px}
+.pic-cap{margin:0 0 6px;font-size:14px}
+.pic-svg{display:block;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto;border:2px solid var(--line);background:#fff}
+/* 룡 요청(12-24): 채팅이 하나로 합쳐졌으니 오른쪽 칸(게임 선택·내 카드)을 조금 넓게 */
+html:not(.mob) .side{width:560px}

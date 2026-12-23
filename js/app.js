@@ -617,7 +617,7 @@
     el.innerHTML = `<i style="background:${esc(p.color || '#0a1633')}"></i><b>${me ? '내가' : esc(p.nick || '누군가') + ' 님이'} ${t.verb} 차례${me ? '!' : '예요'}</b>${t.to ? `<span>${t.to === Net.myId ? '나에게' : esc(nick(r, t.to)) + ' 님에게'}</span>` : ''}`;
     el.classList.toggle('me', me); el.hidden = false;
     if (!me) SFX.click();
-    clearTimeout(turnPopT); turnPopT = setTimeout(() => { el.hidden = true; }, 2800);
+    clearTimeout(turnPopT); turnPopT = setTimeout(() => { el.hidden = true; }, 1800);
   }
   function renderRoom() {
     const r = Net.room();
@@ -948,7 +948,16 @@
     const story = g.record ? `<div class="story-box">${recordBody(g.record, ['점수', '흑역사'])}
         ${img ? '<div class="story-btns"><button class="btn tiny" data-act="saveImg" type="button">이미지로 저장</button></div>' : ''}</div>` : '';
     const tsc = res.teams ? `<div class="team-score"><span class="t-R ${res.teams.R > res.teams.B ? 'win' : ''}">레드 ${res.teams.R}</span><b>vs</b><span class="t-B ${res.teams.B > res.teams.R ? 'win' : ''}">블루 ${res.teams.B}</span></div>` : '';
-    return `<h3>결과</h3>${tsc}${story}
+    // 그림 라이어: 라운드마다 완성 그림과 누가 무슨 색으로 그렸는지
+    const pics = r.mode === 'draw' && g.d && g.d.hist ? g.d.hist.filter(h => h.pic && h.pic.length).map((h, i) => {
+      const who = []; h.pic.forEach(x => { if (!who.some(w => w.by === x.by)) who.push({ by: x.by, c: x.c }); });
+      const lines = h.pic.map(x => x.p.length === 1 ? `<circle cx="${x.p[0][0]}" cy="${x.p[0][1]}" r="${x.w}" fill="${esc(x.c)}"/>`
+        : `<polyline points="${x.p.map(q => q[0] + ',' + q[1]).join(' ')}" fill="none" stroke="${esc(x.c)}" stroke-width="${x.w * 2}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+      return `<div class="pic-box"><p class="pic-cap"><b>${i + 1}라운드</b> · 단어 '${esc(h.word)}' · 라이어 ${esc(h.liar)}</p>
+        <svg viewBox="0 0 1000 1000" class="pic-svg">${lines}</svg>
+        <div class="pen-key">${who.map(w => `<span class="pk"><i style="background:${esc(w.c)}"></i>${esc(w.by)}</span>`).join('')}</div></div>`;
+    }).join('') : '';
+    return `<h3>결과</h3>${tsc}${story}${pics ? `<span class="lbl">누가 뭘 그렸을까</span>${pics}` : ''}
       <ol class="rank">${res.rows.map(x => `<li><span class="nm">${esc(x.nick)}</span>${title(x.id)}<b>${x.pts > 0 ? '+' : ''}${x.pts}</b><span class="muted small">누적 ${x.total}</span></li>`).join('')}</ol>
       <span class="lbl">흑역사 기록</span>
       <ul class="blackbook">${g.log.length ? g.log.slice(-8).map(l => `<li><b>${esc(l.who)}</b> "${esc(l.text)}" <span class="muted small">${esc(l.why)}</span></li>`).join('')
