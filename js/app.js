@@ -1058,7 +1058,8 @@
     log._html = html; log.innerHTML = html;
     if (nearBottom || firstRender) log.scrollTop = log.scrollHeight;
   }
-  let wasPlaying = false, autoTabKey = '';
+  let wasPlaying = false, wasTwo = false, autoTabKey = '';
+  const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel'];
   // 지금 내 카드에서 써야 하는 게 있으면 그 안내 문구, 없으면 ''
   function cardTurn(r) {
     const g = r.game, my = Net.myId; if (!g || !g.d) return '';
@@ -1073,20 +1074,28 @@
     const now = Date.now(), g = r.game, playing = isPlaying(r);
     const roles = playing && r.mode === 'court' && g.d.roles ? g.d.roles : {};
     const vis = r.chat;
-    const gameList = playing ? vis.filter(m => shown(m) && !isFree(m) && m.t >= g.startedAt - 1000) : [];
-    const freeList = vis.filter(m => shown(m) && isFree(m));
+    // 답을 내 카드에 쓰는 게임은 게임 채팅이 따로 필요 없어요: 채팅 하나에 게임 안내와 수다를 같이 보여요
+    const two = playing && !ONE_CHAT.includes(r.mode);
+    const gameList = two ? vis.filter(m => shown(m) && !isFree(m) && m.t >= g.startedAt - 1000) : [];
+    const freeList = vis.filter(m => shown(m) && (isFree(m) || (playing && !two && m.t >= g.startedAt - 1000)));
 
-    // 화면 모양: 대기실은 기본 채팅 하나, 게임 중엔 두 개 (PC는 나란히, 휴대폰은 탭)
+    // 화면 모양: 대기실과 채팅 하나짜리 게임은 기본 채팅 하나, 나머지 게임 중엔 두 개 (PC는 나란히, 휴대폰은 탭)
     const panel = $('chatPanel');
-    panel.dataset.mode = playing ? 'two' : 'one';
-    $('cTabs').hidden = !playing; $('chatTitle').hidden = playing;
-    document.querySelector('.chatcol[data-col=game]').hidden = !playing;
-    if (playing && !wasPlaying) setCh('game');
-    wasPlaying = playing;
+    panel.dataset.mode = two ? 'two' : 'one';
+    $('cTabs').hidden = !two; $('chatTitle').hidden = two;
+    $('chatTitle').textContent = playing && !two ? '채팅' : '기본 채팅';
+    document.querySelector('.chatcol[data-col=game]').hidden = !two;
+    // 안내 줄(내 카드에 쓰기, 점수, 정체)은 보이는 채팅 칸 위에 붙여요
+    const host = two ? $('chatLog') : $('freeLog');
+    ['whoStrip', 'scoreBar', 'ansHint'].forEach(id => { const el = $(id); if (el.parentNode !== host.parentNode) host.parentNode.insertBefore(el, host); });
+    if (two && (!wasPlaying || !wasTwo)) setCh('game');
+    if (!two && chatCh !== 'free') setCh('free');
+    wasPlaying = playing; wasTwo = two;
     const can = playing && Game.gameChatOk(r, Net.myId);
     $('chatInput').disabled = !can;
     const card = playing && cardTurn(r);
     $('chatInput').placeholder = !can ? '이번 판 참가자만 쓸 수 있어요. 기본 채팅을 써 주세요' : card ? '여기는 수다! 답은 내 카드에 적어요' : (r.mode === 'ban' ? '게임 채팅 (금칙어 조심!)' : '게임 채팅...');
+    $('freeInput').placeholder = playing && !two && card ? '여기는 수다! 답은 내 카드에 적어요' : '메시지를 입력해...';
     // 답을 내 카드에 써야 할 때: 채팅 위에 안내, 휴대폰은 내 카드 탭으로 한 번 넘겨 줘요
     $('ansHint').hidden = !card;
     if (card) {
