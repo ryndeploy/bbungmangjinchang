@@ -1063,6 +1063,8 @@
     const ans = g.d.ans || {};
     if ((r.mode === 'worst' || r.mode === 'tele' || r.mode === 'fake') && g.phase === 'answer' && !(my in ans) && r.players[my]) return '답 쓸 차례!';
     if (r.mode === 'ban' && g.phase === 'pick') { const tg = g.d.pickFor && g.d.pickFor[my]; if (tg && !(g.sec[tg] && g.sec[tg].word)) return '금칙어 정할 차례!'; }
+    if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return '내가 이어 쓸 차례!';
+    if (r.mode === 'draw' && g.phase === 'draw' && (Game.drawInfo(g) || {}).drawer === my) return '내가 그릴 차례!';
     return '';
   }
   function renderChat(r) {
@@ -1086,9 +1088,10 @@
     // 답을 내 카드에 써야 할 때: 채팅 위에 안내, 휴대폰은 내 카드 탭으로 한 번 넘겨 줘요
     $('ansHint').hidden = !card;
     if (card) {
-      $('ansHint').textContent = isMob() ? card + ' → 위쪽 "내 카드" 탭에서 써요' : card + ' → 오른쪽 "내 비밀 카드"에 써요';
+      const verb = /그릴/.test(card) ? '그려요' : '써요';
+      $('ansHint').textContent = isMob() ? card + ` → 위쪽 "내 카드" 탭에서 ${verb}` : card + ` → 오른쪽 "내 비밀 카드"에서 ${verb}`;
       const key = r.mode + g.round + g.phase + (g.d.turn || '');
-      if (key !== autoTabKey) { autoTabKey = key; if (isMob() && tab !== 'side') setTab('side'); }
+      if (key !== autoTabKey) { autoTabKey = key; SFX.join(); if (isMob() && tab !== 'side') setTab('side'); }
     }
     // 나는 누구일까: 휴대폰에서 다른 사람 정체를 채팅 위에 같이 보여요
     const whoOn = playing && r.mode === 'who' && g.phase === 'talk';
