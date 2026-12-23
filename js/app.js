@@ -913,6 +913,8 @@
           card += `<div class="draw-head">${di && di.drawer ? (mine ? `<b class="ok">내 차례! 그려요</b> <i class="pen-dot" style="background:${esc((r.players[myId] || {}).color || '#0a1633')}"></i><span class="muted small">내 펜 색</span>` : `<i class="pen-dot" style="background:${esc((r.players[di.drawer] || {}).color || '#0a1633')}"></i><b>${esc(nick(r, di.drawer))}</b> 님이 그리는 중`) : g.phase === 'vote' ? '그림을 보고 라이어를 골라요' : ''}
               ${di ? `<span class="muted small">${Math.min(di.turn + 1, di.total)}/${di.total}</span>` : ''}</div>
             <div id="drawSlot" class="draw-slot"></div>
+            ${di && di.drawer ? `<div class="nre dre"><span class="lbl">이 그림</span>${di.REACTS.map(k => { const who = di.reacts ? di.reacts.k[k] || [] : [];
+              return mine ? `<em>${k} ${who.length}</em>` : `<button type="button" class="${who.includes(myId) ? 'on' : ''}" data-drx="${k}">${k}${who.length ? ' ' + who.length : ''}</button>`; }).join('')}</div>` : ''}
             ${di ? `<div class="pen-key"><span class="lbl">펜 색</span>${di.order.filter(id => r.players[id]).map(id => `<span class="pk ${id === di.drawer ? 'now' : ''}"><i style="background:${esc(r.players[id].color || '#0a1633')}"></i>${esc(nick(r, id))}${id === myId ? '(나)' : ''}</span>`).join('')}</div>` : ''}
             ${mine ? `<div class="draw-tools"><span class="lbl">굵기</span>${[4, 8, 14].map(w => `<button type="button" class="btn tiny ${drawW === w ? 'on' : 'ghost'}" data-dw="${w}">${w === 4 ? '얇게' : w === 8 ? '보통' : '굵게'}</button>`).join('')}
               <button type="button" class="btn tiny ghost" data-act="undo">되돌리기</button><button type="button" class="btn tiny" data-act="drawn">다 그렸어요</button></div>` : ''}`;
@@ -1006,6 +1008,7 @@
     else if (b.dataset.act === 'shuffleTeams') Net.shuffleTeams();
     else if (b.dataset.side) Net.act('side', b.dataset.side);
     else if (b.dataset.nkind) { const r = Net.room(); Net.setNovel(b.dataset.nkind, r && r.novelKey); }
+    else if (b.dataset.drx) Net.act('dreact', b.dataset.drx);
     else if (b.dataset.nr) { const [i, k] = b.dataset.nr.split(':'); Net.act('nreact', { i: +i, k }); }
     else if (b.dataset.dw) { drawW = +b.dataset.dw; const r = Net.room(); if (r) renderSide(r); mountBoard(); }
     else if (b.dataset.act === 'undo') Net.act('undo');
@@ -1088,6 +1091,11 @@
       SFX.click(); Net.giveHost(p.id); toast(p.nick + ' 님이 방장이 됐어요');
     });
   });
+  ['chatLog', 'freeLog'].forEach(id => $(id).addEventListener('click', e => {
+    const b = e.target.closest('[data-mr]'); if (!b) return;
+    e.stopPropagation(); SFX.click();
+    const i = b.dataset.mr.lastIndexOf(':'); Net.act('mreact', { id: b.dataset.mr.slice(0, i), k: b.dataset.mr.slice(i + 1) });
+  }, true));
   $('chatLog').addEventListener('click', e => {
     const b = e.target.closest('.pin');
     if (!b) {  // 휴대폰: 말풍선을 누르면 박제 버튼이 보여요
@@ -1111,14 +1119,22 @@
   const isFree = m => m.ch === 'free' || (m.sys && m.ch !== 'game');
   const shown = m => m.kind !== 'bbung' && m.kind !== 'react' && !(m.from && isBlocked(m.from));   // 뿡·반응 버튼: 채팅엔 안 띄우고 프로필 위에만
   const REACTS = { boo: '우우우~', good: '좋다!', lol: 'ㅋㅋㅋ', clap: '짝짝짝' };
+  // 변론·토론: 말하는 사람 말 아래 웃김·반전·노잼
+  function mreacts(m) {
+    const r = Net.room(), g = r && r.game; if (!g || !g.d || (r.mode !== 'plead' && r.mode !== 'debate')) return '';
+    const o = (g.d.mr || {})[m.id], mine = m.from === Net.myId, open = isPlaying(r) && g.phase !== 'done';
+    return `<span class="mre">${Game.MSG_REACTS.map(k => { const who = o ? o.k[k] || [] : []; if (mine || !open) return who.length ? `<em>${k} ${who.length}</em>` : '';
+      return `<button type="button" class="${who.includes(Net.myId) ? 'on' : ''}" data-mr="${esc(m.id)}:${k}">${k}${who.length ? ' ' + who.length : ''}</button>`; }).join('')}</span>`;
+  }
   function msgHtml(m, roles, canPin) {
-    if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')}">${esc(m.text)}</div>`;
+    // 룡 요청(12-24): 게임이 내는 글은 일반 채팅과 구분되게 "게임" 표시와 다른 바탕
+    if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')} ${m.ch === 'game' ? 'gm' : ''}">${m.ch === 'game' ? '<i class="gtag">게임</i>' : ''}${esc(m.text)}</div>`;
     const mine = m.from === Net.myId;
     if (m.anon) m = Object.assign({}, m, { anon: false });
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
     return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon)}
-        <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}</span>${esc(m.text)}${pin}</div></div>`;
+        <div class="bub ${tapped === m.id ? 'tap' : ''}"><span class="who">${who}</span>${esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
     const html = list.map(m => msgHtml(m, roles, canPin)).join('');

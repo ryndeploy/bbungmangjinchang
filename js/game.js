@@ -310,6 +310,14 @@ window.Game = (() => {
   }
 
   function finish(room, g, now) {
+    // 변론·토론: 말한 문장에 받은 반응 1등을 알려요
+    if (g.d && g.d.mr && g.phase !== 'done') {
+      const tops = MSG_REACTS.map(k => {
+        let best = null, bn = 0; Object.entries(g.d.mr).forEach(([id, o]) => { const n = (o.k[k] || []).length; if (n > bn) { bn = n; best = o; } });
+        return best ? `${k} ${bn}개: "${best.text}" (${best.nick})` : '';
+      }).filter(Boolean);
+      if (tops.length) sys(room, '반응 1등 · ' + tops.join(' / '), 'reveal');
+    }
     g.phase = 'done'; g.ends = 0; g.event = null;
     if (g.set && g.set.no < g.set.of) { g.nextAt = (now || Date.now()) + 12 * S; }
     room.total = room.total || {};
@@ -467,6 +475,8 @@ window.Game = (() => {
     return '';
   }
   const NOVEL_REACTS = ['웃김', '반전', '노잼'];
+  const MSG_REACTS = ['웃김', '반전', '노잼'];          // 변론·토론: 말하는 사람 말에
+  const DRAW_REACTS = ['웃김', '잘 그림', '수상함'];   // 그림 라이어: 지금 그리는 그림에
   const novelHas = (text, need) => !need || norm(text).includes(norm(need));
   const novelWriter = g => g.d.order[g.d.turn % g.d.order.length];
   function novelTurn(room, g, now) {
@@ -678,6 +688,11 @@ window.Game = (() => {
   }
   function liarVote(room, g, now) {
     const ids = players(room).map(p => p.id);
+    if (room.mode === 'draw' && g.d.dr) {
+      const sus = {}; Object.values(g.d.dr).forEach(o => { sus[o.by] = (sus[o.by] || 0) + (o.k['수상함'] || []).length; });
+      const list = Object.entries(sus).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([id, n]) => `${nick(room, id)} ${n}`);
+      if (list.length) sys(room, '그림 "수상함" 받은 수: ' + list.join(' · '), 'reveal');
+    }
     openVote(room, g, '라이어는 누구일까요?', ids.map(i => ({ id: i, by: i, label: nick(room, i) })), ids, 30, now);
   }
   function liarCheck(room, g, msg) {
@@ -940,6 +955,7 @@ window.Game = (() => {
       g.d.turn++; talkTurn(room, g, now);
     }
     if ((room.mode === 'plead' || room.mode === 'debate') && g.phase === 'talk' && g.d.order && msg.from === g.d.order[g.d.turn]) {
+      msg.spk = true;   // 말하는 사람의 말: 다른 사람이 웃김·반전·노잼을 누를 수 있어요
       (g.d.lines[msg.from] = g.d.lines[msg.from] || []).push(String(msg.text).slice(0, 80));
     }
     return msg;
@@ -1071,6 +1087,21 @@ window.Game = (() => {
         NOVEL_REACTS.forEach(k => { cur[k] = (cur[k] || []).filter(x => x !== pid); });
         cur[data.k].push(pid);
       }
+    }
+    if (type === 'mreact' && (room.mode === 'plead' || room.mode === 'debate') && g.phase !== 'done' && data && MSG_REACTS.includes(data.k)) {
+      const m = room.chat.find(x => x.id === data.id && !x.sys);
+      if (m && m.spk && m.from !== pid && room.players[pid]) {
+        g.d.mr = g.d.mr || {};
+        const o = g.d.mr[m.id] = g.d.mr[m.id] || { text: String(m.text).slice(0, 60), nick: m.nick, k: {} };
+        MSG_REACTS.forEach(k => { o.k[k] = (o.k[k] || []).filter(x => x !== pid); });
+        o.k[data.k].push(pid);
+      }
+    }
+    if (type === 'dreact' && room.mode === 'draw' && g.phase === 'draw' && DRAW_REACTS.includes(data) && drawer(g) !== pid && room.players[pid]) {
+      g.d.dr = g.d.dr || {};
+      const o = g.d.dr[g.d.turn] = g.d.dr[g.d.turn] || { by: drawer(g), k: {} };
+      DRAW_REACTS.forEach(k => { o.k[k] = (o.k[k] || []).filter(x => x !== pid); });
+      o.k[data].push(pid);
     }
     if (type === 'line' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) {
       const t = String(data || '').trim().slice(0, 60); if (!t || !novelHas(t, g.d.need)) return;
@@ -1270,7 +1301,7 @@ window.Game = (() => {
   function missionText(id) { return (MISSIONS.find(m => m.id === id) || {}).text || ''; }
   function teleQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1][0] : ''; }
   // 그림 라이어: 지금 그리는 사람, 몇 번째인지, 그림
-  function drawInfo(g) { return g && g.d.order && g.d.strokes ? { drawer: g.phase === 'draw' ? drawer(g) : '', turn: g.d.turn, total: g.d.order.length * g.d.laps, order: g.d.order, strokes: g.d.strokes, cat: g.d.cat } : null; }
+  function drawInfo(g) { return g && g.d.order && g.d.strokes ? { reacts: (g.d.dr || {})[g.d.turn] || null, REACTS: DRAW_REACTS, drawer: g.phase === 'draw' ? drawer(g) : '', turn: g.d.turn, total: g.d.order.length * g.d.laps, order: g.d.order, strokes: g.d.strokes, cat: g.d.cat } : null; }
   function speakInfo(g) { return g && g.d.order ? { speaker: g.phase === 'talk' && !g.d.talkDone ? g.d.order[g.d.turn % g.d.order.length] : '', order: g.d.order, topic: g.d.topic, turn: g.d.turn } : null; }
   function bidInfo(g, my) { if (!g || !g.d.items) return null; const it = g.d.items[g.round - 1]; return { name: it.name, lo: it.lo, hi: it.hi, coins: (g.d.coins || {})[my] || 0, goods: (g.d.goods || {})[my] || 0, mine: g.d.ans ? g.d.ans[my] : undefined }; }
   function worstQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1] : ''; }
@@ -1283,5 +1314,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

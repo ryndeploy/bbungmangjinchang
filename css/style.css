@@ -824,3 +824,18 @@ html.newver .newverbtn{display:inline-block!important;background:#ffe66d!importa
 .set-modal .seg2.trk{flex-wrap:wrap}
 .set-modal .seg2.trk button{font-size:15px;padding:6px 12px}
 html.mob .set-modal .seg2.trk button{font-size:12px;padding:5px 8px}
+/* 게임 글: 일반 채팅과 구분 (게임 표시 + 연한 바탕 + 왼쪽 줄) */
+.sys.gm{text-align:left;background:#fff6d1;color:#3a2f00;border-left:6px solid #ffb400;padding:6px 12px;font-weight:700}
+.sys.gm .gtag{font-style:normal;font-size:.78em;font-weight:900;background:#ffb400;color:#0b1433;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.sys.gm.k-start,.sys.gm.k-end,.sys.gm.k-case,.sys.gm.k-verdict,.sys.gm.k-reveal{background:var(--ink);color:#fff;border-left-color:#ffb400}
+.sys.gm.k-q{background:var(--pink);color:#fff;border-left-color:#ffb400}
+.sys.gm.k-story{background:var(--paper);color:var(--ink)}
+.sys.gm.k-vote{color:var(--pink)}
+/* 말 반응 버튼 */
+.mre{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.mre button,.mre em{font:inherit;font-size:12px;font-weight:800;font-style:normal;border:2px solid var(--line);background:#fff;padding:2px 8px;cursor:pointer}
+.mre em{cursor:default;background:transparent}
+.mre button.on{background:var(--ink);color:var(--mint)}
+.dre{margin-top:8px;align-items:center}
+.dre .lbl{margin-right:4px}
+.dre em{font-style:normal;font-size:13px;font-weight:800;padding:3px 8px;border:2px dashed var(--line)}
