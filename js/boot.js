@@ -31,9 +31,13 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
     try {
       const t = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
       if (!/^\d+$/.test(t) || t === V || +t < +V) return;
-      // 룡 요청(12-24): 아래 띠 대신 화면 위쪽 빈 곳(전체 화면 버튼 옆)에 새로고침 버튼을 띄워요
-      document.documentElement.classList.add('newver');
-      document.querySelectorAll('.newverbtn').forEach(b => { b.onclick = () => location.reload(); });
+      // 룡 요청(12-24): 화면 위쪽 가운데 빈 곳에 알림으로 띄워요
+      if (document.getElementById('newVer')) return;
+      const bar = document.createElement('div'); bar.id = 'newVer';
+      bar.innerHTML = '<span>새 버전이 나왔어요</span><button type="button">새로고침</button><button type="button" class="x" aria-label="닫기">✕</button>';
+      bar.querySelector('button').onclick = () => location.reload();
+      bar.querySelector('.x').onclick = () => bar.remove();
+      document.body.appendChild(bar);
     } catch (e) {}
   };
   setTimeout(check, 5000); setInterval(check, 60000);

@@ -785,7 +785,8 @@ html.mob .msg .bub{max-width:80%}
 .pen-key .pk{display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border:2px solid transparent}
 .pen-key .pk i{width:14px;height:14px;border:2px solid var(--line);display:inline-block}
 .pen-key .pk.now{border-color:var(--line);background:var(--yel2)}
-#newVer{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;background:#5ce1e6;color:#0b1433;border:3px solid #0b1433;padding:8px 12px;font-weight:800;font-size:15px;box-shadow:4px 4px 0 #0b1433;max-width:calc(100vw - 20px)}
+#newVer{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;background:#5ce1e6;color:#0b1433;border:3px solid #0b1433;padding:8px 12px;font-weight:800;font-size:15px;box-shadow:4px 4px 0 #0b1433;max-width:calc(100vw - 20px)}
+#newVer .x{padding:4px 8px}
 #newVer button{font:inherit;font-size:14px;border:2px solid #0b1433;background:#fff;padding:4px 10px;cursor:pointer;white-space:nowrap}
 /* 차례 알림: 화면 가운데 위에 크게 */
 #turnPop{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;background:#0b1433;color:#fff;border:4px solid #fff;padding:14px 26px;font-weight:900;font-size:clamp(18px,2.2vw,30px);box-shadow:6px 6px 0 rgba(0,0,0,.35);pointer-events:none;animation:tpop .25s ease-out}
@@ -810,3 +811,13 @@ html:not(.mob) .side{width:560px}
 .newverbtn{display:none!important}
 html.newver .newverbtn{display:inline-block!important;background:#ffe66d!important;color:#0b1433!important;border:2px solid #ffe66d!important;font-weight:900;animation:nvblink 1.6s ease-in-out infinite}
 @keyframes nvblink{50%{filter:brightness(1.15);box-shadow:0 0 0 3px rgba(255,230,109,.45)}}
+/* 소설: 기다리는 동안 */
+.secret.soft{background:#eef4ff;color:var(--ink);border:3px solid var(--line)}
+.secret.soft .lbl{color:var(--blue)}
+.secret .typing{color:#5ce1e6;font-weight:800}
+.nlines{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.nlines li{font-size:15px;line-height:1.4}
+.nlines li>span{display:block}
+.nre{display:flex;gap:6px;margin-top:4px}
+.nre button{font:inherit;font-size:13px;font-weight:800;border:2px solid var(--line);background:#fff;padding:3px 10px;cursor:pointer}
+.nre button.on{background:var(--ink);color:var(--mint)}

@@ -466,17 +466,24 @@ window.Game = (() => {
     }
     return '';
   }
+  const NOVEL_REACTS = ['웃김', '반전', '노잼'];
   const novelHas = (text, need) => !need || norm(text).includes(norm(need));
   const novelWriter = g => g.d.order[g.d.turn % g.d.order.length];
   function novelTurn(room, g, now) {
     while (g.d.turn < g.rounds && !room.players[novelWriter(g)]) g.d.turn++;   // 나간 사람 차례는 건너뛰기
     if (g.d.turn >= g.rounds) { g.phase = 'story'; g.ends = now + 2 * S; g.d.shown = 0; sys(room, '소설 완성! 한 문장씩 공개할게요', 'start'); return; }
     g.round = g.d.turn + 1; g.phase = 'write'; g.ends = now + turnSecs(room) * S;
-    g.d.need = novelNeed(room, g);
+    g.d.need = novelNeed(room, g); g.d.typing = 0; g.d.guess = {};
     sys(room, `${g.round}/${g.rounds} · ${nick(room, novelWriter(g))} 님이 쓰는 중...` + (g.d.need ? ` (꼭 넣을 말: ${g.d.need})` : ''), 'q');
   }
   function novelAdd(room, g, pid, text, now, skipped) {
     g.d.lines.push({ by: pid, nick: nick(room, pid), text, skipped: !!skipped, need: skipped ? '' : (g.d.need || '') });
+    // 단어 찍기: 기다리는 사람이 찍은 단어가 이번 문장에 들어 있으면 +10 (문장은 아직 비밀이라 단어만 알려요)
+    if (!skipped && g.d.guess) {
+      const hit = Object.entries(g.d.guess).filter(([id, w]) => id !== pid && w && norm(text).includes(norm(w)));
+      hit.forEach(([id]) => addPts(g, id, 10));
+      if (hit.length) sys(room, '단어 찍기 성공! ' + hit.map(([id, w]) => `${nick(room, id)} 님 '${w}'`).join(', ') + ' (+10)', 'verdict');
+    }
     g.d.turn++;
     novelTurn(room, g, now);
   }
@@ -495,6 +502,12 @@ window.Game = (() => {
       sys(room, `베스트 문장: "${best.text}" (${best.nick} 님 +50)` + voteLine(room, g), 'verdict');
       g.log.push({ who: best.nick, text: best.text, why: '소설 베스트 문장' });
     } else sys(room, '아무도 투표하지 않았어요', 'verdict');
+    // 반응 1등: 반응마다 제일 많이 받은 문장
+    const rx = g.d.reacts || {}, tops = NOVEL_REACTS.map(k => {
+      let bi = -1, bn = 0; Object.entries(rx).forEach(([i, o]) => { const n = (o[k] || []).length; if (n > bn) { bn = n; bi = +i; } });
+      return bi >= 0 ? `${k} ${bn}개: "${g.d.lines[bi].text}" (${g.d.lines[bi].nick})` : '';
+    }).filter(Boolean);
+    if (tops.length) sys(room, '반응 1등 · ' + tops.join(' / '), 'reveal');
     g.vote = null; finish(room, g, now);
   }
 
@@ -1044,6 +1057,21 @@ window.Game = (() => {
       const first = !(pid in g.d.ans); g.d.ans[pid] = n; g.d.at[pid] = now;
       if (first) sys(room, `${nick(room, pid)} 님 입찰 완료 (${Object.keys(g.d.ans).length}/${players(room).length})`);
     }
+    // 소설: 쓰는 사람이 지금 몇 글자째인지 / 기다리는 사람의 단어 찍기 / 공개된 문장에 반응
+    if (type === 'ntype' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) { g.d.typing = Math.max(0, Math.min(60, data | 0)); }
+    if (type === 'nguess' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) !== pid && room.players[pid]) {
+      const w = String(data || '').trim().slice(0, 10); if (!norm(w)) return;
+      const first = !(g.d.guess || {})[pid]; g.d.guess = Object.assign({}, g.d.guess, { [pid]: w });
+      if (first) sys(room, `${nick(room, pid)} 님이 다음 문장에 나올 단어를 찍었어요`);
+    }
+    if (type === 'nreact' && room.mode === 'novel' && (g.phase === 'story' || g.phase === 'vote') && data && NOVEL_REACTS.includes(data.k)) {
+      const i = data.i | 0, l = g.d.lines[i];
+      if (l && l.by && l.by !== pid && i < g.d.shown) {
+        g.d.reacts = g.d.reacts || {}; const cur = g.d.reacts[i] = g.d.reacts[i] || {};
+        NOVEL_REACTS.forEach(k => { cur[k] = (cur[k] || []).filter(x => x !== pid); });
+        cur[data.k].push(pid);
+      }
+    }
     if (type === 'line' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) {
       const t = String(data || '').trim().slice(0, 60); if (!t || !novelHas(t, g.d.need)) return;
       novelAdd(room, g, pid, t, now);
@@ -1149,7 +1177,7 @@ window.Game = (() => {
         novelAdd(room, g, w, '(' + nick(room, w) + ' 님은 아무 말도 못 하고 방구만 뀌었다.)', now, true);
       } else if (g.phase === 'story') {
         const l = g.d.lines[g.d.shown];
-        if (l) { sys(room, (g.d.shown ? `${g.d.shown}. ` : '') + l.text + (l.by ? ` (${l.nick})` : ''), 'story'); g.d.shown++; g.ends = now + 2.5 * S; }
+        if (l) { sys(room, (g.d.shown ? `${g.d.shown}. ` : '') + l.text + (l.by ? ` (${l.nick})` : ''), 'story'); g.d.shown++; g.ends = now + 3.5 * S; }
         else novelVote(room, g, now);
       } else if (g.phase === 'vote') novelVerdict(room, g, now);
     }
@@ -1252,7 +1280,7 @@ window.Game = (() => {
     if (!g || !g.d.order) return null;
     const writer = g.phase === 'write' ? novelWriter(g) : '';
     return { writer, prev: writer === my ? g.d.lines[g.d.lines.length - 1].text : '', need: g.phase === 'write' ? g.d.need || '' : '', kind: g.d.kind || 'free', key: g.d.key || '', lines: g.d.lines, best: g.d.best,
-      mine: g.d.lines.filter(l => l.by === my).length };
+      mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
   return { badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };

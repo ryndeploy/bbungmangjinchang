@@ -553,7 +553,7 @@
     if (r.mode === 'fake') return (s.real ? `나는 진짜 담당! '${g.d.topic || ''}' 진짜 내 이야기 쓰기` : `주제 '${g.d.topic || ''}' · 진짜 같은 가짜 이야기 쓰기`) + (g.d.ans && g.d.ans[my] ? ' · 제출함' : '');
     if (r.mode === 'novel') {
       const n = Game.novelInfo(g, my);
-      if (g.phase === 'write') return n.writer === my ? '내 차례! 앞 문장: ' + n.prev + (n.need ? ' · 꼭 넣을 말: ' + n.need : '') : nick(r, n.writer) + ' 님이 이어 쓰는 중' + (n.key ? ' · 키워드 ' + n.key : '');
+      if (g.phase === 'write') return n.writer === my ? '내 차례! 앞 문장: ' + n.prev + (n.need ? ' · 꼭 넣을 말: ' + n.need : '') : nick(r, n.writer) + ' 님이 ' + (n.typing ? n.typing + '글자째 ' : '') + '쓰는 중' + (n.myGuess ? ' · 내 찍기: ' + n.myGuess : ' · 내 카드에서 단어 찍기') + (n.key ? ' · 키워드 ' + n.key : '');
       return '소설 공개 중! 다 나오면 베스트 문장 투표';
     }
     return '';
@@ -739,7 +739,7 @@
   function renderSide(r) {
     const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
-    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput') ? ae.id : '', keep = kid ? ae.value : null;
+    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); }
@@ -859,12 +859,18 @@
           <p class="muted small">시간이 지나면 "방구만 뀌었다"로 넘어가요</p>`;
       } else if (g.phase === 'write') {
         card = `<div class="secret"><span class="lbl">지금 쓰는 사람</span><b class="big">${esc(nick(r, n.writer))}</b>
+          <p class="small typing">${n.typing ? `${n.typing}글자째 쓰는 중...` : '생각하는 중...'}</p>
           <p class="small">앞 문장은 쓰는 사람만 봐요. 내 차례가 오면 여기에 나와요</p></div>${keyLine}
+          <div class="secret soft"><span class="lbl">단어 찍기</span><b class="q">이번 문장에 나올 것 같은 단어를 찍어요. 맞으면 +10</b>
+            <form class="tele-form" id="nguessForm" autocomplete="off"><input id="nguessInput" maxlength="10" placeholder="예: 방귀" aria-label="찍을 단어"><button class="btn" type="submit">찍기</button></form>
+            ${n.myGuess ? `<p class="small">내가 찍은 단어: <b>${esc(n.myGuess)}</b> (다시 찍으면 바뀌어요)</p>` : ''}</div>
           ${n.need ? `<p class="small">이번에 꼭 넣을 말: <b>${esc(n.need)}</b></p>` : ''}
           <p class="small">지금까지 ${n.lines.length}문장 · 내가 쓴 문장 ${n.mine}개</p>`;
       } else {
         card = `<div class="secret"><span class="lbl">소설 완성</span><b class="q">채팅에 한 문장씩 공개되고 있어요</b>
-          <p class="small">다 공개되면 제일 웃긴 문장에 투표해요. 1등 문장을 쓴 사람 +50</p></div>`;
+          <p class="small">문장마다 웃김·반전·노잼을 눌러요. 다 공개되면 제일 웃긴 문장에 투표해요 (1등 +50)</p></div>
+          <ol class="nlines">${n.lines.slice(0, n.shown).map((l, i) => !l.by ? '' : `<li><span>${esc(l.text)} <i class="muted">(${esc(l.nick)})</i></span>
+            ${l.by === myId ? '<em class="muted small">내 문장</em>' : `<div class="nre">${n.REACTS.map(k => { const who = ((n.reacts[i] || {})[k] || []); return `<button type="button" class="${who.includes(myId) ? 'on' : ''}" data-nr="${i}:${k}">${k} ${who.length || ''}</button>`; }).join('')}</div>`}</li>`).join('')}</ol>`;
       }
     } else if (r.mode === 'worst' || r.mode === 'fake') {
       const mine = g.d.ans && g.d.ans[myId], isRep = r.mode === 'fake' && s.real, isFake = r.mode === 'fake';
@@ -972,6 +978,14 @@
       ${isHost ? '<button class="btn big" data-act="back" type="button">대기실로</button>' : '<p class="muted center-note">방장이 대기실로 돌아가길 기다리는 중</p>'}`;
   }
 
+  // 소설: 쓰는 동안 글자 수만 1초에 한 번 보내요 (내용은 안 보내요)
+  let typeSent = 0, typeT = 0;
+  $('sidePanel').addEventListener('input', e => {
+    if (e.target.id !== 'novelInput') return;
+    clearTimeout(typeT);
+    const send = () => { typeSent = Date.now(); Net.act('ntype', [...e.target.value].length); };
+    if (Date.now() - typeSent > 1000) send(); else typeT = setTimeout(send, 1000);
+  });
   $('sidePanel').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     SFX.click();
@@ -986,6 +1000,7 @@
     else if (b.dataset.act === 'shuffleTeams') Net.shuffleTeams();
     else if (b.dataset.side) Net.act('side', b.dataset.side);
     else if (b.dataset.nkind) { const r = Net.room(); Net.setNovel(b.dataset.nkind, r && r.novelKey); }
+    else if (b.dataset.nr) { const [i, k] = b.dataset.nr.split(':'); Net.act('nreact', { i: +i, k }); }
     else if (b.dataset.dw) { drawW = +b.dataset.dw; const r = Net.room(); if (r) renderSide(r); mountBoard(); }
     else if (b.dataset.act === 'undo') Net.act('undo');
     else if (b.dataset.act === 'drawn') Net.act('drawn');
@@ -1018,6 +1033,11 @@
       e.preventDefault();
       const inp = $('textInput'), v = inp.value.trim(); if (!v) return;
       inp.value = ''; SFX.click(); Net.act('text', v); return;
+    }
+    if (e.target.id === 'nguessForm') {
+      e.preventDefault();
+      const inp = $('nguessInput'), v = inp.value.trim(); if (!v) return;
+      inp.value = ''; SFX.click(); Net.act('nguess', v); return;
     }
     if (e.target.id === 'novelForm') {
       e.preventDefault();
