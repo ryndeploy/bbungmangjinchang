@@ -108,7 +108,11 @@
       stage.style.top = Math.round((h - 1440 * k) / 2) + 'px';
       stage.style.transform = `scale(${k * z})`;
     }
+    // 룡 요청(12-24): PC 창이 가로 1280, 세로 680보다 작으면 창을 키워 달라는 안내를 띄워요 (닫으면 이번 접속 동안 안 떠요)
+    const sw = document.getElementById('smallWin');
+    if (sw) sw.hidden = mob || document.fullscreenElement || (w >= 1280 && h >= 680) || sessionStorage.getItem('bbung-smallwin') === 'x';
   }
+  document.getElementById('smallWin').querySelector('.x').addEventListener('click', () => { sessionStorage.setItem('bbung-smallwin', 'x'); fit(); });
   addEventListener('resize', fit);
   addEventListener('focusin', () => setTimeout(fit, 300)); addEventListener('focusout', () => setTimeout(fit, 100));
   window.visualViewport && visualViewport.addEventListener('resize', fit);
