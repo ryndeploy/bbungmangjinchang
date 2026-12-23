@@ -143,8 +143,13 @@ window.SFX = (() => {
       bgmNext += STEP; bgmI++;
     }
   }
-  function bgmLevel() { return on && bon ? (bvol / 100) * 0.6 : 0; }
-  function bgm(play) {
+  // soft: 대기실처럼 잔잔하게 깔 때는 소리를 40%로
+  let bgmSoft = false, bgmKey = '';
+  function bgmLevel() { return on && bon ? (bvol / 100) * 0.6 * (bgmSoft ? 0.4 : 1) : 0; }
+  function bgm(play, soft) {
+    const key = (play ? 1 : 0) + ':' + (soft ? 1 : 0) + ':' + on + bon + bvol + ':' + !!bgmT;
+    if (key === bgmKey && (!play || bgmT)) return;   // 자주 불려도 같은 상태면 그대로
+    bgmKey = key; bgmSoft = !!soft;
     bgmWant = !!play;
     if (bgmWant && on && bon && bvol > 0) {
       const c = ac(); if (!c) return;
@@ -171,10 +176,10 @@ window.SFX = (() => {
     unlock: ac,
     get on() { return on; }, get vol() { return vol; }, get fvol() { return fvol; },
     setFvol(v) { fvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); },
-    setOn(v) { on = !!v; save(); bgm(bgmWant); },
+    setOn(v) { on = !!v; save(); bgm(bgmWant, bgmSoft); },
     get bon() { return bon; }, get bvol() { return bvol; },
-    setBon(v) { bon = !!v; save(); bgm(bgmWant); },
-    setBvol(v) { bvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (bgmGain && ctx) bgmGain.gain.setTargetAtTime(bgmLevel(), ctx.currentTime, 0.05); if (bgmWant && !bgmT) bgm(true); if (!bvol) bgm(false), bgmWant = true; },
+    setBon(v) { bon = !!v; save(); bgm(bgmWant, bgmSoft); },
+    setBvol(v) { bvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (bgmGain && ctx) bgmGain.gain.setTargetAtTime(bgmLevel(), ctx.currentTime, 0.05); if (bgmWant && !bgmT) bgm(true, bgmSoft); if (!bvol) bgm(false), bgmWant = true; },
     bgm,
     setVol(v) { vol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); if (master) master.gain.value = vol / 70; },
     fart, react,

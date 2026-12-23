@@ -806,3 +806,7 @@ p,span,b,li,.mode-row span,.secret,.muted,.sys,.bub,h1,h2,h3{text-wrap:pretty}
 .pic-svg{display:block;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto;border:2px solid var(--line);background:#fff}
 /* 룡 요청(12-24): 채팅이 하나로 합쳐졌으니 오른쪽 칸(게임 선택·내 카드)을 조금 넓게 */
 html:not(.mob) .side{width:560px}
+/* 새 버전 알림: 위쪽 버튼 줄에 노란 버튼으로 */
+.newverbtn{display:none!important}
+html.newver .newverbtn{display:inline-block!important;background:#ffe66d!important;color:#0b1433!important;border:2px solid #ffe66d!important;font-weight:900;animation:nvblink 1.6s ease-in-out infinite}
+@keyframes nvblink{50%{filter:brightness(1.15);box-shadow:0 0 0 3px rgba(255,230,109,.45)}}

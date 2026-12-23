@@ -31,13 +31,9 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
     try {
       const t = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
       if (!/^\d+$/.test(t) || t === V || +t < +V) return;
-      let bar = document.getElementById('newVer');
-      if (!bar) {
-        bar = document.createElement('div'); bar.id = 'newVer';
-        bar.innerHTML = '<span>새 버전이 나왔어요. 게임이 끝나면 새로고침해 주세요</span><button type="button">지금 새로고침</button>';
-        bar.querySelector('button').onclick = () => location.reload();
-        document.body.appendChild(bar);
-      }
+      // 룡 요청(12-24): 아래 띠 대신 화면 위쪽 빈 곳(전체 화면 버튼 옆)에 새로고침 버튼을 띄워요
+      document.documentElement.classList.add('newver');
+      document.querySelectorAll('.newverbtn').forEach(b => { b.onclick = () => location.reload(); });
     } catch (e) {}
   };
   setTimeout(check, 5000); setInterval(check, 60000);

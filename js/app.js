@@ -194,7 +194,12 @@
     bgmNow();
   }
   // 배경음악은 타이틀·로비에서만. 브라우저 규칙상 첫 클릭(터치) 뒤부터 소리가 나요
-  function bgmNow() { SFX.bgm(cur === 's-title' || cur === 's-lobby'); }
+  // 배경음: 타이틀·로비는 그대로, 방 대기실(게임 시작 전·끝난 뒤)은 잔잔하게, 게임 중엔 꺼요
+  function bgmNow() {
+    const r = cur === 's-room' && window.Net && Net.room && Net.room();
+    const wait = !!r && (r.status !== 'play' || !r.game || r.game.phase === 'done');
+    SFX.bgm(cur === 's-title' || cur === 's-lobby' || wait, wait);
+  }
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, function once() { SFX.unlock(); bgmNow(); removeEventListener(ev, once, true); }, true));
   let toastT;
   function toast(t) {
@@ -622,7 +627,7 @@
   function renderRoom() {
     const r = Net.room();
     if (!r) { show('s-lobby'); renderLobby(); return; }
-    turnPop(r);
+    turnPop(r); bgmNow();
     const myId = Net.myId, isHost = r.host === myId, g = r.game, playing = isPlaying(r);
     const players = Object.values(r.players).sort((a, b) => a.joined - b.joined);
 
