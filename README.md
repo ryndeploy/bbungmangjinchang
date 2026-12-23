@@ -8,7 +8,9 @@
 - 채팅 2개: 게임 채팅(판정·금칙어 검사, 이번 판 참가자만)과 기본 채팅(판정 없음, 탈락해도 가능)
 - 금칙어 사냥은 금칙어를 랜덤으로 받거나, 각자 다른 사람 금칙어를 직접 정할 수 있어요
 - PC는 창 크기와 상관없이 같은 배치로 고정된 화면, 휴대폰은 탭이 있는 세로 화면
-- 계정이나 서버 없이 기기끼리 바로 연결해요 (WebRTC, [Trystero](https://github.com/dmotz/trystero) 0.27.0, MIT)
+- 가입 없이 무료 공개 중계 서버(nostr) 여러 곳을 거쳐 메시지를 주고받아요. 그래서 와이파이·LTE가 섞여도 돼요 (`js/relay.js`, 서명은 [noble-secp256k1](https://github.com/paulmillr/noble-secp256k1) 3.3.0, MIT)
+- 방 메시지는 방 코드로 만든 열쇠로 잠그고, 한 사람에게만 가는 메시지(내 카드)는 그 사람과 방장만 여는 열쇠로 잠가요
+- 주소 끝에 `?selftest` 를 붙이면 이 기기 안에서 두 사람을 만들어 실제 중계 서버로 연결 시험을 해요. `?p2p` 는 예전 방식(기기끼리 직접 연결, [Trystero](https://github.com/dmotz/trystero) 0.27.0, MIT)
 - 방장 기기가 게임을 진행하고, 비밀 카드는 각자 자기 것만 받아요. 방장이 나가거나 연결이 끊기면 방이 없어져요
 
 ## 혼자 테스트
@@ -20,7 +22,10 @@
 - `index.html`, `css/style.css`: 화면
 - `js/game.js`: 게임 규칙
 - `js/app.js`: 화면 동작
-- `js/p2p.js`: 친구 기기 연결
+- `js/p2p.js`: 친구 기기 연결 (방장 기기가 게임 진행)
+- `js/relay.js`: 공개 중계 서버로 메시지 주고받기
+- `js/selftest.js`: 연결 시험 (`?selftest`)
 - `js/net.js`: 혼자 테스트용 가짜 연결(봇)
 - `js/boot.js`: 시작할 때 연결 방식 고르기
-- `vendor/trystero-0.27.0.js`: Trystero 라이브러리 묶음 (MIT)
+- `vendor/noble-secp256k1-3.3.0.js`: 메시지 서명 (MIT)
+- `vendor/trystero-0.27.0.js`: 예전 연결 방식용 Trystero 라이브러리 묶음 (MIT)

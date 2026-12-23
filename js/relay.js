@@ -7,7 +7,7 @@
    p2p.js가 쓰던 Trystero joinRoom과 같은 모양(makeAction, onPeerJoin, onPeerLeave, getPeers, getSelf, leave)으로 만들었어요. */
 import * as secp from '../vendor/noble-secp256k1-3.3.0.js';
 
-const DEFAULT_RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://relay.nostr.net', 'wss://relay.snort.social', 'wss://nostr.mom'];
+const DEFAULT_RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://relay.nostr.net', 'wss://relay.snort.social', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://nostr-pub.wellorder.net'];
 const KIND = 20311;            // 저장하지 않고 전달만 하는 종류(20000~29999)
 const PRESENCE_MS = 3000;      // "나 여기 있어" 알림 간격
 const GONE_MS = 12000;         // 이만큼 소식이 없으면 나간 사람

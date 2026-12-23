@@ -9,7 +9,7 @@
   if (/[?&]selftest\b/.test(q)) { await import('./selftest.js'); return; }
   if (!inPreview && !forceBots && window.makePeerNet) {
     try {
-      if (!/[?&]relay\b/.test(q) && window.RTCPeerConnection) {   // 시험 중: 실제 중계 시험이 끝나면 기본을 공개 중계로 바꿔요
+      if (/[?&]p2p\b/.test(q) && window.RTCPeerConnection) {
         const m = await import('../vendor/trystero-0.27.0.js');
         window.Net = window.makePeerNet(m.joinRoom);
       } else {
