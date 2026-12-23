@@ -100,18 +100,19 @@ window.SFX = (() => {
     else if (k === 'good') { tone(c, t, 660, 660, 0.12, 'triangle', 0.18); tone(c, t + 0.11, 990, 990, 0.22, 'triangle', 0.18); }
     else if (k === 'lol') { [0, 0.11, 0.22].forEach(dt => tone(c, t + dt, 900, 700, 0.08, 'square', 0.06)); }
     else if (k === 'clap') {
-      // 룡 요청(12-24): 진짜 손뼉 소리처럼. 한 번 칠 때 아주 짧은 '탁' 소리 3겹 + 약간씩 다른 간격으로 짝짝짝짝
+      // 룡 요청(12-24): 키보드 소리처럼 딸깍이지 않고 '찰싹' 퍼지는 손뼉 소리.
+      // 한 번 칠 때: 아주 빠른 3번 터짐(손바닥이 붙는 순간) + 넓게 퍼지며 사라지는 꼬리, 넓은 대역 + 낮은 몸통 소리
       const buf = noise(c);
-      [0, 0.17, 0.33, 0.5].forEach((dt, n) => {
-        const at = t + dt + Math.random() * 0.02;
-        [0, 0.009, 0.019].forEach((off, j) => {
-          const src = c.createBufferSource(), bp = c.createBiquadFilter(), hp = c.createBiquadFilter(), g = c.createGain();
-          src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1150 + Math.random() * 500; bp.Q.value = 1.1;
-          hp.type = 'highpass'; hp.frequency.value = 600;
-          const s0 = at + off, peak = j === 2 ? 1.6 : 0.9, len = j === 2 ? 0.07 : 0.012;
-          g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(peak, s0 + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, s0 + len);
-          src.connect(hp).connect(bp).connect(g).connect(master); src.start(s0, Math.random() * 0.5); src.stop(s0 + len + 0.02);
-        });
+      [0, 0.2, 0.4].forEach(dt => {
+        const at = t + dt + Math.random() * 0.025;
+        const src = c.createBufferSource(), bp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1000 + Math.random() * 250; bp.Q.value = 0.55;
+        lp.type = 'lowpass'; lp.frequency.value = 6000;
+        const G = g.gain; G.setValueAtTime(0.0001, at);
+        [0, 0.011, 0.022].forEach(o => { G.setValueAtTime(1.4, at + o); G.exponentialRampToValueAtTime(0.25, at + o + 0.009); });
+        G.setValueAtTime(1.1, at + 0.031); G.exponentialRampToValueAtTime(0.0001, at + 0.22);
+        src.connect(bp).connect(lp).connect(g).connect(master); src.start(at, Math.random() * 0.4); src.stop(at + 0.25);
+        tone(c, at, 210, 140, 0.05, 'sine', 0.12);   // 손바닥 몸통의 낮은 '퍽'
       });
     }
   }
