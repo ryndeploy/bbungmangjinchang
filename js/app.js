@@ -88,7 +88,7 @@
     document.documentElement.classList.toggle('mob', mob);
     const z = FS[fs] || 1;
     if (mob) {
-      document.documentElement.classList.remove('pc-scroll'); sizer.style.width = sizer.style.height = '0';
+      document.documentElement.classList.remove('pc-scroll'); sizer.style.width = sizer.style.height = '0'; stage.style.left = '';
       const vh = vv ? vv.height : h;   // 키보드가 올라와도 입력칸이 보이게
       // 키보드가 올라왔는지: 화면 높이가 평소보다 많이 줄면. 그때는 위쪽을 접어 채팅을 더 보여 줘요
       if (!fullH || Math.abs(w - fullW) > 40) { fullH = Math.max(h, vh); fullW = w; }
@@ -99,21 +99,14 @@
       stage.style.transform = z === 1 ? '' : `scale(${z})`;
       stage.style.top = (vv ? vv.offsetTop : 0) + 'px';
     } else {
-      // PC 화면 고정: 1920x1080 모니터의 크롬 창(안쪽 1920x880 이상)과 같은 크기가 가장 작은 크기예요.
-      // 창을 그보다 줄이면 화면은 그대로 두고 스크롤로 봐요. 창이 크면 같은 비율로 키워요.
-      const k = Math.max(Math.min(w / 2560, h / 1173), PC_MIN) * z;
-      let W = Math.max(w, 1920), H = Math.max(h, 880);
-      const scroll = W > w + 1 || H > h + 1;
-      document.documentElement.classList.toggle('pc-scroll', scroll);
-      sizer.style.width = scroll ? W + 'px' : '0'; sizer.style.height = scroll ? H + 'px' : '0';
-      if (scroll) {   // 스크롤바가 차지한 만큼 빼고 다시 맞춰요
-        const fr = stage.parentNode;
-        W = Math.max(fr.clientWidth, 1920); H = Math.max(fr.clientHeight, 880);
-        sizer.style.width = W + 'px'; sizer.style.height = H + 'px';
-      }
-      stage.style.top = '';
-      stage.style.width = (W / k) + 'px'; stage.style.height = (H / k) + 'px';
-      stage.style.transform = `scale(${k})`;
+      // PC 화면 고정: 게임 화면처럼 2560x1440(16:9) 한 장을 창에 맞춰 통째로 줄이거나 키워요.
+      // 늘어나거나 스크롤이 생기지 않고, 비율이 안 맞는 곳은 어두운 여백이에요. 글자 크기 설정은 화면 안 배율로만 써요
+      document.documentElement.classList.remove('pc-scroll'); sizer.style.width = sizer.style.height = '0';
+      const k = Math.min(w / 2560, h / 1440);
+      stage.style.width = (2560 / z) + 'px'; stage.style.height = (1440 / z) + 'px';
+      stage.style.left = Math.round((w - 2560 * k) / 2) + 'px';
+      stage.style.top = Math.round((h - 1440 * k) / 2) + 'px';
+      stage.style.transform = `scale(${k * z})`;
     }
   }
   addEventListener('resize', fit);
@@ -150,7 +143,16 @@
     if (logged && document.activeElement !== $('nickSet')) $('nickSet').value = Net.me.nick;
     $('nickSetNote').textContent = logged ? '방 안에서 바꾸면 다른 사람에게도 바로 보여요' : '입장한 뒤에 바꿀 수 있어요';
   }
+  // 전체 화면 (PC 추천): F11과 같아요
+  function toggleFull() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(() => toast('F11 키를 누르면 전체 화면이 돼요'));
+    } catch (e) { toast('F11 키를 누르면 전체 화면이 돼요'); }
+  }
+  document.addEventListener('fullscreenchange', () => { document.querySelectorAll('.fullbtn').forEach(b => b.textContent = document.fullscreenElement ? '전체 화면 끄기' : '전체 화면'); setTimeout(fit, 100); });
   document.addEventListener('click', e => {
+    if (e.target.closest('.fullbtn')) { SFX.click(); toggleFull(); return; }
     if (e.target.closest('.setbtn')) { SFX.click(); renderSettings(); $('setModal').hidden = false; return; }
     const b = e.target.closest('#setModal button'); if (!b) return;
     if (b.dataset.snd) { SFX.setOn(b.dataset.snd === '1'); renderSettings(); SFX.click(); bgmNow(); }

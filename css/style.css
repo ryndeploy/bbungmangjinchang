@@ -748,3 +748,8 @@ html.mob .mstrip #mStripText{overflow:visible;text-overflow:clip;white-space:nor
 html.mob .score-bar{font-size:13px;padding:6px 10px;margin-top:6px}
 .bbung-pop.pts-up{color:#16a34a;font-size:22px}
 .bbung-pop.pts-down{color:#d0164f;font-size:22px}
+
+/* 전체 화면 버튼과 안내: PC에서만 */
+.full-tip{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--ink)}
+.full-tip .fullbtn{color:var(--ink);margin-left:6px}
+html.mob .fullbtn,html.mob .full-tip{display:none!important}
