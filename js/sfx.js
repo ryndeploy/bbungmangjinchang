@@ -92,6 +92,25 @@ window.SFX = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g).connect(master); o.start(t); o.stop(t + d + 0.02);
   }
+  // 간단한 잔향(울림): 한 번 만들어 두고 같이 써요
+  let verbNode = null;
+  function verb(c) {
+    if (verbNode) return verbNode;
+    const len = Math.floor(c.sampleRate * 1.1), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    const cv = c.createConvolver(), g = c.createGain(); cv.buffer = ir; g.gain.value = 0.35; cv.connect(g).connect(master);
+    return (verbNode = cv);
+  }
+  // 게임 소리: 정답, 땡, 투표 종, 동전, 빵빠레
+  function fx(k) {
+    if (!on) return; const c = ac(); if (!c) return;
+    const t = c.currentTime + 0.01;
+    if (k === 'ding') { [784, 988, 1175].forEach((f, i) => tone(c, t + i * 0.13, f, f, i === 2 ? 0.5 : 0.2, 'sine', 0.22)); }
+    else if (k === 'buzz') { tone(c, t, 150, 140, 0.45, 'square', 0.09); tone(c, t, 151, 141, 0.45, 'sawtooth', 0.06); }
+    else if (k === 'bell') { [0, 0.25].forEach(dt => { tone(c, t + dt, 1320, 1320, 0.9, 'sine', 0.15); tone(c, t + dt, 2640, 2640, 0.5, 'sine', 0.05); }); }
+    else if (k === 'coin') { tone(c, t, 988, 988, 0.08, 'square', 0.07); tone(c, t + 0.08, 1319, 1319, 0.3, 'square', 0.07); }
+    else if (k === 'fanfare') { [[523, 0], [659, 0.14], [784, 0.28], [1047, 0.44]].forEach(([f, dt], i) => { tone(c, t + dt, f, f, i === 3 ? 0.8 : 0.16, 'square', 0.07); tone(c, t + dt, f / 2, f / 2, i === 3 ? 0.8 : 0.16, 'triangle', 0.12); }); }
+  }
   function react(k) {
     const c = ac(); if (!c) return;
     const t = c.currentTime + 0.01;
@@ -100,21 +119,23 @@ window.SFX = (() => {
     else if (k === 'good') { tone(c, t, 660, 660, 0.12, 'triangle', 0.18); tone(c, t + 0.11, 990, 990, 0.22, 'triangle', 0.18); }
     else if (k === 'lol') { [0, 0.11, 0.22].forEach(dt => tone(c, t + dt, 900, 700, 0.08, 'square', 0.06)); }
     else if (k === 'clap') {
-      // 룡 요청(12-24): 키보드 소리처럼 딸깍이지 않고 '찰싹' 퍼지는 손뼉 소리.
-      // 한 번 칠 때: 아주 빠른 3번 터짐(손바닥이 붙는 순간) + 넓게 퍼지며 사라지는 꼬리, 넓은 대역 + 낮은 몸통 소리
-      const buf = noise(c);
-      [0, 0.2, 0.4].forEach(dt => {
-        const at = t + dt + Math.random() * 0.025;
-        const src = c.createBufferSource(), bp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain();
-        src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1000 + Math.random() * 250; bp.Q.value = 0.55;
-        lp.type = 'lowpass'; lp.frequency.value = 6000;
+      // 룡 요청(12-24): 더 울리고 경쾌하게. 밝은 찰싹 소리 5번을 빠르게 + 방 안처럼 울림(잔향)
+      const buf = noise(c), out = verb(c);
+      [0, 0.13, 0.26, 0.39, 0.52].forEach(dt => {
+        const at = t + dt + Math.random() * 0.02;
+        const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1500 + Math.random() * 500; bp.Q.value = 0.7;
         const G = g.gain; G.setValueAtTime(0.0001, at);
-        [0, 0.011, 0.022].forEach(o => { G.setValueAtTime(1.4, at + o); G.exponentialRampToValueAtTime(0.25, at + o + 0.009); });
-        G.setValueAtTime(1.1, at + 0.031); G.exponentialRampToValueAtTime(0.0001, at + 0.22);
-        src.connect(bp).connect(lp).connect(g).connect(master); src.start(at, Math.random() * 0.4); src.stop(at + 0.25);
-        tone(c, at, 210, 140, 0.05, 'sine', 0.12);   // 손바닥 몸통의 낮은 '퍽'
+        [0, 0.008, 0.016].forEach(o => { G.setValueAtTime(1.5, at + o); G.exponentialRampToValueAtTime(0.3, at + o + 0.007); });
+        G.setValueAtTime(1.2, at + 0.024); G.exponentialRampToValueAtTime(0.0001, at + 0.16);
+        src.connect(bp).connect(g); g.connect(master); g.connect(out);
+        src.start(at, Math.random() * 0.4); src.stop(at + 0.2);
       });
     }
+    else if (k === 'wow') { tone(c, t, 300, 1100, 0.28, 'sine', 0.22); tone(c, t + 0.02, 450, 1500, 0.24, 'triangle', 0.08); }   // 헐: 휙 올라감
+    else if (k === 'boing') { tone(c, t, 180, 520, 0.45, 'sine', 0.25, 14); }   // 띠용: 스프링
+    else if (k === 'dun') { [0, 0.32].forEach((dt, i) => { tone(c, t + dt, i ? 70 : 82, i ? 45 : 55, i ? 0.7 : 0.35, 'sine', 0.5); tone(c, t + dt, 160, 90, 0.12, 'triangle', 0.15); }); }   // 두둥
+    else if (k === 'sad') { [392, 370, 349, 330].forEach((f, i) => tone(c, t + i * 0.32, f, i === 3 ? f * 0.94 : f, i === 3 ? 0.9 : 0.28, 'sawtooth', 0.06, i === 3 ? 6 : 0)); }   // 와와와와~
   }
 
 
@@ -230,6 +251,7 @@ window.SFX = (() => {
     join: () => { blip(523, 0.08); setTimeout(() => blip(784, 0.1), 80); },
     leave: () => { blip(523, 0.08); setTimeout(() => blip(330, 0.12), 80); },
     click: () => blip(660, 0.04, 'triangle'),
+    fx,
     // 시간이 얼마 안 남았을 때 띠, 띠, 띠 (마지막 1초는 높고 길게)
     tick: last => { if (!on) return; blip(last ? 1320 : 990, last ? 0.22 : 0.09, 'square'); }
   };

@@ -595,6 +595,7 @@
     lastPts = cur;
     if (!ch.length) return;
     ch.forEach(x => shakeProfile(x.id, (x.d > 0 ? '+' : '') + x.d, x.d > 0 ? 'pts-up' : 'pts-down'));
+    const mine = ch.find(x => x.id === Net.myId); if (mine && mine.d > 0) SFX.fx('coin');   // 내 점수가 오르면 동전 소리
     const bar = $('scoreBar');
     bar.innerHTML = '점수 ' + ch.map(x => `<span class="${x.d > 0 ? 'up' : 'down'}">${esc(nick(r, x.id))} ${x.d > 0 ? '+' : ''}${x.d}</span>`).join(' · ');
     bar.hidden = false;
@@ -1153,7 +1154,7 @@
   const isBlocked = id => blocked().some(x => x.id === id);
   const isFree = m => m.ch === 'free' || (m.sys && m.ch !== 'game');
   const shown = m => m.kind !== 'bbung' && m.kind !== 'react' && !(m.from && isBlocked(m.from));   // 뿡·반응 버튼: 채팅엔 안 띄우고 프로필 위에만
-  const REACTS = { boo: '우우우~', good: '좋다!', lol: 'ㅋㅋㅋ', clap: '짝짝짝', ready: '준비해라!' };
+  const REACTS = { boo: '우우우~', good: '좋다!', lol: 'ㅋㅋㅋ', clap: '짝짝짝', ready: '준비해라!', wow: '헐!', boing: '띠용~', dun: '두둥!', sad: '와와와~' };
   // 변론·토론: 말하는 사람 말 아래 웃김·반전·노잼
   function mreacts(m) {
     const r = Net.room(), g = r && r.game; if (!g || !g.d || (r.mode !== 'plead' && r.mode !== 'debate')) return '';
@@ -1273,7 +1274,12 @@
       else if (m.kind === 'react' && REACTS[m.text]) { SFX.react(m.text); if (m.pid) shakeProfile(m.pid, REACTS[m.text], 'r-' + m.text); }
       else if (m.kind === 'join') SFX.join();
       else if (m.kind === 'leave') SFX.leave();
-      else if (m.kind === 'event' || m.kind === 'vote' || m.kind === 'q') SFX.click();
+      // 룡 요청(12-24): 게임 소리 (정답 딩동댕, 걸림 땡, 투표 종, 게임 끝 빵빠레)
+      else if (m.kind === 'end') SFX.fx('fanfare');
+      else if (m.kind === 'vote') SFX.fx('bell');
+      else if (m.sys && /땡/.test(m.text)) SFX.fx('buzz');
+      else if (m.sys && /정답|찍기 성공|맞혔/.test(m.text)) SFX.fx('ding');
+      else if (m.kind === 'event' || m.kind === 'q') SFX.click();
       else if (!m.sys && m.from !== Net.myId) SFX.msg();
       if (!m.sys && isMob() && tab !== 'chat') $('dotChat').hidden = false;
       if (!m.sys && playing && isMob()) {

@@ -191,7 +191,7 @@ window.makePeerNet = function (joinRoom, opt) {
       else if (d.t === 'ready') p.ready = !!d.v;
       else if (d.t === 'nick' && typeof d.n === 'string' && d.n.trim() && !Game.badWord(d.n)) { const old = p.nick; p.nick = d.n.trim().slice(0, 10); sys(room, old + ' 님이 이름을 ' + p.nick + ro(p.nick) + ' 바꿨어요'); }
       else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'bbung', pid);
-      else if (d.t === 'react' && ['boo', 'good', 'lol', 'clap', 'ready'].includes(d.k)) sys(room, d.k, 'react', pid);
+      else if (d.t === 'react' && ['boo', 'good', 'lol', 'clap', 'ready', 'wow', 'boing', 'dun', 'sad'].includes(d.k)) sys(room, d.k, 'react', pid);
       else if (d.t === 'leave') { removePlayer(pid); }
       else if (d.t === 'brb') { p.away = now; p.brb = true; }
       else return;
@@ -479,7 +479,7 @@ window.makePeerNet = function (joinRoom, opt) {
       else send({ t: 'chat', text, ch }, hostPeer);
     },
     react(k) {
-      if (!room || !['boo', 'good', 'lol', 'clap', 'ready'].includes(k)) return;
+      if (!room || !['boo', 'good', 'lol', 'clap', 'ready', 'wow', 'boing', 'dun', 'sad'].includes(k)) return;
       if (isHost()) { sys(room, k, 'react', myId); broadcast(); } else send({ t: 'react', k }, hostPeer);
     },
     fart() {
