@@ -24,3 +24,21 @@ const V = new URL(import.meta.url).searchParams.get('v') || '';
   s.src = 'js/app.js' + (V ? '?v=' + V : '');
   document.body.appendChild(s);
 })();
+
+// 새 버전 알림: 사이트에 새 버전이 올라오면 위에 "새로고침" 줄을 띄워요 (브라우저가 예전 화면을 기억해도 알 수 있게)
+if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) {
+  const check = async () => {
+    try {
+      const t = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+      if (!/^\d+$/.test(t) || t === V || +t < +V) return;
+      let bar = document.getElementById('newVer');
+      if (!bar) {
+        bar = document.createElement('div'); bar.id = 'newVer';
+        bar.innerHTML = '<span>새 버전이 나왔어요. 게임이 끝나면 새로고침해 주세요</span><button type="button">지금 새로고침</button>';
+        bar.querySelector('button').onclick = () => location.reload();
+        document.body.appendChild(bar);
+      }
+    } catch (e) {}
+  };
+  setTimeout(check, 5000); setInterval(check, 60000);
+}

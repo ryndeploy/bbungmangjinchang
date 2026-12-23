@@ -18,39 +18,9 @@ window.Game = (() => {
   const nick = (room, id) => (room.players[id] || {}).nick || '누군가';
   function addPts(g, id, n) { g.pts[id] = (g.pts[id] || 0) + n; }
 
-  /* ================= 못 쓰는 말: 패드립, 일베 용어 ================= */
-  // 띄어쓰기·기호·숫자·영문을 빼고 검사해요 (니 애 미, 느.금.마 같은 것도 걸려요)
-  const flat = t => String(t || '').toLowerCase().replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
-  const BAD_WORDS = [
-    // 패드립 (붙여 써도, 띄어 써도 거의 패드립으로만 쓰이는 말)
-    '느금', '늑금', '느검', '느그엄', '느그애', '니애미', '니애비', '니에미', '니에비', '니미럴', '니기미', '애미뒤', '애비뒤', '애미없', '애비없',
-    '엠창', '앰창', '고아새끼', '애미애비', 'ㄴㄱㅁ', 'ㄴㄱㅇㅁ',
-    // 일베 용어 (사람·지역·성별 비하)
-    '노알라', '놈현', '노무노무', '부엉이바위', '엠씨무현', '전라디언', '홍어족', '홍어새끼', '홍어새기', '슨상님', '김치녀', '김치남',
-    '삼일한', '보슬아치', '된장녀', '틀딱', '일베충'
-  ];
-  // 짧아서 다른 말 속에 섞이기 쉬운 것은 한 단어로 따로 쓸 때만 걸러요 (예: '운지'는 걸러도 '운지법'은 괜찮게)
-  const WORD_ONLY = ['운지', '응디', '엄창', 'ㄴㅇㅁ', 'ㄴㅇㅂ'];
-  // 가족 + 욕: 띄어쓰기는 지키고, 가족을 부르는 말이 한 단어로 시작할 때만 봐요
-  // (예: "니 엄마", "너네 엄마 죽었냐" 는 걸리고, "언니 엄마가", "엄마 오늘 집에 없어" 는 괜찮아요)
-  const FAMILY = '(?:니|너네|느그|너희|늬)?\\s*(?:엄마|아빠|애미|애비|에미|에비|어미|아비|어머니|아버지|부모님?|할매|할미|할배)';
-  const INSULT = '(?:죽었냐|죽었니|뒤졌|뒈졌|뒤져|뒈져|창녀|걸레|섹스|따먹|병신|븅신|시발|씨발|씹|좆|개새|없냐|없지\\?|팔아먹|팔았)';
-  const FAMILY_RE = new RegExp('(?:^|\\s)' + FAMILY + '[가-힣]{0,2}\\s*[가-힣]{0,3}\\s*' + INSULT);
-  const YOUR_PARENT = /(?:^|\s)(?:니|너네|느그|너희)\s*(?:엄마|아빠|애미|애비|에미|에비)(?:\s|$|[가-힣]{0,2}(?:\s|$))/;
-  const soft = t => String(t || '').toLowerCase().replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ\s?]/g, '').replace(/\s+/g, ' ').trim();
-  // 룡 결정(12-24): 말 거르기는 끔. 마음에 안 드는 사람은 방장이 강퇴해요. 다시 켜려면 FILTER_ON = true
-  const FILTER_ON = false;
-  function badWord(t) {
-    if (!FILTER_ON) return false;
-    const f = flat(t); if (!f) return false;
-    if (BAD_WORDS.some(w => f.includes(w))) return true;
-    const s = soft(t);
-    if (WORD_ONLY.some(w => new RegExp('(?:^|\\s)' + w + '[은는이가을를도야냐다]?(?:\\s|$|\\?)').test(s))) return true;
-    if (/(?:^|\s)(?:니|너네|느그|너희)\s*(?:애미|애비|에미|에비)/.test(s)) return true;
-    if (FAMILY_RE.test(s)) return true;
-    // "니 엄마", "너네 아빠" 처럼 남의 부모를 부르고 욕이 붙는 경우
-    return YOUR_PARENT.test(s) && new RegExp(INSULT).test(s.replace(/\s/g, ''));
-  }
+  // 룡 결정(12-24): 말을 거르거나 가리는 기능은 없어요. 마음에 안 드는 사람은 방장이 강퇴하거나 각자 차단해요
+  // (다른 파일이 부르는 이름이라 함수는 남겨 두고, 늘 '괜찮음'으로 답해요)
+  function badWord() { return false; }
 
   // 방장이 내보내기: 방에서 빼고, 이번 판 점수도 지우고, 그 방에 다시 못 들어오게 기억해요
   function kick(room, id) {
@@ -270,8 +240,6 @@ window.Game = (() => {
 
   const EVENTS_ON = false;
   const EVENTS = {
-    mask: { name: '검열', text: '20초 동안 모든 메시지 일부가 가려져요' },
-    anon: { name: '익명', text: '20초 동안 누가 보냈는지 안 보여요' }
     // 지연 전송은 룡 요청으로 뺐어요 (메시지는 늘 바로 가요)
   };
 
@@ -1096,7 +1064,7 @@ window.Game = (() => {
 
     // 방해 이벤트
     if (g.event && now >= g.event.ends) { g.event = null; sys(room, '이벤트 끝'); changed = true; }
-    // 룡 요청(12-24): 검열(글자 가림)·익명 같은 방해 이벤트는 모두 뺐어요. 메시지는 늘 그대로 보여요
+    // 룡 요청(12-24): 글자 가림·이름 숨김 같은 방해 이벤트는 모두 뺐어요. 메시지는 늘 그대로 보여요
     if (EVENTS_ON && !g.event && now >= g.nextEvent && g.phase !== 'pick' && g.phase !== 'side' && g.phase !== 'vote' && g.phase !== 'reveal' && g.phase !== 'story' && g.phase !== 'guess') {
       const type = pick(Object.keys(EVENTS));
       g.event = { type, ends: now + 20 * S }; g.nextEvent = now + (45 + rnd(20)) * S;

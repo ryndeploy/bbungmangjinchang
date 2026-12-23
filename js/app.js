@@ -591,14 +591,38 @@
     const g = r.game, now = Date.now();
     $('timer').textContent = isPlaying(r) && g.ends ? fmt(g.ends - now) : '--:--';
     $('timer').classList.toggle('hurry', !!(isPlaying(r) && g.ends && g.ends - now < 10000));
-    const ev = null;   // 룡 요청(12-24): 검열·익명 이벤트 없음. 예전 버전 방장이 보내도 표시하지 않아요
+    const ev = null;   // 룡 요청(12-24): 방해 이벤트 없음. 예전 버전 방장이 보내도 표시하지 않아요
     $('eventChip').hidden = !ev;
     if (ev) $('eventChip').textContent = `${Game.EVENTS[ev.type].name} 이벤트 ${Math.ceil((ev.ends - now) / 1000)}초`;
   }
 
+  // 룡 요청(12-24): 차례가 바뀌면 "누가 그리는/말하는 중인지" 화면 가운데 위에 크게 알려 줘요
+  let turnPopKey = '', turnPopT = 0;
+  function turnNow(r) {
+    const g = r.game; if (!isPlaying(r) || !g || !g.d) return null;
+    if (r.mode === 'draw' && g.phase === 'draw') { const d = (Game.drawInfo(g) || {}).drawer; return d && { id: d, verb: '그릴', k: g.d.turn }; }
+    if ((r.mode === 'liar' || r.mode === 'plead' || r.mode === 'debate') && g.phase === 'talk') { const sp = (Game.speakInfo(g) || {}).speaker; return sp && { id: sp, verb: '말할', k: g.d.turn }; }
+    if (r.mode === 'novel' && g.phase === 'write') { const w = (Game.novelInfo(g, Net.myId) || {}).writer; return w && { id: w, verb: '이어 쓸', k: (g.d.lines || []).length }; }
+    if (r.mode === 'who' && g.phase === 'talk') { const q = (Game.whoInfo(g) || {}).q; return q && { id: q.asker, verb: '질문할', k: q.ends, to: q.target }; }
+    return null;
+  }
+  function turnPop(r) {
+    const t = turnNow(r), el = $('turnPop'); if (!el) return;
+    if (!t) { turnPopKey = ''; return; }
+    const key = r.mode + (r.game.round || 0) + ':' + t.k + ':' + t.id;
+    if (key === turnPopKey) return;
+    const first = !turnPopKey; turnPopKey = key;
+    if (first && firstRender) return;
+    const me = t.id === Net.myId, p = r.players[t.id] || {};
+    el.innerHTML = `<i style="background:${esc(p.color || '#0a1633')}"></i><b>${me ? '내가' : esc(p.nick || '누군가') + ' 님이'} ${t.verb} 차례${me ? '!' : '예요'}</b>${t.to ? `<span>${t.to === Net.myId ? '나에게' : esc(nick(r, t.to)) + ' 님에게'}</span>` : ''}`;
+    el.classList.toggle('me', me); el.hidden = false;
+    if (!me) SFX.click();
+    clearTimeout(turnPopT); turnPopT = setTimeout(() => { el.hidden = true; }, 2800);
+  }
   function renderRoom() {
     const r = Net.room();
     if (!r) { show('s-lobby'); renderLobby(); return; }
+    turnPop(r);
     const myId = Net.myId, isHost = r.host === myId, g = r.game, playing = isPlaying(r);
     const players = Object.values(r.players).sort((a, b) => a.joined - b.joined);
 
@@ -867,9 +891,10 @@
           : `<div class="secret"><span class="lbl">내 단어 · 주제 ${esc(s.cat || '')}</span><b class="big">${esc(s.word || '')}</b><p class="small">라이어만 이 단어를 몰라요. 직접 말하면 -10</p></div>`;
         if (r.mode === 'draw') {
           const di = Game.drawInfo(g), mine = di && di.drawer === myId;
-          card += `<div class="draw-head">${di && di.drawer ? (mine ? '<b class="ok">내 차례! 그려요</b>' : `<b>${esc(nick(r, di.drawer))}</b> 님이 그리는 중`) : g.phase === 'vote' ? '그림을 보고 라이어를 골라요' : ''}
+          card += `<div class="draw-head">${di && di.drawer ? (mine ? `<b class="ok">내 차례! 그려요</b> <i class="pen-dot" style="background:${esc((r.players[myId] || {}).color || '#0a1633')}"></i><span class="muted small">내 펜 색</span>` : `<i class="pen-dot" style="background:${esc((r.players[di.drawer] || {}).color || '#0a1633')}"></i><b>${esc(nick(r, di.drawer))}</b> 님이 그리는 중`) : g.phase === 'vote' ? '그림을 보고 라이어를 골라요' : ''}
               ${di ? `<span class="muted small">${Math.min(di.turn + 1, di.total)}/${di.total}</span>` : ''}</div>
             <div id="drawSlot" class="draw-slot"></div>
+            ${di ? `<div class="pen-key"><span class="lbl">펜 색</span>${di.order.filter(id => r.players[id]).map(id => `<span class="pk ${id === di.drawer ? 'now' : ''}"><i style="background:${esc(r.players[id].color || '#0a1633')}"></i>${esc(nick(r, id))}${id === myId ? '(나)' : ''}</span>`).join('')}</div>` : ''}
             ${mine ? `<div class="draw-tools"><span class="lbl">굵기</span>${[4, 8, 14].map(w => `<button type="button" class="btn tiny ${drawW === w ? 'on' : 'ghost'}" data-dw="${w}">${w === 4 ? '얇게' : w === 8 ? '보통' : '굵게'}</button>`).join('')}
               <button type="button" class="btn tiny ghost" data-act="undo">되돌리기</button><button type="button" class="btn tiny" data-act="drawn">다 그렸어요</button></div>` : ''}`;
         } else card += `<p class="muted small">${g.phase === 'guess' ? '라이어가 단어를 맞히는 중이에요' : '단어를 직접 말하지 말고 한 마디씩 설명해요. 라이어를 맞히면 +30'}</p>`;
@@ -1033,11 +1058,6 @@
     tapped = ''; Net.act('pin', b.dataset.id); toast('흑역사로 박제했어요');
   });
 
-  // 검열 이벤트: 글자 일부를 ■로
-  function masked(m) {
-    let h = 0; for (const c of m.id) h = (h * 31 + c.charCodeAt(0)) | 0;
-    return [...m.text].map((c, i) => (c.trim() && ((h >>> (i % 16)) & 1) ? '■' : c)).join('');
-  }
 
   // 채팅 2개: 게임 채팅(판정, 이번 판 참가자만) / 기본 채팅(판정 없음, 누구나)
   // 대기실에서는 기본 채팅만 보여요
