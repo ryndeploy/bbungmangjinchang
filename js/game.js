@@ -669,6 +669,11 @@ window.Game = (() => {
     }
   }
   const LIAR_FREE = 30;
+  // 다음 차례 사람 (나간 사람은 건너뛰어요). 룡 요청(12-24): 갑자기 차례가 와서 놀라지 않게 미리 알려요
+  function nextUp(room, g, total) {
+    for (let t = g.d.turn + 1; t < total; t++) { const id = g.d.order[t % g.d.order.length]; if (room.players[id]) return id; }
+    return '';
+  }
   function talkTurn(room, g, now) {
     const total = g.d.order.length * g.d.laps;
     while (g.d.turn < total && !room.players[drawer(g)]) g.d.turn++;
@@ -682,7 +687,8 @@ window.Game = (() => {
       sys(room, `모두 말했어요! ${LIAR_FREE}초 자유 토론 뒤 라이어 투표`, 'start'); return;
     }
     g.ends = now + T(room, 20) * S;
-    sys(room, `말하기 ${g.d.turn + 1}/${total} · ${nick(room, drawer(g))} 님 차례`, 'q');
+    g.d.next = nextUp(room, g, total);
+    sys(room, `말하기 ${g.d.turn + 1}/${total} · ${nick(room, drawer(g))} 님 차례` + (g.d.next ? ` (다음: ${nick(room, g.d.next)} 님)` : ''), 'q');
   }
   // 그림 라이어: 한 사람씩 그리기
   const drawer = g => g.d.order[g.d.turn % g.d.order.length];
@@ -691,7 +697,8 @@ window.Game = (() => {
     while (g.d.turn < total && !room.players[drawer(g)]) g.d.turn++;
     if (g.d.turn >= total) { g.phase = 'talk'; g.ends = now + 3 * S; g.d.drawDone = true; sys(room, '그림 완성! 곧 라이어 투표예요', 'start'); return; }
     g.phase = 'draw'; g.ends = now + T(room, 20) * S;
-    sys(room, `그리기 ${g.d.turn + 1}/${total} · ${nick(room, drawer(g))} 님이 그릴 차례`, 'q');
+    g.d.next = nextUp(room, g, total);
+    sys(room, `그리기 ${g.d.turn + 1}/${total} · ${nick(room, drawer(g))} 님이 그릴 차례` + (g.d.next ? ` (다음: ${nick(room, g.d.next)} 님)` : ''), 'q');
   }
   function liarVote(room, g, now) {
     const ids = players(room).map(p => p.id);
@@ -1310,7 +1317,7 @@ window.Game = (() => {
   function teleQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1][0] : ''; }
   // 그림 라이어: 지금 그리는 사람, 몇 번째인지, 그림
   function drawInfo(g) { return g && g.d.order && g.d.strokes ? { reacts: (g.d.dr || {})[g.d.turn] || null, REACTS: DRAW_REACTS, drawer: g.phase === 'draw' ? drawer(g) : '', turn: g.d.turn, total: g.d.order.length * g.d.laps, order: g.d.order, strokes: g.d.strokes, cat: g.d.cat } : null; }
-  function speakInfo(g) { return g && g.d.order ? { speaker: g.phase === 'talk' && !g.d.talkDone ? g.d.order[g.d.turn % g.d.order.length] : '', order: g.d.order, topic: g.d.topic, turn: g.d.turn } : null; }
+  function speakInfo(g) { return g && g.d.order ? { next: g.phase === 'talk' && !g.d.talkDone ? g.d.next || '' : '', speaker: g.phase === 'talk' && !g.d.talkDone ? g.d.order[g.d.turn % g.d.order.length] : '', order: g.d.order, topic: g.d.topic, turn: g.d.turn } : null; }
   function bidInfo(g, my) { if (!g || !g.d.items) return null; const it = g.d.items[g.round - 1]; return { name: it.name, lo: it.lo, hi: it.hi, coins: (g.d.coins || {})[my] || 0, goods: (g.d.goods || {})[my] || 0, mine: g.d.ans ? g.d.ans[my] : undefined }; }
   function worstQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1] : ''; }
   function tabooInfo(g) { return g && g.d.order ? { desc: g.d.order[g.round - 1], len: g.d.len || 0 } : null; }

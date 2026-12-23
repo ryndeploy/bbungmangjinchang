@@ -789,7 +789,7 @@ html.mob .msg .bub{max-width:80%}
 #newVer .x{padding:4px 8px}
 #newVer button{font:inherit;font-size:14px;border:2px solid #0b1433;background:#fff;padding:4px 10px;cursor:pointer;white-space:nowrap}
 /* 차례 알림: 화면 가운데 위에 크게 */
-#turnPop{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;background:#5ce1e6;color:#0b1433;border:4px solid #0b1433;padding:14px 26px;font-weight:900;font-size:clamp(18px,2.2vw,30px);box-shadow:6px 6px 0 #0b1433;pointer-events:none;animation:tpop .25s ease-out}
+#turnPop{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:8px;background:#5ce1e6;color:#0b1433;border:3px solid #0b1433;padding:8px 16px;font-weight:900;font-size:clamp(14px,1.2vw,18px);box-shadow:4px 4px 0 #0b1433;pointer-events:none;animation:tpop .25s ease-out}
 #turnPop[hidden]{display:none}
 #turnPop i{width:.9em;height:.9em;border:3px solid #0b1433;display:inline-block;flex:none}
 #turnPop span{font-size:.7em;color:#0b1433;opacity:.75}
@@ -855,3 +855,12 @@ ul.said b{margin-right:6px}
 #roundPop[hidden]{display:none}
 #roundPop span{font-size:clamp(16px,1.6vw,24px)}
 #roundPop b{font-size:clamp(40px,5vw,80px);line-height:1}
+#ansHint.soon{background:#ffe66d;color:#0b1433}
+/* 설정: 곡 고르기 줄 (붙어 보이지 않게 띄우기) */
+.set-modal .trk-row{margin:10px 0 18px;gap:12px;align-items:center}
+.set-modal .trk-lbl{font-weight:800;font-size:15px;color:var(--ink);flex:none}
+.set-modal .seg2.trk{gap:8px}
+.set-modal .seg2.trk button{border:3px solid var(--line)!important;font-size:15px;padding:6px 14px}
+.set-modal .seg2.trk button+button{border-left:3px solid var(--line)!important}
+html.mob .set-modal .trk-row{gap:8px}
+html.mob .set-modal .seg2.trk{gap:5px}

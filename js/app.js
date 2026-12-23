@@ -1192,7 +1192,9 @@
     if (r.mode === 'ban' && g.phase === 'pick') { const tg = g.d.pickFor && g.d.pickFor[my]; if (tg && !(g.sec[tg] && g.sec[tg].word)) return '금칙어 정할 차례!'; }
     if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return '내가 이어 쓸 차례!';
     if (r.mode === 'draw' && g.phase === 'draw' && (Game.drawInfo(g) || {}).drawer === my) return '내가 그릴 차례!';
+    if (r.mode === 'draw' && g.phase === 'draw' && g.d.next === my) return '곧 내가 그릴 차례!';
     if (r.mode === 'liar' && (Game.speakInfo(g) || {}).speaker === my) return '내가 말할 차례!';
+    if (r.mode === 'liar' && (Game.speakInfo(g) || {}).next === my) return '곧 내 차례!';
     return '';
   }
   function renderChat(r) {
@@ -1219,12 +1221,16 @@
     wasPlaying = playing; wasTwo = two;
     const can = playing && Game.gameChatOk(r, Net.myId);
     $('chatInput').disabled = !can;
-    const turnCard = playing && cardTurn(r), say = turnCard === '내가 말할 차례!', card = say ? '' : turnCard;
+    const turnCard0 = playing && cardTurn(r), soon = /^곧 /.test(turnCard0 || '');
+    const turnCard = soon ? '' : turnCard0, say = turnCard === '내가 말할 차례!', card = say ? '' : turnCard;
     $('chatInput').placeholder = !can ? '이번 판 참가자만 쓸 수 있어요. 기본 채팅을 써 주세요' : card ? '여기는 수다! 답은 내 카드에 적어요' : (r.mode === 'ban' ? '게임 채팅 (금칙어 조심!)' : '게임 채팅...');
     $('freeInput').placeholder = say ? '내 차례! 단어를 한 마디로 설명해요 (단어는 말하면 안 돼요)' : playing && card ? '여기는 수다! 답은 내 카드에 적어요' : playing && r.mode === 'ban' ? '채팅 (금칙어 조심!)' : '메시지를 입력해...';
     // 답을 내 카드에 써야 할 때: 채팅 위에 안내, 휴대폰은 내 카드 탭으로 한 번 넘겨 줘요
-    $('ansHint').hidden = !turnCard;
-    if (say) {
+    $('ansHint').hidden = !turnCard && !soon;
+    $('ansHint').classList.toggle('soon', soon);
+    if (soon) {
+      $('ansHint').textContent = r.mode === 'draw' ? '다음이 내가 그릴 차례예요. 뭘 그릴지 미리 생각해 두세요' : '다음이 내 차례예요. 단어를 어떻게 설명할지 미리 생각해 두세요';
+    } else if (say) {
       $('ansHint').textContent = '내가 말할 차례! → 아래 채팅으로 단어를 한 마디로 설명해요';
       const key = r.mode + g.round + 'say' + g.d.turn;
       if (key !== autoTabKey) { autoTabKey = key; SFX.join(); if (isMob() && tab !== 'chat') setTab('chat'); }
