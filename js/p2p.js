@@ -137,7 +137,7 @@ window.makePeerNet = function (joinRoom, opt) {
   /* ---------- 방장: 각자에게 보여도 되는 것만 골라 보내기 ---------- */
   function viewFor(pid) {
     const v = clone(room);
-    v.chat = v.chat.slice(-80);   // 룡 요청(12-24): 보내는 양을 줄여 채팅이 더 빨리 도착하게
+    v.chat = v.chat.filter(m => Game.chatSeen(room, pid, m)).slice(-80);   // 룡 요청(12-24): 보내는 양을 줄여 채팅이 더 빨리 도착하게
     if (v.lastGame) v.lastGame = { result: v.lastGame.result || null };
     const g = v.game;
     if (g) {
@@ -151,6 +151,12 @@ window.makePeerNet = function (joinRoom, opt) {
       const open = g.phase === 'reveal' || g.phase === 'done';
       if (g.d) {
         delete g.d.culprit; delete g.d.words;
+        if (g.mode === 'mafia' && !open) {   // 마피아: 밤에 누가 뭘 골랐는지는 그 역할만
+          const me = room.game.sec[pid] || {};
+          if (me.role !== '마피아') g.d.picks = {};
+          if (me.role !== '의사') g.d.save = '';
+          if (me.role !== '경찰') g.d.check = '';
+        }
         if (!open) {
           delete g.d.rep; delete g.d.liar; delete g.d.topics;
           if ((g.mode === 'worst' || g.mode === 'fake') && Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text }));
@@ -557,6 +563,7 @@ window.makePeerNet = function (joinRoom, opt) {
     // 룡 요청(12-24): 방장이 방에서 최대 인원을 바꿔요 (지금 인원보다 적게는 못 해요)
     setMax(n) { hostDo(r => { n = n | 0; if (n < 2 || n > 12 || n < Object.keys(r.players).length) return; r.max = n; sysSet(r, '최대 인원: ' + n + '명'); }); },
     setMusic(i) { hostDo(r => { i = i | 0; if (i < 0 || i > 20) return; r.music = i; sysSet(r, '대기실 배경음: ' + ((window.SFX && SFX.TRACKS[i]) || (i + 1) + '번 곡')); }); },
+    setMafRoles(list) { hostDo(r => { if (r.status === 'play' || !Array.isArray(list)) return; const all = ['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매']; r.mafRoles = all.filter(x => list.includes(x)); sysSet(r, '마피아 특수 역할: ' + (r.mafRoles.join(', ') || '없음')); }); },
     setWhoFree(v) { hostDo(r => { if (r.status === 'play') return; r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); }); },
     setBanPick(v) { hostDo(r => { if (r.status === 'play') return; r.banPick = !!v; sysSet(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); }); },
     setVoteAnon(v) { hostDo(r => { r.voteAnon = v; sysSet(r, '투표: ' + (v ? '익명' : '공개')); }); },

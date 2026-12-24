@@ -945,3 +945,24 @@ textarea.grow{flex:1;min-width:0;font:inherit;font-size:17px;line-height:1.45;pa
 #freeForm.locked input{background:#fff3c4;color:#0b1433}
 #freeForm.locked input::placeholder{color:#8a5a00;font-weight:700}
 #freeForm.locked .btn,#freeForm.locked .chat-tool{opacity:.45}
+/* 마피아 */
+.maf-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.maf-pick .btn{flex:1 1 30%;min-width:80px;font-size:14px;padding:6px 8px}
+.only-tag{font-style:normal;font-size:11px;background:#0b1433;color:#fff;padding:1px 5px;margin-left:4px}
+.bub.only-mafia{background:#ffe1e1!important}
+.bub.only-dead{background:#e6e6ef!important;color:#555}
+#s-room.night #freeLog,#s-room.night #chatLog{background:#1b2350;transition:background .6s}
+#s-room.night #freeLog .sys,#s-room.night #chatLog .sys{color:#cdd6ff}
+.assn-form{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.assn-form select{flex:1 1 40%;min-width:90px;padding:6px;border:3px solid #0b1433;font-weight:700}
+.night-steps{flex-direction:row!important;flex-wrap:wrap;gap:6px!important;padding-left:0!important;list-style:none}
+.night-steps li{border:2px solid #0b1433;padding:2px 8px;font-size:13px}
+.seg2.mroles{flex-wrap:wrap}
+.sys.k-night{background:#1b2350;color:#dfe5ff}
+/* 밤 테마: 채팅창 전체가 어두워져요 */
+#s-room.night .chat-panel,#s-room.night .panel.chat{background:#141b3d}
+#s-room.night #freeLog .bub{background:#2a3470;color:#eef1ff}
+#s-room.night #freeLog .bub .who{color:#aab6ff}
+#s-room.night #freeLog .bub.only-mafia{background:#5a1f2e!important;color:#ffe6ea}
+#s-room.night #freeInput{background:#20295a;color:#fff}
+#s-room.night .panel.chat .panel-head h3,#s-room.night .panel.chat .panel-head span{color:#e8ecff}
