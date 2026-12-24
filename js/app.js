@@ -1260,9 +1260,15 @@
     const tsc = res.teams ? `<div class="team-score"><span class="t-R ${res.teams.R > res.teams.B ? 'win' : ''}">레드 ${res.teams.R}</span><b>vs</b><span class="t-B ${res.teams.B > res.teams.R ? 'win' : ''}">블루 ${res.teams.B}</span></div>` : '';
     // 그림 게임 3개: 결과에 그림 모아 보기 (룡 요청 12-24)
     const d = g.d || {};
-    const art = r.mode === 'doodle' && d.hist ? d.hist.map((h, i) => `<span class="lbl">${i + 1}라운드 낙서 완성</span><div class="gal">${h.items.map(x => `<figure class="gal-i ${x.win ? 'on' : ''}">${picTag(x.pic, h.squig)}<figcaption><b>${esc(x.nick)}</b>${x.title ? ' · ' + esc(x.title) : ''}<br><span class="muted small">${x.votes}표${x.win ? ' · 1등' : ''}</span></figcaption></figure>`).join('')}</div>`).join('')
-      : r.mode === 'blind' && d.hist ? `<span class="lbl">안 보고 그린 그림</span><div class="gal">${d.hist.map(x => `<figure class="gal-i">${picTag(x.pic, [])}<figcaption><b>${esc(x.nick)}</b> · ${esc(x.word)}<br><span class="muted small">${x.by ? esc(x.by) + ' 님이 맞힘' : '아무도 못 맞힘'}</span></figcaption></figure>`).join('')}</div>`
-      : r.mode === 'relay' && d.chains ? d.chains.map((c, i) => `<span class="lbl">${i + 1}. 처음 제시어 '${esc(c.start)}'</span><div class="chain-show">${c.items.map(x => x.kind === 'pic' ? `<figure>${picTag(x.pic, [])}<figcaption>${esc(x.nick)} 님 그림</figcaption></figure>` : `<p class="chain-txt"><b>${esc(x.nick)}</b> "${esc(x.text)}"</p>`).join('<span class="chain-arrow">↓</span>')}</div>`).join('') : '';
+    // 룡 요청(12-24): 그림은 하나씩, 또는 전부 한 장으로 이미지 저장
+    artList = [];
+    const fig = (pic, base, capHtml, capText, cls) => { artList.push({ pic, base, cap: capText }); const i = artList.length - 1;
+      return `<figure class="gal-i ${cls || ''}">${picTag(pic, base)}<figcaption>${capHtml}</figcaption><button type="button" class="btn tiny ghost" data-savepic="${i}">이 그림 저장</button></figure>`; };
+    let art = r.mode === 'doodle' && d.hist ? d.hist.map((h, i) => `<span class="lbl">${i + 1}라운드 낙서 완성</span><div class="gal">${h.items.map(x => fig(x.pic, h.squig, `<b>${esc(x.nick)}</b>${x.title ? ' · ' + esc(x.title) : ''}<br><span class="muted small">${x.votes}표${x.win ? ' · 1등' : ''}</span>`, `${x.nick}${x.title ? ' · ' + x.title : ''}`, x.win ? 'on' : '')).join('')}</div>`).join('')
+      : r.mode === 'blind' && d.hist ? `<span class="lbl">안 보고 그린 그림</span><div class="gal">${d.hist.map(x => fig(x.pic, [], `<b>${esc(x.nick)}</b> · ${esc(x.word)}<br><span class="muted small">${x.by ? esc(x.by) + ' 님이 맞힘' : '아무도 못 맞힘'}</span>`, `${x.nick} · ${x.word}`)).join('')}</div>`
+      : r.mode === 'relay' && d.chains ? d.chains.map((c, i) => `<span class="lbl">${i + 1}. 처음 제시어 '${esc(c.start)}'</span><div class="chain-show">${c.items.map(x => x.kind === 'pic' ? fig(x.pic, [], `${esc(x.nick)} 님 그림`, `${i + 1}. ${c.start} · ${x.nick} 님 그림`) : `<p class="chain-txt"><b>${esc(x.nick)}</b> "${esc(x.text)}"</p>`).join('<span class="chain-arrow">↓</span>')}</div>`).join('') : '';
+    if (r.mode === 'draw' && d.hist) d.hist.filter(h => h.pic && h.pic.length).forEach((h, i) => artList.push({ pic: h.pic.map(x => ({ c: x.c, w: x.w, t: 'pen', pts: x.p })), base: [], cap: `${i + 1}라운드 · 단어 '${h.word}' · 라이어 ${h.liar}` }));
+    if (artList.length) art += `<div class="story-btns art-btns"><button class="btn tiny" type="button" data-saveall="1">그림 전부 한 장으로 저장</button></div>`;
     // 그림 라이어: 라운드마다 완성 그림과 누가 무슨 색으로 그렸는지
     const pics = r.mode === 'draw' && g.d && g.d.hist ? g.d.hist.filter(h => h.pic && h.pic.length).map((h, i) => {
       const who = []; h.pic.forEach(x => { if (!who.some(w => w.by === x.by)) who.push({ by: x.by, c: x.c }); });
@@ -1270,7 +1276,8 @@
         : `<polyline points="${x.p.map(q => q[0] + ',' + q[1]).join(' ')}" fill="none" stroke="${esc(x.c)}" stroke-width="${x.w * 2}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
       return `<div class="pic-box"><p class="pic-cap"><b>${i + 1}라운드</b> · 단어 '${esc(h.word)}' · 라이어 ${esc(h.liar)}</p>
         <svg viewBox="0 0 1000 1000" class="pic-svg">${lines}</svg>
-        <div class="pen-key">${who.map(w => `<span class="pk"><i style="background:${esc(w.c)}"></i>${esc(w.by)}</span>`).join('')}</div></div>`;
+        <div class="pen-key">${who.map(w => `<span class="pk"><i style="background:${esc(w.c)}"></i>${esc(w.by)}</span>`).join('')}</div>
+        <button type="button" class="btn tiny ghost" data-savepic="${i}">이 그림 저장</button></div>`;
     }).join('') : '';
     return `<h3>결과</h3>${tsc}${story}${art}${pics ? `<span class="lbl">누가 뭘 그렸을까</span>${pics}` : ''}
       <ol class="rank">${res.rows.map(x => `<li><span class="nm">${esc(x.nick)}</span>${title(x.id)}<b>${x.pts > 0 ? '+' : ''}${x.pts}</b><span class="muted small">누적 ${x.total}</span></li>`).join('')}</ol>
@@ -1334,6 +1341,8 @@
     else if (b.dataset.dw) { drawW = +b.dataset.dw; const r = Net.room(); if (r) renderSide(r); mountBoard(); }
     else if (b.dataset.act === 'undo') Net.act('undo');
     else if (b.dataset.act === 'drawn') Net.act('drawn');
+    else if (b.dataset.savepic) savePic(+b.dataset.savepic);
+    else if (b.dataset.saveall) saveAllPics();
     else if (b.dataset.act === 'saveImg') {
       const r = Net.room(), rec = r && r.game && r.game.record; if (rec) saveStoryImage(rec);
     }
@@ -1776,6 +1785,49 @@
     return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<b class="need">' + esc(w) + '</b>' + esc(t.slice(i + w.length));
   }
   const inPreview = /(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname);
+  let artList = [];
+  function downloadCanvas(c, name) {
+    c.toBlob(blob => {
+      if (!blob) { toast('이미지를 만들지 못했어요'); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+  }
+  // 그림 한 장 저장: 그림 + 아래에 설명
+  async function savePic(i) {
+    if (inPreview) { toast('미리보기에서는 이미지 저장이 막혀 있어요. 사이트에 올리면 돼요'); return; }
+    const a = artList[i]; if (!a) return;
+    try { await document.fonts.ready; } catch (e) {}
+    const F = '"Pretendard Variable", Pretendard, sans-serif', c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) return;
+    c.width = 1080; c.height = 1240;
+    x.fillStyle = '#4d8bff'; x.fillRect(0, 0, 1080, 1240); x.fillStyle = '#fff'; x.fillRect(30, 30, 1020, 1180); x.strokeStyle = '#0a1633'; x.lineWidth = 8; x.strokeRect(30, 30, 1020, 1180);
+    const im = new Image(); im.src = picImg(a.pic, a.base, 960); await new Promise(ok => { im.onload = ok; im.onerror = ok; });
+    x.drawImage(im, 60, 60, 960, 960); x.lineWidth = 3; x.strokeRect(60, 60, 960, 960);
+    x.fillStyle = '#0a1633'; x.font = `800 40px ${F}`; x.fillText(String(a.cap).slice(0, 34), 60, 1090);
+    x.fillStyle = '#5b6b8c'; x.font = `700 26px ${F}`; x.fillText('뿡망진창 · ' + new Date().toLocaleDateString('ko-KR'), 60, 1160);
+    downloadCanvas(c, '뿡망진창-그림.png'); toast('그림을 저장했어요');
+  }
+  // 그림 전부 한 장으로: 2칸씩 줄 세우기
+  async function saveAllPics() {
+    if (inPreview) { toast('미리보기에서는 이미지 저장이 막혀 있어요. 사이트에 올리면 돼요'); return; }
+    if (!artList.length) return;
+    try { await document.fonts.ready; } catch (e) {}
+    const F = '"Pretendard Variable", Pretendard, sans-serif', cols = artList.length === 1 ? 1 : 2, cell = cols === 1 ? 900 : 445, gap = 50, capH = 70;
+    const rows = Math.ceil(artList.length / cols), W = 1080, H = 190 + rows * (cell + capH + gap) + 60;
+    const c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) return;
+    c.width = W; c.height = H;
+    x.fillStyle = '#4d8bff'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.fillRect(30, 30, W - 60, H - 60); x.strokeStyle = '#0a1633'; x.lineWidth = 8; x.strokeRect(30, 30, W - 60, H - 60);
+    const r = Net.room(), m = r && Game.MODES.find(q => q.id === r.mode);
+    x.fillStyle = '#0a1633'; x.font = `800 52px ${F}`; x.fillText('뿡망진창 · ' + (m ? m.name : '그림'), 70, 120);
+    for (let i = 0; i < artList.length; i++) {
+      const a = artList[i], cx = 70 + (i % cols) * (cell + gap), cy = 170 + Math.floor(i / cols) * (cell + capH + gap);
+      const im = new Image(); im.src = picImg(a.pic, a.base, cell); await new Promise(ok => { im.onload = ok; im.onerror = ok; });
+      x.drawImage(im, cx, cy, cell, cell); x.lineWidth = 3; x.strokeStyle = '#0a1633'; x.strokeRect(cx, cy, cell, cell);
+      x.fillStyle = '#0a1633'; x.font = `800 26px ${F}`; let t = String(a.cap); while (x.measureText(t).width > cell && t.length > 2) t = t.slice(0, -2) + '…'; x.fillText(t, cx, cy + cell + 40);
+    }
+    x.fillStyle = '#5b6b8c'; x.font = `700 24px ${F}`; x.fillText('뿡망진창 · ' + new Date().toLocaleDateString('ko-KR'), 70, H - 60);
+    downloadCanvas(c, '뿡망진창-그림모음.png'); toast('그림을 한 장으로 저장했어요');
+  }
   async function saveStoryImage(st) {
     if (inPreview) { toast('미리보기에서는 이미지 저장이 막혀 있어요. 사이트에 올리면 돼요'); return; }
     try { await document.fonts.ready; } catch (e) {}
