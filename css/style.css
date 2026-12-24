@@ -1096,3 +1096,8 @@ html.mob .chat-img{max-width:200px;max-height:200px}
 .max-wrap{display:flex;align-items:center;gap:8px}
 .max-wrap .btn.tiny{min-width:0;width:auto;padding:6px 12px}
 .side .opt-row .seg2.maxrow .maxv.dirty{background:#ffe66d}
+/* 규칙 창 버튼 작게 (룡 요청 12-24) */
+.rule-card .modal-btns{margin-top:14px}
+#ruleOk,#repNo{font-size:16px;padding:8px 20px;box-shadow:3px 3px 0 var(--line)}
+[data-mafguide]{font-size:13px!important;padding:5px 10px!important;width:auto!important;min-width:0!important;align-self:flex-start}
+html.mob #ruleOk{font-size:14px;padding:6px 14px}
