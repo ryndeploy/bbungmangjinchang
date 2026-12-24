@@ -1151,3 +1151,6 @@ html:not(.mob) .set-tip{font-size:17px}
 #setModal .set-modal{overflow-x:hidden}
 #setModal .set-modal > *{max-width:100%;min-width:0}
 #setModal .set-modal > .modal-btns{max-width:none}
+/* 룡 요청(12-25): 밤 테마에서 뿡 버튼 글자가 배경색에 묻혀서 밝은 버튼으로 */
+html.dark-bg .btn.bbung{background:#ffe066;color:#0b1433}
+html.dark-bg .mode.sel .ico{background:#ffe066;color:#0b1433}
