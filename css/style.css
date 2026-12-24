@@ -1076,3 +1076,11 @@ img.pic.big{max-width:min(100%,640px);margin:8px auto 0}
 .news-list li{font-size:18px}
 .news-list li b{font-size:14px;min-width:96px}
 .news-head h3{font-size:24px}
+/* 친구 재판소 카드·말 버튼 */
+.court-cards{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+.court-card{font:inherit;text-align:left;font-size:14px;font-weight:700;padding:8px 10px;border:2px solid #0a1633;background:#fff7c2;cursor:pointer;box-shadow:3px 3px 0 #0a1633}
+.court-card:disabled{opacity:.55;cursor:default}
+.court-lines{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.court-lines .btn{font-size:13px;padding:5px 9px;min-width:0;width:auto}
+.court-lines .btn.gavel{background:#8b5a2b;color:#fff}
+.bub.only-court{background:#fff1d6}

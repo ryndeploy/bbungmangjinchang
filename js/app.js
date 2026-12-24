@@ -421,7 +421,11 @@
       '진짜 담당은 너무 평범하게, 가짜 담당은 너무 황당하지 않게 쓰는 게 요령이에요.',
       '주제 \'제일 민망했던 순간\'. 진짜: "버스에서 엄마인 줄 알고 모르는 아줌마 손을 잡았어" 가짜: "졸업사진 찍는 날 바지 지퍼가 열려 있었어" → 가짜에 3표 받으면 +60.'],
     court: ['talk', '피고인, 검사, 변호사, 판사, 배심원 역할을 랜덤으로 받아 황당한 죄목으로 재판해요.', [
-      '재판마다 피고인이 돌아가며 정해지고 나머지 역할은 랜덤이에요. 3명이면 피고인, 검사, 판사만 있어요.',
+      '재판마다 피고인이 돌아가며 정해지고 검사와 판사는 랜덤이에요. 3명이면 피고인, 검사, 판사만 있어요.',
+      '5명부터는 피고인이 남은 사람 중에서 변호사를 직접 골라요(15초). 나머지는 배심원이에요.',
+      '작전 회의(25초): 피고인과 변호사는 둘만 보이는 채팅으로 말을 맞춰요. 둘 다 [작전 끝]을 누르면 바로 시작해요.',
+      '검사는 증거 카드 2장, 변호사는 반박 카드 2장을 받아요. 재판 중에 누르면 모두에게 공개돼요.',
+      '뭐라고 할지 모르겠으면 내 카드의 말 버튼을 눌러요. 판사는 [땅땅땅! 의사봉]도 있어요.',
       '죄목이 공개되면 변론 시간(기본 100초) 동안 채팅으로 공격하고 변호해요.',
       '시간이 끝나면 판사와 배심원이 25초 동안 유죄/무죄 투표를 해요. 동점이면 판사 표로 정해요.',
       '유죄면 황당한 형벌이 나와요.',
@@ -659,7 +663,7 @@
   });
 
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중', final: '마지막 찍기', night: '밤', defense: '최후 변론' };
+  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중', final: '마지막 찍기', night: '밤', defense: '최후 변론', prep: '작전 회의' };
   // 점수가 바뀌면 바로 보여 줘요: 채팅 위 한 줄 + 프로필 위 +점수
   let lastPts = null, lastPtsGame = null, scoreBarT = null;
   function showScoreChanges(r) {
@@ -751,7 +755,7 @@
     $('roomVis').textContent = (r.isPublic ? '공개방' : '비공개방') + (r.pass ? ' · 잠금' : '');
     $('roomCode').textContent = r.code;
     $('gameName').textContent = modeName(r.mode);
-    $('gamePhase').textContent = playing ? PHASE[g.phase] : r.mode === 'chat' ? '수다 중' : '시작 전';
+    $('gamePhase').textContent = playing ? (r.mode === 'court' && g.phase === 'pick' ? '변호사 고르는 중' : PHASE[g.phase] || '진행 중') : r.mode === 'chat' ? '수다 중' : '시작 전';
     $('roundInfo').textContent = `현재 참가자 ${players.length}명` + (playing ? ` · 라운드 ${g.round}/${g.rounds}` : '');
     updateTimer(r);
 
@@ -1084,8 +1088,22 @@
             ${role === '판사' ? '<div class="who-btns"><button type="button" class="btn ghost" data-cnext="1">판사: 다음 단계로</button></div>' : ''}`) : '';
       const steps = ci ? `<span class="lbl">재판 순서</span><ol class="court-steps">${ci.stages.map((s, i) => `<li class="${g.phase !== 'talk' || i < ci.stage ? 'done' : i === ci.stage ? 'now' : ''}"><b>${esc(s[0])}</b> ${esc(s[1])}</li>`).join('')}
           <li class="${g.phase === 'vote' ? 'now' : g.phase === 'talk' ? '' : 'done'}"><b>판결</b> 판사와 배심원이 유죄·무죄 투표</li></ol>` : '';
+      // 룡 요청(12-24): 변호사 고르기, 작전 회의, 증거·반박 카드, 역할별 말 버튼, 판사 의사봉
+      const lawyer = Object.keys(g.d.roles || {}).find(i => g.d.roles[i] === '변호사');
+      let pre = '';
+      if (g.phase === 'pick') pre = g.d.def === myId ? `<div class="secret bad"><span class="lbl">변호사 고르기</span><b class="q">나를 변호해 줄 사람을 골라요</b>
+          <div class="assn-btns">${(g.d.cand || []).filter(i => r.players[i]).map(i => `<button type="button" class="btn ghost" data-cpick="${esc(i)}">${esc(nick(r, i))}</button>`).join('')}</div><p class="small">안 고르면 랜덤으로 정해져요</p></div>`
+        : `<p class="small">피고인 <b>${esc(nick(r, g.d.def))}</b> 님이 변호사를 고르는 중이에요</p>`;
+      else if (g.phase === 'prep') pre = ['피고인', '변호사'].includes(role) ? `<div class="secret bad"><span class="lbl">작전 회의</span><b class="q">${role === '피고인' ? '변호사 ' + esc(nick(r, lawyer)) : '피고인 ' + esc(nick(r, g.d.def))} 님과 말을 맞춰요</b>
+          <p class="small">지금 채팅은 둘만 보여요. 무슨 핑계를 댈지, 누구 탓을 할지 정해요</p><div class="who-btns"><button type="button" class="btn" data-cprep="1">${(g.d.ready || []).includes(myId) ? '기다리는 중...' : '작전 끝!'}</button></div></div>`
+        : `<p class="small">피고인과 변호사가 몰래 작전 회의 중이에요...${role === '검사' ? ' 검사는 아래 증거 카드로 공격을 준비해요' : ''}</p>`;
+      const mine = (s && s.cards) || [];
+      const cards = ['검사', '변호사'].includes(role) && ['prep', 'talk'].includes(g.phase) && mine.length ? `<span class="lbl">${role === '검사' ? '증거 카드' : '반박 카드'} (재판 중 눌러서 내기)</span>
+          <div class="court-cards">${mine.map((c, i) => `<button type="button" class="court-card" data-ccard="${i}" ${g.phase === 'talk' ? '' : 'disabled'}>${esc(c)}</button>`).join('')}</div>` : '';
+      const lines = g.phase === 'talk' && Game.COURT_LINES[role] ? `<span class="lbl">말 버튼 (누르면 채팅으로 말해요)</span><div class="court-lines">${role === '판사' ? '<button type="button" class="btn gavel" data-cgavel="1">땅땅땅! 의사봉</button>' : ''}${Game.COURT_LINES[role].map(t => `<button type="button" class="btn ghost" data-cline="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '';
+      const used = (g.d.used || []).length ? `<span class="lbl">나온 증거·반박</span><ul class="wordlist">${g.d.used.map(u => `<li><span>${esc(u.text)}</span><b>${esc(u.role)}</b></li>`).join('')}</ul>` : '';
       card = `<div class="secret"><span class="lbl">내 역할</span><b class="big">${role}</b><p class="small">${guide}</p></div>
-        <p class="small"><b>피고인</b> ${esc((r.players[g.d.def] || {}).nick || '')}<br><b>죄목</b> ${esc(g.d.charge || '')}</p>${stepBox}${steps}`;
+        <p class="small"><b>피고인</b> ${esc((r.players[g.d.def] || {}).nick || '')}<br><b>죄목</b> ${esc(g.d.charge || '')}</p>${pre}${stepBox}${lines}${cards}${used}${steps}`;
     } else if (r.mode === 'doodle' || r.mode === 'blind' || r.mode === 'relay') {
       // 그림 게임 카드 (룡 요청 12-24)
       const pad = (top, sendLbl) => SK.sent && SK.key === (sketchNow(r) || {}).key
@@ -1384,6 +1402,11 @@
     else if (b.dataset.act === 'undo') Net.act('undo');
     else if (b.dataset.act === 'drawn') Net.act('drawn');
     else if (b.dataset.mafguide) showRules('mafia', true);
+    else if (b.dataset.cpick) { SFX.click(); Net.act('cpick', b.dataset.cpick); }
+    else if (b.dataset.cprep) { SFX.click(); Net.act('cprep', 1); }
+    else if (b.dataset.ccard) { SFX.click(); Net.act('ccard', +b.dataset.ccard); }
+    else if (b.dataset.cgavel) Net.act('cgavel', 1);
+    else if (b.dataset.cline) { const now = Date.now(); if (now - (window._clineT || 0) < 1500) return; window._clineT = now; Net.chat(b.dataset.cline, 'game'); }
     else if (b.dataset.asswho) { ASSN.who = ASSN.who === b.dataset.asswho ? '' : b.dataset.asswho; renderRoom(); }
     else if (b.dataset.assrole) { const r = Net.room(), id = ASSN.who, role = b.dataset.assrole; if (!r || !id || !r.players[id]) return;
       ask(`${nick(r, id)} 님이 '${role}'일까요?`, '암살하기', '맞으면 그 사람이 바로 처형되고, 틀리면 내가 죽어요. 하루에 한 번만 할 수 있어요.').then(ok => { if (ok) { Net.act('massn', { id, role }); ASSN.who = ''; } }); }
@@ -1533,7 +1556,7 @@
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
     return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon)}
-        <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
+        <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : m.only === 'court' ? '작전 회의' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
     const html = list.map(m => msgHtml(m, roles, canPin)).join('');
@@ -1688,7 +1711,9 @@
     fi.dataset.lock = ca ? `지금은 ${eulJ(ca.label)} ${isMob() ? '"내 카드" 탭' : '오른쪽 카드'}에 쓰는 시간이에요. 다 내면 채팅할 수 있어요`
       : mNight && ms && ms.alive && !['마피아', '암살자', '스파이'].includes(ms.role) ? '밤이에요. 아침이 될 때까지 채팅할 수 없어요'
       : !mNight && ms && ms.alive && g.d && g.d.muted === Net.myId ? '뿡! 방귀를 맞아서 오늘 낮에는 말을 못 해요' : '';
-    fi.dataset.hint = ms && ms.alive === false ? '죽은 사람끼리만 보이는 채팅이에요' : mNight && ms && ['마피아', '암살자', '스파이'].includes(ms.role) ? '마피아끼리만 보이는 채팅이에요' : '';
+    const cPrep = playing && r.mode === 'court' && g.phase === 'prep' && ['피고인', '변호사'].includes((g.d.roles || {})[Net.myId]);
+    fi.dataset.hint = ms && ms.alive === false ? '죽은 사람끼리만 보이는 채팅이에요' : mNight && ms && ['마피아', '암살자', '스파이'].includes(ms.role) ? '마피아끼리만 보이는 채팅이에요'
+      : cPrep ? '작전 회의: 피고인과 변호사 둘만 보이는 채팅이에요' : '';
     $('s-room').classList.toggle('night', !!mNight);
     const lockOn = !!fi.dataset.lock;
     if (lockOn !== !!fi.disabled) { fi.disabled = lockOn; $('emoBtn').disabled = lockOn; $('picBtn').disabled = lockOn; $('freeForm').classList.toggle('locked', lockOn); }
