@@ -32,7 +32,7 @@ html.pc-scroll #frame{display:block;overflow:auto}
 .btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--line)}
 .btn:focus-visible,input:focus-visible{outline:5px solid var(--mint);outline-offset:3px}
 .btn.big{font-size:24px;padding:14px 32px}
-.btn.huge{font-size:32px;padding:26px 20px;width:100%;background:var(--ink);color:var(--yel)}
+.btn.huge{font-size:32px;padding:26px 20px;width:100%;background:var(--ink);color:var(--hi,var(--yel))}
 .btn.alt{background:var(--mint);color:var(--ink)}
 .btn.ghost{background:var(--paper);color:var(--ink)}
 .btn.tiny{font-size:15px;padding:8px 14px;box-shadow:3px 3px 0 var(--line)}
@@ -44,8 +44,8 @@ label,.lbl{font-family:var(--font);font-weight:800;font-size:18px;display:block;
 h2{font-family:var(--font);font-weight:800;font-size:33px;margin:0}
 h3{font-family:var(--font);font-weight:800;font-size:23px;margin:0 0 14px}
 .topbar{position:absolute;left:0;right:0;top:0;height:120px;display:flex;align-items:center;gap:28px;
-  padding:0 48px;background:var(--ink);color:var(--yel)}
-.topbar .logo{color:var(--yel)}
+  padding:0 48px;background:var(--ink);color:var(--hi,var(--yel))}
+.topbar .logo{color:var(--hi,var(--yel))}
 #lobbyMe{margin-left:auto;font-family:var(--font);font-weight:800;font-size:20px}
 
 /* 첫 화면 */
@@ -76,7 +76,7 @@ h3{font-family:var(--font);font-weight:800;font-size:23px;margin:0 0 14px}
 .room.full,.room.playing{opacity:.55;cursor:not-allowed}
 .tag{font-family:var(--font);font-weight:800;font-size:15px;padding:4px 14px;border-radius:0;background:var(--dim);color:var(--ink);border:3px solid var(--line)}
 .tag.play{background:var(--pink);color:#fff}
-.tag.lock{background:var(--ink);color:var(--yel)}
+.tag.lock{background:var(--ink);color:var(--hi,var(--yel))}
 .empty{grid-column:1/-1;font-size:19px;font-weight:700;text-align:center;padding:80px 0}
 .lobby-side{width:520px;display:flex;flex-direction:column;gap:26px}
 .howto{padding:30px 34px}
@@ -109,7 +109,7 @@ h3{font-family:var(--font);font-weight:800;font-size:23px;margin:0 0 14px}
 .mode .ico svg{height:150px}
 .mode b{font-family:var(--font);font-weight:800;font-size:24px}
 .mode span{font-size:15px;line-height:1.4;color:var(--muted);font-weight:700}
-.mode.sel{background:var(--ink);color:var(--yel)}
+.mode.sel{background:var(--ink);color:var(--hi,var(--yel))}
 .mode.sel span{color:#bcd4ff}
 .mode.sel .ico{background:var(--yel)}
 .mode:disabled{cursor:default}
@@ -148,13 +148,13 @@ h3{font-family:var(--font);font-weight:800;font-size:23px;margin:0 0 14px}
 .seg label{margin:0;flex:1}
 .seg input{position:absolute;opacity:0;width:1px}
 .seg span{display:block;text-align:center;padding:16px;border:4px solid var(--line);border-radius:0;font-size:19px;cursor:pointer;background:#fff}
-.seg input:checked+span{background:var(--ink);color:var(--yel)}
+.seg input:checked+span{background:var(--ink);color:var(--hi,var(--yel))}
 .seg input:focus-visible+span{outline:5px solid var(--mint);outline-offset:3px}
 input[type=range]{padding:0;border:0;accent-color:var(--pink);height:40px}
 .modal-btns{display:flex;justify-content:flex-end;gap:18px;margin-top:30px}
 
 /* 알림, 방구 연출 */
-.toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);background:var(--ink);color:var(--yel);
+.toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);background:var(--ink);color:var(--hi,var(--yel));
   font-family:var(--font);font-weight:800;font-size:20px;padding:18px 36px;border-radius:0;z-index:9}
 .fart-fx{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:8;pointer-events:none;
   font-family:var(--font);font-weight:800;font-size:166px;color:var(--mint);text-shadow:10px 10px 0 var(--ink);
@@ -170,7 +170,7 @@ input[type=range]{padding:0;border:0;accent-color:var(--pink);height:40px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* 세로 화면 안내 */
-#rotate{position:fixed;inset:0;background:var(--ink);color:var(--yel);display:grid;place-items:center;z-index:20;
+#rotate{position:fixed;inset:0;background:var(--ink);color:var(--hi,var(--yel));display:grid;place-items:center;z-index:20;
   text-align:center;font-family:var(--font);font-weight:800;font-size:18px}
 
 /* 게임 중 모드 바꾸기, 방장 넘기기 */

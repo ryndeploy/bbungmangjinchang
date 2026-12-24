@@ -84,14 +84,14 @@
   try { LOOK = JSON.parse(localStorage.getItem('bbung-look') || 'null'); THEME = localStorage.getItem('bbung-theme') || 'blue'; } catch (e) {}
   const ACC_NAMES = { '': '없음', glasses: '안경', shades: '선글라스', party: '고깔모자', santa: '산타 모자', ribbon: '리본', cat: '고양이 귀', phones: '헤드폰', blush: '볼터치', sprout: '새싹' };
   const THEMES = {
-    blue: ['파랑', { '--yel': '#4d8bff', '--yel2': '#dbe8ff', '--pink': '#1846e0', '--mint': '#5ee7ff', '--dim': '#e8effc' }],
-    pink: ['딸기', { '--yel': '#ff7aa8', '--yel2': '#ffe0ec', '--pink': '#d6286d', '--mint': '#ffd1e3', '--dim': '#fdeaf2' }],
-    green: ['말차', { '--yel': '#3fbf7f', '--yel2': '#d8f5e6', '--pink': '#157a4a', '--mint': '#b6f5cf', '--dim': '#e6f7ee' }],
-    purple: ['포도', { '--yel': '#8a6bff', '--yel2': '#e6defd', '--pink': '#5530d6', '--mint': '#d6c8ff', '--dim': '#efeafd' }],
-    orange: ['귤', { '--yel': '#ff9a3c', '--yel2': '#ffe8d1', '--pink': '#c8550a', '--mint': '#ffe066', '--dim': '#fff1e3' }],
-    mint: ['민트', { '--yel': '#2ec4b6', '--yel2': '#d4f5f1', '--pink': '#0d7f75', '--mint': '#aef5ee', '--dim': '#e3f8f5' }],
-    xmas: ['크리스마스', { '--yel': '#c8343c', '--yel2': '#f9dede', '--pink': '#1e7a3e', '--mint': '#ffe066', '--dim': '#f6ecec' }],
-    night: ['밤하늘', { '--yel': '#2b3a67', '--yel2': '#d9def0', '--pink': '#4b63c9', '--mint': '#ffe66d', '--dim': '#e6e9f4' }]
+    blue: ['파랑', { '--yel': '#4d8bff', '--hi': '#4d8bff', '--yel2': '#dbe8ff', '--pink': '#1846e0', '--mint': '#5ee7ff', '--dim': '#e8effc' }],
+    pink: ['딸기', { '--yel': '#ff7aa8', '--hi': '#ffc2d9', '--yel2': '#ffe0ec', '--pink': '#d6286d', '--mint': '#ffd1e3', '--dim': '#fdeaf2' }],
+    green: ['말차', { '--yel': '#3fbf7f', '--hi': '#a8efc8', '--yel2': '#d8f5e6', '--pink': '#157a4a', '--mint': '#b6f5cf', '--dim': '#e6f7ee' }],
+    purple: ['포도', { '--yel': '#8a6bff', '--hi': '#cfc2ff', '--yel2': '#e6defd', '--pink': '#5530d6', '--mint': '#d6c8ff', '--dim': '#efeafd' }],
+    orange: ['귤', { '--yel': '#ff9a3c', '--hi': '#ffd29e', '--yel2': '#ffe8d1', '--pink': '#c8550a', '--mint': '#ffe066', '--dim': '#fff1e3' }],
+    mint: ['민트', { '--yel': '#2ec4b6', '--hi': '#a5f0e8', '--yel2': '#d4f5f1', '--pink': '#0d7f75', '--mint': '#aef5ee', '--dim': '#e3f8f5' }],
+    xmas: ['크리스마스', { '--yel': '#c8343c', '--hi': '#ffe066', '--yel2': '#f9dede', '--pink': '#1e7a3e', '--mint': '#ffe066', '--dim': '#f6ecec' }],
+    night: ['라벤더', { '--yel': '#7486cc', '--hi': '#ffe66d', '--yel2': '#d9def0', '--pink': '#4b63c9', '--mint': '#ffe66d', '--dim': '#e6e9f4' }]
   };
   function applyTheme() { const t = THEMES[THEME] || THEMES.blue; Object.entries(t[1]).forEach(([k, v]) => document.documentElement.style.setProperty(k, v)); }
   applyTheme();
