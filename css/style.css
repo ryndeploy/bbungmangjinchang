@@ -966,3 +966,10 @@ textarea.grow{flex:1;min-width:0;font:inherit;font-size:17px;line-height:1.45;pa
 #s-room.night #freeLog .bub.only-mafia{background:#5a1f2e!important;color:#ffe6ea}
 #s-room.night #freeInput{background:#20295a;color:#fff}
 #s-room.night .panel.chat .panel-head h3,#s-room.night .panel.chat .panel-head span{color:#e8ecff}
+/* 공지 (화면 위쪽 가운데) */
+#notice{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:10px;background:#ffe66d;color:#0b1433;border:3px solid #0b1433;box-shadow:4px 4px 0 #0b1433;padding:8px 12px;font-weight:800;font-size:15px;max-width:min(92vw,900px)}
+#notice span{word-break:keep-all}
+#notice button{font:inherit;font-size:14px;border:2px solid #0b1433;background:#fff;padding:4px 10px;cursor:pointer;white-space:nowrap}
+#notice .x{padding:4px 8px}
+body.has-notice #newVer{top:74px}
+@media (max-width:700px){#notice{font-size:13px;top:6px;left:6px;right:6px;transform:none;max-width:none;padding:6px 8px;gap:6px}#notice button{flex:none;font-size:12px;padding:3px 6px}#notice span{flex:1}body.has-notice #newVer{top:96px}}

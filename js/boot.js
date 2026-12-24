@@ -42,3 +42,15 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
   };
   setTimeout(check, 5000); setInterval(check, 60000);
 }
+
+// 공지 (룡 요청 12-24): 정해진 날까지 화면 위쪽에 띄워요. ✕를 누르면 그 사람한테는 다시 안 떠요
+(() => {
+  const N = { id: 'mafia-1224', until: Date.UTC(2026, 11, 24, 15, 0), text: '공지 · 마피아 게임(테스트)이 추가됐어요! 게임 선택의 "추리" 탭에서 해 볼 수 있어요. 안 보이면 새로고침해 주세요' };
+  try { if (Date.now() > N.until || localStorage.getItem('bbung-notice-' + N.id) === '1') return; } catch (e) {}
+  const bar = document.createElement('div'); bar.id = 'notice';
+  bar.innerHTML = '<span></span><button type="button">새로고침</button><button type="button" class="x" aria-label="공지 닫기">✕</button>';
+  bar.querySelector('span').textContent = N.text;
+  bar.querySelector('button').onclick = () => location.reload();
+  bar.querySelector('.x').onclick = () => { try { localStorage.setItem('bbung-notice-' + N.id, '1'); } catch (e) {} bar.remove(); document.body.classList.remove('has-notice'); };
+  document.body.appendChild(bar); document.body.classList.add('has-notice');
+})();
