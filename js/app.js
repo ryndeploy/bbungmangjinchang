@@ -438,6 +438,14 @@
       '이긴 쪽 +50. 동점이면 둘 다 +20.',
       '상대 말을 받아치면서 시작하면 투표하는 사람 눈에 잘 띄어요.',
       '주제 \'탕수육은 부먹이다\'. 찬성: "바삭함보다 촉촉함!" 반대: "소스는 찍어야 내 맘대로" → 나머지가 투표.'],
+    chain: ['word', '차례대로 끝말을 이어요. 시간 안에 못 이으면 탈락, 마지막 한 명이 이겨요.', [
+      '첫 단어가 나오면 정해진 순서대로 한 명씩, 앞 단어의 끝 글자로 시작하는 말을 채팅에 써요.',
+      '두음 법칙도 돼요. 예: \'력\'으로 끝나면 \'역\'으로 시작해도 돼요.',
+      '한 사람 시간(기본 10초) 안에 못 쓰면 탈락이고, 새 단어로 다시 이어 가요. 한 바퀴 돌 때마다 1초씩 줄어요.',
+      '이미 나온 말은 안 돼요. 이상한 말이면 다른 사람들이 내 카드의 [그런 말 없어]를 눌러요. 절반 넘게(최소 2명) 누르면 그 말을 쓴 사람이 탈락해요.'],
+      '단어 하나마다 +5, 최후의 생존자 +50, 2등 +20.',
+      '한 글자 말과 영어는 안 돼요. 단어가 아닌 말은 그냥 채팅으로 올라가요.',
+      '앞 단어 \'기차\' → 내 차례에 "차고" → 다음 사람은 \'고\'로 시작.'],
     bid: ['plan', '300코인으로 가치를 모르는 황당한 물건에 몰래 값을 써요.', [
       '모두 300코인으로 시작하고 물건 5개가 하나씩 나와요.',
       '물건마다 진짜 가치의 범위가 힌트로 나와요.',
@@ -644,6 +652,7 @@
     if (r.mode === 'draw' && g.phase === 'draw') { const d = (Game.drawInfo(g) || {}).drawer; return d && { id: d, verb: '그릴', k: g.d.turn }; }
     if ((r.mode === 'liar' || r.mode === 'plead' || r.mode === 'debate') && g.phase === 'talk') { const sp = (Game.speakInfo(g) || {}).speaker; return sp && { id: sp, verb: '말할', k: g.d.turn }; }
     if (r.mode === 'novel' && g.phase === 'write') { const w = (Game.novelInfo(g, Net.myId) || {}).writer; return w && { id: w, verb: '이어 쓸', k: (g.d.lines || []).length }; }
+    if (r.mode === 'chain' && g.phase === 'talk') { const ch = Game.chainInfo(g); return ch && ch.cur && { id: ch.cur, verb: '말할', k: ch.n + ':' + ch.out.length }; }
     if (r.mode === 'court' && g.phase === 'talk') { const ci = Game.courtInfo(g); return ci && ci.speaker && { id: ci.speaker, verb: '말할', k: ci.stage + ':' + g.round }; }
     if (r.mode === 'who' && g.phase === 'talk') { const q = (Game.whoInfo(g) || {}).q; return q && { id: q.asker, verb: '질문할', k: q.ends, to: q.target }; }
     return null;
@@ -836,7 +845,7 @@
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
         <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>` : ''}
       ${Game.TIME_OPTS[r.mode] ? `<div class="opt-row"><span>${Game.TIME_OPTS[r.mode].label}</span><div class="seg2">${Game.TIME_OPTS[r.mode].opts.map(n => `<button type="button" data-secs="${n}" class="${Game.secsFor(r) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div></div>
-        ${isHost ? `<form class="set-row secs-form" id="secsForm" autocomplete="off"><input id="secsInput" type="number" min="10" max="600" step="5" placeholder="직접 입력 (10~600초)" aria-label="시간 직접 입력"><button class="btn tiny" type="submit">적용</button></form>` : ''}
+        ${isHost ? `<form class="set-row secs-form" id="secsForm" autocomplete="off"><input id="secsInput" type="number" min="5" max="600" step="5" placeholder="직접 입력 (5~600초)" aria-label="시간 직접 입력"><button class="btn tiny" type="submit">적용</button></form>` : ''}
         ${Game.TIME_OPTS[r.mode].opts.includes(Game.secsFor(r)) ? '' : `<p class="muted small">지금: 직접 정한 ${Game.secsFor(r)}초</p>`}` : ''}
       ${last ? `<p class="muted small center-note">지난 판 MVP: ${esc(last.nick)} 님</p>` : ''}`;
   }
@@ -895,6 +904,16 @@
           <li class="${g.phase === 'vote' ? 'now' : g.phase === 'talk' ? '' : 'done'}"><b>판결</b> 판사와 배심원이 유죄·무죄 투표</li></ol>` : '';
       card = `<div class="secret"><span class="lbl">내 역할</span><b class="big">${role}</b><p class="small">${guide}</p></div>
         <p class="small"><b>피고인</b> ${esc((r.players[g.d.def] || {}).nick || '')}<br><b>죄목</b> ${esc(g.d.charge || '')}</p>${stepBox}${steps}`;
+    } else if (r.mode === 'chain') {
+      const ch = Game.chainInfo(g), needTxt = ch.need.map(x => `'${esc(x)}'`).join(' 또는 ');
+      const lastBtn = ch.last && ch.last.by !== myId && g.phase === 'talk' ? `<div class="who-btns"><button type="button" class="btn ghost ${(ch.last.cno || []).includes(myId) ? 'on' : ''}" data-cno="${ch.n}">'${esc(ch.last.word)}' 그런 말 없어!${(ch.last.cno || []).length ? ' ' + ch.last.cno.length : ''}</button></div>` : '';
+      card = `${ch.cur === myId ? `<div class="secret bad"><span class="lbl">내 차례! ${ch.secs}초</span><b class="q">${needTxt}${roJ(ch.need[ch.need.length - 1]).slice(1)} 시작하는 말을 채팅에 써요</b></div>` : ''}
+        <div class="secret"><span class="lbl">지금 단어</span><b class="big">${esc(ch.word)}</b><p class="small">다음 말은 ${needTxt}${roJ(ch.need[ch.need.length - 1]).slice(1)} 시작${ch.cur ? ` · 차례: <b>${esc(nick(r, ch.cur))}</b>` : ''}</p></div>
+        ${lastBtn}
+        <span class="lbl">살아 있는 사람 (${ch.alive.length})</span>
+        <ul class="wordlist">${ch.alive.map(id => `<li><span>${id === ch.cur ? '▶ ' : ''}${esc(nick(r, id))}${id === myId ? ' (나)' : ''}</span><b>${id === ch.cur ? '말하는 중' : '대기'}</b></li>`).join('')}
+          ${ch.out.slice().reverse().map(id => `<li class="out"><span>${esc(nick(r, id))}</span><b>탈락</b></li>`).join('')}</ul>
+        <span class="lbl">이어진 말</span><p class="small chain-line">${ch.chain.map(c => esc(c.word)).join(' → ')}</p>`;
     } else if (r.mode === 'mission') {
       card = `<div class="secret"><span class="lbl">내 비밀 미션</span><b class="q">${esc(Game.missionText(s.mission))}</b>
         <p class="small">${s.done ? '<b class="ok">성공! 끝나면 +100</b>' : '진행: ' + (s.n || 0) + '회'}</p></div>
@@ -1079,6 +1098,7 @@
     else if (b.dataset.wans) Net.act('wans', b.dataset.wans);
     else if (b.dataset.wdone) Net.act('wdone', 1);
     else if (b.dataset.cnext) Net.act('cnext', 1);
+    else if (b.dataset.cno) Net.act('cno', +b.dataset.cno);
     else if (b.dataset.music) Net.setMusic(+b.dataset.music);
     else if (b.dataset.max) Net.setMax(+b.dataset.max);
     else if (b.dataset.rounds) Net.setRounds(+b.dataset.rounds);
