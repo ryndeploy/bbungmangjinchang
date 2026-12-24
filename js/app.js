@@ -574,7 +574,7 @@
   function newsDot(ring) {
     let seen = ''; try { seen = localStorage.getItem('bbung-news-seen') || ''; } catch (e) {}
     const fresh = !!(NEWS.length && NEWS[0].id !== seen), nv = !!window.bbungNewVer;
-    document.querySelectorAll('.newsbtn').forEach(b => { b.classList.toggle('new', fresh || nv); b.textContent = nv ? '공지 · 새 버전!' : '공지'; });
+    document.querySelectorAll('.newsbtn').forEach(b => { b.classList.toggle('new', fresh || nv); b.textContent = '공지'; b.title = nv ? '새 버전이 나왔어요' : ''; });
     const key = (fresh ? NEWS[0].id : '') + (nv ? '+v' : '');
     if (ring && key && key !== newsRang) { newsRang = key; try { SFX.notice(); } catch (e) {} }
   }
