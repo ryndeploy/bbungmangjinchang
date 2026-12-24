@@ -939,3 +939,9 @@ textarea.grow{flex:1;min-width:0;font:inherit;font-size:17px;line-height:1.45;pa
 .rule-skip input{width:auto!important;flex:none;margin:0}
 .wordlist li.out{opacity:.5;text-decoration:line-through}
 .chain-line{line-height:1.7;word-break:keep-all}
+.rule-more{margin-top:12px;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:14px;line-height:1.5}
+.rule-more b{display:inline-block;background:#0b1433;color:#fff;padding:1px 6px;margin-right:4px;font-size:12px}
+.rule-card{max-height:88vh;overflow:auto}
+#freeForm.locked input{background:#fff3c4;color:#0b1433}
+#freeForm.locked input::placeholder{color:#8a5a00;font-weight:700}
+#freeForm.locked .btn,#freeForm.locked .chat-tool{opacity:.45}

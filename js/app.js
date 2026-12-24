@@ -389,7 +389,7 @@
     novel: ['make', '바로 앞 문장 하나만 보고 다음 문장을 이어 써서 막장 소설을 완성해요.', [
       '방장이 대기실에서 소설 방식을 골라요. 자유: 그냥 이어 써요. 키워드: 방장이 쓴 키워드(비우면 랜덤)에 맞춰 써요. 정해진 단어: 차례마다 받은 단어를 꼭 넣어요. 친구 등장: 첫 문장 주인공이 우리 중 한 명이고, 차례마다 받은 친구 닉네임을 꼭 넣어요.',
       '첫 문장이 주어지고 정해진 순서대로 한 사람씩 써요.',
-      '내 차례가 오면 내 카드에 바로 앞 문장 하나만 보여요. 그 뒤를 한 문장으로 이어 써요(60자까지).',
+      '내 차례가 오면 내 카드에 바로 앞 문장 하나만 보여요. 그 뒤를 한 문장으로 이어 써요(150자까지).',
       '한 차례 시간은 기본 40초예요. 못 쓰면 "방구만 뀌었다" 문장이 대신 들어가요.',
       '4명까지는 3바퀴, 5명부터는 2바퀴 돌아요.',
       '다 쓰면 완성된 소설을 한 문장씩 공개하고, 30초 동안 제일 웃긴 문장에 투표해요. 내 문장에는 못 해요.'],
@@ -398,7 +398,7 @@
       '앞 문장 "냉장고가 말을 하기 시작했다." 내 단어 \'치킨\' → "냉장고는 치킨을 내놓으라고 소리쳤다."'],
     worst: ['make', '질문에 일부러 제일 황당한 답을 써요.', [
       '질문 3개가 하나씩 나와요.',
-      '답 쓰는 시간(기본 60초) 안에 내 카드에 답을 써요(50자까지).',
+      '답 쓰는 시간(기본 60초) 안에 내 카드에 답을 써요(100자까지).',
       '누가 썼는지 가린 채로 답을 공개하고, 25초 동안 최악의 답에 투표해요. 내 답에는 못 해요.',
       '투표가 끝나면 누가 쓴 답인지 공개해요.'],
       '최악의 답으로 뽑히면 +50.',
@@ -475,6 +475,7 @@
   const openGuide = () => { SFX.click(); renderGuide(); $('guideModal').hidden = false; };
   $('openGuide').addEventListener('click', openGuide);
   document.querySelectorAll('.guidebtn').forEach(b => b.addEventListener('click', openGuide));
+  $('ruleBtn').addEventListener('click', () => { const r = Net.room(); if (r) showRules(r.mode, true); });
   $('closeGuide').addEventListener('click', () => $('guideModal').hidden = true);
   $('guideModal').addEventListener('click', e => { if (e.target === $('guideModal')) $('guideModal').hidden = true; });
   $('refreshBtn').addEventListener('click', () => { SFX.click(); renderLobby(); });
@@ -1280,14 +1281,14 @@
   let wasPlaying = false, wasTwo = false, autoTabKey = '', pendingMsgs = [], ruleShownFor = 0;
   // 룡 요청(12-24): 규칙을 몰라서 썰이나 답을 채팅에 쓰는 일이 많아서, 게임이 시작되면 그 게임 규칙을 가운데에 띄워요
   const CARD_MODES = { worst: '답', fake: '썰', tele: '답', novel: '문장', bid: '입찰 코인', ban: '금칙어', draw: '그림', who: '정답' };
-  function showRules(mode) {
+  function showRules(mode, force) {
     const gm = GUIDE_MODE[mode], m = Game.MODES.find(x => x.id === mode);
     if (!gm || !m || mode === 'chat') return;
-    try { if (localStorage.getItem('bbung-rule-skip-' + mode) === '1') return; } catch (e) {}
+    try { if (!force && localStorage.getItem('bbung-rule-skip-' + mode) === '1') return; } catch (e) {}
     let v = $('ruleModal');
     if (!v) {
       v = document.createElement('div'); v.className = 'modal'; v.id = 'ruleModal';
-      v.innerHTML = '<div class="card modal-card rule-card"><h2 id="ruleTitle"></h2><p id="ruleHow"></p><ol id="ruleSteps"></ol><p id="ruleWhere" class="rule-where"></p>'
+      v.innerHTML = '<div class="card modal-card rule-card"><h2 id="ruleTitle"></h2><p id="ruleHow"></p><ol id="ruleSteps"></ol><p id="ruleWhere" class="rule-where"></p><div id="ruleMore" class="rule-more"></div>'
         + '<label class="rule-skip"><input type="checkbox" id="ruleSkip"> 다음부터 이 게임 설명은 안 보기</label><div class="modal-btns"><button class="btn" type="button" id="ruleOk">알겠어요</button></div></div>';
       document.body.appendChild(v);
       $('ruleOk').onclick = () => { if ($('ruleSkip').checked) { try { localStorage.setItem('bbung-rule-skip-' + v.dataset.mode, '1'); } catch (e) {} } v.hidden = true; };
@@ -1296,6 +1297,8 @@
     $('ruleTitle').textContent = m.name + ' 이렇게 해요';
     $('ruleHow').textContent = gm[1];
     $('ruleSteps').innerHTML = gm[2].map(s => `<li>${esc(s)}</li>`).join('');
+    // 룡 요청(12-24): 점수, 주의할 점, 예시까지 자세히
+    $('ruleMore').innerHTML = [['점수', gm[3]], ['알아 둘 것', gm[4]], ['예시', gm[5]]].filter(x => x[1]).map(([h, t]) => `<p><b>${h}</b> ${esc(t)}</p>`).join('');
     const w = CARD_MODES[mode];
     $('ruleWhere').textContent = w ? `${eunJ(w)} 채팅이 아니라 ${isMob() ? '위쪽 "내 카드" 탭' : '오른쪽 "내 비밀 카드"'}에 써요. 채팅에 쓰면 모두에게 그대로 보여요.` : '이 게임은 채팅으로 해요.';
     v.hidden = false;
@@ -1349,6 +1352,12 @@
     ['whoStrip', 'scoreBar', 'ansHint'].forEach(id => { const el = $(id); if (el.parentNode !== host.parentNode) host.parentNode.insertBefore(el, host); });
     if (two && (!wasPlaying || !wasTwo)) setCh('game');
     if (playing && g.startedAt && ruleShownFor !== g.startedAt) { ruleShownFor = g.startedAt; showRules(r.mode); }
+    $('ruleBtn').hidden = !playing || r.mode === 'chat';
+    // 룡 요청(12-24): 카드에 따로 쓰는 게임은 쓰는 동안 채팅을 막아요. 다 내면 다시 열려요
+    const ca = playing && cardAns(r), fi = $('freeInput');
+    fi.dataset.lock = ca ? `지금은 ${eulJ(ca.label)} ${isMob() ? '"내 카드" 탭' : '오른쪽 카드'}에 쓰는 시간이에요. 다 내면 채팅할 수 있어요` : '';
+    if (!!ca !== !!fi.disabled) { fi.disabled = !!ca; $('emoBtn').disabled = !!ca; $('picBtn').disabled = !!ca; $('freeForm').classList.toggle('locked', !!ca); }
+    if (ca) fi.placeholder = fi.dataset.lock;
     if (!two && chatCh !== 'free') setCh('free');
     wasPlaying = playing; wasTwo = two;
     const can = playing && Game.gameChatOk(r, Net.myId);
@@ -1357,6 +1366,7 @@
     const turnCard = soon ? '' : turnCard0, say = turnCard === '내가 말할 차례!', card = say ? '' : turnCard;
     $('chatInput').placeholder = !can ? '이번 판 참가자만 쓸 수 있어요. 기본 채팅을 써 주세요' : card ? '여기는 수다! 답은 내 카드에 적어요' : (r.mode === 'ban' ? '게임 채팅 (금칙어 조심!)' : '게임 채팅...');
     $('freeInput').placeholder = say ? '내 차례! 단어를 한 마디로 설명해요 (단어는 말하면 안 돼요)' : playing && card ? '여기는 수다! 답은 내 카드에 적어요' : playing && r.mode === 'ban' ? '채팅 (금칙어 조심!)' : '메시지를 입력해...';
+    if ($('freeInput').dataset.lock) $('freeInput').placeholder = $('freeInput').dataset.lock;
     // 답을 내 카드에 써야 할 때: 채팅 위에 안내, 휴대폰은 내 카드 탭으로 한 번 넘겨 줘요
     $('ansHint').hidden = !turnCard && !soon;
     $('ansHint').classList.toggle('soon', soon);
