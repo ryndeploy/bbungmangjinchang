@@ -28,7 +28,8 @@ window.Game = (() => {
   const LOOK_COLORS = ['#ff4f8b', '#3ddc97', '#5b8cff', '#ff9f1c', '#b26bff', '#00c2d1', '#ff6b4a', '#8bd346',
     '#ffd23f', '#ff8fb1', '#7ee0c3', '#9b8cff', '#c4a484', '#a0a7b8', '#ffffff', '#3b3b4f'];
   const LOOK_ACCS = ['', 'glasses', 'party', 'ribbon', 'cat', 'phones', 'blush', 'santa', 'sprout', 'shades'];
-  function lookOk(c, a) { return LOOK_COLORS.includes(c) && LOOK_ACCS.includes(a || ''); }
+  const LOOK_FACES = ['smile', 'grin', 'wink', 'smug', 'o', 'tongue', 'sleepy', 'cry', 'angry', 'love', 'cool'];
+  function lookOk(c, a, f) { return LOOK_COLORS.includes(c) && LOOK_ACCS.includes(a || '') && (!f || LOOK_FACES.includes(f)); }
   // 룡 요청(12-24): 알아볼 수 있는 이름만. 낱자(ㄱㄴㄷ), 가나다라·abc·123 순서, 같은 글자 반복은 안 돼요
   const NICK_SEQ = ['가나다라마바사아자차카타파하', 'abcdefghijklmnopqrstuvwxyz', '0123456789', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
   function nickErr(n) {
@@ -2111,6 +2112,7 @@ window.Game = (() => {
     if (ch === 'game' && !gameChatOk(room, p.id)) ch = 'free';
     const msg = { id: uid(), from: p.id, nick: p.nick, color: p.color, text, t: now, ch };
     if (p.acc) msg.acc = p.acc;
+    if (p.face) msg.face = p.face;
     // 마피아: 죽은 사람은 죽은 사람끼리, 밤에는 마피아끼리만. 다른 사람은 밤에 말할 수 없어요
     const mg = room.game;
     if (room.mode === 'mafia' && room.status === 'play' && mg && mg.mode === 'mafia' && mg.phase !== 'done' && mg.sec[p.id]) {
@@ -2145,5 +2147,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { LOOK_COLORS, LOOK_ACCS, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

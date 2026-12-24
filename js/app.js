@@ -21,18 +21,26 @@
     if (a === 'sprout') return `<g stroke="${k}" stroke-width="${w * .8}"><path d="M${cx} ${cy - r * .95} v-${r * .3}" fill="none"/><path d="M${cx} ${cy - r * 1.2} q-${r * .35} -${r * .2} -${r * .4} -${r * .05} q${r * .2} ${r * .25} ${r * .4} ${r * .05}Z" fill="#8bd346"/><path d="M${cx} ${cy - r * 1.2} q${r * .35} -${r * .2} ${r * .4} -${r * .05} q-${r * .2} ${r * .25} -${r * .4} ${r * .05}Z" fill="#8bd346"/></g>`;
     return '';
   }
+  // 룡 요청(12-24): 표정도 골라요 (smile 기본, grin, wink, smug, o, tongue, sleepy, cry, angry, love, cool)
   function face(cx, cy, r, color, mood, acc) {
-    const e = r * 0.28, ey = cy - r * 0.15;
-    const mouth = mood === 'o'
-      ? `<ellipse cx="${cx}" cy="${cy + r * .32}" rx="${r * .14}" ry="${r * .18}" fill="#0a1633"/>`
-      : mood === 'smug'
-        ? `<path d="M${cx - r * .25} ${cy + r * .3} q${r * .3} ${r * .12} ${r * .5} -${r * .1}" stroke="#0a1633" stroke-width="${r * .09}" fill="none" stroke-linecap="round"/>`
-        : `<path d="M${cx - r * .3} ${cy + r * .22} q${r * .3} ${r * .35} ${r * .6} 0" stroke="#0a1633" stroke-width="${r * .09}" fill="#fff" stroke-linecap="round"/>`;
-    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="#0a1633" stroke-width="${r * .09}"/>
-      <ellipse cx="${cx - e}" cy="${ey}" rx="${r * .13}" ry="${r * .17}" fill="#fff" stroke="#0a1633" stroke-width="${r * .05}"/>
-      <ellipse cx="${cx + e}" cy="${ey}" rx="${r * .13}" ry="${r * .17}" fill="#fff" stroke="#0a1633" stroke-width="${r * .05}"/>
-      <circle cx="${cx - e + r * .03}" cy="${ey + r * .03}" r="${r * .07}" fill="#0a1633"/>
-      <circle cx="${cx + e + r * .03}" cy="${ey + r * .03}" r="${r * .07}" fill="#0a1633"/>${mouth}${acc ? `<g style="color:${color}">${accSvg(acc, cx, cy, r)}</g>` : ''}`;
+    const e = r * 0.28, ey = cy - r * 0.15, k = '#0a1633', sw = r * .09;
+    const eyeOpen = x => `<ellipse cx="${x}" cy="${ey}" rx="${r * .13}" ry="${r * .17}" fill="#fff" stroke="${k}" stroke-width="${r * .05}"/><circle cx="${x + r * .03}" cy="${ey + r * .03}" r="${r * .07}" fill="${k}"/>`;
+    const eyeShut = x => `<path d="M${x - r * .12} ${ey} q${r * .12} ${r * .12} ${r * .24} 0" stroke="${k}" stroke-width="${sw * .8}" fill="none" stroke-linecap="round"/>`;
+    const eyeHappy = x => `<path d="M${x - r * .12} ${ey + r * .04} q${r * .12} -${r * .16} ${r * .24} 0" stroke="${k}" stroke-width="${sw * .8}" fill="none" stroke-linecap="round"/>`;
+    const heart = x => `<path d="M${x} ${ey + r * .12} l-${r * .14} -${r * .13} a${r * .07} ${r * .07} 0 0 1 ${r * .14} -${r * .08} a${r * .07} ${r * .07} 0 0 1 ${r * .14} ${r * .08} Z" fill="#ff4f8b" stroke="${k}" stroke-width="${r * .04}"/>`;
+    const smile = `<path d="M${cx - r * .3} ${cy + r * .22} q${r * .3} ${r * .35} ${r * .6} 0" stroke="${k}" stroke-width="${sw}" fill="#fff" stroke-linecap="round"/>`;
+    let eyes = eyeOpen(cx - e) + eyeOpen(cx + e), mouth = smile, extra = '';
+    if (mood === 'o') mouth = `<ellipse cx="${cx}" cy="${cy + r * .32}" rx="${r * .14}" ry="${r * .18}" fill="${k}"/>`;
+    else if (mood === 'smug') mouth = `<path d="M${cx - r * .25} ${cy + r * .3} q${r * .3} ${r * .12} ${r * .5} -${r * .1}" stroke="${k}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+    else if (mood === 'grin') { eyes = eyeHappy(cx - e) + eyeHappy(cx + e); mouth = `<path d="M${cx - r * .38} ${cy + r * .15} h${r * .76} q0 ${r * .45} -${r * .38} ${r * .45} q-${r * .38} 0 -${r * .38} -${r * .45} Z" fill="#fff" stroke="${k}" stroke-width="${sw}" stroke-linejoin="round"/>`; }
+    else if (mood === 'wink') eyes = eyeOpen(cx - e) + eyeShut(cx + e);
+    else if (mood === 'tongue') { eyes = eyeHappy(cx - e) + eyeShut(cx + e); mouth = smile + `<path d="M${cx - r * .1} ${cy + r * .35} q${r * .1} ${r * .3} ${r * .22} 0" fill="#ff6b8a" stroke="${k}" stroke-width="${r * .05}"/>`; }
+    else if (mood === 'sleepy') { eyes = eyeShut(cx - e) + eyeShut(cx + e); mouth = `<ellipse cx="${cx}" cy="${cy + r * .34}" rx="${r * .08}" ry="${r * .1}" fill="${k}"/>`; extra = `<text x="${cx + r * .55}" y="${cy - r * .55}" font-size="${r * .45}" font-weight="900" fill="${k}">z</text>`; }
+    else if (mood === 'cry') { mouth = `<path d="M${cx - r * .28} ${cy + r * .42} q${r * .28} -${r * .3} ${r * .56} 0" stroke="${k}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`; extra = `<path d="M${cx - e} ${ey + r * .2} q-${r * .08} ${r * .2} 0 ${r * .25} q${r * .08} -${r * .05} 0 -${r * .25}Z" fill="#5ec8ff" stroke="${k}" stroke-width="${r * .03}"/>`; }
+    else if (mood === 'angry') { mouth = `<path d="M${cx - r * .25} ${cy + r * .36} h${r * .5}" stroke="${k}" stroke-width="${sw}" stroke-linecap="round"/>`; extra = `<path d="M${cx - e - r * .16} ${ey - r * .3} l${r * .28} ${r * .1} M${cx + e + r * .16} ${ey - r * .3} l-${r * .28} ${r * .1}" stroke="${k}" stroke-width="${sw}" stroke-linecap="round"/>`; }
+    else if (mood === 'love') eyes = heart(cx - e) + heart(cx + e);
+    else if (mood === 'cool') { eyes = `<rect x="${cx - r * .55}" y="${ey - r * .14}" width="${r * 1.1}" height="${r * .26}" rx="${r * .08}" fill="${k}"/>`; mouth = `<path d="M${cx - r * .2} ${cy + r * .32} q${r * .25} ${r * .12} ${r * .45} -${r * .06}" stroke="${k}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`; }
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="${k}" stroke-width="${sw}"/>${eyes}${mouth}${extra}${acc ? `<g style="color:${color}">${accSvg(acc, cx, cy, r)}</g>` : ''}`;
   }
   // 프로필: avatars/ 폴더에 도트 그림 파일이 있으면 그걸 쓰고, 없으면 지금 얼굴(코드 그림)을 써요
   //   char-1.png ~ char-8.png : 사람마다 하나 (방에 들어온 색 순서), 48x48 투명 배경
@@ -44,7 +52,9 @@
     im.onload = () => { avOk[n] = true; const r = window.Net && Net.room && Net.room(); if (r && typeof renderRoom === 'function') { sideHtml = ''; renderRoom(); } };
     im.src = 'avatars/' + n + '.png';
   });
-  const avatar = (color, mood, anon, acc) => {
+  const FACE_NAMES = { smile: '웃음', grin: '활짝', wink: '윙크', smug: '씨익', o: '놀람', tongue: '메롱', sleepy: '졸림', cry: '울먹', angry: '화남', love: '하트', cool: '멋짐' };
+  const avatar = (color, mood, anon, acc, fc) => {
+    if (fc && !anon && FACE_NAMES[fc]) { mood = fc; acc = acc || 'none'; }
     if (acc && !anon) return `<svg class="av" viewBox="0 -12 100 112" aria-hidden="true">${face(50, 56, 40, color, mood, acc)}</svg>`;
     const i = AV_COLORS.indexOf(color), ch = anon ? 'anon' : 'char-' + ((i >= 0 ? i : [...String(color)].reduce((a, c) => a + c.charCodeAt(0), 0) % 8) + 1);
     if (avOk[ch]) return `<span class="av av-img" aria-hidden="true"><img src="avatars/${ch}.png" alt="">${mood === 'smug' && avOk.host ? '<img class="crown" src="avatars/host.png" alt="">' : ''}</span>`;
@@ -181,9 +191,10 @@
     if ($('fsRange')) $('fsRange').value = fs; if ($('fsVal')) $('fsVal').textContent = fs + 'px';
     // 프로필 꾸미기와 테마
     const me = Net.me, r0 = Net.room && Net.room(), mp = r0 && Net.myId && r0.players[Net.myId];
-    const lc = (LOOK && LOOK.c) || (mp && mp.color) || Game.LOOK_COLORS[0], la = LOOK ? LOOK.a || '' : (mp && mp.acc) || '';
+    const lc = (LOOK && LOOK.c) || (mp && mp.color) || Game.LOOK_COLORS[0], la = LOOK ? LOOK.a || '' : (mp && mp.acc) || '', lf = (LOOK && LOOK.f) || (mp && mp.face) || 'smile';
     if ($('lookPrev')) {
-      $('lookPrev').innerHTML = avatar(lc, 'smile', false, la || 'none');
+      $('lookPrev').innerHTML = avatar(lc, 'smile', false, la || 'none', lf);
+      $('lookFaces').innerHTML = Game.LOOK_FACES.map(f => `<button type="button" class="look-f ${f === lf ? 'on' : ''}" data-lookf="${f}" title="${FACE_NAMES[f]}">${avatar(lc, 'smile', false, 'none', f)}<span>${FACE_NAMES[f]}</span></button>`).join('');
       $('lookColors').innerHTML = Game.LOOK_COLORS.map(c => `<button type="button" class="look-c ${c === lc ? 'on' : ''}" data-lookc="${c}" style="background:${c}" aria-label="프로필 색"></button>`).join('');
       $('lookAccs').innerHTML = Game.LOOK_ACCS.map(a => `<button type="button" class="${a === la ? 'on' : ''}" data-looka="${a || 'none'}">${ACC_NAMES[a]}</button>`).join('');
       $('themePick').innerHTML = Object.entries(THEMES).map(([k, [n, v]]) => `<button type="button" class="${THEME === k ? 'on' : ''}" data-theme="${k}"><i style="background:${v['--yel']}"></i>${n}</button>`).join('');
@@ -217,10 +228,11 @@
     }
     else if (b.dataset.bgm) { SFX.setBon(b.dataset.bgm === '1'); renderSettings(); bgmNow(); }
     else if (b.dataset.view) setView(b.dataset.view);
-    else if (b.dataset.lookc || b.dataset.looka) {
+    else if (b.dataset.stab) { $('setModal').querySelectorAll('[data-stab]').forEach(x => x.classList.toggle('on', x === b)); $('setModal').querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== b.dataset.stab; }); $('setModal').querySelector('.set-modal').scrollTop = 0; }
+    else if (b.dataset.lookc || b.dataset.looka || b.dataset.lookf) {
       const r0 = Net.room && Net.room(), mp = r0 && r0.players[Net.myId];
-      const cur = LOOK || { c: (mp && mp.color) || Game.LOOK_COLORS[0], a: (mp && mp.acc) || '' };
-      LOOK = { c: b.dataset.lookc || cur.c, a: b.dataset.looka ? (b.dataset.looka === 'none' ? '' : b.dataset.looka) : cur.a || '' };
+      const cur = LOOK || { c: (mp && mp.color) || Game.LOOK_COLORS[0], a: (mp && mp.acc) || '', f: (mp && mp.face) || 'smile' };
+      LOOK = { c: b.dataset.lookc || cur.c, a: b.dataset.looka ? (b.dataset.looka === 'none' ? '' : b.dataset.looka) : cur.a || '', f: b.dataset.lookf || cur.f || 'smile' };
       try { localStorage.setItem('bbung-look', JSON.stringify(LOOK)); } catch (e) {}
       if (Net.setLook && Net.me) Net.setLook(LOOK);
       renderSettings(); if (Net.room && Net.room()) { sideHtml = ''; renderRoom(); }
@@ -310,7 +322,7 @@
   });
   function loginAs(n) {
     Net.login(n);
-    if (LOOK && Net.setLook && Game.lookOk(LOOK.c, LOOK.a)) Net.setLook(LOOK);
+    if (LOOK && Net.setLook && Game.lookOk(LOOK.c, LOOK.a, LOOK.f)) Net.setLook(LOOK);
     setTimeout(() => newsDot(true), 600);
     window.claude?.hot?.snapshot(() => ({ nick: n }));
     $('lobbyMe').textContent = n + ' 님' + (Net.p2p ? '' : ' · 혼자 테스트 모드(봇)');
@@ -830,7 +842,7 @@
       if (isHost && p.id !== myId) acts.push(`<button class="linkbtn kick" data-id="${p.id}" type="button">강퇴</button>`);
       if (p.id !== myId && !p.bot) acts.push(`<button class="linkbtn block" data-id="${p.id}" type="button">${isBlocked(p.id) ? '차단 풀기' : '차단'}</button>`);
       if (p.id !== myId && !p.bot && Net.report) acts.push(`<button class="linkbtn report" data-id="${p.id}" type="button">신고</button>`);
-      return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile', false, p.acc)}
+      return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile', false, p.acc, p.face)}
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span>${acts.length ? `<span class="acts">${acts.join('')}</span>` : ''}</div>
         ${talk ? '' : `<b class="pt">${score(r, p.id)} P</b>`}</li>`;
     }).join('') + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length) }, () => '<li class="slot">빈 자리</li>').join(''));
@@ -1622,7 +1634,7 @@
     if (m.anon) m = Object.assign({}, m, { anon: false });
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
-    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon, m.acc)}
+    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon, m.acc, m.face)}
         <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : m.only === 'court' ? '작전 회의' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {

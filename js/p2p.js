@@ -252,7 +252,7 @@ window.makePeerNet = function (joinRoom, opt) {
       else if (d.t === 'imgq' && Array.isArray(d.ids)) { d.ids.slice(0, 12).forEach(id => sendImgTo(String(id), [from])); return; }
       else if (d.t === 'ready') p.ready = !!d.v;
       else if (d.t === 'report' && typeof d.id === 'string') { doReport(pid, d.id, d.why); return; }
-      else if (d.t === 'look' && d.look && Game.lookOk(d.look.c, d.look.a)) { p.color = d.look.c; p.acc = d.look.a || ''; }
+      else if (d.t === 'look' && d.look && Game.lookOk(d.look.c, d.look.a, d.look.f)) { p.color = d.look.c; p.acc = d.look.a || ''; p.face = d.look.f || ''; }
       else if (d.t === 'nick' && typeof d.n === 'string' && d.n.trim() && !Game.badWord(d.n) && !Game.nickErr(d.n)) { const old = p.nick; p.nick = d.n.trim().slice(0, 10); sys(room, old + ' 님이 이름을 ' + p.nick + ro(p.nick) + ' 바꿨어요'); }
       else if (d.t === 'fart') sys(room, p.nick + ' 님이 뿡!', 'bbung', pid);
       else if (d.t === 'react' && ['boo', 'good', 'lol', 'clap', 'ready', 'wow', 'boing', 'dun', 'sad', 'cry', 'yay', 'mad', 'panic'].includes(d.k)) sys(room, d.k, 'react', pid);
@@ -328,7 +328,7 @@ window.makePeerNet = function (joinRoom, opt) {
     if (Object.keys(r.players).length >= r.max) return send({ t: 'err', err: '방이 꽉 찼어요' }, from);
     if (r.pass && r.pass !== d.pass) return send({ t: 'err', err: d.pass ? '비밀번호가 달라요' : 'pass' }, from);
     r.players[pid] = { id: pid, nick, ready: false, color: pickColor(r), joined: now, seen: now, peer: from };
-    if (d.look && Game.lookOk(d.look.c, d.look.a)) { r.players[pid].color = d.look.c; r.players[pid].acc = d.look.a || ''; }
+    if (d.look && Game.lookOk(d.look.c, d.look.a, d.look.f)) { r.players[pid].color = d.look.c; r.players[pid].acc = d.look.a || ''; r.players[pid].face = d.look.f || ''; }
     if (r.teams) Game.balanceTeams(r, false);
     peerOf[from] = pid;
     sys(r, nick + ' 님이 들어왔어요', 'join');
@@ -514,7 +514,7 @@ window.makePeerNet = function (joinRoom, opt) {
       code = newCode();
       room = { code, aid: isPublic ? '' : 'a' + rid(), name, isPublic, pass: pass || '', max, host: myId, mode: 'ban', status: 'wait',
         players: {}, chat: [], created: Date.now(), voteAnon: true, total: {} };
-      room.players[myId] = { id: myId, nick: me.nick, ready: false, color: (me.look && me.look.c) || COLORS[0], acc: (me.look && me.look.a) || '', joined: Date.now(), seen: Date.now(), peer: myPeer };
+      room.players[myId] = { id: myId, nick: me.nick, ready: false, color: (me.look && me.look.c) || COLORS[0], acc: (me.look && me.look.a) || '', face: (me.look && me.look.f) || '', joined: Date.now(), seen: Date.now(), peer: myPeer };
       sys(room, me.nick + ' 님이 방을 만들었어요');
       connect(code);
       emit(); announce();
@@ -571,9 +571,9 @@ window.makePeerNet = function (joinRoom, opt) {
       if (isHost()) { Game.act(room, myId, type, data, Date.now()); broadcast(); } else send({ t: 'act', type, data }, hostPeer);
     },
     setLook(look) {
-      if (!me || !look || !Game.lookOk(look.c, look.a)) return; me.look = { c: look.c, a: look.a || '' };
+      if (!me || !look || !Game.lookOk(look.c, look.a, look.f)) return; me.look = { c: look.c, a: look.a || '', f: look.f || 'smile' };
       if (!room) { emit(); return; }
-      if (isHost()) { const p = room.players[myId]; if (p) { p.color = me.look.c; p.acc = me.look.a; } broadcast(); emit(); }
+      if (isHost()) { const p = room.players[myId]; if (p) { p.color = me.look.c; p.acc = me.look.a; p.face = me.look.f; } broadcast(); emit(); }
       else send({ t: 'look', look: me.look }, hostPeer);
     },
     setNick(n) {

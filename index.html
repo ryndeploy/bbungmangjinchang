@@ -6,7 +6,7 @@
 <title>뿡망진창</title>
 <meta name="claude:search" content="친구들과 링크로 방에 모여 채팅으로 즐기는 웃긴 파티 웹게임의 화면 틀입니다. 닉네임을 정하고 로비에서 공개방을 고르거나 비공개 코드방을 만들고, 대기실에서 모드를 골라 자유 채팅을 합니다. 푸른 바탕에 각진 카드와 버튼, 동그란 캐릭터가 있는 PC에서는 16:9 화면, 휴대폰에서는 채팅·참가자·내 카드 탭이 있는 세로 화면이며, 금칙어 사냥, 텔레파시, 친구 재판소, 비밀 미션 채팅, 소설 이어쓰기, 최악의 답변, 설명 금지, 진짜 썰 찾기, 라이어, 그림 라이어, 최후의 변론, 입 털기 대회, 나는 누구일까, 비밀 입찰 모드가 있는 채팅 파티 게임입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/style.css?v=2612241334">
+<link rel="stylesheet" href="css/style.css?v=2612241337">
 </head>
 <body>
 <div id="frame">
@@ -211,12 +211,21 @@
     </div>
     <div class="modal" id="setModal" hidden>
       <div class="card modal-card set-modal">
-        <h2>설정</h2>
+        <h2>설정 <small class="set-tip">웹으로 하시는 걸 권장드려요</small></h2>
+        <div class="set-tabs" role="tablist"><button type="button" data-stab="snd" class="on">소리</button><button type="button" data-stab="mus">음악</button><button type="button" data-stab="prof">프로필·닉네임</button><button type="button" data-stab="look">화면·색</button></div>
+        <div class="set-pane" data-pane="snd">
         <span class="lbl">소리</span>
         <div class="set-row">
           <div class="seg2"><button type="button" data-snd="1">켜기</button><button type="button" data-snd="0">끄기</button></div>
           <input id="sndVol" type="range" min="0" max="100" aria-label="소리 크기"><b id="sndVal"></b>
         </div>
+        <span class="lbl">뿡 소리 크기</span>
+        <div class="set-row">
+          <input id="fartVol" type="range" min="0" max="100" aria-label="뿡 소리 크기"><b id="fartVal"></b>
+          <button class="btn tiny ghost" type="button" id="fartTest">들어 보기</button>
+        </div>
+        </div>
+        <div class="set-pane" data-pane="mus" hidden>
         <span class="lbl">배경음악 (타이틀·로비)</span>
         <div class="set-row">
           <div class="seg2"><button type="button" data-bgm="1">켜기</button><button type="button" data-bgm="0">끄기</button></div>
@@ -226,21 +235,14 @@
         <div class="set-row">
           <input id="wbgmVol" type="range" min="0" max="100" aria-label="대기실 배경음 크기"><b id="wbgmVal"></b>
         </div>
-        <span class="lbl">뿡 소리 크기</span>
-        <div class="set-row">
-          <input id="fartVol" type="range" min="0" max="100" aria-label="뿡 소리 크기"><b id="fartVal"></b>
-          <button class="btn tiny ghost" type="button" id="fartTest">들어 보기</button>
-        </div>
-        <span class="lbl">글자 크기</span>
-        <div class="fs-row"><button type="button" class="btn tiny ghost" data-fs="-1" aria-label="글자 작게">−</button><input type="range" id="fsRange" min="12" max="24" step="1" value="16" aria-label="글자 크기"><button type="button" class="btn tiny ghost" data-fs="1" aria-label="글자 크게">+</button><b id="fsVal">16px</b><button type="button" class="btn tiny ghost" data-fs="0">기본</button></div>
         <span class="lbl">배경음악 곡 (타이틀·로비)</span>
         <div class="set-row trk-row"><div class="seg2 trk" id="btPick"></div></div>
         <span class="lbl">대기실 곡 <i class="muted small">(방장이 방에서 곡을 고르면 그 곡이 나와요)</i></span>
         <div class="set-row trk-row"><div class="seg2 trk" id="wtPick"></div></div>
+        </div>
+        <div class="set-pane" data-pane="prof" hidden>
         <span class="lbl">내 프로필 <i class="muted small">(모두에게 보여요)</i></span>
-        <div class="look-row"><span id="lookPrev" class="look-prev"></span><div class="look-pick"><div class="look-colors" id="lookColors"></div><div class="seg2 look-accs" id="lookAccs"></div></div></div>
-        <span class="lbl">테마 색 <i class="muted small">(내 화면에만 바뀌어요)</i></span>
-        <div class="seg2 theme-pick" id="themePick"></div>
+        <div class="look-row"><span id="lookPrev" class="look-prev"></span><div class="look-pick"><div class="look-colors" id="lookColors"></div><span class="lbl sub">표정</span><div class="look-faces" id="lookFaces"></div><span class="lbl sub">꾸미기</span><div class="seg2 look-accs" id="lookAccs"></div></div></div>
         <span class="lbl">닉네임</span>
         <form class="set-row" id="nickSetForm" autocomplete="off">
           <input id="nickSet" maxlength="10" aria-label="새 닉네임">
@@ -249,8 +251,15 @@
         <p class="muted" id="nickSetNote"></p>
         <span class="lbl">차단한 사람</span>
         <button class="btn tiny ghost block-toggle" type="button" id="blockToggle">차단한 사람 보기 ▾</button>
+        </div>
+        <div class="set-pane" data-pane="look" hidden>
+        <span class="lbl">테마 색 <i class="muted small">(내 화면에만 바뀌어요)</i></span>
+        <div class="seg2 theme-pick" id="themePick"></div>
+        <span class="lbl">글자 크기</span>
+        <div class="fs-row"><button type="button" class="btn tiny ghost" data-fs="-1" aria-label="글자 작게">−</button><input type="range" id="fsRange" min="12" max="24" step="1" value="16" aria-label="글자 크기"><button type="button" class="btn tiny ghost" data-fs="1" aria-label="글자 크게">+</button><b id="fsVal">16px</b><button type="button" class="btn tiny ghost" data-fs="0">기본</button></div>
         <span class="lbl">화면 방식</span>
         <div class="seg2"><button type="button" data-view="pc">PC 화면</button><button type="button" data-view="mob">모바일 화면</button></div>
+        </div>
         <div class="modal-btns"><button class="btn ghost" type="button" id="closeSet">닫기</button></div>
       </div>
     </div>
@@ -287,12 +296,12 @@
   </div>
 </div>
 
-<script src="js/emo.js?v=2612241334"></script>
-<script src="js/sfx.js?v=2612241334"></script>
-<script src="js/game.js?v=2612241334"></script>
-<script src="js/news.js?v=2612241334"></script>
-<script src="js/net.js?v=2612241334"></script>
-<script src="js/p2p.js?v=2612241334"></script>
-<script type="module" src="js/boot.js?v=2612241334"></script>
+<script src="js/emo.js?v=2612241337"></script>
+<script src="js/sfx.js?v=2612241337"></script>
+<script src="js/game.js?v=2612241337"></script>
+<script src="js/news.js?v=2612241337"></script>
+<script src="js/net.js?v=2612241337"></script>
+<script src="js/p2p.js?v=2612241337"></script>
+<script type="module" src="js/boot.js?v=2612241337"></script>
 </body>
 </html>

@@ -175,7 +175,7 @@ window.Net = (() => {
         code = newCode();
         const room = { code, name, isPublic, pass: pass || '', max, host: myId, mode: 'ban', status: 'wait',
           players: {}, chat: [], created: Date.now(), voteAnon: true, total: {} };
-        room.players[myId] = { id: myId, nick: me.nick, ready: false, color: (me.look && me.look.c) || COLORS[0], acc: (me.look && me.look.a) || '', joined: Date.now(), seen: Date.now() };
+        room.players[myId] = { id: myId, nick: me.nick, ready: false, color: (me.look && me.look.c) || COLORS[0], acc: (me.look && me.look.a) || '', face: (me.look && me.look.f) || '', joined: Date.now(), seen: Date.now() };
         sys(room, me.nick + ' 님이 방을 만들었어요');
         store.rooms[code] = room;
       });
@@ -195,7 +195,7 @@ window.Net = (() => {
       if (r.pass && r.pass !== pass) return { ok: false, err: pass ? '비밀번호가 달라요' : 'pass' };
       mutate(() => {
         const rr = store.rooms[code];
-        rr.players[myId] = { id: myId, nick: me.nick, ready: false, color: (me.look && me.look.c) || pickColor(rr), acc: (me.look && me.look.a) || '', joined: Date.now(), seen: Date.now() };
+        rr.players[myId] = { id: myId, nick: me.nick, ready: false, color: (me.look && me.look.c) || pickColor(rr), acc: (me.look && me.look.a) || '', face: (me.look && me.look.f) || '', joined: Date.now(), seen: Date.now() };
         if (rr.teams) Game.balanceTeams(rr, false);
         if (!rr.host || !rr.players[rr.host]) rr.host = myId;
         sys(rr, me.nick + ' 님이 들어왔어요', 'join');
@@ -297,9 +297,9 @@ window.Net = (() => {
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sysSet(r, '투표: ' + (v ? '익명' : '공개')); } }); },
     setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && Game.secsOk(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sysSet(r, o.label + ' ' + n + '초'); } }); },
     setLook(look) {
-      if (!me || !look || !Game.lookOk(look.c, look.a)) return; me.look = { c: look.c, a: look.a || '' };
+      if (!me || !look || !Game.lookOk(look.c, look.a, look.f)) return; me.look = { c: look.c, a: look.a || '', f: look.f || 'smile' };
       if (!myRoom) { emit(); return; }
-      mutate(() => { const r = store.rooms[myRoom]; const p = r && r.players[myId]; if (p) { p.color = me.look.c; p.acc = me.look.a; } });
+      mutate(() => { const r = store.rooms[myRoom]; const p = r && r.players[myId]; if (p) { p.color = me.look.c; p.acc = me.look.a; p.face = me.look.f; } });
     },
     setNick(n) {
       n = String(n || '').trim().slice(0, 10); if (!n || !me || Game.badWord(n) || Game.nickErr(n)) return;

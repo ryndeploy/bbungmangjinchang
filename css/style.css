@@ -1119,9 +1119,35 @@ html.dark-bg .title-side .tagline,html.dark-bg .title-side .mob-tip,html.dark-bg
 html.dark-bg .lobby-body > * > .muted,html.dark-bg .room-list .empty,html.dark-bg .lobby-body .muted{color:#c9d3f5}
 html.dark-bg .room-body > .muted,html.dark-bg #s-room > .muted{color:#c9d3f5}
 /* 설정 창: 화면 위아래에 닿지 않게 창 안에서 스크롤 (룡 요청 12-24) */
-#setModal{padding:40px 0}
-#setModal .set-modal{max-height:calc(100% - 80px);overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;display:flex;flex-direction:column}
+#setModal{padding:72px 0}
+#setModal .set-modal{max-height:calc(100% - 144px);overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;display:flex;flex-direction:column}
 #setModal .set-modal > .modal-btns{position:sticky;bottom:-40px;background:#fff;margin:14px -48px -40px;padding:14px 48px;border-top:3px solid var(--line)}
 html.mob #setModal{padding:12px 0}
 html.mob #setModal .set-modal{max-height:calc(100% - 24px)}
 html.mob #setModal .set-modal > .modal-btns{margin:10px -16px -16px;padding:10px 16px;bottom:-16px}
+
+/* 룡 요청(12-24): 설정을 탭으로 나눠요 (소리 · 음악 · 프로필·닉네임 · 화면·색) */
+.set-tabs{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap;position:sticky;top:-40px;z-index:2;background:#fff;padding:10px 0 8px;border-bottom:3px solid var(--line)}
+.set-tabs button{flex:1 1 0;min-width:0;font:inherit;font-weight:800;font-size:15px;padding:9px 6px;border:3px solid var(--line);border-radius:12px;background:#fff;color:var(--line);cursor:pointer;white-space:nowrap}
+.set-tabs button.on{background:var(--line);color:var(--hi,var(--yel))}
+.set-pane[hidden]{display:none!important}
+.look-pick .lbl.sub{display:block;font-size:13px;margin:8px 0 4px;opacity:.75}
+.look-faces{display:flex;flex-wrap:wrap;gap:6px}
+.look-f{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;padding:5px 2px 4px;border:3px solid transparent;border-radius:12px;background:#f3f5fa;cursor:pointer;font:inherit;font-size:11px;font-weight:700;color:var(--line)}
+.look-f svg{width:38px;height:38px}
+.look-f.on{border-color:var(--line);background:#fff}
+@media (max-width:760px){.set-tabs{top:-24px}.set-tabs button{font-size:13px;padding:7px 4px}.look-f{width:50px}.look-f svg{width:32px;height:32px}}
+html:not(.mob) #setModal .set-modal{height:min(1060px,calc(100% - 144px))}
+html:not(.mob) .set-tabs button{font-size:22px;padding:12px 8px}
+html:not(.mob) .look-pick .lbl.sub{font-size:18px}
+html:not(.mob) .look-f{width:86px;font-size:16px;padding:7px 3px 6px}
+html:not(.mob) .look-f svg{width:56px;height:56px}
+html:not(.mob) #setModal .set-modal > .modal-btns{margin-top:auto}
+html:not(.mob) .set-tabs{flex-wrap:nowrap}
+html:not(.mob) .set-tabs button{flex:1 1 auto;font-size:20px;padding:12px 10px}
+.set-tabs button{flex:1 1 auto}
+.set-tip{font-size:14px;font-weight:600;color:#5a6480;margin-left:10px;letter-spacing:0;vertical-align:middle}
+html:not(.mob) .set-tip{font-size:17px}
+#setModal .set-modal{overflow-x:hidden}
+#setModal .set-modal > *{max-width:100%;min-width:0}
+#setModal .set-modal > .modal-btns{max-width:none}
