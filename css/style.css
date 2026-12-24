@@ -1118,3 +1118,10 @@ html.mob #ruleOk{font-size:14px;padding:6px 14px}
 html.dark-bg .title-side .tagline,html.dark-bg .title-side .mob-tip,html.dark-bg .title-side .full-tip,html.dark-bg .title-side > .linkbtn,html.dark-bg .title-side .full-tip .linkbtn{color:#eef2ff}
 html.dark-bg .lobby-body > * > .muted,html.dark-bg .room-list .empty,html.dark-bg .lobby-body .muted{color:#c9d3f5}
 html.dark-bg .room-body > .muted,html.dark-bg #s-room > .muted{color:#c9d3f5}
+/* 설정 창: 화면 위아래에 닿지 않게 창 안에서 스크롤 (룡 요청 12-24) */
+#setModal{padding:40px 0}
+#setModal .set-modal{max-height:calc(100% - 80px);overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;display:flex;flex-direction:column}
+#setModal .set-modal > .modal-btns{position:sticky;bottom:-40px;background:#fff;margin:14px -48px -40px;padding:14px 48px;border-top:3px solid var(--line)}
+html.mob #setModal{padding:12px 0}
+html.mob #setModal .set-modal{max-height:calc(100% - 24px)}
+html.mob #setModal .set-modal > .modal-btns{margin:10px -16px -16px;padding:10px 16px;bottom:-16px}
