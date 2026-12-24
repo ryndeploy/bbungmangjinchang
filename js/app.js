@@ -122,8 +122,8 @@
   // 브라우저 확인창 대신 쓰는 확인 창
   let askCb = null;
   // 확인 창: 굵은 질문 한 줄 + 아래 작은 설명(줄바꿈은 \n)
-  function ask(text, yes, sub) {
-    $('askText').textContent = text; $('askYes').textContent = yes || '확인';
+  function ask(text, yes, sub, no) {
+    $('askText').textContent = text; $('askYes').textContent = yes || '확인'; $('askNo').textContent = no || '취소';
     $('askSub').textContent = sub || ''; $('askSub').hidden = !sub;
     $('askModal').hidden = false;
     return new Promise(res => { askCb = res; });
@@ -1257,7 +1257,41 @@
     }
     p.hidden = !on;
   }
-  let wasPlaying = false, wasTwo = false, autoTabKey = '', pendingMsgs = [];
+  let wasPlaying = false, wasTwo = false, autoTabKey = '', pendingMsgs = [], ruleShownFor = 0;
+  // 룡 요청(12-24): 규칙을 몰라서 썰이나 답을 채팅에 쓰는 일이 많아서, 게임이 시작되면 그 게임 규칙을 가운데에 띄워요
+  const CARD_MODES = { worst: '답', fake: '썰', tele: '답', novel: '문장', bid: '입찰 코인', ban: '금칙어', draw: '그림', who: '정답' };
+  function showRules(mode) {
+    const gm = GUIDE_MODE[mode], m = Game.MODES.find(x => x.id === mode);
+    if (!gm || !m || mode === 'chat') return;
+    try { if (localStorage.getItem('bbung-rule-skip-' + mode) === '1') return; } catch (e) {}
+    let v = $('ruleModal');
+    if (!v) {
+      v = document.createElement('div'); v.className = 'modal'; v.id = 'ruleModal';
+      v.innerHTML = '<div class="card modal-card rule-card"><h2 id="ruleTitle"></h2><p id="ruleHow"></p><ol id="ruleSteps"></ol><p id="ruleWhere" class="rule-where"></p>'
+        + '<label class="rule-skip"><input type="checkbox" id="ruleSkip"> 다음부터 이 게임 설명은 안 보기</label><div class="modal-btns"><button class="btn" type="button" id="ruleOk">알겠어요</button></div></div>';
+      document.body.appendChild(v);
+      $('ruleOk').onclick = () => { if ($('ruleSkip').checked) { try { localStorage.setItem('bbung-rule-skip-' + v.dataset.mode, '1'); } catch (e) {} } v.hidden = true; };
+    }
+    v.dataset.mode = mode; $('ruleSkip').checked = false;
+    $('ruleTitle').textContent = m.name + ' 이렇게 해요';
+    $('ruleHow').textContent = gm[1];
+    $('ruleSteps').innerHTML = gm[2].map(s => `<li>${esc(s)}</li>`).join('');
+    const w = CARD_MODES[mode];
+    $('ruleWhere').textContent = w ? `${eunJ(w)} 채팅이 아니라 ${isMob() ? '위쪽 "내 카드" 탭' : '오른쪽 "내 비밀 카드"'}에 써요. 채팅에 쓰면 모두에게 그대로 보여요.` : '이 게임은 채팅으로 해요.';
+    v.hidden = false;
+  }
+  // 지금 카드에 써야 하는 게 있는데 채팅에 쓰면 물어봐요
+  const jong = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c < 11172 ? c % 28 : 0; };
+  const roJ = w => w + (jong(w) && jong(w) !== 8 ? '으로' : '로'), eulJ = w => w + (jong(w) ? '을' : '를'), eunJ = w => w + (jong(w) ? '은' : '는');
+  function cardAns(r) {
+    const g = r && r.game, my = Net.myId; if (!g || !g.d || !isPlaying(r) || !r.players[my]) return null;
+    const ans = g.d.ans || {};
+    if ((r.mode === 'worst' || r.mode === 'fake') && g.phase === 'answer' && !(my in ans)) return { act: 'text', label: r.mode === 'fake' ? '썰' : '답', max: r.mode === 'fake' ? 150 : 100 };
+    if (r.mode === 'tele' && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '답', max: 20 };
+    if ((r.mode === 'liar' || r.mode === 'draw') && g.phase === 'guess' && g.sec[my] && g.sec[my].caught) return { act: 'text', label: '정답', max: 20 };
+    if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return { act: 'line', label: '소설 문장', max: 150, need: Game.novelInfo(g, my).need };
+    return null;
+  }
   const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel'];
   // 지금 내 카드에서 써야 하는 게 있으면 그 안내 문구, 없으면 ''
   function cardTurn(r) {
@@ -1294,6 +1328,7 @@
     const host = two ? $('chatLog') : $('freeLog');
     ['whoStrip', 'scoreBar', 'ansHint'].forEach(id => { const el = $(id); if (el.parentNode !== host.parentNode) host.parentNode.insertBefore(el, host); });
     if (two && (!wasPlaying || !wasTwo)) setCh('game');
+    if (playing && g.startedAt && ruleShownFor !== g.startedAt) { ruleShownFor = g.startedAt; showRules(r.mode); }
     if (!two && chatCh !== 'free') setCh('free');
     wasPlaying = playing; wasTwo = two;
     const can = playing && Game.gameChatOk(r, Net.myId);
@@ -1368,7 +1403,24 @@
     const t = $('freeInput').value.trim(); if (!t) return;
     sendFree(t); $('freeInput').value = '';
   });
-  function sendFree(t, imgData) {
+  function sendFree(t, imgData, force) {
+    const ca = !imgData && !force && !/^\[\[e:/.test(t) && cardAns(Net.room());
+    // 라이어: 내 단어를 그대로 말하면 라이어도 알게 돼요
+    const lr = Net.room(), lg = lr && lr.game, lw = !force && lg && isPlaying(lr) && (lr.mode === 'liar' || lr.mode === 'draw') && lg.phase !== 'guess' && lg.sec && lg.sec[Net.myId] && lg.sec[Net.myId].word;
+    if (lw && t.replace(/\s+/g, '').includes(String(lw).replace(/\s+/g, ''))) {
+      ask('단어를 그대로 말할까요?', '다시 쓸게요', `'${lw}'를 채팅에 그대로 쓰면 라이어도 단어를 알게 돼요. 단어는 말하지 말고 힌트만 말해요.`, '그래도 보내기').then(ok => {
+        if (ok) { $('freeInput').value = t; $('freeInput').focus(); } else sendFree(t, null, true);
+      });
+      return;
+    }
+    if (ca) {
+      ask(`이 말을 ${roJ(ca.label)} 낼까요?`, `${roJ(ca.label)} 내기`, `지금은 ${eulJ(ca.label)} ${isMob() ? '"내 카드" 탭' : '오른쪽 카드'}에 쓰는 시간이에요. 채팅으로 보내면 모두에게 그대로 보여요.\n"${t.slice(0, 60)}"`, '그냥 채팅으로').then(ok => {
+        if (!ok) { sendFree(t, null, true); return; }
+        if (ca.need && !Game.novelHas(t, ca.need)) { toast(`'${ca.need}'을(를) 문장에 꼭 넣어 주세요`); $('freeInput').value = t; return; }
+        SFX.click(); Net.act(ca.act, t.slice(0, ca.max)); toast(`${roJ(ca.label)} 냈어요`);
+      });
+      return;
+    }
     // 게임 중이고 이번 판 참가자면 게임 채팅으로 보내서 금칙어 같은 게임 판정이 그대로 돼요
     const r = Net.room(), inGame = r && isPlaying(r) && Game.gameChatOk(r, Net.myId);
     // 룡 요청(12-24): 엔터를 누르면 내 화면에는 바로 올라가요 (친구들에게 도착하면 진짜 메시지로 바뀌어요)

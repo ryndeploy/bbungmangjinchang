@@ -931,3 +931,9 @@ textarea.grow{flex:1;min-width:0;font:inherit;font-size:17px;line-height:1.45;pa
 #imgView[hidden]{display:none}
 #imgView img{max-width:90vw;max-height:85vh;border:4px solid #fff;image-rendering:auto}
 .msg.mine .bub.media .emo,.msg.mine .bub.media .chat-img{margin-left:auto}
+.rule-card{max-width:560px}
+.rule-card ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:15px;line-height:1.5}
+.rule-card #ruleHow{font-weight:700}
+.rule-where{margin-top:12px;background:#ffe66d;color:#0b1433;font-weight:800;padding:8px 10px;border:3px solid #0b1433}
+.rule-skip{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--muted,#5b6b8c)}
+.rule-skip input{width:auto!important;flex:none;margin:0}
