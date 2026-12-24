@@ -1030,3 +1030,15 @@ img.pic.big{max-width:min(100%,640px);margin:8px auto 0}
 .linkbtn.report{color:#c0262d}
 .chain-bonus{margin:6px 0 0;font-size:14px}
 .chain-bonus b{display:inline-block;background:#ffe66d;color:#0a1633;border:2px solid #0a1633;padding:0 8px;font-size:20px;margin:0 4px}
+.g-roles{display:block;margin:4px 0 6px}
+.g-roles .role-h{display:none}
+.g-roles .role-grid{margin-top:8px}
+.assn-btns{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.assn-btns .btn{font-size:14px;padding:6px 10px;min-width:0;width:auto}
+.assn-btns .btn.on{background:#e5484d;color:#fff}
+.assn-btns .btn[disabled]{opacity:.4}
+.g-roles .night-order{font-size:18px}
+.g-roles .night-order b,.g-roles .night-order span{font-size:16px;padding:3px 10px}
+.g-roles .role-top b{font-size:20px}
+.g-roles .role-team{font-size:13px;padding:2px 8px}
+.g-roles .role-c p{font-size:16px;line-height:1.5}

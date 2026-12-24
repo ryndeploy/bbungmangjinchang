@@ -495,7 +495,7 @@
       : `<ul class="guide-list">${MODES.filter(m => (GUIDE_MODE[m.id] || [])[0] === guideTab).map(m => {
           const [, how, steps, pts, tip, ex] = GUIDE_MODE[m.id];
           return `<li><b>${m.name}</b><span class="g-k">한 줄 요약</span><span>${how}</span>
-            <span class="g-k">하는 법</span><ol class="g-steps">${steps.map(t => `<li>${t}</li>`).join('')}</ol>
+            <span class="g-k">하는 법</span><ol class="g-steps">${steps.map(t => `<li>${t}</li>`).join('')}</ol>${m.id === 'mafia' ? `<span class="g-k">역할</span><div class="g-roles">${mafRoleHtml()}</div>` : ''}
             <span class="g-k">점수</span><span>${pts}</span>${tip ? `<span class="g-k">팁</span><span>${tip}</span>` : ''}${ex ? `<span class="g-k">예시</span><span class="g-ex">${ex}</span>` : ''}</li>`;
         }).join('')}</ul>`;
     $('guideBody').scrollTop = 0;
@@ -1109,8 +1109,8 @@
       else if (g.phase === 'talk') {
         act = `<p class="small">낮이에요. 채팅으로 토론하고, 시간이 끝나면 투표해요${mi.muted ? ` · 오늘 ${esc(nick(r, mi.muted))} 님은 방귀를 맞아 말을 못 해요` : ''}</p>`;
         if (me.alive && me.role === '암살자' && !mi.assnUsed) act += `<div class="secret bad"><span class="lbl">암살 (하루 한 번)</span><b class="q">직업을 맞히면 바로 처형, 틀리면 내가 죽어요</b>
-          <form id="assnForm" class="assn-form"><select id="assnWho">${alive.filter(id => id !== myId && !mateIds.includes(id)).map(id => `<option value="${esc(id)}">${esc(nick(r, id))}</option>`).join('')}</select>
-          <select id="assnRole">${mi.ROLES.filter(x => !['마피아', '암살자', '스파이'].includes(x)).map(x => `<option>${x}</option>`).join('')}</select><button class="btn" type="submit">암살</button></form></div>`;
+          <p class="small"><b>1.</b> 노릴 사람 이름을 눌러요</p><div class="assn-btns">${alive.filter(id => id !== myId && !mateIds.includes(id)).map(id => `<button type="button" class="btn ghost ${ASSN.who === id ? 'on' : ''}" data-asswho="${esc(id)}">${esc(nick(r, id))}</button>`).join('')}</div>
+          <p class="small"><b>2.</b> ${ASSN.who && r.players[ASSN.who] ? `<b>${esc(nick(r, ASSN.who))}</b> 님의 역할을 눌러서 암살해요` : '그다음 역할을 눌러요'}</p><div class="assn-btns">${mi.ROLES.filter(x => !['마피아', '암살자', '스파이'].includes(x)).map(x => `<button type="button" class="btn ghost" data-assrole="${x}" ${ASSN.who ? '' : 'disabled'}>${x}</button>`).join('')}</div></div>`;
       }
       card = `${me.alive === false ? '<div class="secret bad"><span class="lbl">죽었어요</span><b class="q">이제 관전만 해요. 죽은 사람끼리만 보이는 채팅을 쓸 수 있어요</b></div>' : ''}
         ${mi.muted === myId && g.phase !== 'night' ? '<div class="secret bad"><span class="lbl">뿡!</span><b class="q">방귀를 맞아서 오늘 낮에는 말을 못 해요. 투표는 할 수 있어요</b></div>' : ''}
@@ -1354,6 +1354,9 @@
     else if (b.dataset.act === 'undo') Net.act('undo');
     else if (b.dataset.act === 'drawn') Net.act('drawn');
     else if (b.dataset.mafguide) showRules('mafia', true);
+    else if (b.dataset.asswho) { ASSN.who = ASSN.who === b.dataset.asswho ? '' : b.dataset.asswho; renderRoom(); }
+    else if (b.dataset.assrole) { const r = Net.room(), id = ASSN.who, role = b.dataset.assrole; if (!r || !id || !r.players[id]) return;
+      ask(`${nick(r, id)} 님이 '${role}'일까요?`, '암살하기', '맞으면 그 사람이 바로 처형되고, 틀리면 내가 죽어요. 하루에 한 번만 할 수 있어요.').then(ok => { if (ok) { Net.act('massn', { id, role }); ASSN.who = ''; } }); }
     else if (b.dataset.savepic) savePic(+b.dataset.savepic);
     else if (b.dataset.saveall) saveAllPics();
     else if (b.dataset.act === 'saveImg') {
@@ -1536,9 +1539,10 @@
   // 룡 요청(12-24): 규칙을 몰라서 썰이나 답을 채팅에 쓰는 일이 많아서, 게임이 시작되면 그 게임 규칙을 가운데에 띄워요
   const CARD_MODES = { worst: '답', fake: '썰', tele: '답', novel: '문장', bid: '입찰 코인', ban: '금칙어', draw: '그림', who: '정답', doodle: '그림', relay: '그림과 설명' };
   // 룡 요청(12-24): 마피아 역할을 줄글 말고 역할 이름 + 설명 표로
+  const ASSN = { who: '' };   // 암살: 고른 사람
   const MAF_ROLES = [
     ['마피아', 'maf', '밤마다 마피아끼리 상의해서 한 명을 없애요. 마피아끼리만 보이는 채팅이 있어요.'],
-    ['암살자', 'maf', '마피아 중 한 명(마피아 2명 이상일 때). 낮에 한 번, 누군가의 직업을 맞히면 바로 처형해요. 틀리면 내가 죽고 정체가 들켜요.'],
+    ['암살자', 'maf', '마피아 중 한 명(마피아 2명 이상일 때). 낮에 한 번, 내 비밀 카드에서 사람 이름을 누르고 그 사람 역할을 누르면 암살해요. 맞히면 그 사람이 바로 처형, 틀리면 내가 죽고 정체가 들켜요.'],
     ['스파이', 'maf', '마피아 편(10명부터). 경찰이 조사해도 시민으로 나와요. 마피아 채팅을 같이 써요.'],
     ['경찰', 'cit', '밤마다 한 명을 골라 마피아인지 조사해요. 결과는 내 카드에만 떠요.'],
     ['의사', 'cit', '밤마다 한 명을 골라 지켜요. 마피아가 그 사람을 노렸으면 살아나요.'],
