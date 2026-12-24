@@ -1114,3 +1114,7 @@ html.mob #ruleOk{font-size:14px;padding:6px 14px}
 .look-accs,.theme-pick{display:flex;flex-wrap:wrap}
 .look-accs button,.theme-pick button{border:3px solid var(--line)!important;margin:0 -3px -3px 0}
 .theme-pick button i{display:inline-block;width:14px;height:14px;border:2px solid var(--line);margin-right:6px;vertical-align:-2px}
+/* 밤하늘 테마: 어두운 바탕 위에 바로 놓인 글씨는 밝게 */
+html.dark-bg .title-side .tagline,html.dark-bg .title-side .mob-tip,html.dark-bg .title-side .full-tip,html.dark-bg .title-side > .linkbtn,html.dark-bg .title-side .full-tip .linkbtn{color:#eef2ff}
+html.dark-bg .lobby-body > * > .muted,html.dark-bg .room-list .empty,html.dark-bg .lobby-body .muted{color:#c9d3f5}
+html.dark-bg .room-body > .muted,html.dark-bg #s-room > .muted{color:#c9d3f5}

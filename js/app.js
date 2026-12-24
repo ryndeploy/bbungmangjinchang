@@ -91,9 +91,11 @@
     orange: ['귤', { '--yel': '#ff9a3c', '--hi': '#ffd29e', '--yel2': '#ffe8d1', '--pink': '#c8550a', '--mint': '#ffe066', '--dim': '#fff1e3' }],
     mint: ['민트', { '--yel': '#2ec4b6', '--hi': '#a5f0e8', '--yel2': '#d4f5f1', '--pink': '#0d7f75', '--mint': '#aef5ee', '--dim': '#e3f8f5' }],
     xmas: ['크리스마스', { '--yel': '#c8343c', '--hi': '#ffe066', '--yel2': '#f9dede', '--pink': '#1e7a3e', '--mint': '#ffe066', '--dim': '#f6ecec' }],
-    night: ['라벤더', { '--yel': '#7486cc', '--hi': '#ffe66d', '--yel2': '#d9def0', '--pink': '#4b63c9', '--mint': '#ffe66d', '--dim': '#e6e9f4' }]
+    lavender: ['라벤더', { '--yel': '#7486cc', '--hi': '#ffe66d', '--yel2': '#d9def0', '--pink': '#4b63c9', '--mint': '#ffe66d', '--dim': '#e6e9f4' }],
+    // 룡 요청(12-24): 어두운 밤하늘은 그대로 두고, 바탕 위 글씨만 밝게
+    night: ['밤하늘', { '--yel': '#1f2b52', '--hi': '#ffe66d', '--yel2': '#d9def0', '--pink': '#4b63c9', '--mint': '#ffe66d', '--dim': '#e6e9f4' }]
   };
-  function applyTheme() { const t = THEMES[THEME] || THEMES.blue; Object.entries(t[1]).forEach(([k, v]) => document.documentElement.style.setProperty(k, v)); }
+  function applyTheme() { const t = THEMES[THEME] || THEMES.blue; Object.entries(t[1]).forEach(([k, v]) => document.documentElement.style.setProperty(k, v)); document.documentElement.classList.toggle('dark-bg', THEME === 'night'); }
   applyTheme();
   // 화면 방식: 자동 / PC 화면 / 모바일 화면 (이 기기에 기억)
   let view = 'auto', fs = 16;
