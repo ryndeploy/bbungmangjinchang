@@ -642,7 +642,7 @@
   $('cancelCreate').addEventListener('click', () => $('createModal').hidden = true);
   $('cMax').addEventListener('input', () => $('cMaxVal').textContent = $('cMax').value);
   document.querySelectorAll('input[name=vis]').forEach(r => r.addEventListener('change', () => {
-    $('visHelp').textContent = $('visPub').checked ? '로비 목록에 보여요.' : '목록에 안 보여요. 방 코드가 비밀번호라서, 코드나 초대 링크를 받은 사람만 들어와요.';
+    $('visHelp').textContent = $('visPub').checked ? '로비 목록에 보여요.' : '목록에 안 보여요. 방 코드가 비밀번호라서, 방 코드를 받은 사람만 들어와요.';
   }));
   $('createForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -1970,8 +1970,8 @@
   });
   $('copyLink').addEventListener('click', async () => {
     const r = Net.room(); if (!r) return;
-    const link = location.href.split('#')[0] + '#' + r.code;
-    try { await navigator.clipboard.writeText(link); toast('초대 링크를 복사했어요'); }
+    // 룡 요청(12-25): 링크 말고 방 코드만 복사해요
+    try { await navigator.clipboard.writeText(r.code); toast('방 코드 ' + r.code + ' 를 복사했어요'); }
     catch (e) { toast('복사가 막혀 있어요. 코드 ' + r.code + ' 를 알려 주세요'); }
   });
 
