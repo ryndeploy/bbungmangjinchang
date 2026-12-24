@@ -586,7 +586,7 @@
     $('newsBody').innerHTML = (window.bbungNewVer ? '<div class="news-ver"><b>새 버전이 나왔어요!</b><span>새로고침하면 바로 바뀌어요. 게임 중이면 판이 끝나고 눌러도 돼요</span><button type="button" class="btn tiny" id="newsReload">새로고침</button></div>' : '') + NEWS.map((n, i) => `<section class="news-item ${i === 0 ? 'top' : ''}"><div class="news-head"><span class="news-date">${esc(n.date)}</span><h3>${esc(n.title)}</h3></div>
       <ul class="news-list">${n.items.map(([k, t]) => `<li><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join('')}</ul></section>`).join('') || '<p class="muted">아직 공지가 없어요</p>';
     $('newsModal').hidden = false; $('newsBody').scrollTop = 0;
-    if ($('newsReload')) $('newsReload').onclick = () => location.reload();
+    if ($('newsReload')) $('newsReload').onclick = () => window.bbungReload ? window.bbungReload(window.bbungNewVerT || '') : location.reload();
     try { if (NEWS[0]) localStorage.setItem('bbung-news-seen', NEWS[0].id); } catch (e) {}
     newsDot();
   }

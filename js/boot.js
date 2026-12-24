@@ -4,6 +4,12 @@
    ?selftest 를 붙이면 이 기기 안에서 방장·친구 두 사람을 만들어 실제 중계 서버로 연결 시험을 해요. */
 // 새로 올린 파일을 바로 받도록 주소에 버전을 붙여요 (index.html의 boot.js?v=와 같은 값)
 const V = new URL(import.meta.url).searchParams.get('v') || '';
+// 새 버전으로 새로고침: 주소에 버전을 붙여 예전 화면(캐시)을 건너뛰어요. 같은 버전으로는 한 번만 알려요
+window.bbungReload = t => {
+  try { if (t) sessionStorage.setItem('bbung-reload-for', String(t)); } catch (e) {}
+  const u = new URL(location.href); if (t) u.searchParams.set('r', t); else u.searchParams.delete('r');
+  location.replace(u.toString());
+};
 (async () => {
   const q = location.search;
   const inPreview = /(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname);
@@ -31,12 +37,15 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
     try {
       const t = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
       if (!/^\d+$/.test(t) || t === V || +t < +V) return;
+      // 룡 요청(12-24): 새로고침했는데 사이트 쪽 캐시가 아직 예전 화면이면 알림을 또 띄우지 않아요
+      let tried = ''; try { tried = sessionStorage.getItem('bbung-reload-for') || ''; } catch (e) {}
+      if (tried === t) return;
       // 룡 요청(12-24): 화면 위쪽 가운데 빈 곳에 알림으로 띄워요
-      if (!window.bbungNewVer) { window.bbungNewVer = true; window.dispatchEvent(new Event('bbung-newver')); }
+      window.bbungNewVerT = t; if (!window.bbungNewVer) { window.bbungNewVer = true; window.dispatchEvent(new Event('bbung-newver')); }
       if (document.getElementById('newVer')) return;
       const bar = document.createElement('div'); bar.id = 'newVer';
       bar.innerHTML = '<span>새 버전이 나왔어요</span><button type="button">새로고침</button><button type="button" class="x" aria-label="닫기">✕</button>';
-      bar.querySelector('button').onclick = () => location.reload();
+      bar.querySelector('button').onclick = () => window.bbungReload(t);
       bar.querySelector('.x').onclick = () => bar.remove();
       document.body.appendChild(bar);
     } catch (e) {}
@@ -51,7 +60,7 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
   const bar = document.createElement('div'); bar.id = 'notice';
   bar.innerHTML = '<i class="ntag">오늘의 공지</i><span></span><button type="button" class="nb">새로고침</button><button type="button" class="nb x" aria-label="공지 닫기">✕</button>';
   bar.querySelector('span').textContent = N.text;
-  bar.querySelector('button').onclick = () => location.reload();
+  bar.querySelector('button').onclick = () => window.bbungReload(window.bbungNewVerT || '');
   bar.querySelector('.x').onclick = () => { try { localStorage.setItem('bbung-notice-' + N.id, '1'); } catch (e) {} bar.remove(); document.body.classList.remove('has-notice'); };
   document.body.appendChild(bar); document.body.classList.add('has-notice');
 })();
