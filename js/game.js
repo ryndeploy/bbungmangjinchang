@@ -25,9 +25,11 @@ window.Game = (() => {
   // (다른 파일이 부르는 이름이라 함수는 남겨 두고, 늘 '괜찮음'으로 답해요)
   function badWord() { return false; }
   // 룡 요청(12-25): 채팅은 그대로 두고, 방 이름에만 이 단어들을 막아요 (띄어쓰기·기호를 끼워 넣어도 걸려요)
-  const ROOM_BAN = ['자지', '보지', '느금마', '니애미', '쮸쮸', '젖'];
+  const ROOM_BAN = ['자지', '보지', '느금마', '니애미', '쮸쮸', '젖', '느그', '노무현'];
+  // 다른 뜻으로 쓰는 말은 풀어 줘요 (룡 요청 12-25: 젖소, 쮸쮸바, 자지러지다 등)
+  const ROOM_OK = ['젖소', '쮸쮸바', '자지러', '젖은', '젖어', '젖었', '젖다', '젖을', '젖게', '젖지', '보지마', '보지않', '보지도', '보지말'];
   const ROOM_ERR = '이 단어는 안 돼요';
-  function roomBad(t) { const s = String(t || '').replace(/[^가-힣a-zA-Z]/g, ''); return ROOM_BAN.some(w => s.includes(w)); }
+  function roomBad(t) { let s = String(t || '').replace(/[^가-힣a-zA-Z]/g, ''); ROOM_OK.forEach(w => { s = s.split(w).join('·'); }); return ROOM_BAN.some(w => s.includes(w)); }
   // 룡 요청(12-24): 동그라미 프로필 색과 꾸미기를 각자 골라요
   const LOOK_COLORS = ['#ff4f8b', '#3ddc97', '#5b8cff', '#ff9f1c', '#b26bff', '#00c2d1', '#ff6b4a', '#8bd346',
     '#ffd23f', '#ff8fb1', '#7ee0c3', '#9b8cff', '#c4a484', '#a0a7b8', '#ffffff', '#3b3b4f'];
