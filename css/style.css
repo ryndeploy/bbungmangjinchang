@@ -64,7 +64,7 @@ h3{font-family:var(--font);font-weight:800;font-size:23px;margin:0 0 14px}
 .list-head{display:flex;align-items:center;gap:22px;margin-bottom:22px}
 .list-head .btn{margin-left:auto}
 .room-list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;
-  align-content:start;padding:4px 14px 14px 4px}
+  align-content:start;padding:4px 24px 14px 4px}
 .room{display:flex;flex-direction:column;gap:12px;padding:26px 30px;text-align:left;cursor:pointer;
   background:var(--paper);border:5px solid var(--line);border-radius:0;box-shadow:8px 8px 0 var(--line)}
 .room:hover{background:var(--yel2)}
