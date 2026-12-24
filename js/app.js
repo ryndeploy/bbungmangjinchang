@@ -2063,19 +2063,18 @@
     // 룡 요청(12-24): 소설은 채팅창처럼 이름 + 말풍선으로 그려요
     const BP = 22, BMAX = TW - 80;
     const bubH = rw => BP * 2 + rw.t.length * 38 - 10;
-    // 룡 요청(12-25): 카톡처럼 내 문장은 오른쪽 노란 말풍선, 다른 사람은 왼쪽에 이름 + 흰 말풍선
+    // 룡 요청(12-25): 카톡처럼 저장하는 사람 문장은 오른쪽, 다른 사람은 왼쪽
     const myNick = (Net.me && Net.me.nick) || '';
-    const splitS = r => { const parts = String(r.s || '').split(' · '); return { who: parts[0] || '', meta: parts.slice(1).join(' · ') }; };
+    const splitS = r => ({ who: String(r.s || '').split(' · ')[0] || '' });
     const isMine = r => r.by ? r.by === Net.myId : !!myNick && splitS(r).who === myNick;
     const blocks = st.sections.filter(sec => !/점수/.test(sec.h || '')).map(sec => ({ h: wrap(sec.h, `800 28px ${F}`, TW), chat: !!sec.chat,
       rows: sec.rows.map(r => {
         if (!sec.chat) return { r, t: richWrap(r.t, r.b, TW - 20), s: r.s ? wrap(r.s, `700 21px ${F}`, TW - 20) : [] };
-        const { who, meta } = splitS(r), mine = isMine(r);
-        return { r, mine, who: mine ? '' : who, t: richWrap(r.t, r.b, BMAX - BP * 2), s: meta ? wrap(meta, `700 20px ${F}`, BMAX) : [] };
+        return { r, mine: isMine(r), t: richWrap(r.t, r.b, BMAX - BP * 2), s: r.s ? wrap(r.s, `800 21px ${F}`, BMAX) : [] };
       }) }));
     // 내용을 긴 그림 한 장에 먼저 그리고, 길면 여러 장으로 나눠 저장해요 (룡 요청 12-24)
     let CH = 40;
-    blocks.forEach(b => { CH += 30 + b.h.length * 36 + 10 + (b.chat ? 44 : 0); b.rows.forEach(rw => { CH += b.chat ? (rw.who ? 30 : 0) + bubH(rw) + rw.s.length * 26 + 30 : rw.t.length * 38 + rw.s.length * 28 + 24; }); });
+    blocks.forEach(b => { CH += 30 + b.h.length * 36 + 10 + (b.chat ? 6 : 0); b.rows.forEach(rw => { CH += b.chat ? rw.s.length * 28 + 12 + bubH(rw) + 30 : rw.t.length * 38 + rw.s.length * 28 + 24; }); });
     const K = 2;   // 룡 요청(12-24): 화질 좋게 두 배로 그려요
     c.width = W * K; c.height = (CH + 20) * K; x.scale(K, K);
     const CHT = CH + 20;
@@ -2086,29 +2085,24 @@
       cuts.push(y);
       y += 30; x.fillStyle = '#1846e0'; x.font = `800 28px ${F}`; b.h.forEach(t => { x.fillText(t, pad, y); y += 36; }); y += 10;
       if (b.chat) {
-        // 카톡 채팅방처럼: 하늘색 바탕 위에 말풍선
-        const top0 = y - 4; let yy = y + 20;
-        const lay = b.rows.map(rw => { const o = { rw, y0: yy }; yy += (rw.who ? 30 : 0) + bubH(rw) + rw.s.length * 26 + 30; return o; });
-        x.fillStyle = '#b9cde0'; x.beginPath(); if (x.roundRect) x.roundRect(pad - 24, top0, TW + 48, yy - top0 - 6, 22); else x.rect(pad - 24, top0, TW + 48, yy - top0 - 6); x.fill();
-        lay.forEach(({ rw: { r, t, s, mine, who }, y0 }) => {
-          cuts.push(y0 - 10);
-          let yc = y0;
+        // 룡 요청(12-25): 바탕은 그대로, 저장하는 사람 문장만 오른쪽에 붙어요
+        y += 6;
+        b.rows.forEach(({ r, t, s, mine }) => {
+          cuts.push(y - 30);
           const L = pad, Rr = pad + TW;
-          if (who) { x.fillStyle = '#33405c'; x.font = `800 21px ${F}`; x.fillText(who, L, yc + 18); yc += 30; }
-          const bw = Math.min(BMAX, Math.max(...t.map(l => l.reduce((a, q) => a + q.cw, 0))) + BP * 2), bh = bubH({ t });
-          const bx = mine ? Rr - bw : L;
-          x.beginPath(); if (x.roundRect) x.roundRect(bx, yc, bw, bh, 18); else x.rect(bx, yc, bw, bh);
-          x.fillStyle = mine ? '#fee500' : '#ffffff'; x.fill();
-          if (r.hl) { x.lineWidth = 4; x.strokeStyle = '#ff4f8b'; x.stroke(); }
-          let ty = yc + BP + 24;
-          t.forEach(l => { let xx = bx + BP; l.forEach(({ c, b: bold, cw }) => { x.font = bold ? FB : FN; x.fillStyle = bold ? '#1846e0' : '#191919'; x.fillText(c, xx, ty); xx += cw; }); ty += 38; });
-          yc += bh + 24;
-          x.fillStyle = r.hl ? '#d0164f' : '#4a5873'; x.font = `700 20px ${F}`;
+          x.fillStyle = r.dim ? '#8e9cba' : '#1846e0'; x.font = `800 21px ${F}`;
           if (mine) x.textAlign = 'right';
-          s.forEach(l => { x.fillText(l, mine ? Rr : L, yc); yc += 26; });
+          s.forEach(l => { x.fillText(l, mine ? Rr : L, y); y += 28; });
           x.textAlign = 'left';
+          const top = y - 20, bw = Math.min(BMAX, Math.max(...t.map(l => l.reduce((a, q) => a + q.cw, 0))) + BP * 2), bh = bubH({ t });
+          const bx = mine ? Rr - bw : L;
+          x.beginPath(); if (x.roundRect) x.roundRect(bx, top, bw, bh, 18); else x.rect(bx, top, bw, bh);
+          x.fillStyle = r.hl ? '#fff3a8' : r.dim ? '#eef1f6' : '#eaf1ff'; x.fill();
+          x.lineWidth = 3; x.strokeStyle = '#0a1633'; x.stroke();
+          let ty = top + BP + 24;
+          t.forEach(l => { let xx = bx + BP; l.forEach(({ c, b: bold, cw }) => { x.font = bold ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : bold ? '#1846e0' : '#0a1633'; x.fillText(c, xx, ty); xx += cw; }); ty += 38; });
+          y = top + bh + 50;
         });
-        y = yy + 20;
         return;
       }
       b.rows.forEach(({ r, t, s }) => {
