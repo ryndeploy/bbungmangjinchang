@@ -151,6 +151,14 @@ window.makePeerNet = function (joinRoom, opt) {
       const open = g.phase === 'reveal' || g.phase === 'done';
       if (g.d) {
         delete g.d.culprit; delete g.d.words;
+        // 그림 게임: 남의 그림은 공개할 때만, 주인은 결과 때만
+        if (g.mode === 'doodle') { if (g.d.pics) g.d.pics = g.d.pics[pid] ? { [pid]: g.d.pics[pid] } : {}; if (!open) delete g.d.owner; if (g.phase !== 'done') delete g.d.hist; }
+        if (g.mode === 'blind') { delete g.d.pics; if (g.phase !== 'done') delete g.d.hist; }
+        if (g.mode === 'relay') {
+          if (g.d.task) g.d.task = g.d.task[pid] ? { [pid]: g.d.task[pid] } : {};
+          if (g.d.sub) g.d.sub = g.d.sub[pid] ? { [pid]: '(제출)' } : {};
+          if (g.phase === 'relay') delete g.d.chains; else if (g.phase === 'show' && g.d.chains) g.d.chains = g.d.chains.map((c, i) => i <= g.d.showi ? c : { start: '', items: [] });
+        }
         if (g.mode === 'mafia' && !open) {   // 마피아: 밤에 누가 뭘 골랐는지는 그 역할만
           const me = room.game.sec[pid] || {};
           if (me.role !== '마피아') g.d.picks = {};

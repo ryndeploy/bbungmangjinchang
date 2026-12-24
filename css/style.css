@@ -973,3 +973,30 @@ textarea.grow{flex:1;min-width:0;font:inherit;font-size:17px;line-height:1.45;pa
 #notice .x{padding:4px 8px}
 body.has-notice #newVer{top:74px}
 @media (max-width:700px){#notice{font-size:13px;top:6px;left:6px;right:6px;transform:none;max-width:none;padding:6px 8px;gap:6px}#notice button{flex:none;font-size:12px;padding:3px 6px}#notice span{flex:1}body.has-notice #newVer{top:96px}}
+/* 그림 게임 (룡 요청 12-24): 그림판을 가운데 크게, 채팅은 오른쪽에 좁게 */
+html:not(.mob) #s-room.drawmode .room-body>.panel.side{order:2;flex:1;width:auto}
+html:not(.mob) #s-room.drawmode .room-body>.panel.chat{order:3;flex:none;width:560px}
+html:not(.mob) #s-room.drawmode .room-body>.panel.players{order:1}
+.sk-slot{width:100%;max-width:min(100%,calc(100vh - 360px),900px);margin:8px auto 0}
+html:not(.mob) .sk-slot{max-width:min(100%,900px)}
+.sketch-board,.draw-board{display:block;width:100%;aspect-ratio:1/1;height:auto;background:#fff;border:3px solid #0a1633;touch-action:none;cursor:crosshair}
+.sk-tools{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.sk-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sk-gap{flex:1}
+.sk-b{border:2px solid #0a1633;background:#fff;color:#0a1633;font-weight:800;font-size:14px;padding:5px 10px;cursor:pointer}
+.sk-b.on{background:#0a1633;color:#fff}
+.sk-c{width:32px;height:32px;border:3px solid #fff;outline:2px solid #0a1633;cursor:pointer;padding:0}
+.sk-c.on{outline:4px solid #0a1633;transform:scale(1.12)}
+.sk-send{width:100%;margin-top:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:8px}
+.gal-i{margin:0;border:3px solid #0a1633;background:#fff;padding:6px;display:flex;flex-direction:column;gap:6px}
+.gal-i.on{outline:4px solid #ffe66d}
+.gal-i figcaption{font-size:14px}
+img.pic{display:block;width:100%;height:auto;border:2px solid #0a1633;background:#fff}
+img.pic.big{max-width:min(100%,640px);margin:8px auto 0}
+.chain-show{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
+.chain-show figure{margin:0;width:min(100%,420px)}
+.chain-show figcaption{font-size:13px;text-align:center}
+.chain-txt{background:#fff7c2;border:2px solid #0a1633;padding:8px 12px;font-size:16px;margin:0}
+.chain-arrow{font-weight:900;font-size:20px}
+#s-room.drawmode .panel.chat .panel-head h3{white-space:nowrap}

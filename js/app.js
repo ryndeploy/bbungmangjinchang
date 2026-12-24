@@ -449,6 +449,23 @@
       '이긴 편 모두 +50, 끝까지 살아남으면 +10. 마피아를 다 잡으면 시민 승리, 마피아 수가 나머지 수와 같아지면 마피아 승리예요.',
       '죽은 뒤에 산 사람에게 힌트를 주면 안 돼요. 게임이 끝나면 비밀 채팅도 모두에게 공개돼요.',
       '밤에 마피아가 "감자"를 골랐는데 의사도 "감자"를 골랐다 → 아침에 "의사가 살려 냈어요!"'],
+    doodle: ['make', '모두에게 똑같은 검은 낙서가 주어져요. 이어 그려서 뭔가로 완성하고, 제일 웃긴 그림을 뽑아요.', [
+      '라운드마다 새 낙서가 내 카드 그림판에 나와요. 그 위에 이어 그려서 동물이든 사람이든 뭐든 만들어요.',
+      '그림 제목도 붙일 수 있어요. 다 그렸으면 "다 그렸어"를 눌러요. 시간(기본 90초)이 끝나면 그린 데까지 저절로 내요.',
+      '모두의 그림을 누가 그렸는지 가린 채 보여 줘요. 제일 웃긴 그림의 "이거!"를 눌러 투표해요. 내 그림은 못 골라요.',
+      '그림판에는 펜, 마커, 지우개와 색 8개, 굵기 4가지가 있어요. 타블렛 펜으로 그리면 필압도 돼요.'],
+      '1등 그림 +50, 1등을 뽑은 사람 +10.', '라운드 수는 방장이 1~3 중에 골라요 (기본 2).', '꼬불꼬불한 낙서 → 귀를 그려 넣어 "춤추는 토끼" 완성 → 1등 +50.'],
+    relay: ['make', '그림 → 글 → 그림 순서로 전달하면서 처음 제시어가 어떻게 변하는지 보는 게임이에요.', [
+      '처음엔 각자 다른 제시어를 받아서 그려요.',
+      '다음 단계에서는 옆 사람 그림만 보고 무엇인지 글로 써요. 그다음은 그 글만 보고 다시 그려요. 이렇게 사람 수만큼(최대 6단계) 돌아요.',
+      '그리는 시간은 기본 60초, 글 쓰는 시간은 30초예요. 시간이 끝나면 그린 데까지, 쓴 데까지 저절로 내요.',
+      '다 돌면 이야기 하나씩 처음 제시어부터 마지막까지 한 번에 공개해요.'],
+      '낼 때마다 +5, 글로 처음 제시어를 정확히 맞히면 쓴 사람과 그 그림을 그린 사람 둘 다 +20.', '그림이 이상할수록 재밌어요.', '"기린" → 목 긴 그림 → "사다리 타는 말" → 말 그림 → "당근 먹는 말".'],
+    blind: ['make', '내 그림이 안 보이는 채로 제시어를 그리고, 망한 그림을 보고 뭘 그린 건지 맞혀요.', [
+      '각자 다른 제시어를 받아요. 그리는 동안 그림판에 선이 안 보여요(몇 개 그렸는지만 보여요).',
+      '시간(기본 30초)이 끝나면 그림을 한 장씩 25초 동안 공개해요.',
+      '그린 사람 말고 나머지가 채팅으로 정답을 써요. 제일 먼저 맞힌 사람이 점수를 받아요.'],
+      '맞힌 사람 +30, 그린 사람 +20.', '대충 그린 것 같아도 의외로 맞혀요. 큰 특징 하나만 크게 그려요.', '제시어 "펭귄" → 안 보고 그린 동그라미 두 개 → "눈사람?" "펭귄!" → 맞힌 사람 +30.'],
     chain: ['word', '차례대로 끝말을 이어요. 시간 안에 못 이으면 탈락, 마지막 한 명이 이겨요.', [
       '첫 단어가 나오면 정해진 순서대로 한 명씩, 앞 단어의 끝 글자로 시작하는 말을 채팅에 써요.',
       '두음 법칙도 돼요. 예: \'력\'으로 끝나면 \'역\'으로 시작해도 돼요.',
@@ -633,10 +650,17 @@
   const score = (r, id) => ((r.total || {})[id] || 0) + (r.game && r.game.phase !== 'done' ? (r.game.pts[id] || 0) : 0);
   const isPlaying = r => r.status === 'play' && !!r.game;
 
-  let tickKey = '';
+  let tickKey = '', autoTextKey = '';
   function updateTimer(r) {
     const g = r.game, now = Date.now();
     $('timer').textContent = isPlaying(r) && g.ends ? fmt(g.ends - now) : r.mode === 'chat' ? '' : '--:--';
+    // 그림 게임: 시간이 거의 끝나면 그린 데까지 저절로 내요
+    const sn = sketchNow(r);
+    if (sn && SK.key === sn.key && !SK.sent && g.ends && g.ends - now < 1500) sendSketch();
+    const rt = r.mode === 'relay' && isPlaying(r) && g.phase === 'relay' && (g.d.task || {})[Net.myId];
+    if (rt && rt.kind === 'write' && !(g.d.sub || {})[Net.myId] && g.ends - now < 1500 && autoTextKey !== g.startedAt + ':' + g.d.step) {
+      autoTextKey = g.startedAt + ':' + g.d.step; const v = ($('ptextInput') || {}).value; Net.act('ptext', (v || '').trim() || '(모르겠어요)');
+    }
     const sl = $('scoreLbl'); if (sl) sl.hidden = r.mode === 'chat';
     $('timer').classList.toggle('hurry', !!(isPlaying(r) && g.ends && g.ends - now < 10000));
     // 룡 요청(12-24): 남은 시간이 5초 이하면 1초마다 띠 소리 (마지막 1초는 높게)
@@ -729,6 +753,9 @@
     if (waitReady) { $('mReady').textContent = meP.ready ? '준비 완료!' : '준비'; $('mReady').classList.toggle('on', !!meP.ready); }
     renderSide(r);
     mountBoard();
+    mountSketch();
+    // 그림 게임은 그림판(내 카드)을 가운데 크게, 채팅은 오른쪽에 좁게
+    $('s-room').classList.toggle('drawmode', isPlaying(r) && (['doodle', 'blind', 'relay'].includes(r.mode) || (r.mode === 'draw' && r.game && r.game.phase === 'draw')));
     renderChat(r);
     renderVoteSheet(r);
   }
@@ -794,6 +821,110 @@
   };
   board.addEventListener('pointerup', endLine);
   board.addEventListener('pointercancel', endLine);
+
+  /* ---------- 내 그림판 (낙서 완성·안 보고 그리기·그림 전달, 룡 요청 12-24) ----------
+     각자 자기 그림판에 그리고 "다 그렸어"(또는 시간 끝)에 한 번에 보내요. 펜·마커·지우개, 색, 굵기, 타블렛 필압 */
+  const sk = document.createElement('canvas'); sk.className = 'sketch-board'; sk.width = 1000; sk.height = 1000;
+  const skx = sk.getContext && sk.getContext('2d');
+  const SK = { key: '', strokes: [], live: null, sent: false, tool: 'pen', color: '#0a1633', w: 8 };
+  // 선 하나 그리기 (필압이 있으면 마디마다 굵기가 달라요)
+  function paint(ctx, st, k) {
+    if (!ctx || !st.pts || !st.pts.length) return;
+    k = k || 1;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = st.t === 'eraser' ? '#ffffff' : st.c || '#0a1633';
+    ctx.globalAlpha = st.t === 'marker' ? 0.45 : 1;
+    const base = (st.t === 'marker' ? st.w * 3 : st.t === 'eraser' ? st.w * 3 : st.w * 2) * k;
+    const pts = st.pts;
+    if (pts.some(q => q[2]) && st.t === 'pen') {
+      for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; ctx.lineWidth = base * (0.25 + ((a[2] || 5) + (b[2] || 5)) / 2 / 9 * 1.1); ctx.beginPath(); ctx.moveTo(a[0] * k, a[1] * k); ctx.lineTo(b[0] * k, b[1] * k); ctx.stroke(); }
+      if (pts.length === 1) { ctx.lineWidth = base; ctx.beginPath(); ctx.moveTo(pts[0][0] * k, pts[0][1] * k); ctx.lineTo(pts[0][0] * k + 0.1, pts[0][1] * k); ctx.stroke(); }
+    } else {
+      ctx.lineWidth = base; ctx.beginPath(); ctx.moveTo(pts[0][0] * k, pts[0][1] * k);
+      pts.forEach(q => ctx.lineTo(q[0] * k, q[1] * k)); if (pts.length === 1) ctx.lineTo(pts[0][0] * k + 0.1, pts[0][1] * k);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // 그림을 작은 이미지로 (갤러리·결과용, 같은 그림은 한 번만 만들어요)
+  const picCache = new Map();
+  function picImg(pic, base, size) {
+    size = size || 360;
+    const key = size + ':' + JSON.stringify(base || []).length + ':' + JSON.stringify(pic || []);
+    if (picCache.has(key)) return picCache.get(key);
+    const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); if (!x) return '';
+    x.fillStyle = '#fff'; x.fillRect(0, 0, size, size);
+    (base || []).forEach(st => paint(x, Object.assign({}, st, { t: 'pen' }), size / 1000));
+    (pic || []).forEach(st => paint(x, st, size / 1000));
+    const url = c.toDataURL('image/png');
+    if (picCache.size > 120) picCache.clear();
+    picCache.set(key, url); return url;
+  }
+  const picTag = (pic, base, cls) => `<img class="pic ${cls || ''}" src="${picImg(pic, base, cls === 'big' ? 600 : 360)}" alt="그림">`;
+  // 지금 내 그림판이 열려야 하는지
+  function sketchNow(r) {
+    const g = r && r.game; if (!g || !isPlaying(r) || !r.players[Net.myId]) return null;
+    if (r.mode === 'doodle' && g.phase === 'draw') return { key: 'd' + g.startedAt + ':' + g.round, base: g.d.squig || [], blind: false };
+    if (r.mode === 'blind' && g.phase === 'draw') return { key: 'b' + g.startedAt + ':' + g.round, base: [], blind: true };
+    const t = r.mode === 'relay' && g.phase === 'relay' && (g.d.task || {})[Net.myId];
+    if (t && t.kind === 'draw') return { key: 'r' + g.startedAt + ':' + g.d.step, base: [], blind: false };
+    return null;
+  }
+  function mountSketch() {
+    const slot = document.getElementById('sketchSlot'), r = Net.room(), sn = sketchNow(r);
+    if (!slot || !sn) return;
+    if (SK.key !== sn.key) { SK.key = sn.key; SK.strokes = []; SK.live = null; SK.sent = false; }
+    SK.base = sn.base; SK.blind = sn.blind;
+    if (sk.parentNode !== slot) slot.appendChild(sk);
+    drawSketch();
+  }
+  function drawSketch() {
+    if (!skx) return;
+    skx.fillStyle = '#fff'; skx.fillRect(0, 0, 1000, 1000);
+    (SK.base || []).forEach(st => paint(skx, Object.assign({}, st, { t: 'pen' })));
+    if (SK.blind && !SK.sent) {
+      skx.fillStyle = '#9aa8c4'; skx.font = '700 46px sans-serif'; skx.textAlign = 'center';
+      skx.fillText('안 보고 그리는 중!', 500, 470); skx.font = '600 32px sans-serif'; skx.fillText(`선 ${SK.strokes.length + (SK.live ? 1 : 0)}개 그림`, 500, 530);
+      return;
+    }
+    SK.strokes.forEach(st => paint(skx, st)); if (SK.live) paint(skx, SK.live);
+  }
+  const skPt = e => { const b = sk.getBoundingClientRect(); const a = [Math.round((e.clientX - b.left) / b.width * 1000), Math.round((e.clientY - b.top) / b.height * 1000)]; if (e.pointerType === 'pen' && e.pressure > 0) a.push(Math.max(1, Math.min(9, Math.round(e.pressure * 9)))); return a; };
+  sk.addEventListener('pointerdown', e => {
+    if (SK.sent || !sketchNow(Net.room()) || SK.strokes.length >= 80) return;
+    e.preventDefault(); try { sk.setPointerCapture(e.pointerId); } catch (x) {}
+    SK.live = { t: SK.tool, c: SK.color, w: SK.w, pts: [skPt(e)] }; drawSketch();
+  });
+  sk.addEventListener('pointermove', e => {
+    if (!SK.live) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    evs.forEach(ev => {
+      const p = skPt(ev), q = SK.live.pts[SK.live.pts.length - 1];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 5) return;
+      SK.live.pts.push(p);
+      if (SK.live.pts.length >= 150) { SK.strokes.push(SK.live); SK.live = { t: SK.tool, c: SK.color, w: SK.w, pts: [p] }; }   // 긴 선은 이어서 나눠요
+    });
+    drawSketch();
+  });
+  const skEnd = () => { if (!SK.live) return; if (SK.strokes.length < 80) SK.strokes.push(SK.live); SK.live = null; drawSketch(); };
+  sk.addEventListener('pointerup', skEnd); sk.addEventListener('pointercancel', skEnd);
+  sk.addEventListener('touchmove', e => { if (SK.live) e.preventDefault(); }, { passive: false });
+  function sendSketch() {
+    if (SK.sent) return; skEnd();
+    SK.sent = true; Net.act('pic', SK.strokes); drawSketch();
+    skRerender();
+  }
+  function skRerender() { const r = Net.room(); if (!r) return; sideHtml = ''; renderSide(r); mountSketch(); }
+  // 그림판 도구 줄
+  function sketchTools() {
+    const tl = [['pen', '펜'], ['marker', '마커'], ['eraser', '지우개']], wl = [[4, '얇게'], [8, '보통'], [14, '굵게'], [24, '아주 굵게']];
+    return `<div class="sk-tools">
+      <div class="sk-row">${tl.map(([k, n]) => `<button type="button" class="sk-b ${SK.tool === k ? 'on' : ''}" data-sktool="${k}">${n}</button>`).join('')}
+        <span class="sk-gap"></span><button type="button" class="sk-b" data-skundo="1">되돌리기</button><button type="button" class="sk-b" data-skclear="1">다 지우기</button></div>
+      <div class="sk-row">${Game.PEN_COLORS.map(c => `<button type="button" class="sk-c ${SK.color === c ? 'on' : ''}" data-skcolor="${c}" style="background:${c}" aria-label="펜 색"></button>`).join('')}</div>
+      <div class="sk-row">${wl.map(([w, n]) => `<button type="button" class="sk-b ${SK.w === w ? 'on' : ''}" data-skw="${w}">${n}</button>`).join('')}<span class="sk-gap"></span><span class="muted small">타블렛 펜은 필압이 돼요</span></div>
+    </div>`;
+  }
 
   /* 오른쪽 칸: 대기실 / 내 비밀 카드 / 결과 */
   function renderSide(r) {
@@ -920,6 +1051,35 @@
           <li class="${g.phase === 'vote' ? 'now' : g.phase === 'talk' ? '' : 'done'}"><b>판결</b> 판사와 배심원이 유죄·무죄 투표</li></ol>` : '';
       card = `<div class="secret"><span class="lbl">내 역할</span><b class="big">${role}</b><p class="small">${guide}</p></div>
         <p class="small"><b>피고인</b> ${esc((r.players[g.d.def] || {}).nick || '')}<br><b>죄목</b> ${esc(g.d.charge || '')}</p>${stepBox}${steps}`;
+    } else if (r.mode === 'doodle' || r.mode === 'blind' || r.mode === 'relay') {
+      // 그림 게임 카드 (룡 요청 12-24)
+      const pad = (top, sendLbl) => SK.sent && SK.key === (sketchNow(r) || {}).key
+        ? `${top}<div class="secret"><span class="lbl">냈어요!</span><b class="q">다른 사람을 기다리는 중이에요</b></div><div class="sk-slot" id="sketchSlot"></div>`
+        : `${top}${sketchTools()}<div class="sk-slot" id="sketchSlot"></div><button type="button" class="btn big sk-send" data-sksend="1">${sendLbl}</button><p class="muted small">시간이 끝나면 그린 데까지 저절로 내요</p>`;
+      if (r.mode === 'doodle') {
+        if (g.phase === 'draw') card = pad(`<div class="secret"><span class="lbl">낙서 완성 ${g.round}/${g.rounds}</span><b class="q">검은 낙서를 이어 그려서 뭔가로 완성해요</b></div>
+          <form id="ptitleForm" class="tele-form" autocomplete="off"><input id="ptitleInput" maxlength="20" placeholder="그림 제목 (예: 화난 감자)" value="${esc((g.d.titles || {})[myId] || '')}"><button class="btn" type="submit">제목 저장</button></form>`, '다 그렸어');
+        else if (g.d.gal) card = `<div class="secret"><span class="lbl">${g.phase === 'vote' ? '제일 웃긴 그림에 투표해요 (내 그림은 못 골라요)' : '결과'}</span></div>
+          <div class="gal">${g.d.gal.map(x => { const owAll = g.d.owner && g.d.owner[x.oid], ow = g.phase === 'vote' ? '' : owAll; const mineV = g.votes && g.votes[myId] === x.oid;
+            return `<figure class="gal-i ${mineV ? 'on' : ''}">${picTag(x.pic, g.d.squig)}<figcaption><b>그림 ${x.n}</b>${x.title ? ' · ' + esc(x.title) : ''}${ow ? `<br><span class="muted small">${esc(nick(r, ow))}</span>` : ''}</figcaption>
+              ${g.phase === 'vote' && !(owAll === myId) && !(g.vote && g.vote.opts.some(o => o.id === x.oid && (o.mine || o.by === myId))) ? `<button type="button" class="btn tiny ${mineV ? '' : 'ghost'}" data-vote="${esc(x.oid)}">이거!</button>` : ''}</figure>`; }).join('')}</div>`;
+        else card = '<p class="small">다음 라운드를 준비하는 중이에요</p>';
+      } else if (r.mode === 'blind') {
+        if (g.phase === 'draw') card = pad(`<div class="secret bad"><span class="lbl">내 제시어 · 안 보고 그리기</span><b class="big">${esc(s.word || '')}</b><p class="small">그리는 동안 선이 안 보여요. 감으로 그려요!</p></div>`, '다 그렸어');
+        else if (g.phase === 'guess' && g.d.show) card = `<div class="secret"><span class="lbl">${g.d.show.id === myId ? '내 그림이에요! 다른 사람들이 맞히는 중' : esc(g.d.show.nick) + ' 님 그림 · 뭘 그린 걸까요?'}</span>
+            ${g.d.solved ? `<b class="q">${esc(nick(r, g.d.solved))} 님이 맞혔어요!</b>` : `<b class="q">${g.d.show.id === myId ? '기다려요' : '채팅으로 정답을 써요'}</b>`}</div>${picTag(g.d.show.pic, [], 'big')}`;
+        else card = '<p class="small">다음 그림을 준비하는 중이에요</p>';
+      } else {
+        const t = (g.d.task || {})[myId];
+        if (g.phase === 'relay' && t && t.kind === 'draw') card = pad(`<div class="secret bad"><span class="lbl">${g.d.step + 1}/${g.d.steps}단계 · ${t.first ? '제시어' : '받은 글'}을 그려요</span><b class="big">${esc(t.text || '')}</b></div>`, '다 그렸어');
+        else if (g.phase === 'relay' && t && t.kind === 'write') card = (g.d.sub || {})[myId] ? `<div class="secret"><span class="lbl">냈어요!</span><b class="q">다른 사람을 기다리는 중이에요</b></div>${picTag(t.pic, [], 'big')}`
+          : `<div class="secret bad"><span class="lbl">${g.d.step + 1}/${g.d.steps}단계 · 이 그림은 뭘까요?</span><b class="q">보고 무엇인지 글로 써요</b></div>${picTag(t.pic, [], 'big')}
+            <form id="ptextForm" class="tele-form" autocomplete="off"><input id="ptextInput" maxlength="40" placeholder="예: 우산 쓴 고양이"><button class="btn" type="submit">내기</button></form>`;
+        else if (g.phase === 'show' && g.d.chains && g.d.chains[g.d.showi]) { const ch = g.d.chains[g.d.showi];
+          card = `<div class="secret"><span class="lbl">${g.d.showi + 1}/${g.d.chains.length}번째 이야기</span><b class="q">처음 제시어: ${esc(ch.start)}</b></div>
+            <div class="chain-show">${ch.items.map(x => x.kind === 'pic' ? `<figure>${picTag(x.pic, [])}<figcaption>${esc(x.nick)} 님 그림</figcaption></figure>` : `<p class="chain-txt"><b>${esc(x.nick)}</b> "${esc(x.text)}"</p>`).join('<span class="chain-arrow">↓</span>')}</div>`; }
+        else card = '<p class="small">다음 단계를 준비하는 중이에요</p>';
+      }
     } else if (r.mode === 'mafia') {
       const mi = Game.mafiaInfo(g, myId), me = s || {}, alive = Object.keys(r.players).filter(id => !mi.dead.includes(id));
       const mates = (me.mates || []).map(x => typeof x === 'string' ? { id: x, role: '마피아' } : x), mateIds = mates.map(x => x.id);
@@ -1098,6 +1258,11 @@
     const story = g.record ? `<div class="story-box">${recordBody(g.record, ['점수', '흑역사'])}
         ${img ? '<div class="story-btns"><button class="btn tiny" data-act="saveImg" type="button">이미지로 저장</button></div>' : ''}</div>` : '';
     const tsc = res.teams ? `<div class="team-score"><span class="t-R ${res.teams.R > res.teams.B ? 'win' : ''}">레드 ${res.teams.R}</span><b>vs</b><span class="t-B ${res.teams.B > res.teams.R ? 'win' : ''}">블루 ${res.teams.B}</span></div>` : '';
+    // 그림 게임 3개: 결과에 그림 모아 보기 (룡 요청 12-24)
+    const d = g.d || {};
+    const art = r.mode === 'doodle' && d.hist ? d.hist.map((h, i) => `<span class="lbl">${i + 1}라운드 낙서 완성</span><div class="gal">${h.items.map(x => `<figure class="gal-i ${x.win ? 'on' : ''}">${picTag(x.pic, h.squig)}<figcaption><b>${esc(x.nick)}</b>${x.title ? ' · ' + esc(x.title) : ''}<br><span class="muted small">${x.votes}표${x.win ? ' · 1등' : ''}</span></figcaption></figure>`).join('')}</div>`).join('')
+      : r.mode === 'blind' && d.hist ? `<span class="lbl">안 보고 그린 그림</span><div class="gal">${d.hist.map(x => `<figure class="gal-i">${picTag(x.pic, [])}<figcaption><b>${esc(x.nick)}</b> · ${esc(x.word)}<br><span class="muted small">${x.by ? esc(x.by) + ' 님이 맞힘' : '아무도 못 맞힘'}</span></figcaption></figure>`).join('')}</div>`
+      : r.mode === 'relay' && d.chains ? d.chains.map((c, i) => `<span class="lbl">${i + 1}. 처음 제시어 '${esc(c.start)}'</span><div class="chain-show">${c.items.map(x => x.kind === 'pic' ? `<figure>${picTag(x.pic, [])}<figcaption>${esc(x.nick)} 님 그림</figcaption></figure>` : `<p class="chain-txt"><b>${esc(x.nick)}</b> "${esc(x.text)}"</p>`).join('<span class="chain-arrow">↓</span>')}</div>`).join('') : '';
     // 그림 라이어: 라운드마다 완성 그림과 누가 무슨 색으로 그렸는지
     const pics = r.mode === 'draw' && g.d && g.d.hist ? g.d.hist.filter(h => h.pic && h.pic.length).map((h, i) => {
       const who = []; h.pic.forEach(x => { if (!who.some(w => w.by === x.by)) who.push({ by: x.by, c: x.c }); });
@@ -1107,7 +1272,7 @@
         <svg viewBox="0 0 1000 1000" class="pic-svg">${lines}</svg>
         <div class="pen-key">${who.map(w => `<span class="pk"><i style="background:${esc(w.c)}"></i>${esc(w.by)}</span>`).join('')}</div></div>`;
     }).join('') : '';
-    return `<h3>결과</h3>${tsc}${story}${pics ? `<span class="lbl">누가 뭘 그렸을까</span>${pics}` : ''}
+    return `<h3>결과</h3>${tsc}${story}${art}${pics ? `<span class="lbl">누가 뭘 그렸을까</span>${pics}` : ''}
       <ol class="rank">${res.rows.map(x => `<li><span class="nm">${esc(x.nick)}</span>${title(x.id)}<b>${x.pts > 0 ? '+' : ''}${x.pts}</b><span class="muted small">누적 ${x.total}</span></li>`).join('')}</ol>
       <span class="lbl">흑역사 기록</span>
       <ul class="blackbook">${g.log.length ? g.log.slice(-8).map(l => `<li><b>${esc(l.who)}</b> "${esc(l.text)}" <span class="muted small">${esc(l.why)}</span></li>`).join('')
@@ -1149,6 +1314,12 @@
     else if (b.dataset.wans) Net.act('wans', b.dataset.wans);
     else if (b.dataset.wdone) Net.act('wdone', 1);
     else if (b.dataset.cnext) Net.act('cnext', 1);
+    else if (b.dataset.sktool) { SK.tool = b.dataset.sktool; skRerender(); }
+    else if (b.dataset.skcolor) { SK.color = b.dataset.skcolor; if (SK.tool === 'eraser') SK.tool = 'pen'; skRerender(); }
+    else if (b.dataset.skw) { SK.w = +b.dataset.skw; skRerender(); }
+    else if (b.dataset.skundo) { SK.strokes.pop(); drawSketch(); }
+    else if (b.dataset.skclear) { if (SK.strokes.length) ask('그림을 다 지울까요?', '다 지우기').then(ok => { if (ok) { SK.strokes = []; drawSketch(); } }); }
+    else if (b.dataset.sksend) sendSketch();
     else if (b.dataset.cno) Net.act('cno', +b.dataset.cno);
     else if (b.dataset.maf) { const [t, id] = b.dataset.maf.split(':'); Net.act(t, id); }
     else if (b.dataset.music) Net.setMusic(+b.dataset.music);
@@ -1204,6 +1375,8 @@
       const inp = $('nguessInput'), v = inp.value.trim(); if (!v) return;
       inp.value = ''; SFX.click(); Net.act('nguess', v); return;
     }
+    if (e.target.id === 'ptitleForm') { e.preventDefault(); const v = $('ptitleInput').value.trim(); Net.act('ptext', v); toast('제목을 저장했어요'); return; }
+    if (e.target.id === 'ptextForm') { e.preventDefault(); const v = $('ptextInput').value.trim(); if (!v) return; SFX.click(); Net.act('ptext', v); return; }
     if (e.target.id === 'assnForm') {
       e.preventDefault();
       const id = $('assnWho').value, role = $('assnRole').value, r = Net.room(); if (!id || !role || !r) return;
@@ -1337,7 +1510,7 @@
   }
   let wasPlaying = false, wasTwo = false, autoTabKey = '', pendingMsgs = [], ruleShownFor = 0;
   // 룡 요청(12-24): 규칙을 몰라서 썰이나 답을 채팅에 쓰는 일이 많아서, 게임이 시작되면 그 게임 규칙을 가운데에 띄워요
-  const CARD_MODES = { worst: '답', fake: '썰', tele: '답', novel: '문장', bid: '입찰 코인', ban: '금칙어', draw: '그림', who: '정답' };
+  const CARD_MODES = { worst: '답', fake: '썰', tele: '답', novel: '문장', bid: '입찰 코인', ban: '금칙어', draw: '그림', who: '정답', doodle: '그림', relay: '그림과 설명' };
   function showRules(mode, force) {
     const gm = GUIDE_MODE[mode], m = Game.MODES.find(x => x.id === mode);
     if (!gm || !m || mode === 'chat') return;
@@ -1368,6 +1541,7 @@
     const ans = g.d.ans || {};
     if ((r.mode === 'worst' || r.mode === 'fake') && g.phase === 'answer' && !(my in ans)) return { act: 'text', label: r.mode === 'fake' ? '썰' : '답', max: r.mode === 'fake' ? 150 : 100 };
     if (r.mode === 'tele' && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '답', max: 20 };
+    if (r.mode === 'relay' && g.phase === 'relay' && ((g.d.task || {})[my] || {}).kind === 'write' && !(g.d.sub || {})[my]) return { act: 'ptext', label: '설명', max: 40 };
     if ((r.mode === 'liar' || r.mode === 'draw') && g.phase === 'guess' && g.sec[my] && g.sec[my].caught) return { act: 'text', label: '정답', max: 20 };
     if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return { act: 'line', label: '소설 문장', max: 150, need: Game.novelInfo(g, my).need };
     return null;
