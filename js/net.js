@@ -268,6 +268,10 @@ window.Net = (() => {
         } else sysSet(r, '모드를 ' + name + ro(name) + ' 골랐어요');
       });
     },
+    // 미리보기: 봇은 신고를 안 하니 알림만 남겨요
+    report(id, why) {
+      mutate(() => { const r = store.rooms[myRoom]; const t = r && r.players[id]; if (!t || id === myId) return; sys(r, `${t.nick} 님이 신고를 받았어요 (${why || '기타'}) · 1/2`, 'leave'); });
+    },
     giveHost(id) {
       mutate(() => {
         const r = store.rooms[myRoom]; if (!r || r.host !== myId) return;
@@ -292,7 +296,7 @@ window.Net = (() => {
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sysSet(r, '투표: ' + (v ? '익명' : '공개')); } }); },
     setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && Game.secsOk(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sysSet(r, o.label + ' ' + n + '초'); } }); },
     setNick(n) {
-      n = String(n || '').trim().slice(0, 10); if (!n || !me || Game.badWord(n)) return;
+      n = String(n || '').trim().slice(0, 10); if (!n || !me || Game.badWord(n) || Game.nickErr(n)) return;
       const old = me.nick; me.nick = n;
       if (!myRoom) { emit(); return; }
       mutate(() => { const r = store.rooms[myRoom]; const p = r && r.players[myId]; if (p) { p.nick = n; sys(r, old + ' 님이 이름을 ' + n + ro(n) + ' 바꿨어요'); } });

@@ -24,6 +24,20 @@ window.Game = (() => {
   // 룡 결정(12-24): 말을 거르거나 가리는 기능은 없어요. 마음에 안 드는 사람은 방장이 강퇴하거나 각자 차단해요
   // (다른 파일이 부르는 이름이라 함수는 남겨 두고, 늘 '괜찮음'으로 답해요)
   function badWord() { return false; }
+  // 룡 요청(12-24): 알아볼 수 있는 이름만. 낱자(ㄱㄴㄷ), 가나다라·abc·123 순서, 같은 글자 반복은 안 돼요
+  const NICK_SEQ = ['가나다라마바사아자차카타파하', 'abcdefghijklmnopqrstuvwxyz', '0123456789', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  function nickErr(n) {
+    const c = String(n || '').replace(/\s+/g, '').toLowerCase();
+    if (!c) return '닉네임을 적어 주세요';
+    if (/[\u3131-\u318e\u1100-\u11ff]/.test(c)) return 'ㄱ, ㅏ 같은 낱자 말고 완성된 글자로 써 주세요';
+    if (!/[가-힣a-z]/.test(c)) return '글자가 들어간 이름으로 써 주세요';
+    if (c.length >= 2 && new Set([...c]).size === 1) return '같은 글자만 되풀이한 이름은 안 돼요';
+    for (const q of NICK_SEQ) {
+      const run = /[가-힣]/.test(q) ? 3 : 4, both = [q, [...q].reverse().join('')];
+      for (const z of both) for (let i = 0; i + run <= z.length; i++) if (c.includes(z.slice(i, i + run))) return "'가나다라', 'abcd'처럼 순서대로 적은 이름은 안 돼요. 알아볼 수 있는 이름으로 써 주세요";
+    }
+    return '';
+  }
 
   // 방장이 내보내기: 방에서 빼고, 이번 판 점수도 지우고, 그 방에 다시 못 들어오게 기억해요
   function kick(room, id) {
@@ -1006,7 +1020,13 @@ window.Game = (() => {
     + '우유 우주 웃음 의자 이불 이빨 인형 자동차 자석 잠자리 장갑 장미 전화 접시 젤리 조개 종이 주사 지갑 지구 지도 지우개 짜장면 차표 참외 창문 책상 천사 초밥 치약 치즈 친구 침대 '
     + '카드 커피 케이크 코끼리 콩나물 크림 키위 타조 탁구 토끼 토마토 튤립 파도 파리 팔찌 포도 피아노 피자 하늘 하마 학교 한복 할머니 햄스터 허리 호떡 호박 호수 화분 회사 휴지 흰색 '
     + '기자 자전거 거북이 이야기 기름 름기 사슴 슴새 새벽 벽돌 돌고래 래미 미술 술래 래퍼 퍼즐 즐거움 움직임 임금 금붕어 어부 부엉이 이마 마차 차량 양파 파랑 랑데부 부모 모니터 터널 널빤지').split(' ');
-  const isWord = t => /^[가-힣]{2,10}$/.test(t);
+  const isWord = t => /^[가-힣]{2,12}$/.test(t);   // 룡 요청(12-24): 12글자까지
+  // 끄투처럼 차례마다 '미션 글자'가 나와요. 그 글자가 들어가면 보너스, 길게 쓰면 보너스
+  const CHAIN_BONUS = '가나다라마바사아자차카타파하고도로리기지이시수스자구무부주치키트프리미비디니'.split('');
+  function chainPts(t, bonus) {
+    const len = Math.max(0, t.length - 2) * 2, hit = bonus ? [...t].filter(c => c === bonus).length : 0, mb = hit ? Math.min(20, 10 + (hit - 1) * 5) : 0;
+    return { base: 5, len, mb, all: 5 + len + mb };
+  }
   const roOf = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'); };
   const needRo = need => { const l = need[need.length - 1]; return need.map(x => `'${x}'`).join(' 또는 ') + roOf(l).slice(l.length); };
   // 두음 법칙: '력' 다음에 '역'으로, '름' 다음에 '늠'으로도 시작할 수 있어요
@@ -1033,7 +1053,8 @@ window.Game = (() => {
     g.d.ti %= g.d.alive.length;
     g.ends = now + g.d.secs * S;
     const need = chainNeed(g);
-    sys(room, `${nick(room, chainCur(g))} 님 차례! ${needRo(need)} 시작하는 말 (${g.d.secs}초)`, 'q');
+    g.d.bonus = pick(CHAIN_BONUS.filter(c => !need.includes(c)));
+    sys(room, `${nick(room, chainCur(g))} 님 차례! ${needRo(need)} 시작하는 말 (${g.d.secs}초) · 미션 글자 '${g.d.bonus}'`, 'q');
   }
   function chainNext(room, g, now) {
     g.d.ti++;
@@ -1064,14 +1085,16 @@ window.Game = (() => {
     const need = chainNeed(g);
     if (!need.includes(t[0])) { sys(room, `${needRo(need)} 시작해야 해요`); return; }
     if (g.d.used.includes(t)) { sys(room, `'${t}'${josa(t, '은', '는').slice(t.length)} 이미 나온 말이에요`); return; }
-    g.d.used.push(t); g.d.word = t; g.d.chain.push({ by: msg.from, nick: msg.nick, word: t, cno: [] });
-    addPts(g, msg.from, 5);
+    const pt = chainPts(t, g.d.bonus);
+    g.d.used.push(t); g.d.word = t; g.d.chain.push({ by: msg.from, nick: msg.nick, word: t, cno: [], pts: pt.all });
+    addPts(g, msg.from, pt.all);
+    if (pt.len || pt.mb) sys(room, `'${t}' +${pt.all}` + [pt.len ? ` · 긴 말 +${pt.len}` : '', pt.mb ? ` · 미션 글자 '${g.d.bonus}' +${pt.mb}` : ''].join(''));
     chainNext(room, g, now);
   }
   function chainInfo(g) {
     if (!g || g.mode !== 'chain' || !g.d.alive) return null;
     const last = g.d.chain[g.d.chain.length - 1];
-    return { word: g.d.word, need: chainNeed(g), cur: g.phase === 'talk' ? chainCur(g) : '', alive: g.d.alive, out: g.d.out, secs: g.d.secs, chain: g.d.chain.slice(-10), last: last && last.by ? last : null, n: g.d.chain.length };
+    return { bonus: g.d.bonus || '', word: g.d.word, need: chainNeed(g), cur: g.phase === 'talk' ? chainCur(g) : '', alive: g.d.alive, out: g.d.out, secs: g.d.secs, chain: g.d.chain.slice(-10), last: last && last.by ? last : null, n: g.d.chain.length };
   }
 
   /* 마피아 (룡 요청 12-24): 사회자는 게임이 자동으로, 밤은 순서대로 */
@@ -1596,7 +1619,7 @@ window.Game = (() => {
       last.cno.push(pid);
       const others = players(room).filter(p => p.id !== last.by).length, need = Math.max(2, Math.ceil(others / 2));
       sys(room, `${nick(room, pid)} 님: '${last.word}' 그런 말 없어! (${last.cno.length}/${need})`);
-      if (last.cno.length >= need && g.d.alive.includes(last.by)) { g.d.used = g.d.used.filter(w => w !== last.word); chainOut(room, g, last.by, `'${last.word}'${josa(last.word, '은', '는').slice(last.word.length)} 없는 말`, now); }
+      if (last.cno.length >= need && g.d.alive.includes(last.by)) { g.d.used = g.d.used.filter(w => w !== last.word); if (last.pts) addPts(g, last.by, -last.pts); chainOut(room, g, last.by, `'${last.word}'${josa(last.word, '은', '는').slice(last.word.length)} 없는 말`, now); }
       return;
     }
     if (type === 'cnext' && room.mode === 'court' && g.phase === 'talk' && g.d.stages) {
@@ -1922,5 +1945,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

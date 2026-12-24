@@ -1024,3 +1024,9 @@ img.pic.big{max-width:min(100%,640px);margin:8px auto 0}
 .role-c.maf .role-team{background:#e5484d}
 .role-c p{margin:4px 0 0;font-size:13px;line-height:1.45}
 @media (max-width:700px){.role-grid{grid-template-columns:1fr}}
+/* 신고 창 */
+.rep-card{max-width:440px}
+.rep-why{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.linkbtn.report{color:#c0262d}
+.chain-bonus{margin:6px 0 0;font-size:14px}
+.chain-bonus b{display:inline-block;background:#ffe66d;color:#0a1633;border:2px solid #0a1633;padding:0 8px;font-size:20px;margin:0 4px}

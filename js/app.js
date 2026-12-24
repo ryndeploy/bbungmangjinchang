@@ -187,6 +187,7 @@
     e.preventDefault();
     const n = $('nickSet').value.trim();
     if (!n) { toast('닉네임을 적어 주세요'); return; }
+    if (Game.nickErr(n)) { toast(Game.nickErr(n)); return; }
     if (!Net.me || n === Net.me.nick) return;
     Net.setNick(n);
     $('lobbyMe').textContent = n + ' 님' + (Net.p2p ? '' : ' · 혼자 테스트 모드(봇)');
@@ -245,6 +246,7 @@
     SFX.unlock();
     const n = $('nickInput').value.trim();
     if (!n) { $('nickErr').textContent = '닉네임을 적어 주세요'; return; }
+    if (Game.nickErr(n)) { $('nickErr').textContent = Game.nickErr(n); return; }
     $('nickErr').textContent = '';
     loginAs(n);
     if (pendingCode) { tryJoin(pendingCode); pendingCode = ''; }
@@ -470,8 +472,8 @@
       '두음 법칙도 돼요. 예: \'력\'으로 끝나면 \'역\'으로 시작해도 돼요.',
       '한 사람 시간(기본 10초) 안에 못 쓰면 탈락이고, 새 단어로 다시 이어 가요. 한 바퀴 돌 때마다 1초씩 줄어요.',
       '이미 나온 말은 안 돼요. 이상한 말이면 다른 사람들이 내 카드의 [그런 말 없어]를 눌러요. 절반 넘게(최소 2명) 누르면 그 말을 쓴 사람이 탈락해요.'],
-      '단어 하나마다 +5, 최후의 생존자 +50, 2등 +20.',
-      '한 글자 말과 영어는 안 돼요. 단어가 아닌 말은 그냥 채팅으로 올라가요.',
+      '단어 하나마다 +5. 3글자부터 한 글자 길 때마다 +2 (12글자까지). 차례마다 나오는 미션 글자가 들어가면 +10 (두 번 들어가면 +15, 최대 +20). 최후의 생존자 +50, 2등 +20. [그런 말 없어]로 탈락하면 그 말로 얻은 점수는 빠져요.',
+      '2~12글자 한글 단어만 돼요. 한 글자 말과 영어는 안 돼요. 단어가 아닌 말은 그냥 채팅으로 올라가요.',
       '앞 단어 \'기차\' → 내 차례에 "차고" → 다음 사람은 \'고\'로 시작.'],
     bid: ['plan', '300코인으로 가치를 모르는 황당한 물건에 몰래 값을 써요.', [
       '모두 300코인으로 시작하고 물건 5개가 하나씩 나와요.',
@@ -739,6 +741,7 @@
       if (isHost && p.id !== myId && !p.bot) acts.push(`<button class="linkbtn give-host" data-id="${p.id}" type="button">방장 넘기기</button>`);
       if (isHost && p.id !== myId) acts.push(`<button class="linkbtn kick" data-id="${p.id}" type="button">강퇴</button>`);
       if (p.id !== myId && !p.bot) acts.push(`<button class="linkbtn block" data-id="${p.id}" type="button">${isBlocked(p.id) ? '차단 풀기' : '차단'}</button>`);
+      if (p.id !== myId && !p.bot && Net.report) acts.push(`<button class="linkbtn report" data-id="${p.id}" type="button">신고</button>`);
       return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile')}
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span>${acts.length ? `<span class="acts">${acts.join('')}</span>` : ''}</div>
         ${talk ? '' : `<b class="pt">${score(r, p.id)} P</b>`}</li>`;
@@ -1120,7 +1123,7 @@
       const ch = Game.chainInfo(g), needTxt = ch.need.map(x => `'${esc(x)}'`).join(' 또는 ');
       const lastBtn = ch.last && ch.last.by !== myId && g.phase === 'talk' ? `<div class="who-btns"><button type="button" class="btn ghost ${(ch.last.cno || []).includes(myId) ? 'on' : ''}" data-cno="${ch.n}">'${esc(ch.last.word)}' 그런 말 없어!${(ch.last.cno || []).length ? ' ' + ch.last.cno.length : ''}</button></div>` : '';
       card = `${ch.cur === myId ? `<div class="secret bad"><span class="lbl">내 차례! ${ch.secs}초</span><b class="q">${needTxt}${roJ(ch.need[ch.need.length - 1]).slice(1)} 시작하는 말을 채팅에 써요</b></div>` : ''}
-        <div class="secret"><span class="lbl">지금 단어</span><b class="big">${esc(ch.word)}</b><p class="small">다음 말은 ${needTxt}${roJ(ch.need[ch.need.length - 1]).slice(1)} 시작${ch.cur ? ` · 차례: <b>${esc(nick(r, ch.cur))}</b>` : ''}</p></div>
+        <div class="secret"><span class="lbl">지금 단어</span><b class="big">${esc(ch.word)}</b><p class="small">다음 말은 ${needTxt}${roJ(ch.need[ch.need.length - 1]).slice(1)} 시작${ch.cur ? ` · 차례: <b>${esc(nick(r, ch.cur))}</b>` : ''}</p>${ch.bonus ? `<p class="chain-bonus">미션 글자 <b>${esc(ch.bonus)}</b> <span class="small">넣으면 +10 · 길게 쓰면 한 글자에 +2</span></p>` : ''}</div>
         ${lastBtn}
         <span class="lbl">살아 있는 사람 (${ch.alive.length})</span>
         <ul class="wordlist">${ch.alive.map(id => `<li><span>${id === ch.cur ? '▶ ' : ''}${esc(nick(r, id))}${id === myId ? ' (나)' : ''}</span><b>${id === ch.cur ? '말하는 중' : '대기'}</b></li>`).join('')}
@@ -1429,6 +1432,8 @@
       });
       return;
     }
+    const rp = e.target.closest('.report');
+    if (rp) { const r = Net.room(), p = r && r.players[rp.dataset.id]; if (p) showReport(p); return; }
     const k = e.target.closest('.kick');
     if (k) {
       const r = Net.room(); const p = r && r.players[k.dataset.id]; if (!p) return;
@@ -1546,6 +1551,29 @@
   function mafRoleHtml() {
     return `<div class="night-order"><b>밤 순서</b>${['마피아', '경찰', '의사', '기자', '방귀쟁이'].map(x => `<span>${x}</span>`).join('<i>→</i>')}</div>
       <h3 class="role-h">역할 한눈에 보기</h3><div class="role-grid">${MAF_ROLES.map(([n, t, d]) => `<div class="role-c ${t}"><div class="role-top"><b>${n}</b><span class="role-team">${t === 'maf' ? '마피아 편' : '시민 편'}</span></div><p>${esc(d)}</p></div>`).join('')}</div>`;
+  }
+  // 신고 (룡 요청 12-24): 이유를 고르면 방장 컴퓨터로 가요. 누가 했는지는 안 보여요
+  function showReport(p) {
+    let v = $('reportModal');
+    if (!v) {
+      v = document.createElement('div'); v.className = 'modal'; v.id = 'reportModal';
+      v.innerHTML = '<div class="card modal-card rep-card"><h2 id="repTitle"></h2><p class="muted small">누가 신고했는지는 아무에게도 안 보여요. 방 사람 절반 이상(최소 2명)이 신고하면 그 사람은 방에서 나가요.</p>'
+        + '<div class="rep-why">' + ['욕설·비하', '도배', '이상한 이름', '게임 방해', '기타'].map(w => `<button type="button" class="btn ghost" data-why="${w}">${w}</button>`).join('') + '</div>'
+        + '<label class="rule-skip"><input type="checkbox" id="repBlock"> 이 사람 차단도 하기 (내 화면에서 채팅이 안 보여요)</label><div class="modal-btns"><button class="btn ghost" type="button" id="repNo">취소</button></div></div>';
+      document.body.appendChild(v);
+      $('repNo').onclick = () => { v.hidden = true; };
+      v.addEventListener('click', e => {
+        if (e.target === v) { v.hidden = true; return; }
+        const b = e.target.closest('[data-why]'); if (!b) return;
+        const r = Net.room(), t = r && r.players[v.dataset.id]; v.hidden = true; if (!t) return;
+        Net.report(t.id, b.dataset.why);
+        if ($('repBlock').checked && !isBlocked(t.id)) setBlocked(blocked().concat([{ id: t.id, nick: t.nick }]));
+        toast(t.nick + ' 님을 신고했어요'); renderRoom();
+      });
+    }
+    v.dataset.id = p.id; $('repBlock').checked = false;
+    $('repTitle').textContent = p.nick + ' 님을 신고할까요?';
+    v.hidden = false;
   }
   function showRules(mode, force) {
     const gm = GUIDE_MODE[mode], m = Game.MODES.find(x => x.id === mode);
@@ -1983,7 +2011,7 @@
     if (data && data.nick) $('nickInput').value = data.nick;
     // 새로고침이면 타이틀을 건너뛰고 로비나 하던 방으로 바로 돌아가요
     const rs = Net.takeResume && Net.takeResume();
-    if (rs && rs.nick && !Game.badWord(rs.nick)) {
+    if (rs && rs.nick && !Game.badWord(rs.nick) && !Game.nickErr(rs.nick)) {
       $('nickInput').value = rs.nick;
       loginAs(rs.nick);
       if (rs.code && Net.resume) {
