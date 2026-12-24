@@ -1007,7 +1007,9 @@
         <div class="seg2"><button type="button" data-teams="0" class="${r.teams ? '' : 'on'}" ${isHost ? '' : 'disabled'}>개인전</button><button type="button" data-teams="1" class="${r.teams ? 'on' : ''}" ${isHost ? '' : 'disabled'}>팀전</button>${isHost && r.teams ? '<button type="button" data-act="shuffleTeams">팀 섞기</button>' : ''}</div></div>
       ${r.teams ? `<p class="muted small">레드 vs 블루, 팀원 점수를 합쳐요. 4명부터 팀전이 돼요${{ taboo: '. 설명 금지는 우리 팀만 맞힐 수 있어요', tele: '. 텔레파시는 팀원끼리 같은 답이어야 점수', ban: '. 금칙어는 상대 팀을 걸리게 해야 점수' }[r.mode] || ''}</p>` : ''}
       `}<div class="opt-row"><span>최대 인원 ${isHost ? '' : '<i>(방장이 정해요)</i>'}</span>
-        <div class="seg2 maxrow">${isHost ? `<button type="button" data-max="${r.max - 1}" ${r.max - 1 < Math.max(2, Object.keys(r.players).length) ? 'disabled' : ''}>−</button>` : ''}<b class="maxv">${r.max}명</b>${isHost ? `<button type="button" data-max="${r.max + 1}" ${r.max >= 12 ? 'disabled' : ''}>+</button>` : ''}</div></div>
+        ${(() => { const mv = isHost && maxDraft != null ? maxDraft : r.max, dirty = isHost && maxDraft != null && maxDraft !== r.max;   // 룡 요청(12-24): 다 고른 뒤 [확정]을 눌러야 바뀌어요
+          return `<div class="max-wrap"><div class="seg2 maxrow">${isHost ? `<button type="button" data-max="${mv - 1}" ${mv - 1 < Math.max(2, Object.keys(r.players).length) ? 'disabled' : ''}>−</button>` : ''}<b class="maxv ${dirty ? 'dirty' : ''}">${mv}명</b>${isHost ? `<button type="button" data-max="${mv + 1}" ${mv >= 12 ? 'disabled' : ''}>+</button>` : ''}</div>
+          ${dirty ? '<button type="button" class="btn tiny" data-maxok="1">확정</button><button type="button" class="btn tiny ghost" data-maxno="1">취소</button>' : ''}</div>`; })()}</div>
       <div class="opt-row"><span>대기실 배경음 ${isHost ? '' : '<i>(방장이 골라요)</i>'}</span>
         <div class="seg2 four">${SFX.TRACKS.map((n, i) => `<button type="button" data-music="${i}" class="${(r.music != null ? r.music : SFX.wt) === i ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
       ${talkOnly || !['novel', 'worst', 'fake', 'liar', 'draw', 'plead', 'debate', 'mafia', 'doodle', 'court'].includes(r.mode) ? '' : `<div class="opt-row"><span>투표 방식</span>
@@ -1390,7 +1392,9 @@
     else if (b.dataset.cno) Net.act('cno', +b.dataset.cno);
     else if (b.dataset.maf) { const [t, id] = b.dataset.maf.split(':'); Net.act(t, id); }
     else if (b.dataset.music) Net.setMusic(+b.dataset.music);
-    else if (b.dataset.max) Net.setMax(+b.dataset.max);
+    else if (b.dataset.max) { const r = Net.room(); maxDraft = Math.max(2, Math.min(12, +b.dataset.max)); if (r && maxDraft === r.max) maxDraft = null; renderRoom(); }
+    else if (b.dataset.maxok) { if (maxDraft != null) Net.setMax(maxDraft); maxDraft = null; renderRoom(); }
+    else if (b.dataset.maxno) { maxDraft = null; renderRoom(); }
     else if (b.dataset.rounds) Net.setRounds(+b.dataset.rounds);
     else if (b.dataset.teams) Net.setTeams(b.dataset.teams === '1');
     else if (b.dataset.act === 'shuffleTeams') Net.shuffleTeams();
@@ -1592,7 +1596,9 @@
   // 룡 요청(12-24): 규칙을 몰라서 썰이나 답을 채팅에 쓰는 일이 많아서, 게임이 시작되면 그 게임 규칙을 가운데에 띄워요
   const CARD_MODES = { worst: '답', fake: '썰', tele: '답', novel: '문장', bid: '입찰 코인', ban: '금칙어', draw: '그림', who: '정답', doodle: '그림', relay: '그림과 설명' };
   // 룡 요청(12-24): 마피아 역할을 줄글 말고 역할 이름 + 설명 표로
-  const ASSN = { who: '' };   // 암살: 고른 사람
+  const ASSN = { who: '' };
+  let maxDraft = null;   // 최대 인원: 확정 전 값
+  // 암살: 고른 사람
   const MAF_ROLES = [
     ['마피아', 'maf', '밤마다 마피아끼리 상의해서 한 명을 없애요. 마피아끼리만 보이는 채팅이 있어요.'],
     ['암살자', 'maf', '마피아 중 한 명(마피아 2명 이상일 때). 낮에 한 번, 내 비밀 카드에서 사람 이름을 누르고 그 사람 역할을 누르면 암살해요. 맞히면 그 사람이 바로 처형, 틀리면 내가 죽고 정체가 들켜요.'],
