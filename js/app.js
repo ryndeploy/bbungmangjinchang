@@ -7,7 +7,21 @@
   const MIN_PLAYERS = 3;
 
   /* ---------- 그림 ---------- */
-  function face(cx, cy, r, color, mood) {
+  // 룡 요청(12-24): 프로필 꾸미기 (각자 고른 걸 모두에게 보여요)
+  function accSvg(a, cx, cy, r) {
+    const k = '#0a1633', w = r * .07;
+    if (a === 'glasses') return `<g fill="none" stroke="${k}" stroke-width="${w}"><circle cx="${cx - r * .28}" cy="${cy - r * .15}" r="${r * .22}"/><circle cx="${cx + r * .28}" cy="${cy - r * .15}" r="${r * .22}"/><path d="M${cx - r * .06} ${cy - r * .17} h${r * .12}"/></g>`;
+    if (a === 'shades') return `<g stroke="${k}" stroke-width="${w}"><rect x="${cx - r * .55}" y="${cy - r * .32}" width="${r * .45}" height="${r * .3}" rx="${r * .08}" fill="${k}"/><rect x="${cx + r * .1}" y="${cy - r * .32}" width="${r * .45}" height="${r * .3}" rx="${r * .08}" fill="${k}"/><path d="M${cx - r * .1} ${cy - r * .22} h${r * .2}"/></g>`;
+    if (a === 'party') return `<path d="M${cx - r * .3} ${cy - r * .82} L${cx + r * .05} ${cy - r * 1.45} L${cx + r * .35} ${cy - r * .8} Z" fill="#ffd23f" stroke="${k}" stroke-width="${w}"/><circle cx="${cx + r * .05}" cy="${cy - r * 1.45}" r="${r * .1}" fill="#ff4f8b" stroke="${k}" stroke-width="${w * .7}"/>`;
+    if (a === 'santa') return `<path d="M${cx - r * .75} ${cy - r * .62} Q${cx} ${cy - r * 1.55} ${cx + r * .85} ${cy - r * 1.05} L${cx + r * .7} ${cy - r * .62} Z" fill="#e5484d" stroke="${k}" stroke-width="${w}"/><rect x="${cx - r * .8}" y="${cy - r * .75}" width="${r * 1.6}" height="${r * .25}" rx="${r * .12}" fill="#fff" stroke="${k}" stroke-width="${w}"/><circle cx="${cx + r * .88}" cy="${cy - r * 1.05}" r="${r * .14}" fill="#fff" stroke="${k}" stroke-width="${w * .7}"/>`;
+    if (a === 'ribbon') return `<g fill="#ff4f8b" stroke="${k}" stroke-width="${w}"><path d="M${cx + r * .3} ${cy - r * .8} l${r * .38} -${r * .25} v${r * .5} Z"/><path d="M${cx + r * .3} ${cy - r * .8} l-${r * .38} -${r * .25} v${r * .5} Z"/><circle cx="${cx + r * .3}" cy="${cy - r * .8}" r="${r * .1}"/></g>`;
+    if (a === 'cat') return `<g stroke="${k}" stroke-width="${w}" stroke-linejoin="round"><path d="M${cx - r * .75} ${cy - r * .45} L${cx - r * .7} ${cy - r * 1.15} L${cx - r * .2} ${cy - r * .85} Z" fill="currentColor"/><path d="M${cx + r * .75} ${cy - r * .45} L${cx + r * .7} ${cy - r * 1.15} L${cx + r * .2} ${cy - r * .85} Z" fill="currentColor"/></g>`;
+    if (a === 'phones') return `<g stroke="${k}" stroke-width="${w}"><path d="M${cx - r * .95} ${cy} A${r * .98} ${r * .98} 0 0 1 ${cx + r * .95} ${cy}" fill="none" stroke-width="${r * .12}"/><rect x="${cx - r * 1.12}" y="${cy - r * .2}" width="${r * .3}" height="${r * .5}" rx="${r * .1}" fill="#5b8cff"/><rect x="${cx + r * .82}" y="${cy - r * .2}" width="${r * .3}" height="${r * .5}" rx="${r * .1}" fill="#5b8cff"/></g>`;
+    if (a === 'blush') return `<g fill="#ff8fb1" opacity=".85"><ellipse cx="${cx - r * .5}" cy="${cy + r * .12}" rx="${r * .14}" ry="${r * .08}"/><ellipse cx="${cx + r * .5}" cy="${cy + r * .12}" rx="${r * .14}" ry="${r * .08}"/></g>`;
+    if (a === 'sprout') return `<g stroke="${k}" stroke-width="${w * .8}"><path d="M${cx} ${cy - r * .95} v-${r * .3}" fill="none"/><path d="M${cx} ${cy - r * 1.2} q-${r * .35} -${r * .2} -${r * .4} -${r * .05} q${r * .2} ${r * .25} ${r * .4} ${r * .05}Z" fill="#8bd346"/><path d="M${cx} ${cy - r * 1.2} q${r * .35} -${r * .2} ${r * .4} -${r * .05} q-${r * .2} ${r * .25} -${r * .4} ${r * .05}Z" fill="#8bd346"/></g>`;
+    return '';
+  }
+  function face(cx, cy, r, color, mood, acc) {
     const e = r * 0.28, ey = cy - r * 0.15;
     const mouth = mood === 'o'
       ? `<ellipse cx="${cx}" cy="${cy + r * .32}" rx="${r * .14}" ry="${r * .18}" fill="#0a1633"/>`
@@ -18,7 +32,7 @@
       <ellipse cx="${cx - e}" cy="${ey}" rx="${r * .13}" ry="${r * .17}" fill="#fff" stroke="#0a1633" stroke-width="${r * .05}"/>
       <ellipse cx="${cx + e}" cy="${ey}" rx="${r * .13}" ry="${r * .17}" fill="#fff" stroke="#0a1633" stroke-width="${r * .05}"/>
       <circle cx="${cx - e + r * .03}" cy="${ey + r * .03}" r="${r * .07}" fill="#0a1633"/>
-      <circle cx="${cx + e + r * .03}" cy="${ey + r * .03}" r="${r * .07}" fill="#0a1633"/>${mouth}`;
+      <circle cx="${cx + e + r * .03}" cy="${ey + r * .03}" r="${r * .07}" fill="#0a1633"/>${mouth}${acc ? `<g style="color:${color}">${accSvg(acc, cx, cy, r)}</g>` : ''}`;
   }
   // 프로필: avatars/ 폴더에 도트 그림 파일이 있으면 그걸 쓰고, 없으면 지금 얼굴(코드 그림)을 써요
   //   char-1.png ~ char-8.png : 사람마다 하나 (방에 들어온 색 순서), 48x48 투명 배경
@@ -30,7 +44,8 @@
     im.onload = () => { avOk[n] = true; const r = window.Net && Net.room && Net.room(); if (r && typeof renderRoom === 'function') { sideHtml = ''; renderRoom(); } };
     im.src = 'avatars/' + n + '.png';
   });
-  const avatar = (color, mood, anon) => {
+  const avatar = (color, mood, anon, acc) => {
+    if (acc && !anon) return `<svg class="av" viewBox="0 -12 100 112" aria-hidden="true">${face(50, 56, 40, color, mood, acc)}</svg>`;
     const i = AV_COLORS.indexOf(color), ch = anon ? 'anon' : 'char-' + ((i >= 0 ? i : [...String(color)].reduce((a, c) => a + c.charCodeAt(0), 0) % 8) + 1);
     if (avOk[ch]) return `<span class="av av-img" aria-hidden="true"><img src="avatars/${ch}.png" alt="">${mood === 'smug' && avOk.host ? '<img class="crown" src="avatars/host.png" alt="">' : ''}</span>`;
     return `<svg class="av" viewBox="0 0 100 100" aria-hidden="true">${face(50, 52, 42, color, mood)}</svg>`;
@@ -64,6 +79,22 @@
   const stage = $('stage');
   // 좁은 화면(900px 미만)이나 세로로 든 휴대폰은 세로 모바일 화면, 나머지는 16:9 무대
   const isMob = () => document.documentElement.classList.contains('mob');
+  // 룡 요청(12-24): 내 프로필 꾸미기와 화면 테마 색 (이 기기에 기억, 테마는 나한테만 보여요)
+  let LOOK = null, THEME = 'blue';
+  try { LOOK = JSON.parse(localStorage.getItem('bbung-look') || 'null'); THEME = localStorage.getItem('bbung-theme') || 'blue'; } catch (e) {}
+  const ACC_NAMES = { '': '없음', glasses: '안경', shades: '선글라스', party: '고깔모자', santa: '산타 모자', ribbon: '리본', cat: '고양이 귀', phones: '헤드폰', blush: '볼터치', sprout: '새싹' };
+  const THEMES = {
+    blue: ['파랑', { '--yel': '#4d8bff', '--yel2': '#dbe8ff', '--pink': '#1846e0', '--mint': '#5ee7ff', '--dim': '#e8effc' }],
+    pink: ['딸기', { '--yel': '#ff7aa8', '--yel2': '#ffe0ec', '--pink': '#d6286d', '--mint': '#ffd1e3', '--dim': '#fdeaf2' }],
+    green: ['말차', { '--yel': '#3fbf7f', '--yel2': '#d8f5e6', '--pink': '#157a4a', '--mint': '#b6f5cf', '--dim': '#e6f7ee' }],
+    purple: ['포도', { '--yel': '#8a6bff', '--yel2': '#e6defd', '--pink': '#5530d6', '--mint': '#d6c8ff', '--dim': '#efeafd' }],
+    orange: ['귤', { '--yel': '#ff9a3c', '--yel2': '#ffe8d1', '--pink': '#c8550a', '--mint': '#ffe066', '--dim': '#fff1e3' }],
+    mint: ['민트', { '--yel': '#2ec4b6', '--yel2': '#d4f5f1', '--pink': '#0d7f75', '--mint': '#aef5ee', '--dim': '#e3f8f5' }],
+    xmas: ['크리스마스', { '--yel': '#c8343c', '--yel2': '#f9dede', '--pink': '#1e7a3e', '--mint': '#ffe066', '--dim': '#f6ecec' }],
+    night: ['밤하늘', { '--yel': '#2b3a67', '--yel2': '#d9def0', '--pink': '#4b63c9', '--mint': '#ffe66d', '--dim': '#e6e9f4' }]
+  };
+  function applyTheme() { const t = THEMES[THEME] || THEMES.blue; Object.entries(t[1]).forEach(([k, v]) => document.documentElement.style.setProperty(k, v)); }
+  applyTheme();
   // 화면 방식: 자동 / PC 화면 / 모바일 화면 (이 기기에 기억)
   let view = 'auto', fs = 16;
   // 룡 요청(12-24): 글자 크기는 4단계 대신 1px씩 (12~24px, 기본 16px). 화면 전체를 px/16 배율로
@@ -88,7 +119,8 @@
     const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     const mob = view === 'mob' || (view !== 'pc' && touch && (w < 700 || (h > w && w < 1000)));
     document.documentElement.classList.toggle('mob', mob);
-    const z = fs / 16;
+    // 룡 요청(12-24): 글자 크기는 화면(창) 크기를 그대로 두고 글자만 키워요
+    const z = 1; document.documentElement.style.setProperty('--fz', String(fs / 16));
     if (mob) {
       document.documentElement.classList.remove('pc-scroll'); sizer.style.width = sizer.style.height = '0'; stage.style.left = '';
       const vh = vv ? vv.height : h;   // 키보드가 올라와도 입력칸이 보이게
@@ -145,6 +177,16 @@
     // 화면 방식은 PC / 모바일 두 개. 아직 안 골랐으면 지금 보이는 화면이 켜져 있어요
     $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (isMob() ? 'mob' : 'pc')));
     if ($('fsRange')) $('fsRange').value = fs; if ($('fsVal')) $('fsVal').textContent = fs + 'px';
+    // 프로필 꾸미기와 테마
+    const me = Net.me, r0 = Net.room && Net.room(), mp = r0 && Net.myId && r0.players[Net.myId];
+    const lc = (LOOK && LOOK.c) || (mp && mp.color) || Game.LOOK_COLORS[0], la = LOOK ? LOOK.a || '' : (mp && mp.acc) || '';
+    if ($('lookPrev')) {
+      $('lookPrev').innerHTML = avatar(lc, 'smile', false, la || 'none');
+      $('lookColors').innerHTML = Game.LOOK_COLORS.map(c => `<button type="button" class="look-c ${c === lc ? 'on' : ''}" data-lookc="${c}" style="background:${c}" aria-label="프로필 색"></button>`).join('');
+      $('lookAccs').innerHTML = Game.LOOK_ACCS.map(a => `<button type="button" class="${a === la ? 'on' : ''}" data-looka="${a || 'none'}">${ACC_NAMES[a]}</button>`).join('');
+      $('themePick').innerHTML = Object.entries(THEMES).map(([k, [n, v]]) => `<button type="button" class="${THEME === k ? 'on' : ''}" data-theme="${k}"><i style="background:${v['--yel']}"></i>${n}</button>`).join('');
+    }
+    void me;
     const bl = blocked();
     $('blockToggle').textContent = `차단한 사람 ${bl.length}명 보기`;
     $('blockList').innerHTML = bl.length ? bl.map(x => `<li><span>${esc(x.nick || '?')}</span><button class="btn tiny ghost" type="button" data-unblock="${esc(x.id)}">풀기</button></li>`).join('') : '<li class="muted">차단한 사람이 없어요</li>';
@@ -173,6 +215,15 @@
     }
     else if (b.dataset.bgm) { SFX.setBon(b.dataset.bgm === '1'); renderSettings(); bgmNow(); }
     else if (b.dataset.view) setView(b.dataset.view);
+    else if (b.dataset.lookc || b.dataset.looka) {
+      const r0 = Net.room && Net.room(), mp = r0 && r0.players[Net.myId];
+      const cur = LOOK || { c: (mp && mp.color) || Game.LOOK_COLORS[0], a: (mp && mp.acc) || '' };
+      LOOK = { c: b.dataset.lookc || cur.c, a: b.dataset.looka ? (b.dataset.looka === 'none' ? '' : b.dataset.looka) : cur.a || '' };
+      try { localStorage.setItem('bbung-look', JSON.stringify(LOOK)); } catch (e) {}
+      if (Net.setLook && Net.me) Net.setLook(LOOK);
+      renderSettings(); if (Net.room && Net.room()) { sideHtml = ''; renderRoom(); }
+    }
+    else if (b.dataset.theme) { THEME = THEMES[b.dataset.theme] ? b.dataset.theme : 'blue'; try { localStorage.setItem('bbung-theme', THEME); } catch (e) {} applyTheme(); renderSettings(); }
     else if (b.dataset.fs) setFs(b.dataset.fs === '0' ? 16 : fs + (+b.dataset.fs));
     else if (b.id === 'fartTest') SFX.fart();
     else if (b.id === 'closeSet') $('setModal').hidden = true;
@@ -257,6 +308,7 @@
   });
   function loginAs(n) {
     Net.login(n);
+    if (LOOK && Net.setLook && Game.lookOk(LOOK.c, LOOK.a)) Net.setLook(LOOK);
     setTimeout(() => newsDot(true), 600);
     window.claude?.hot?.snapshot(() => ({ nick: n }));
     $('lobbyMe').textContent = n + ' 님' + (Net.p2p ? '' : ' · 혼자 테스트 모드(봇)');
@@ -776,7 +828,7 @@
       if (isHost && p.id !== myId) acts.push(`<button class="linkbtn kick" data-id="${p.id}" type="button">강퇴</button>`);
       if (p.id !== myId && !p.bot) acts.push(`<button class="linkbtn block" data-id="${p.id}" type="button">${isBlocked(p.id) ? '차단 풀기' : '차단'}</button>`);
       if (p.id !== myId && !p.bot && Net.report) acts.push(`<button class="linkbtn report" data-id="${p.id}" type="button">신고</button>`);
-      return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile')}
+      return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile', false, p.acc)}
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span>${acts.length ? `<span class="acts">${acts.join('')}</span>` : ''}</div>
         ${talk ? '' : `<b class="pt">${score(r, p.id)} P</b>`}</li>`;
     }).join('') + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length) }, () => '<li class="slot">빈 자리</li>').join(''));
@@ -968,7 +1020,7 @@
   function renderSide(r) {
     const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
-    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput') ? ae.id : '', keep = kid ? ae.value : null;
+    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput' || ae.id === 'bpSecsInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); if ($(kid).tagName === 'TEXTAREA') growTa($(kid)); if (kid === 'novelInput') $(kid).dispatchEvent(new Event('input', { bubbles: true })); }
@@ -1021,7 +1073,9 @@
         ${{ word: '<p class="muted small">차례마다 단어가 하나씩 나와요. 그 단어를 넣어야 제출돼요</p>', friend: '<p class="muted small">첫 문장 주인공이 우리 중 한 명! 차례마다 받은 친구 닉네임을 넣어야 제출돼요</p>' }[r.novelKind] || ''}` : ''}
       ${r.mode === 'ban' ? `<div class="opt-row"><span>금칙어</span>
         <div class="seg2"><button type="button" data-banpick="0" class="${r.banPick ? '' : 'on'}" ${isHost ? '' : 'disabled'}>랜덤</button><button type="button" data-banpick="1" class="${r.banPick ? 'on' : ''}" ${isHost ? '' : 'disabled'}>우리가 정하기</button></div></div>
-        ${r.banPick ? '<p class="muted small">시작하면 각자 다른 한 사람의 금칙어를 직접 써 줘요. 내 건 누가 정했는지 몰라요</p>' : ''}` : ''}
+        ${r.banPick ? `<p class="muted small">시작하면 각자 다른 한 사람의 금칙어를 직접 써 줘요. 내 건 누가 정했는지 몰라요</p>
+          <div class="opt-row"><span>금칙어 정하는 시간</span><div class="seg2">${[20, 30, 45, 60, 90].map(n => `<button type="button" data-bpsecs="${n}" class="${(r.banPickSecs || 45) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div>
+          ${isHost ? '<form class="set-row secs-form" id="bpSecsForm" autocomplete="off"><input id="bpSecsInput" type="number" min="10" max="300" step="5" placeholder="직접 입력 (10~300초)" aria-label="금칙어 정하는 시간 직접 입력"><button class="btn tiny" type="submit">적용</button></form>' : ''}</div>` : ''}` : ''}
       ${(() => { const ro = Game.ROUND_OPTS[r.mode]; if (!ro) return ''; const v = (r.rounds || {})[r.mode] || 0, lb = ro.unit === '판' ? '판 수' : ro.unit === '바퀴' ? '바퀴 수' : '라운드 수';
         return `<div class="opt-row"><span>몇 ${ro.unit}</span><div class="seg2"><button type="button" data-rounds="0" class="${ro.opts.includes(v) ? '' : 'on'}" ${isHost ? '' : 'disabled'}>기본</button>${ro.opts.map(n => `<button type="button" data-rounds="${n}" class="${v === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
           <p class="muted small">기본: ${ro.def}${ro.unit}${ro.unit === '판' ? ' · 여러 판이면 한 판이 끝나고 12초 뒤 새로 시작해요. 점수는 이어서 합쳐요' : ro.unit === '바퀴' ? ' · 한 바퀴 = 모두 한 번씩' : ''}</p>`; })()}
@@ -1406,6 +1460,7 @@
     else if (b.dataset.act === 'undo') Net.act('undo');
     else if (b.dataset.act === 'drawn') Net.act('drawn');
     else if (b.dataset.mafguide) showRules('mafia', true);
+    else if (b.dataset.bpsecs) { if (Net.setBanPickSecs) Net.setBanPickSecs(+b.dataset.bpsecs); }
     else if (b.dataset.cpick) { SFX.click(); Net.act('cpick', b.dataset.cpick); }
     else if (b.dataset.cprep) { SFX.click(); Net.act('cprep', 1); }
     else if (b.dataset.ccard) { SFX.click(); Net.act('ccard', +b.dataset.ccard); }
@@ -1445,6 +1500,12 @@
       e.preventDefault();
       const inp = $('textInput'), v = inp.value.trim(); if (!v) return;
       inp.value = ''; SFX.click(); Net.act('text', v); return;
+    }
+    if (e.target.id === 'bpSecsForm') {
+      e.preventDefault();
+      const v = Math.round(+$('bpSecsInput').value);
+      if (!(v >= 10 && v <= 300)) { toast('10초에서 300초 사이로 적어 주세요'); return; }
+      $('bpSecsInput').value = ''; SFX.click(); if (Net.setBanPickSecs) Net.setBanPickSecs(v); return;
     }
     if (e.target.id === 'secsForm') {
       e.preventDefault();
@@ -1559,7 +1620,7 @@
     if (m.anon) m = Object.assign({}, m, { anon: false });
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
-    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon)}
+    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon, m.acc)}
         <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : m.only === 'court' ? '작전 회의' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
@@ -1567,7 +1628,9 @@
     if (log._html === html) return;
     // 룡 요청(12-24): 위로 올려서 읽는 중이면 화면이 밀리지 않게 보던 자리를 지키고, 아래에 "새 메시지" 버튼을 띄워요
     // 룡 요청(12-24): 기본은 늘 맨 아래로 따라가요. 직접 위로 올려서 읽는 중(최근 10초 안에 휠·터치로 올림)일 때만 자리를 지켜요
-    if (!log._watch) { log._watch = true; ['wheel', 'touchmove', 'mousedown', 'keydown'].forEach(ev => log.addEventListener(ev, () => { log._userAt = Date.now(); }, { passive: true })); }
+    if (!log._watch) { log._watch = true; ['wheel', 'touchmove', 'mousedown', 'keydown'].forEach(ev => log.addEventListener(ev, () => { log._userAt = Date.now(); }, { passive: true }));
+      // 사진·이모티콘이 늦게 뜨면서 높이가 바뀌어도 맨 아래를 지켜요
+      log.addEventListener('load', () => { const rd = log._userAt && Date.now() - log._userAt < 10000 && log.scrollHeight - log.scrollTop - log.clientHeight > 120; if (!rd) log.scrollTop = log.scrollHeight; }, true); }
     const reading = log._userAt && Date.now() - log._userAt < 10000 && log.scrollHeight - log.scrollTop - log.clientHeight > 120;
     const nearBottom = !reading;
     let anchor = null, off = 0;
@@ -1800,6 +1863,7 @@
     sendFree(t); $('freeInput').value = '';
   });
   function sendFree(t, imgData, force) {
+    ['chatLog', 'freeLog'].forEach(id => { const l = $(id); if (l) { l._userAt = 0; setTimeout(() => { l.scrollTop = l.scrollHeight; }, 50); } });   // 룡 요청(12-24): 내가 보내면 늘 맨 아래로
     const ca = !imgData && !force && !/^\[\[e:/.test(t) && cardAns(Net.room());
     // 라이어: 내 단어를 그대로 말하면 라이어도 알게 돼요
     const lr = Net.room(), lg = lr && lr.game, lw = !force && lg && isPlaying(lr) && (lr.mode === 'liar' || lr.mode === 'draw') && lg.phase !== 'guess' && lg.sec && lg.sec[Net.myId] && lg.sec[Net.myId].word;
@@ -1893,7 +1957,8 @@
 
   /* ---------- 결과 기록, 이미지 저장 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
-  const IMG_MODES = ['novel', 'worst', 'debate'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
+  // 룡 요청(12-24): 기록이 남는 게임은 다 이미지로 저장 (그림 게임 3개는 그림 저장이 따로 있어요)
+  const IMG_MODES = ['novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>
@@ -1919,9 +1984,9 @@
     const a = artList[i]; if (!a) return;
     try { await document.fonts.ready; } catch (e) {}
     const F = '"Pretendard Variable", Pretendard, sans-serif', c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) return;
-    c.width = 1080; c.height = 1240;
+    c.width = 2160; c.height = 2480; x.scale(2, 2);   // 화질 두 배
     x.fillStyle = '#4d8bff'; x.fillRect(0, 0, 1080, 1240); x.fillStyle = '#fff'; x.fillRect(30, 30, 1020, 1180); x.strokeStyle = '#0a1633'; x.lineWidth = 8; x.strokeRect(30, 30, 1020, 1180);
-    const im = new Image(); im.src = picImg(a.pic, a.base, 960); await new Promise(ok => { im.onload = ok; im.onerror = ok; });
+    const im = new Image(); im.src = picImg(a.pic, a.base, 1920); await new Promise(ok => { im.onload = ok; im.onerror = ok; });
     x.drawImage(im, 60, 60, 960, 960); x.lineWidth = 3; x.strokeRect(60, 60, 960, 960);
     x.fillStyle = '#0a1633'; x.font = `800 40px ${F}`; x.fillText(String(a.cap).slice(0, 34), 60, 1090);
     x.fillStyle = '#5b6b8c'; x.font = `700 26px ${F}`; x.fillText('뿡망진창 · ' + new Date().toLocaleDateString('ko-KR'), 60, 1160);
@@ -1935,13 +2000,13 @@
     const F = '"Pretendard Variable", Pretendard, sans-serif', cols = artList.length === 1 ? 1 : 2, cell = cols === 1 ? 900 : 445, gap = 50, capH = 70;
     const rows = Math.ceil(artList.length / cols), W = 1080, H = 190 + rows * (cell + capH + gap) + 60;
     const c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) return;
-    c.width = W; c.height = H;
+    c.width = W * 2; c.height = H * 2; x.scale(2, 2);
     x.fillStyle = '#4d8bff'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.fillRect(30, 30, W - 60, H - 60); x.strokeStyle = '#0a1633'; x.lineWidth = 8; x.strokeRect(30, 30, W - 60, H - 60);
     const r = Net.room(), m = r && Game.MODES.find(q => q.id === r.mode);
     x.fillStyle = '#0a1633'; x.font = `800 52px ${F}`; x.fillText('뿡망진창 · ' + (m ? m.name : '그림'), 70, 120);
     for (let i = 0; i < artList.length; i++) {
       const a = artList[i], cx = 70 + (i % cols) * (cell + gap), cy = 170 + Math.floor(i / cols) * (cell + capH + gap);
-      const im = new Image(); im.src = picImg(a.pic, a.base, cell); await new Promise(ok => { im.onload = ok; im.onerror = ok; });
+      const im = new Image(); im.src = picImg(a.pic, a.base, cell * 2); await new Promise(ok => { im.onload = ok; im.onerror = ok; });
       x.drawImage(im, cx, cy, cell, cell); x.lineWidth = 3; x.strokeStyle = '#0a1633'; x.strokeRect(cx, cy, cell, cell);
       x.fillStyle = '#0a1633'; x.font = `800 26px ${F}`; let t = String(a.cap); while (x.measureText(t).width > cell && t.length > 2) t = t.slice(0, -2) + '…'; x.fillText(t, cx, cy + cell + 40);
     }
@@ -1959,73 +2024,75 @@
       if (line) out.push(line); return out; };
     const TW = W - pad * 2;
     // 넣을 말은 굵고 파랗게: 글자마다 굵기를 기억해서 줄을 나눠요
-    const FN = `700 34px ${F}`, FB = `900 34px ${F}`;
+    const FN = `700 28px ${F}`, FB = `900 28px ${F}`;
     const richWrap = (t, w, max) => {
       t = String(t); const i = w ? t.indexOf(w) : -1, out = []; let line = [], width = 0;
       [...t].forEach((c, k) => { const b = i >= 0 && k >= i && k < i + w.length; x.font = b ? FB : FN; const cw = x.measureText(c).width;
         if (width + cw > max && line.length) { out.push(line); line = []; width = 0; } line.push({ c, b, cw }); width += cw; });
       if (line.length) out.push(line); return out; };
-    const titleRows = wrap(st.title, `800 52px ${F}`, TW);
+    const titleRows = wrap(st.title, `800 44px ${F}`, TW);
     // 룡 요청(12-24): 점수는 이미지에 넣지 않아요
-    const noPts = t => String(t || '').replace(/\s*·?\s*[+-]\d+\s*$/, '').replace(/\s[+-]\d+(?=\s|·|$)/g, '');   // '최악의 답변 +50' → '최악의 답변'
+    const noPts = t => String(t || '').replace(/\s*·?\s*[+-]\d+(씩|점)?\s*$/, '').replace(/\s[+-]\d+(씩|점)?(?=\s|·|$)/g, '');   // '최악의 답변 +50' → '최악의 답변'
     st = Object.assign({}, st, { sections: st.sections.map(sec => Object.assign({}, sec, { rows: (sec.rows || []).map(r => Object.assign({}, r, { s: noPts(r.s) })) })) });
     // 룡 요청(12-24): 소설은 채팅창처럼 이름 + 말풍선으로 그려요
     const BP = 22, BMAX = TW - 80;
-    const bubH = rw => BP * 2 + rw.t.length * 46 - 10;
-    const blocks = st.sections.filter(sec => !/점수/.test(sec.h || '')).map(sec => ({ h: wrap(sec.h, `800 32px ${F}`, TW), chat: !!sec.chat,
-      rows: sec.rows.map(r => ({ r, t: richWrap(r.t, r.b, sec.chat ? BMAX - BP * 2 : TW - 20), s: r.s ? wrap(r.s, `700 24px ${F}`, TW - 20) : [] })) }));
+    const bubH = rw => BP * 2 + rw.t.length * 38 - 10;
+    const blocks = st.sections.filter(sec => !/점수/.test(sec.h || '')).map(sec => ({ h: wrap(sec.h, `800 28px ${F}`, TW), chat: !!sec.chat,
+      rows: sec.rows.map(r => ({ r, t: richWrap(r.t, r.b, sec.chat ? BMAX - BP * 2 : TW - 20), s: r.s ? wrap(r.s, `700 21px ${F}`, TW - 20) : [] })) }));
     // 내용을 긴 그림 한 장에 먼저 그리고, 길면 여러 장으로 나눠 저장해요 (룡 요청 12-24)
     let CH = 40;
-    blocks.forEach(b => { CH += 30 + b.h.length * 42 + 10; b.rows.forEach(rw => { CH += b.chat ? rw.s.length * 32 + 12 + bubH(rw) + 30 : rw.t.length * 46 + rw.s.length * 32 + 24; }); });
-    c.width = W; c.height = CH + 20;
-    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, c.height);
+    blocks.forEach(b => { CH += 30 + b.h.length * 36 + 10; b.rows.forEach(rw => { CH += b.chat ? rw.s.length * 28 + 12 + bubH(rw) + 30 : rw.t.length * 38 + rw.s.length * 28 + 24; }); });
+    const K = 2;   // 룡 요청(12-24): 화질 좋게 두 배로 그려요
+    c.width = W * K; c.height = (CH + 20) * K; x.scale(K, K);
+    const CHT = CH + 20;
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, CHT);
     const cuts = [];
     let y = 12;
     blocks.forEach(b => {
       cuts.push(y);
-      y += 30; x.fillStyle = '#1846e0'; x.font = `800 32px ${F}`; b.h.forEach(t => { x.fillText(t, pad, y); y += 42; }); y += 10;
+      y += 30; x.fillStyle = '#1846e0'; x.font = `800 28px ${F}`; b.h.forEach(t => { x.fillText(t, pad, y); y += 36; }); y += 10;
       if (b.chat) {
         y += 6;
         b.rows.forEach(({ r, t, s }) => {
           cuts.push(y - 30);
-          x.fillStyle = r.dim ? '#8e9cba' : '#1846e0'; x.font = `800 24px ${F}`; s.forEach(l => { x.fillText(l, pad, y); y += 32; });
+          x.fillStyle = r.dim ? '#8e9cba' : '#1846e0'; x.font = `800 21px ${F}`; s.forEach(l => { x.fillText(l, pad, y); y += 28; });
           const top = y - 20, bw = Math.min(BMAX, Math.max(...t.map(l => l.reduce((a, q) => a + q.cw, 0))) + BP * 2), bh = bubH({ t });
           x.beginPath(); if (x.roundRect) x.roundRect(pad, top, bw, bh, 18); else x.rect(pad, top, bw, bh);
           x.fillStyle = r.hl ? '#fff3a8' : r.dim ? '#eef1f6' : '#eaf1ff'; x.fill();
           x.lineWidth = 3; x.strokeStyle = '#0a1633'; x.stroke();
-          let ty = top + BP + 28;
-          t.forEach(l => { let xx = pad + BP; l.forEach(({ c, b: bold, cw }) => { x.font = bold ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : bold ? '#1846e0' : '#0a1633'; x.fillText(c, xx, ty); xx += cw; }); ty += 46; });
+          let ty = top + BP + 24;
+          t.forEach(l => { let xx = pad + BP; l.forEach(({ c, b: bold, cw }) => { x.font = bold ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : bold ? '#1846e0' : '#0a1633'; x.fillText(c, xx, ty); xx += cw; }); ty += 38; });
           y = top + bh + 50;
         });
         return;
       }
       b.rows.forEach(({ r, t, s }) => {
-        cuts.push(y - 42);
-        const h = t.length * 46 + s.length * 32 + 12;
-        if (r.hl) { x.fillStyle = '#dbe8ff'; x.fillRect(pad - 14, y - 36, TW + 28, h + 8); }
-        t.forEach(l => { let xx = pad; l.forEach(({ c, b, cw }) => { x.font = b ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : b ? '#1846e0' : '#0a1633'; x.fillText(c, xx, y); xx += cw; }); y += 46; });
-        x.fillStyle = '#5b6b8c'; x.font = `700 24px ${F}`; s.forEach(l => { x.fillText(l, pad, y - 6); y += 32; });
+        cuts.push(y - 36);
+        const h = t.length * 38 + s.length * 28 + 12;
+        if (r.hl) { x.fillStyle = '#dbe8ff'; x.fillRect(pad - 14, y - 31, TW + 28, h + 8); }
+        t.forEach(l => { let xx = pad; l.forEach(({ c, b, cw }) => { x.font = b ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : b ? '#1846e0' : '#0a1633'; x.fillText(c, xx, y); xx += cw; }); y += 38; });
+        x.fillStyle = '#5b6b8c'; x.font = `700 21px ${F}`; s.forEach(l => { x.fillText(l, pad, y - 6); y += 28; });
         y += 24;
       });
     });
-    cuts.push(c.height);
+    cuts.push(CHT);
     const PAGE = 1500, pages = [];
-    for (let st0 = 0; st0 < c.height - 30;) {
+    for (let st0 = 0; st0 < CHT - 30;) {
       const fit = cuts.filter(v => v > st0 + 200 && v <= st0 + PAGE);
-      const end = st0 + PAGE + 350 >= c.height ? c.height : fit.length ? fit[fit.length - 1] : st0 + PAGE;   // 마지막 장이 너무 짧으면 앞 장에 붙여요
+      const end = st0 + PAGE + 350 >= CHT ? CHT : fit.length ? fit[fit.length - 1] : st0 + PAGE;   // 마지막 장이 너무 짧으면 앞 장에 붙여요
       pages.push([st0, end]); st0 = end;
     }
     const files = pages.map(([p0, p1], i) => {
       const pc = document.createElement('canvas'), px = pc.getContext('2d'), sh = p1 - p0;
-      const top = pad + 40 + titleRows.length * 64 + 10, PH = top + sh + 110;
-      pc.width = W; pc.height = PH;
+      const top = pad + 40 + titleRows.length * 54 + 10, PH = top + sh + 110;
+      pc.width = W * K; pc.height = PH * K; px.scale(K, K);
       px.fillStyle = '#4d8bff'; px.fillRect(0, 0, W, PH);
       px.fillStyle = '#ffffff'; px.fillRect(30, 30, W - 60, PH - 60);
       px.strokeStyle = '#0a1633'; px.lineWidth = 8; px.strokeRect(30, 30, W - 60, PH - 60);
-      let ty = pad + 40; px.fillStyle = '#0a1633'; px.font = `800 52px ${F}`; titleRows.forEach(t => { px.fillText(t, pad, ty); ty += 64; });
+      let ty = pad + 40; px.fillStyle = '#0a1633'; px.font = `800 44px ${F}`; titleRows.forEach(t => { px.fillText(t, pad, ty); ty += 54; });
       if (pages.length > 1) { px.fillStyle = '#5b6b8c'; px.font = `800 28px ${F}`; px.textAlign = 'right'; px.fillText(`${i + 1} / ${pages.length}`, W - pad, pad + 40); px.textAlign = 'left'; }
-      px.drawImage(c, 34, p0, W - 68, sh, 34, top, W - 68, sh);
-      px.fillStyle = '#5b6b8c'; px.font = `700 24px ${F}`;
+      px.drawImage(c, 34 * K, p0 * K, (W - 68) * K, sh * K, 34, top, W - 68, sh);
+      px.fillStyle = '#5b6b8c'; px.font = `700 21px ${F}`;
       px.fillText('뿡망진창 · ' + new Date(st.date).toLocaleDateString('ko-KR') + (pages.length > 1 ? ` · ${i + 1}/${pages.length}` : ''), pad, PH - 70);
       return pc;
     });

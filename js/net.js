@@ -175,7 +175,7 @@ window.Net = (() => {
         code = newCode();
         const room = { code, name, isPublic, pass: pass || '', max, host: myId, mode: 'ban', status: 'wait',
           players: {}, chat: [], created: Date.now(), voteAnon: true, total: {} };
-        room.players[myId] = { id: myId, nick: me.nick, ready: false, color: COLORS[0], joined: Date.now(), seen: Date.now() };
+        room.players[myId] = { id: myId, nick: me.nick, ready: false, color: (me.look && me.look.c) || COLORS[0], acc: (me.look && me.look.a) || '', joined: Date.now(), seen: Date.now() };
         sys(room, me.nick + ' 님이 방을 만들었어요');
         store.rooms[code] = room;
       });
@@ -195,7 +195,7 @@ window.Net = (() => {
       if (r.pass && r.pass !== pass) return { ok: false, err: pass ? '비밀번호가 달라요' : 'pass' };
       mutate(() => {
         const rr = store.rooms[code];
-        rr.players[myId] = { id: myId, nick: me.nick, ready: false, color: pickColor(rr), joined: Date.now(), seen: Date.now() };
+        rr.players[myId] = { id: myId, nick: me.nick, ready: false, color: (me.look && me.look.c) || pickColor(rr), acc: (me.look && me.look.a) || '', joined: Date.now(), seen: Date.now() };
         if (rr.teams) Game.balanceTeams(rr, false);
         if (!rr.host || !rr.players[rr.host]) rr.host = myId;
         sys(rr, me.nick + ' 님이 들어왔어요', 'join');
@@ -292,9 +292,15 @@ window.Net = (() => {
     setMusic(i) { mutate(() => { const r = store.rooms[myRoom]; i = i | 0; if (r && r.host === myId && i >= 0 && i <= 20) { r.music = i; sysSet(r, '대기실 배경음: ' + ((window.SFX && SFX.TRACKS[i]) || (i + 1) + '번 곡')); } }); },
     setMafRoles(list) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play' && Array.isArray(list)) { const all = ['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매']; r.mafRoles = all.filter(x => list.includes(x)); sysSet(r, '마피아 특수 역할: ' + (r.mafRoles.join(', ') || '없음')); } }); },
     setWhoFree(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); } }); },
+    setBanPickSecs(n) { mutate(() => { const r = store.rooms[myRoom]; n = Math.round(+n); if (r && r.host === myId && r.status !== 'play' && n >= 10 && n <= 300) { r.banPickSecs = n; sysSet(r, '금칙어 정하는 시간: ' + n + '초'); } }); },
     setBanPick(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.banPick = !!v; sysSet(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); } }); },
     setVoteAnon(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId) { r.voteAnon = v; sysSet(r, '투표: ' + (v ? '익명' : '공개')); } }); },
     setSecs(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.TIME_OPTS[r.mode]; if (r && r.host === myId && o && Game.secsOk(n)) { r.secs = Object.assign({}, r.secs, { [r.mode]: n }); sysSet(r, o.label + ' ' + n + '초'); } }); },
+    setLook(look) {
+      if (!me || !look || !Game.lookOk(look.c, look.a)) return; me.look = { c: look.c, a: look.a || '' };
+      if (!myRoom) { emit(); return; }
+      mutate(() => { const r = store.rooms[myRoom]; const p = r && r.players[myId]; if (p) { p.color = me.look.c; p.acc = me.look.a; } });
+    },
     setNick(n) {
       n = String(n || '').trim().slice(0, 10); if (!n || !me || Game.badWord(n) || Game.nickErr(n)) return;
       const old = me.nick; me.nick = n;

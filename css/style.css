@@ -1101,3 +1101,16 @@ html.mob .chat-img{max-width:200px;max-height:200px}
 #ruleOk,#repNo{font-size:16px;padding:8px 20px;box-shadow:3px 3px 0 var(--line)}
 [data-mafguide]{font-size:13px!important;padding:5px 10px!important;width:auto!important;min-width:0!important;align-self:flex-start}
 html.mob #ruleOk{font-size:14px;padding:6px 14px}
+/* 글자 크기: 창 크기는 그대로, 안의 글자만 키워요 (룡 요청 12-24) */
+.chat-log > *,.side > *,.players ul > li,.modal-card > *,.room-list > *,.guide-body > *,#newsBody > *{zoom:var(--fz,1)}
+/* 프로필 꾸미기·테마 */
+.look-row{display:flex;gap:16px;align-items:center}
+.look-prev{flex:none;width:96px;height:96px;display:flex;align-items:center;justify-content:center;border:3px solid var(--line);background:var(--dim)}
+.look-prev .av{width:84px;height:84px}
+.look-pick{flex:1;display:flex;flex-direction:column;gap:8px}
+.look-colors{display:flex;flex-wrap:wrap;gap:6px}
+.look-c{width:30px;height:30px;border:3px solid var(--line);cursor:pointer;padding:0;border-radius:50%}
+.look-c.on{outline:3px solid var(--pink);outline-offset:2px}
+.look-accs,.theme-pick{display:flex;flex-wrap:wrap}
+.look-accs button,.theme-pick button{border:3px solid var(--line)!important;margin:0 -3px -3px 0}
+.theme-pick button i{display:inline-block;width:14px;height:14px;border:2px solid var(--line);margin-right:6px;vertical-align:-2px}
