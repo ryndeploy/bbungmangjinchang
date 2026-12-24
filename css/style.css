@@ -931,7 +931,7 @@ textarea.grow{flex:1;min-width:0;font:inherit;font-size:17px;line-height:1.45;pa
 #imgView[hidden]{display:none}
 #imgView img{max-width:90vw;max-height:85vh;border:4px solid #fff;image-rendering:auto}
 .msg.mine .bub.media .emo,.msg.mine .bub.media .chat-img{margin-left:auto}
-.rule-card{max-width:560px}
+.rule-card{max-width:660px}
 .rule-card ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:15px;line-height:1.5}
 .rule-card #ruleHow{font-weight:700}
 .rule-where{margin-top:12px;background:#ffe66d;color:#0b1433;font-weight:800;padding:8px 10px;border:3px solid #0b1433}
@@ -1000,3 +1000,27 @@ img.pic.big{max-width:min(100%,640px);margin:8px auto 0}
 .chain-txt{background:#fff7c2;border:2px solid #0a1633;padding:8px 12px;font-size:16px;margin:0}
 .chain-arrow{font-weight:900;font-size:20px}
 #s-room.drawmode .panel.chat .panel-head h3{white-space:nowrap}
+/* 공지 버튼 줄 맞추기 (룡 요청 12-24) */
+#notice{align-items:center}
+#notice .ntag{flex:none;font-style:normal;background:#0b1433;color:#ffe66d;font-size:12px;padding:3px 8px;white-space:nowrap}
+#notice .nb{flex:none;display:inline-flex;align-items:center;justify-content:center;height:34px;line-height:1;margin:0;padding:0 14px;font-size:14px;font-weight:800;color:#0b1433;background:#fff;border:2px solid #0b1433;box-shadow:none;min-width:0;width:auto;box-sizing:border-box}
+#notice .nb.x{width:34px;padding:0}
+@media (max-width:700px){#notice .nb{height:30px;padding:0 8px;font-size:12px}#notice .nb.x{width:30px;padding:0}#notice .ntag{display:none}}
+.sk-size input[type=range]{flex:1;min-width:140px;max-width:320px;accent-color:#0a1633}
+.sk-lbl{font-weight:800;font-size:14px}
+.sk-dot{display:inline-block;border-radius:50%;border:2px solid #0a1633;flex:none}
+/* 마피아 역할 표 */
+.night-order{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:14px}
+.night-order b{background:#0b1433;color:#ffe66d;padding:2px 8px;font-size:12px}
+.night-order span{border:2px solid #0b1433;background:#fff;padding:2px 8px;font-weight:800}
+.night-order i{font-style:normal;font-weight:900}
+.role-h{margin:12px 0 2px;font-size:16px;text-align:left}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.role-c{border:2px solid #0b1433;background:#eef4ff;padding:8px 10px;text-align:left}
+.role-c.maf{background:#ffe3e3}
+.role-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.role-top b{font-size:16px}
+.role-team{font-size:11px;font-weight:800;padding:1px 6px;background:#4d8bff;color:#fff;white-space:nowrap}
+.role-c.maf .role-team{background:#e5484d}
+.role-c p{margin:4px 0 0;font-size:13px;line-height:1.45}
+@media (max-width:700px){.role-grid{grid-template-columns:1fr}}

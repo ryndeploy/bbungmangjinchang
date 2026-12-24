@@ -45,10 +45,10 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
 
 // 공지 (룡 요청 12-24): 정해진 날까지 화면 위쪽에 띄워요. ✕를 누르면 그 사람한테는 다시 안 떠요
 (() => {
-  const N = { id: 'new-1224b', until: Date.UTC(2026, 11, 24, 15, 0), text: '공지 · 새 게임 추가! 마피아(테스트)는 "추리" 탭, 그림 게임 3개(낙서 완성 대회, 그림 전달 게임, 안 보고 그리기)는 "창작" 탭에 있어요. 안 보이면 새로고침해 주세요' };
+  const N = { id: 'new-1224b', until: Date.UTC(2026, 11, 24, 15, 0), text: '새 게임 추가! 마피아(테스트)는 "추리" 탭, 그림 게임 3개(낙서 완성 대회, 그림 전달 게임, 안 보고 그리기)는 "창작" 탭에 있어요. 안 보이면 새로고침해 주세요' };
   try { if (Date.now() > N.until || localStorage.getItem('bbung-notice-' + N.id) === '1') return; } catch (e) {}
   const bar = document.createElement('div'); bar.id = 'notice';
-  bar.innerHTML = '<span></span><button type="button">새로고침</button><button type="button" class="x" aria-label="공지 닫기">✕</button>';
+  bar.innerHTML = '<i class="ntag">오늘의 공지</i><span></span><button type="button" class="nb">새로고침</button><button type="button" class="nb x" aria-label="공지 닫기">✕</button>';
   bar.querySelector('span').textContent = N.text;
   bar.querySelector('button').onclick = () => location.reload();
   bar.querySelector('.x').onclick = () => { try { localStorage.setItem('bbung-notice-' + N.id, '1'); } catch (e) {} bar.remove(); document.body.classList.remove('has-notice'); };

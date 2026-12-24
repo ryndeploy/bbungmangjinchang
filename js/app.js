@@ -439,9 +439,8 @@
       '상대 말을 받아치면서 시작하면 투표하는 사람 눈에 잘 띄어요.',
       '주제 \'탕수육은 부먹이다\'. 찬성: "바삭함보다 촉촉함!" 반대: "소스는 찍어야 내 맘대로" → 나머지가 투표.'],
     mafia: ['mind', '밤에는 마피아가 몰래 한 명을 노리고, 낮에는 다 같이 토론과 투표로 마피아를 찾아요. 사회자는 게임이 맡아요.', [
-      '5명부터 해요. 마피아 편은 5~6명이면 1명, 7~9명 2명, 10명부터 3명이에요. 마피아가 2명 이상이면 그중 한 명은 암살 능력이 있는 마피아(암살자)예요. 낮에 직업을 맞히면 처형, 틀리면 본인이 죽어요. 10명부터는 스파이도 마피아 편으로 들어가요. 시민 편은 경찰, 의사, 군인, 방귀쟁이, 기자, 정치인, 영매, 시민이에요. 내 역할은 내 카드에서만 보여요.',
+      '5명부터 해요. 마피아 편은 5~6명이면 1명, 7~9명 2명, 10명부터 3명이에요. 역할마다 할 수 있는 건 아래 "역할 한눈에 보기"에 있어요. 내 역할은 내 카드에서만 보여요.',
       '밤: 채팅이 잠기고 마피아 → 경찰 → 의사 → 기자 → 방귀쟁이 순서로 한 역할씩 카드에서 골라요. 마피아는 마피아끼리만 보이는 채팅으로 상의해요.',
-      '역할 능력: 경찰은 한 명이 마피아인지 조사, 의사는 한 명을 지킴, 군인은 마피아 공격을 한 번 버팀, 기자는 한 번 한 사람의 직업을 아침에 공개, 방귀쟁이는 한 명을 다음 낮에 말 못 하게 함, 정치인은 투표가 2표, 영매는 죽은 사람 채팅을 봄. 스파이는 마피아 편인데 경찰에게 시민으로 보여요.',
       '아침: 지난밤 누가 당했는지 발표해요. 의사가 같은 사람을 골랐으면 살아나요. 경찰의 조사 결과는 경찰 카드에만 떠요.',
       '낮(기본 2분): 다 같이 채팅으로 토론하고, 마피아로 의심되는 사람에게 투표해요.',
       '가장 많이 뽑힌 사람은 20초 동안 최후 변론을 하고, 나머지가 처형 찬반 투표를 해요. 그다음 다시 밤이에요.',
@@ -453,7 +452,7 @@
       '라운드마다 새 낙서가 내 카드 그림판에 나와요. 그 위에 이어 그려서 동물이든 사람이든 뭐든 만들어요.',
       '그림 제목도 붙일 수 있어요. 다 그렸으면 "다 그렸어"를 눌러요. 시간(기본 90초)이 끝나면 그린 데까지 저절로 내요.',
       '모두의 그림을 누가 그렸는지 가린 채 보여 줘요. 제일 웃긴 그림의 "이거!"를 눌러 투표해요. 내 그림은 못 골라요.',
-      '그림판에는 펜, 마커, 지우개와 색 8개, 굵기 4가지가 있어요. 타블렛 펜으로 그리면 필압도 돼요.'],
+      '그림판에는 펜, 마커, 지우개와 색 8개, 굵기를 1부터 40까지 바로 고를 수 있어요. 타블렛 펜으로 그리면 필압도 돼요.'],
       '1등 그림 +50, 1등을 뽑은 사람 +10.', '라운드 수는 방장이 1~3 중에 골라요 (기본 2).', '꼬불꼬불한 낙서 → 귀를 그려 넣어 "춤추는 토끼" 완성 → 1등 +50.'],
     relay: ['make', '그림 → 글 → 그림 순서로 전달하면서 처음 제시어가 어떻게 변하는지 보는 게임이에요.', [
       '처음엔 각자 다른 제시어를 받아서 그려요.',
@@ -917,12 +916,14 @@
   function skRerender() { const r = Net.room(); if (!r) return; sideHtml = ''; renderSide(r); mountSketch(); }
   // 그림판 도구 줄
   function sketchTools() {
-    const tl = [['pen', '펜'], ['marker', '마커'], ['eraser', '지우개']], wl = [[4, '얇게'], [8, '보통'], [14, '굵게'], [24, '아주 굵게']];
+    const tl = [['pen', '펜'], ['marker', '마커'], ['eraser', '지우개']];
     return `<div class="sk-tools">
       <div class="sk-row">${tl.map(([k, n]) => `<button type="button" class="sk-b ${SK.tool === k ? 'on' : ''}" data-sktool="${k}">${n}</button>`).join('')}
         <span class="sk-gap"></span><button type="button" class="sk-b" data-skundo="1">되돌리기</button><button type="button" class="sk-b" data-skclear="1">다 지우기</button></div>
       <div class="sk-row">${Game.PEN_COLORS.map(c => `<button type="button" class="sk-c ${SK.color === c ? 'on' : ''}" data-skcolor="${c}" style="background:${c}" aria-label="펜 색"></button>`).join('')}</div>
-      <div class="sk-row">${wl.map(([w, n]) => `<button type="button" class="sk-b ${SK.w === w ? 'on' : ''}" data-skw="${w}">${n}</button>`).join('')}<span class="sk-gap"></span><span class="muted small">타블렛 펜은 필압이 돼요</span></div>
+      <div class="sk-row sk-size"><span class="sk-lbl">굵기</span><input type="range" id="skSize" min="1" max="40" step="1" value="${SK.w}" aria-label="펜 굵기">
+        <b id="skSizeVal">${SK.w * 2}px</b><span class="sk-dot" id="skDot" style="width:${Math.min(40, SK.w * 2)}px;height:${Math.min(40, SK.w * 2)}px;background:${SK.tool === 'eraser' ? '#fff' : SK.color}"></span>
+        <span class="sk-gap"></span><span class="muted small">타블렛 펜은 필압이 돼요</span></div>
     </div>`;
   }
 
@@ -987,7 +988,8 @@
           <p class="muted small">기본: ${ro.def}${ro.unit}${ro.unit === '판' ? ' · 여러 판이면 한 판이 끝나고 12초 뒤 새로 시작해요. 점수는 이어서 합쳐요' : ro.unit === '바퀴' ? ' · 한 바퀴 = 모두 한 번씩' : ''}</p>`; })()}
       ${r.mode === 'mafia' ? `<div class="opt-row"><span>특수 역할 ${isHost ? '<i>(눌러서 켜고 끄기)</i>' : '<i>(방장이 정해요)</i>'}</span>
         <div class="seg2 mroles">${['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매'].map(x => { const on = !Array.isArray(r.mafRoles) || r.mafRoles.includes(x); return `<button type="button" data-mrole="${x}" class="${on ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${x}</button>`; }).join('')}</div>
-        <p class="muted small">인원이 많을수록 켜 둔 역할이 하나씩 더 들어가요. 마피아가 2명이 되는 7명부터 둘 중 한 명이 암살자예요. 스파이는 10명부터예요</p></div>` : ''}
+        <p class="muted small">인원이 많을수록 켜 둔 역할이 하나씩 더 들어가요. 마피아가 2명이 되는 7명부터 둘 중 한 명이 암살자예요. 스파이는 10명부터예요</p>
+        <button type="button" class="btn tiny ghost" data-mafguide="1">역할 설명 보기</button></div>` : ''}
       ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
         <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>` : ''}
@@ -1287,6 +1289,13 @@
       ${isHost ? '<button class="btn big" data-act="back" type="button">대기실로</button>' : '<p class="muted center-note">방장이 대기실로 돌아가길 기다리는 중</p>'}`;
   }
 
+  // 펜 굵기 바 (룡 요청 12-24): 1~40, 다시 그리지 않고 숫자와 점만 바꿔요
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'skSize') return;
+    SK.w = Math.max(1, Math.min(40, Math.round(+e.target.value) || 8));
+    const px = SK.w * 2; if ($('skSizeVal')) $('skSizeVal').textContent = px + 'px';
+    if ($('skDot')) $('skDot').style.width = $('skDot').style.height = Math.min(40, px) + 'px';
+  });
   // 소설: 쓰는 동안 글자 수만 1초에 한 번 보내요 (내용은 안 보내요)
   let typeSent = 0, typeT = 0;
   // 룡 요청(12-24): 긴 문장도 다 보이게 입력칸이 글에 맞춰 늘어나요. 엔터는 보내기, 줄바꿈은 안 써요
@@ -1341,6 +1350,7 @@
     else if (b.dataset.dw) { drawW = +b.dataset.dw; const r = Net.room(); if (r) renderSide(r); mountBoard(); }
     else if (b.dataset.act === 'undo') Net.act('undo');
     else if (b.dataset.act === 'drawn') Net.act('drawn');
+    else if (b.dataset.mafguide) showRules('mafia', true);
     else if (b.dataset.savepic) savePic(+b.dataset.savepic);
     else if (b.dataset.saveall) saveAllPics();
     else if (b.dataset.act === 'saveImg') {
@@ -1520,6 +1530,23 @@
   let wasPlaying = false, wasTwo = false, autoTabKey = '', pendingMsgs = [], ruleShownFor = 0;
   // 룡 요청(12-24): 규칙을 몰라서 썰이나 답을 채팅에 쓰는 일이 많아서, 게임이 시작되면 그 게임 규칙을 가운데에 띄워요
   const CARD_MODES = { worst: '답', fake: '썰', tele: '답', novel: '문장', bid: '입찰 코인', ban: '금칙어', draw: '그림', who: '정답', doodle: '그림', relay: '그림과 설명' };
+  // 룡 요청(12-24): 마피아 역할을 줄글 말고 역할 이름 + 설명 표로
+  const MAF_ROLES = [
+    ['마피아', 'maf', '밤마다 마피아끼리 상의해서 한 명을 없애요. 마피아끼리만 보이는 채팅이 있어요.'],
+    ['암살자', 'maf', '마피아 중 한 명(마피아 2명 이상일 때). 낮에 한 번, 누군가의 직업을 맞히면 바로 처형해요. 틀리면 내가 죽고 정체가 들켜요.'],
+    ['스파이', 'maf', '마피아 편(10명부터). 경찰이 조사해도 시민으로 나와요. 마피아 채팅을 같이 써요.'],
+    ['경찰', 'cit', '밤마다 한 명을 골라 마피아인지 조사해요. 결과는 내 카드에만 떠요.'],
+    ['의사', 'cit', '밤마다 한 명을 골라 지켜요. 마피아가 그 사람을 노렸으면 살아나요.'],
+    ['기자', 'cit', '게임에서 한 번, 밤에 한 명을 골라 아침에 그 사람 직업을 모두에게 공개해요.'],
+    ['방귀쟁이', 'cit', '밤마다 한 명에게 방귀를 뀌어요. 그 사람은 다음 낮에 채팅을 못 해요.'],
+    ['군인', 'cit', '마피아에게 한 번 공격당해도 버텨요.'],
+    ['정치인', 'cit', '낮 투표에서 내 표가 2표로 세져요.'],
+    ['영매', 'cit', '죽은 사람들끼리 하는 채팅을 몰래 볼 수 있어요.'],
+    ['시민', 'cit', '능력은 없어요. 토론과 투표로 마피아를 찾아요.']];
+  function mafRoleHtml() {
+    return `<div class="night-order"><b>밤 순서</b>${['마피아', '경찰', '의사', '기자', '방귀쟁이'].map(x => `<span>${x}</span>`).join('<i>→</i>')}</div>
+      <h3 class="role-h">역할 한눈에 보기</h3><div class="role-grid">${MAF_ROLES.map(([n, t, d]) => `<div class="role-c ${t}"><div class="role-top"><b>${n}</b><span class="role-team">${t === 'maf' ? '마피아 편' : '시민 편'}</span></div><p>${esc(d)}</p></div>`).join('')}</div>`;
+  }
   function showRules(mode, force) {
     const gm = GUIDE_MODE[mode], m = Game.MODES.find(x => x.id === mode);
     if (!gm || !m || mode === 'chat') return;
@@ -1537,7 +1564,7 @@
     $('ruleHow').textContent = gm[1];
     $('ruleSteps').innerHTML = gm[2].map(s => `<li>${esc(s)}</li>`).join('');
     // 룡 요청(12-24): 점수, 주의할 점, 예시까지 자세히
-    $('ruleMore').innerHTML = [['점수', gm[3]], ['알아 둘 것', gm[4]], ['예시', gm[5]]].filter(x => x[1]).map(([h, t]) => `<p><b>${h}</b> ${esc(t)}</p>`).join('');
+    $('ruleMore').innerHTML = (mode === 'mafia' ? mafRoleHtml() : '') + [['점수', gm[3]], ['알아 둘 것', gm[4]], ['예시', gm[5]]].filter(x => x[1]).map(([h, t]) => `<p><b>${h}</b> ${esc(t)}</p>`).join('');
     const w = CARD_MODES[mode];
     $('ruleWhere').textContent = w ? `${eunJ(w)} 채팅이 아니라 ${isMob() ? '위쪽 "내 카드" 탭' : '오른쪽 "내 비밀 카드"'}에 써요. 채팅에 쓰면 모두에게 그대로 보여요.` : '이 게임은 채팅으로 해요.';
     v.hidden = false;

@@ -1195,7 +1195,7 @@ window.Game = (() => {
     if (!Array.isArray(data)) return [];
     // t: 펜·마커·지우개, 점마다 세 번째 값은 필압(1~9, 타블렛 펜일 때만)
     return data.slice(0, 80).map(st => st && Array.isArray(st.pts) ? {
-      c: PEN_COLORS.includes(st.c) || st.c === '#ffffff' ? st.c : '#0a1633', w: [4, 8, 14, 24].includes(st.w) ? st.w : 8, t: ['pen', 'marker', 'eraser'].includes(st.t) ? st.t : 'pen',
+      c: PEN_COLORS.includes(st.c) || st.c === '#ffffff' ? st.c : '#0a1633', w: Math.max(1, Math.min(40, Math.round(+st.w || 8))), t: ['pen', 'marker', 'eraser'].includes(st.t) ? st.t : 'pen',
       pts: st.pts.slice(0, 150).map(q => { const a = [Math.max(0, Math.min(1000, Math.round(+q[0] || 0))), Math.max(0, Math.min(1000, Math.round(+q[1] || 0)))]; const p = Math.round(+q[2] || 0); if (p >= 1 && p <= 9) a.push(p); return a; })
     } : null).filter(st => st && st.pts.length);
   }
