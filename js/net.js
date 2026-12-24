@@ -169,7 +169,7 @@ window.Net = (() => {
     findRoom(code) { return store.rooms[(code || '').toUpperCase()] || null; },
 
     create({ name, isPublic, pass, max }) {
-      if (Game.badWord(name)) return null;
+      if (Game.badWord(name) || Game.roomBad(name)) return null;
       let code;
       mutate(() => {
         code = newCode();

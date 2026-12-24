@@ -24,6 +24,10 @@ window.Game = (() => {
   // 룡 결정(12-24): 말을 거르거나 가리는 기능은 없어요. 마음에 안 드는 사람은 방장이 강퇴하거나 각자 차단해요
   // (다른 파일이 부르는 이름이라 함수는 남겨 두고, 늘 '괜찮음'으로 답해요)
   function badWord() { return false; }
+  // 룡 요청(12-25): 채팅은 그대로 두고, 방 이름에만 이 단어들을 막아요 (띄어쓰기·기호를 끼워 넣어도 걸려요)
+  const ROOM_BAN = ['자지', '보지', '느금마', '니애미', '쮸쮸', '젖'];
+  const ROOM_ERR = '이 단어는 안 돼요';
+  function roomBad(t) { const s = String(t || '').replace(/[^가-힣a-zA-Z]/g, ''); return ROOM_BAN.some(w => s.includes(w)); }
   // 룡 요청(12-24): 동그라미 프로필 색과 꾸미기를 각자 골라요
   const LOOK_COLORS = ['#ff4f8b', '#3ddc97', '#5b8cff', '#ff9f1c', '#b26bff', '#00c2d1', '#ff6b4a', '#8bd346',
     '#ffd23f', '#ff8fb1', '#7ee0c3', '#9b8cff', '#c4a484', '#a0a7b8', '#ffffff', '#3b3b4f'];
@@ -2147,5 +2151,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

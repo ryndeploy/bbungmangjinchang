@@ -515,7 +515,7 @@ window.makePeerNet = function (joinRoom, opt) {
     subscribe(f) { subs.push(f); },
 
     listRooms() {
-      const list = Object.values(ads).filter(a => !Game.badWord(a.name)).map(a => ({ code: a.code, aid: a.aid, name: a.name, hostNick: a.hostNick, pass: '', max: a.max, mode: a.mode,
+      const list = Object.values(ads).filter(a => !Game.badWord(a.name) && !Game.roomBad(a.name)).map(a => ({ code: a.code, aid: a.aid, name: a.name, hostNick: a.hostNick, pass: '', max: a.max, mode: a.mode,
         status: a.status, created: a.created, isPublic: !a.priv, players: Object.fromEntries(Array.from({ length: a.n }, (_, i) => ['x' + i, 1])) }));
       if (room && !ads[adKey(room)]) list.push(Object.assign({}, room));
       return list.sort((a, b) => (a.status === 'play') - (b.status === 'play') || b.created - a.created);
@@ -524,7 +524,7 @@ window.makePeerNet = function (joinRoom, opt) {
     findRoom(c) { const a = ads[(c || '').toUpperCase()]; return a ? { code: a.code, name: a.name } : null; },
 
     create({ name, isPublic, pass, max }) {
-      if (Game.badWord(name)) return null;
+      if (Game.badWord(name) || Game.roomBad(name)) return null;
       if (room) leaveRoom();
       code = newCode();
       room = { code, aid: isPublic ? '' : 'a' + rid(), name, isPublic, pass: pass || '', max, host: myId, mode: 'ban', status: 'wait',
