@@ -97,11 +97,11 @@ window.makePeerNet = function (joinRoom, opt) {
   }
   // 룡 요청(12-24): 채팅 사진. 방 상태에는 "[[i:번호]]"만 넣고, 사진 자체는 한 번씩만 따로 보내요
   const imgs = {}, imgQ = [], imgAsked = {}, imgLast = {};
-  const okImg = d => typeof d === 'string' && /^data:image\/(webp|jpeg|png);base64,/.test(d) && d.length < 140000;
+  const okImg = d => typeof d === 'string' && /^data:image\/(webp|jpeg|png);base64,/.test(d) && d.length < 260000;
   function keepImg(id, data) {
     if (!okImg(data) || imgs[id]) return;
     imgs[id] = data; imgQ.push(id);
-    while (imgQ.length > 60) delete imgs[imgQ.shift()];
+    while (imgQ.length > 40) delete imgs[imgQ.shift()];
   }
   function sendImgTo(id, peers) { if (imgs[id]) peers.forEach(pr => send({ t: 'imgd', id, data: imgs[id] }, pr)); }
   const otherPeers = () => Object.values(room.players).filter(p => !p.bot && p.id !== myId && p.peer && !p.away).map(p => p.peer);

@@ -1084,3 +1084,9 @@ img.pic.big{max-width:min(100%,640px);margin:8px auto 0}
 .court-lines .btn{font-size:13px;padding:5px 9px;min-width:0;width:auto}
 .court-lines .btn.gavel{background:#8b5a2b;color:#fff}
 .bub.only-court{background:#fff1d6}
+/* 사진 조금 크게 (룡 요청 12-24) */
+.chat-img{max-width:280px;max-height:280px}
+html.mob .chat-img{max-width:200px;max-height:200px}
+#imgView img{max-width:94vw;max-height:90vh}
+/* 방 안 공지 버튼은 테두리도 노란색 */
+.roomhead .linkbtn.newsbtn{color:#ffe66d;border-color:#ffe66d}

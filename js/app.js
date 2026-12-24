@@ -1010,7 +1010,7 @@
         <div class="seg2 maxrow">${isHost ? `<button type="button" data-max="${r.max - 1}" ${r.max - 1 < Math.max(2, Object.keys(r.players).length) ? 'disabled' : ''}>−</button>` : ''}<b class="maxv">${r.max}명</b>${isHost ? `<button type="button" data-max="${r.max + 1}" ${r.max >= 12 ? 'disabled' : ''}>+</button>` : ''}</div></div>
       <div class="opt-row"><span>대기실 배경음 ${isHost ? '' : '<i>(방장이 골라요)</i>'}</span>
         <div class="seg2 four">${SFX.TRACKS.map((n, i) => `<button type="button" data-music="${i}" class="${(r.music != null ? r.music : SFX.wt) === i ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
-      ${talkOnly ? '' : `<div class="opt-row"><span>투표 방식</span>
+      ${talkOnly || !['novel', 'worst', 'fake', 'liar', 'draw', 'plead', 'debate', 'mafia', 'doodle', 'court'].includes(r.mode) ? '' : `<div class="opt-row"><span>투표 방식</span>
         <div class="seg2"><button type="button" data-anon="1" class="${anon ? 'on' : ''}" ${isHost ? '' : 'disabled'}>익명</button><button type="button" data-anon="0" class="${anon ? '' : 'on'}" ${isHost ? '' : 'disabled'}>공개</button></div></div>`}
       ${r.mode === 'novel' ? `<div class="opt-row"><span>소설 방식</span>
         <div class="seg2 two">${Object.entries(Game.NOVEL_KINDS).map(([k, t]) => `<button type="button" data-nkind="${k}" class="${(r.novelKind || 'free') === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${t}</button>`).join('')}</div></div>
@@ -1832,7 +1832,7 @@
     $('emoPanel').hidden = true; sendFree('[[e:' + b.dataset.emo + ']]');
   });
   document.addEventListener('click', e => { if (!$('emoPanel').hidden && !e.target.closest('#emoPanel, #emoBtn')) $('emoPanel').hidden = true; });
-  // 사진: 작게 줄여서(긴 쪽 360px) 보내요
+  // 사진: 룡 요청(12-24) 긴 쪽 1024px까지 보내고, 채팅에는 조금 크게, 누르면 원래 크기로
   let lastPic = 0;
   $('picBtn').addEventListener('click', () => {
     if (!Net.img) { toast('사진 올리기를 쓸 수 없어요'); return; }
@@ -1845,14 +1845,14 @@
     try {
       const url = URL.createObjectURL(f), im = new Image();
       await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
-      const k = Math.min(1, 360 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      const k = Math.min(1, 1024 / Math.max(im.width, im.height)), c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      let q = 0.75, d = c.toDataURL('image/webp', q); const type = d.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+      let q = 0.82, d = c.toDataURL('image/webp', q); const type = d.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
       if (type === 'image/jpeg') d = c.toDataURL(type, q);
-      while (d.length > 90000 && q > 0.3) { q -= 0.15; d = c.toDataURL(type, q); }
-      if (d.length > 130000) { toast('사진이 너무 커요'); return; }
+      while (d.length > 200000 && q > 0.35) { q -= 0.12; d = c.toDataURL(type, q); }
+      if (d.length > 250000) { toast('사진이 너무 커요'); return; }
       lastPic = Date.now(); sendFree('[[i:new]]', d);
     } catch (e) { toast('사진을 열 수 없어요'); }
   });

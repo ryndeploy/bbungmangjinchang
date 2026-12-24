@@ -227,7 +227,7 @@ window.Net = (() => {
       mutate(() => {
         const r = store.rooms[myRoom]; if (!r) return; const p = r.players[myId]; if (!p) return;
         store.imgs = store.imgs || {}; store.imgs[id] = data;
-        const ks = Object.keys(store.imgs); if (ks.length > 30) delete store.imgs[ks[0]];
+        const ks = Object.keys(store.imgs); while (ks.length > 8) delete store.imgs[ks.shift()];
         Game.chatAs(r, p, '[[i:' + id + ']]', Date.now(), ch === 'game' ? 'game' : 'free'); trim(r);
       });
       return id;
