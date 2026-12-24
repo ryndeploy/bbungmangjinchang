@@ -1042,3 +1042,5 @@ img.pic.big{max-width:min(100%,640px);margin:8px auto 0}
 .g-roles .role-top b{font-size:20px}
 .g-roles .role-team{font-size:13px;padding:2px 8px}
 .g-roles .role-c p{font-size:16px;line-height:1.5}
+/* 스크롤바가 생겨도 버튼이 옆으로 밀리지 않게 자리를 미리 잡아 둬요 (룡 요청 12-24) */
+.side,.room-list,.players ul{scrollbar-gutter:stable}
