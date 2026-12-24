@@ -2050,31 +2050,18 @@
       [...t].forEach((c, k) => { const b = i >= 0 && k >= i && k < i + w.length; x.font = b ? FB : FN; const cw = x.measureText(c).width;
         if (width + cw > max && line.length) { out.push(line); line = []; width = 0; } line.push({ c, b, cw }); width += cw; });
       if (line.length) out.push(line); return out; };
-    const titleOf = t => /^뿡망진창 소설/.test(t || '') ? '뿡망진창 소설.' : t;   // 옛 기록도 새 제목으로
-    const titleRows = wrap(titleOf(st.title), `800 44px ${F}`, TW);
+    const titleRows = wrap(st.title, `800 44px ${F}`, TW);
     // 룡 요청(12-24): 점수는 이미지에 넣지 않아요
     const noPts = t => String(t || '').replace(/\s*·?\s*[+-]\d+(씩|점)?\s*$/, '').replace(/\s[+-]\d+(씩|점)?(?=\s|·|$)/g, '');   // '최악의 답변 +50' → '최악의 답변'
     st = Object.assign({}, st, { sections: st.sections.map(sec => Object.assign({}, sec, { rows: (sec.rows || []).map(r => Object.assign({}, r, { s: noPts(r.s) })) })) });
-    // 룡 요청(12-25): 방장이 예전 버전이라 소설 기록이 옛 모양으로 와도 채팅창(말풍선)처럼 그려요
-    if (/^뿡망진창 소설/.test(st.title || '')) {
-      st.title = '뿡망진창 소설.';
-      st.sections = st.sections.map(sec => sec.h === '완성된 소설' ? Object.assign({}, sec, { chat: true }) : sec);
-    }
     // 룡 요청(12-24): 소설은 채팅창처럼 이름 + 말풍선으로 그려요
     const BP = 22, BMAX = TW - 80;
     const bubH = rw => BP * 2 + rw.t.length * 38 - 10;
-    // 룡 요청(12-25): 카톡처럼 저장하는 사람 문장은 오른쪽, 다른 사람은 왼쪽
-    const myNick = (Net.me && Net.me.nick) || '';
-    const splitS = r => ({ who: String(r.s || '').split(' · ')[0] || '' });
-    const isMine = r => r.by ? r.by === Net.myId : !!myNick && splitS(r).who === myNick;
     const blocks = st.sections.filter(sec => !/점수/.test(sec.h || '')).map(sec => ({ h: wrap(sec.h, `800 28px ${F}`, TW), chat: !!sec.chat,
-      rows: sec.rows.map(r => {
-        if (!sec.chat) return { r, t: richWrap(r.t, r.b, TW - 20), s: r.s ? wrap(r.s, `700 21px ${F}`, TW - 20) : [] };
-        return { r, mine: isMine(r), t: richWrap(r.t, r.b, BMAX - BP * 2), s: r.s ? wrap(r.s, `800 21px ${F}`, BMAX) : [] };
-      }) }));
+      rows: sec.rows.map(r => ({ r, t: richWrap(r.t, r.b, sec.chat ? BMAX - BP * 2 : TW - 20), s: r.s ? wrap(r.s, `700 21px ${F}`, TW - 20) : [] })) }));
     // 내용을 긴 그림 한 장에 먼저 그리고, 길면 여러 장으로 나눠 저장해요 (룡 요청 12-24)
     let CH = 40;
-    blocks.forEach(b => { CH += 30 + b.h.length * 36 + 10 + (b.chat ? 6 : 0); b.rows.forEach(rw => { CH += b.chat ? rw.s.length * 28 + 12 + bubH(rw) + 30 : rw.t.length * 38 + rw.s.length * 28 + 24; }); });
+    blocks.forEach(b => { CH += 30 + b.h.length * 36 + 10; b.rows.forEach(rw => { CH += b.chat ? rw.s.length * 28 + 12 + bubH(rw) + 30 : rw.t.length * 38 + rw.s.length * 28 + 24; }); });
     const K = 2;   // 룡 요청(12-24): 화질 좋게 두 배로 그려요
     c.width = W * K; c.height = (CH + 20) * K; x.scale(K, K);
     const CHT = CH + 20;
@@ -2085,22 +2072,16 @@
       cuts.push(y);
       y += 30; x.fillStyle = '#1846e0'; x.font = `800 28px ${F}`; b.h.forEach(t => { x.fillText(t, pad, y); y += 36; }); y += 10;
       if (b.chat) {
-        // 룡 요청(12-25): 바탕은 그대로, 저장하는 사람 문장만 오른쪽에 붙어요
         y += 6;
-        b.rows.forEach(({ r, t, s, mine }) => {
+        b.rows.forEach(({ r, t, s }) => {
           cuts.push(y - 30);
-          const L = pad, Rr = pad + TW;
-          x.fillStyle = r.dim ? '#8e9cba' : '#1846e0'; x.font = `800 21px ${F}`;
-          if (mine) x.textAlign = 'right';
-          s.forEach(l => { x.fillText(l, mine ? Rr : L, y); y += 28; });
-          x.textAlign = 'left';
+          x.fillStyle = r.dim ? '#8e9cba' : '#1846e0'; x.font = `800 21px ${F}`; s.forEach(l => { x.fillText(l, pad, y); y += 28; });
           const top = y - 20, bw = Math.min(BMAX, Math.max(...t.map(l => l.reduce((a, q) => a + q.cw, 0))) + BP * 2), bh = bubH({ t });
-          const bx = mine ? Rr - bw : L;
-          x.beginPath(); if (x.roundRect) x.roundRect(bx, top, bw, bh, 18); else x.rect(bx, top, bw, bh);
+          x.beginPath(); if (x.roundRect) x.roundRect(pad, top, bw, bh, 18); else x.rect(pad, top, bw, bh);
           x.fillStyle = r.hl ? '#fff3a8' : r.dim ? '#eef1f6' : '#eaf1ff'; x.fill();
           x.lineWidth = 3; x.strokeStyle = '#0a1633'; x.stroke();
           let ty = top + BP + 24;
-          t.forEach(l => { let xx = bx + BP; l.forEach(({ c, b: bold, cw }) => { x.font = bold ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : bold ? '#1846e0' : '#0a1633'; x.fillText(c, xx, ty); xx += cw; }); ty += 38; });
+          t.forEach(l => { let xx = pad + BP; l.forEach(({ c, b: bold, cw }) => { x.font = bold ? FB : FN; x.fillStyle = r.dim ? '#8e9cba' : bold ? '#1846e0' : '#0a1633'; x.fillText(c, xx, ty); xx += cw; }); ty += 38; });
           y = top + bh + 50;
         });
         return;
