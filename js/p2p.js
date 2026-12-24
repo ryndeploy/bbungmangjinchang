@@ -13,11 +13,15 @@ window.makePeerNet = function (joinRoom, opt) {
   const BOT_LINES = ['ㅋㅋㅋㅋㅋ', '아 진짜 웃기다', '나 이번엔 안 걸림', '누가 방금 뿡했어', '빨리 시작하자', '나 화장실 좀',
     '이거 무슨 게임이야', '오늘 MVP 내 거', '헐 대박', '배고프다', '조용히 해 봐', '아니 그게 아니라'];
   const JOIN_WAIT = opt.joinWait || 15000;   // 방장 답을 기다리는 시간
-  const AWAY_MS = opt.awayMs || 15000;       // 연결이 끊긴 사람을 내보내기까지 기다리는 시간 (새로고침하고 돌아올 시간 포함)
-  const HOST_GONE_MS = opt.hostGoneMs || 15000;   // 방장 연결이 끊기면 이만큼 기다렸다가 방을 닫아요 (방장 새로고침 시간 포함)
-  const RELOAD_MS = opt.reloadMs || 25000;    // 새로고침하는 사람을 기다려 주는 시간
+  const AWAY_MS = opt.awayMs || 60000;       // 연결이 끊긴 사람을 내보내기까지 기다리는 시간 (새로고침하고 돌아올 시간 포함)
+  const HOST_GONE_MS = opt.hostGoneMs || 45000;   // 방장 연결이 끊기면 이만큼 기다렸다가 방을 닫아요 (방장 새로고침 시간 포함)
+  const RELOAD_MS = opt.reloadMs || 60000;    // 새로고침하는 사람을 기다려 주는 시간
+  // 룡 요청(12-24): 최대한 안 튕기게. 게임 중에는 연결이 끊겨도 더 오래(3분) 자리를 지켜 주고, 빠졌다가 돌아와도 다시 들어올 수 있어요
+  const PLAY_AWAY_MS = opt.playAwayMs || 180000;
   const rid = () => Math.random().toString(36).slice(2, 9);
   const clone = o => JSON.parse(JSON.stringify(o));
+  // 다른 창을 봐도 시계가 느려지지 않게 (relay.js의 일꾼 시계)
+  const every = (fn, ms) => (typeof window !== 'undefined' && window.bbungSteady ? window.bbungSteady(fn, ms) : setInterval(fn, ms));
 
   // 새로고침해도 같은 사람으로 알아보도록 내 id를 이 기기에 기억
   let myId = '';
@@ -63,7 +67,7 @@ window.makePeerNet = function (joinRoom, opt) {
   }
   function unannounce(c) { if (annAct && c) { try { annAct.send({ gone: c }); } catch (e) {} } }
   const adKey = r => r.isPublic ? r.code : r.aid;
-  setInterval(() => {
+  every(() => {
     const now = Date.now();
     let changed = false;
     Object.keys(ads).forEach(c => { if (now - ads[c].seen > 13000) { delete ads[c]; changed = true; } });
@@ -162,6 +166,7 @@ window.makePeerNet = function (joinRoom, opt) {
   }
   function viewFor(pid) {
     const v = clone(room);
+    delete v.left;
     v.chat = v.chat.filter(m => Game.chatSeen(room, pid, m)).slice(-80);   // 룡 요청(12-24): 보내는 양을 줄여 채팅이 더 빨리 도착하게
     if (v.lastGame) v.lastGame = { result: v.lastGame.result || null };
     const g = v.game;
@@ -324,6 +329,15 @@ window.makePeerNet = function (joinRoom, opt) {
       broadcast(); announce();
       return;
     }
+    const back = r.left && r.left[pid];
+    if (back && r.status === 'play' && r.game && back.g === r.game.startedAt) {   // 게임 중에 빠졌던 사람이 돌아왔어요
+      delete r.left[pid]; delete back.g;
+      r.players[pid] = Object.assign(back, { peer: from, away: 0, brb: false, awaySaid: false, seen: now });
+      peerOf[from] = pid;
+      sys(r, back.nick + ' 님이 다시 들어왔어요', 'join');
+      broadcast(); announce();
+      return;
+    }
     if (r.status === 'play') return send({ t: 'err', err: '이미 게임 중인 방이에요' }, from);
     if (Object.keys(r.players).length >= r.max) return send({ t: 'err', err: '방이 꽉 찼어요' }, from);
     if (r.pass && r.pass !== d.pass) return send({ t: 'err', err: d.pass ? '비밀번호가 달라요' : 'pass' }, from);
@@ -362,6 +376,7 @@ window.makePeerNet = function (joinRoom, opt) {
 
   function removePlayer(pid) {
     const p = room.players[pid]; if (!p) return;
+    if (room.status === 'play' && room.game) { room.left = room.left || {}; room.left[pid] = Object.assign({}, p, { g: room.game.startedAt }); }
     delete room.players[pid];
     if (p.peer) delete peerOf[p.peer];
     sys(room, p.nick + ' 님이 나갔어요', 'leave');
@@ -397,13 +412,13 @@ window.makePeerNet = function (joinRoom, opt) {
   }
 
   /* ---------- 시간 흐름 ---------- */
-  setInterval(() => {
+  every(() => {
     if (!room) return;
     const now = Date.now();
     if (isHost()) {
       let changed = false;
       Object.values(room.players).forEach(p => {
-        if (p.away && now - p.away > (p.brb ? RELOAD_MS : AWAY_MS)) { removePlayer(p.id); changed = true; }
+        if (p.away && now - p.away > Math.max(p.brb ? RELOAD_MS : AWAY_MS, room.status === 'play' ? PLAY_AWAY_MS : 0)) { removePlayer(p.id); changed = true; }
         else if (p.away && !p.awaySaid && now - p.away > 2500) { p.awaySaid = true; sys(room, p.nick + ' 님 연결이 끊겼어요. 잠시 기다려요'); changed = true; }
       });
       if (room.status === 'play' && Game.tick(room, now)) { trim(room); changed = true; }
@@ -416,7 +431,7 @@ window.makePeerNet = function (joinRoom, opt) {
   }, 1000);
 
   // 봇 수다 (방장 기기에서만)
-  setInterval(() => {
+  every(() => {
     if (!room || !isHost()) return;
     const bots = Object.values(room.players).filter(p => p.bot);
     if (!bots.length || Math.random() > 0.35) return;

@@ -10,7 +10,19 @@ import * as secp from '../vendor/noble-secp256k1-3.3.0.js';
 const DEFAULT_RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://relay.nostr.net', 'wss://relay.snort.social', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://nostr-pub.wellorder.net'];
 const KIND = 20311;            // 저장하지 않고 전달만 하는 종류(20000~29999)
 const PRESENCE_MS = 3000;      // "나 여기 있어" 알림 간격
-const GONE_MS = 12000;         // 이만큼 소식이 없으면 나간 사람
+const GONE_MS = 25000;         // 이만큼 소식이 없으면 나간 사람 (룡 요청 12-24: 잠깐 끊겨도 안 튕기게 12초 → 25초)
+// 다른 창을 보고 있으면 브라우저가 타이머를 느리게 돌려요(1분에 한 번까지). 그러면 "나 여기 있어"가 끊겨서 튕겨요.
+// 그래서 작은 일꾼(Worker)에게 시계를 맡겨요. 일꾼 시계는 거의 안 느려져요.
+export function steadyEvery(fn, ms) {
+  try {
+    if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) throw 0;
+    const src = `setInterval(()=>postMessage(0),${ms|0})`;
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = () => { try { fn(); } catch (e) { console.error(e); } };
+    return { stop() { try { w.terminate(); } catch (e) {} } };
+  } catch (e) { const t = setInterval(fn, ms); return { stop() { clearInterval(t); } }; }
+}
+if (typeof window !== 'undefined') window.bbungSteady = steadyEvery;
 const CHUNK = 28000;           // 큰 메시지는 이 크기로 나눠 보내요
 
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -34,8 +46,9 @@ function makePool(urls, WS) {
     let ws;
     try { ws = new WS(url); } catch (e) { return retry(url, wait); }
     socks[url] = ws;
-    ws.onopen = () => { wait = 0; Object.entries(subs).forEach(([id, s]) => send(ws, ['REQ', id, s.filter])); };
+    ws.onopen = () => { wait = 0; lastMsg[url] = Date.now(); Object.entries(subs).forEach(([id, s]) => send(ws, ['REQ', id, s.filter])); };
     ws.onmessage = e => {
+      lastMsg[url] = Date.now();
       let m; try { m = JSON.parse(e.data); } catch (x) { return; }
       if (m[0] === 'EVENT' && subs[m[1]] && m[2] && typeof m[2].id === 'string') {
         if (seen.has(m[2].id)) return;
@@ -47,7 +60,25 @@ function makePool(urls, WS) {
     ws.onclose = () => { if (socks[url] === ws) { delete socks[url]; retry(url, wait); } };
     ws.onerror = () => { try { ws.close(); } catch (e) {} };
   }
-  function retry(url, wait) { if (closed) return; const w = Math.min(30000, (wait || 1000) * 2); setTimeout(() => open(url, w), w); }
+  function retry(url, wait) { if (closed) return; const w = Math.min(8000, (wait || 500) * 2); setTimeout(() => open(url, w), w); }
+  // 연결이 겉으로만 살아 있고 아무것도 안 오면(노트북 덮었다 열기, 와이파이 바뀜) 끊고 다시 붙어요
+  const lastMsg = {};
+  function revive(force) {
+    if (closed) return;
+    const now = Date.now();
+    urls.forEach(u => {
+      const ws = socks[u];
+      if (!ws) { open(u, 0); return; }
+      if (ws.readyState === 1 && Object.keys(subs).length && (force ? now - (lastMsg[u] || 0) > 8000 : now - (lastMsg[u] || now) > 40000)) {
+        delete socks[u]; try { ws.close(); } catch (e) {} open(u, 0);
+      }
+    });
+  }
+  steadyEvery(() => revive(false), 5000);
+  if (typeof addEventListener === 'function') {
+    addEventListener('online', () => revive(true));
+    addEventListener('visibilitychange', () => { if (typeof document !== 'undefined' && document.visibilityState === 'visible') revive(true); });
+  }
   function send(ws, msg) { if (ws && ws.readyState === 1) { try { ws.send(JSON.stringify(msg)); } catch (e) {} } }
   const pool = {
     debug: false,
@@ -140,7 +171,9 @@ export function makeJoinRoom(opt) {
     function gone(p) { if (!peers[p]) return; delete peers[p]; leaveFns.forEach(f => { try { f({ peerId: p }); } catch (e) {} }); }
     let lastHi = 0;
     function hello() { const now = Date.now(); if (now - lastHi < 400) return; lastHi = now; post({ a: '_hi' }).catch(() => {}); }
-    const timer = setInterval(() => {
+    const onVis = () => { if (typeof document !== 'undefined' && document.visibilityState === 'visible' && !left) { Object.keys(peers).forEach(p => { peers[p] = Math.max(peers[p], Date.now() - 5000); }); lastHi = 0; hello(); } };
+    if (typeof addEventListener === 'function') addEventListener('visibilitychange', onVis);
+    const timer = steadyEvery(() => {
       if (left) return;
       hello();
       const now = Date.now();
@@ -162,7 +195,7 @@ export function makeJoinRoom(opt) {
       leave() {
         if (left) return;
         post({ a: '_bye' }).catch(() => {});
-        left = true; clearInterval(timer);
+        left = true; timer.stop(); if (typeof removeEventListener === "function") removeEventListener("visibilitychange", onVis);
         setTimeout(() => { if (subId) pool.unsub(subId); }, 500);
       }
     };
