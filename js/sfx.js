@@ -259,6 +259,8 @@ window.SFX = (() => {
     join: () => { blip(523, 0.08, 'triangle', 0.05); setTimeout(() => blip(784, 0.1, 'triangle', 0.05), 80); },
     leave: () => { blip(523, 0.08, 'triangle', 0.05); setTimeout(() => blip(330, 0.12, 'triangle', 0.05), 80); },
     click: () => blip(660, 0.04, 'triangle'),
+    // 새 공지·새 버전 알림: 띵-띠링 (작게)
+    notice: () => { if (!on) return; [[784, 0], [1047, 110], [1319, 220]].forEach(([f, d]) => setTimeout(() => blip(f, 0.18, 'sine', 0.07), d)); },
     fx,
     // 시간이 얼마 안 남았을 때 띠, 띠, 띠 (마지막 1초는 높고 길게)
     tick: last => { if (!on) return; blip(last ? 1320 : 990, last ? 0.22 : 0.09, 'square'); }

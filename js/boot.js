@@ -32,6 +32,7 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
       const t = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
       if (!/^\d+$/.test(t) || t === V || +t < +V) return;
       // 룡 요청(12-24): 화면 위쪽 가운데 빈 곳에 알림으로 띄워요
+      if (!window.bbungNewVer) { window.bbungNewVer = true; window.dispatchEvent(new Event('bbung-newver')); }
       if (document.getElementById('newVer')) return;
       const bar = document.createElement('div'); bar.id = 'newVer';
       bar.innerHTML = '<span>새 버전이 나왔어요</span><button type="button">새로고침</button><button type="button" class="x" aria-label="닫기">✕</button>';
