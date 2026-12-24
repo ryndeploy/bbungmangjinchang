@@ -1772,7 +1772,13 @@
     const host = two ? $('chatLog') : $('freeLog');
     ['whoStrip', 'scoreBar', 'ansHint'].forEach(id => { const el = $(id); if (el.parentNode !== host.parentNode) host.parentNode.insertBefore(el, host); });
     if (two && (!wasPlaying || !wasTwo)) setCh('game');
-    if (playing && g.startedAt && ruleShownFor !== g.startedAt) { ruleShownFor = g.startedAt; showRules(r.mode); }
+    // 룡 요청(12-24): 새로고침하고 돌아와도 같은 판 설명은 다시 안 띄워요
+    if (playing && g.startedAt && ruleShownFor !== g.startedAt) {
+      ruleShownFor = g.startedAt;
+      const rk = 'bbung-rule-seen-' + r.code + '-' + g.startedAt; let seen = false;
+      try { seen = sessionStorage.getItem(rk) === '1'; sessionStorage.setItem(rk, '1'); } catch (e) {}
+      if (!seen && Date.now() - g.startedAt < 90000) showRules(r.mode);
+    }
     $('ruleBtn').hidden = !playing || r.mode === 'chat';
     // 룡 요청(12-24): 카드에 따로 쓰는 게임은 쓰는 동안 채팅을 막아요. 다 내면 다시 열려요
     const ca = playing && cardAns(r), fi = $('freeInput');
