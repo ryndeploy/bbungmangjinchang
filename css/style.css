@@ -1044,3 +1044,11 @@ img.pic.big{max-width:min(100%,640px);margin:8px auto 0}
 .g-roles .role-c p{font-size:16px;line-height:1.5}
 /* 스크롤바가 생겨도 버튼이 옆으로 밀리지 않게 자리를 미리 잡아 둬요 (룡 요청 12-24) */
 .side,.room-list,.players ul{scrollbar-gutter:stable}
+.fs-row{display:flex;align-items:center;gap:8px}
+.fs-row input[type=range]{flex:1;min-width:120px;accent-color:#0a1633}
+.fs-row .btn{min-width:0;width:auto;padding:4px 12px}
+.fs-row b{min-width:48px;text-align:center}
+/* 소설 이어쓰기 입력칸을 아래로 넓게 (룡 요청 12-24) */
+.novel-form{flex-direction:column;align-items:stretch}
+.novel-form textarea{width:100%;min-height:150px;font-size:18px}
+.novel-form .btn{width:100%}

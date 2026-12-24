@@ -65,16 +65,18 @@
   // 좁은 화면(900px 미만)이나 세로로 든 휴대폰은 세로 모바일 화면, 나머지는 16:9 무대
   const isMob = () => document.documentElement.classList.contains('mob');
   // 화면 방식: 자동 / PC 화면 / 모바일 화면 (이 기기에 기억)
-  let view = 'auto', fs = 'm';
-  try { view = localStorage.getItem('bbung-view') || 'auto'; fs = localStorage.getItem('bbung-fs') || 'm'; } catch (e) {}
-  const FS = { s: 0.88, m: 1, l: 1.15, xl: 1.3 };   // 글자 크기: 화면 전체를 이 배율로
+  let view = 'auto', fs = 16;
+  // 룡 요청(12-24): 글자 크기는 4단계 대신 1px씩 (12~24px, 기본 16px). 화면 전체를 px/16 배율로
+  const FS_OLD = { s: 14, m: 16, l: 18, xl: 21 };
+  try { view = localStorage.getItem('bbung-view') || 'auto'; fs = +localStorage.getItem('bbung-fspx') || FS_OLD[localStorage.getItem('bbung-fs')] || 16; } catch (e) { fs = 16; }
+  fs = Math.max(12, Math.min(24, Math.round(+fs) || 16));
   function setView(v) {
     view = v; try { localStorage.setItem('bbung-view', v); } catch (e) {}
     fit(); renderSettings();
   }
-  function setFs(v) {
-    fs = FS[v] ? v : 'm'; try { localStorage.setItem('bbung-fs', fs); } catch (e) {}
-    fit(); renderSettings();
+  function setFs(v, quiet) {
+    fs = Math.max(12, Math.min(24, Math.round(+v) || 16)); try { localStorage.setItem('bbung-fspx', String(fs)); } catch (e) {}
+    fit(); if (!quiet) renderSettings(); else if ($('fsVal')) $('fsVal').textContent = fs + 'px';
   }
   const PC_MIN = 0.75;   // 1920 / 2560
   const sizer = document.createElement('div'); sizer.id = 'sizer';
@@ -86,7 +88,7 @@
     const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     const mob = view === 'mob' || (view !== 'pc' && touch && (w < 700 || (h > w && w < 1000)));
     document.documentElement.classList.toggle('mob', mob);
-    const z = FS[fs] || 1;
+    const z = fs / 16;
     if (mob) {
       document.documentElement.classList.remove('pc-scroll'); sizer.style.width = sizer.style.height = '0'; stage.style.left = '';
       const vh = vv ? vv.height : h;   // 키보드가 올라와도 입력칸이 보이게
@@ -142,7 +144,7 @@
     $('fartVol').value = SFX.fvol; $('fartVal').textContent = SFX.fvol; $('fartVol').disabled = $('fartTest').disabled = !SFX.on;
     // 화면 방식은 PC / 모바일 두 개. 아직 안 골랐으면 지금 보이는 화면이 켜져 있어요
     $('setModal').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (isMob() ? 'mob' : 'pc')));
-    $('setModal').querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('on', b.dataset.fs === fs));
+    if ($('fsRange')) $('fsRange').value = fs; if ($('fsVal')) $('fsVal').textContent = fs + 'px';
     const bl = blocked();
     $('blockToggle').textContent = `차단한 사람 ${bl.length}명 보기`;
     $('blockList').innerHTML = bl.length ? bl.map(x => `<li><span>${esc(x.nick || '?')}</span><button class="btn tiny ghost" type="button" data-unblock="${esc(x.id)}">풀기</button></li>`).join('') : '<li class="muted">차단한 사람이 없어요</li>';
@@ -171,7 +173,7 @@
     }
     else if (b.dataset.bgm) { SFX.setBon(b.dataset.bgm === '1'); renderSettings(); bgmNow(); }
     else if (b.dataset.view) setView(b.dataset.view);
-    else if (b.dataset.fs) setFs(b.dataset.fs);
+    else if (b.dataset.fs) setFs(b.dataset.fs === '0' ? 16 : fs + (+b.dataset.fs));
     else if (b.id === 'fartTest') SFX.fart();
     else if (b.id === 'closeSet') $('setModal').hidden = true;
     else if (b.id === 'blockToggle') { renderSettings(); $('blockModal').hidden = false; }
@@ -181,6 +183,8 @@
   $('sndVol').addEventListener('change', () => SFX.click());
   $('bgmVol').addEventListener('input', () => { SFX.setBvol($('bgmVol').value); $('bgmVal').textContent = SFX.bvol; bgmNow(); });
   $('wbgmVol').addEventListener('input', () => { SFX.setWvol($('wbgmVol').value); $('wbgmVal').textContent = SFX.wvol; bgmNow(); });
+  $('fsRange').addEventListener('input', () => setFs($('fsRange').value, true));
+  $('fsRange').addEventListener('change', () => setFs($('fsRange').value));
   $('fartVol').addEventListener('input', () => { SFX.setFvol($('fartVol').value); $('fartVal').textContent = SFX.fvol; });
   $('fartVol').addEventListener('change', () => SFX.fart());
   $('nickSetForm').addEventListener('submit', e => {
@@ -1139,8 +1143,8 @@
       if (g.phase === 'write' && n.writer === myId) {
         card = `<div class="secret"><span class="lbl">내 차례! 바로 앞 문장</span><b class="q">${esc(n.prev)}</b></div>${keyLine}
           ${n.need ? `<div class="secret bad"><span class="lbl">${n.kind === 'friend' ? '꼭 넣을 친구' : '꼭 넣을 단어'}</span><b class="big">${esc(n.need)}</b></div>` : ''}
-          <form class="tele-form" id="novelForm" autocomplete="off">
-            <textarea id="novelInput" class="grow" rows="2" maxlength="150" placeholder="다음 문장을 이어 써요 (엔터로 쓰기)" aria-label="이어 쓸 문장"></textarea>
+          <form class="tele-form novel-form" id="novelForm" autocomplete="off">
+            <textarea id="novelInput" class="grow" rows="5" maxlength="150" placeholder="다음 문장을 이어 써요 (엔터로 쓰기)" aria-label="이어 쓸 문장"></textarea>
             <button class="btn" type="submit" ${n.need ? 'disabled' : ''}>쓰기</button></form>
           ${n.need ? `<p class="small need-chk" id="needChk" data-need="${esc(n.need)}">'${esc(n.need)}'이(가) 아직 안 들어갔어요. 넣어야 쓰기 버튼이 눌려요</p>` : ''}
           <p class="muted small">${n.need ? '꼭 넣을 말을 넣어야 넘어가요. 쓰다가 시간이 끝나면 15초 더 줘요. 아무것도 안 쓰면 "방구만 뀌었다"로 넘어가요' : '시간이 지나면 "방구만 뀌었다"로 넘어가요'}</p>`;
@@ -1302,7 +1306,7 @@
   // 소설: 쓰는 동안 글자 수만 1초에 한 번 보내요 (내용은 안 보내요)
   let typeSent = 0, typeT = 0;
   // 룡 요청(12-24): 긴 문장도 다 보이게 입력칸이 글에 맞춰 늘어나요. 엔터는 보내기, 줄바꿈은 안 써요
-  function growTa(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 4, 220) + 'px'; }
+  function growTa(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 4, el.id === 'novelInput' ? 320 : 220) + 'px'; }
   $('sidePanel').addEventListener('input', e => { if (e.target.matches && e.target.matches('textarea.grow')) growTa(e.target); });
   $('sidePanel').addEventListener('keydown', e => {
     if (e.target.matches && e.target.matches('textarea.grow') && e.key === 'Enter' && !e.isComposing) {
