@@ -1046,8 +1046,8 @@ window.Game = (() => {
   function mafiaRoles(room, n) {
     const on = r => !Array.isArray(room.mafRoles) || room.mafRoles.includes(r);
     const team = n >= 10 ? 3 : n >= 7 ? 2 : 1, out = [];
-    // 암살자는 마피아 역할 중 하나: 마피아가 1명이면 반반 확률로 암살자, 2명 이상이면 한 명은 암살자 (룡 요청 12-24)
-    for (let i = 0; i < team; i++) out.push((i === 1 || (team === 1 && Math.random() < 0.5)) && on('암살자') ? '암살자' : i === 2 && on('스파이') ? '스파이' : '마피아');
+    // 룡 요청(12-24): 마피아가 2명 이상이면 그중 한 명이 암살 능력을 가진 마피아(암살자), 나머지는 그냥 마피아. 1명이면 그냥 마피아
+    for (let i = 0; i < team; i++) out.push(i === 1 && on('암살자') ? '암살자' : i === 2 && on('스파이') ? '스파이' : '마피아');
     const cits = n - team, sp = ['경찰', '의사'].concat(['군인', '방귀쟁이', '기자', '정치인', '영매'].filter(on));
     const nSp = Math.min(sp.length, cits >= 4 ? cits - 1 : cits);
     for (let i = 0; i < cits; i++) out.push(i < nSp ? sp[i] : '시민');

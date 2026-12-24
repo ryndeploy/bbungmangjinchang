@@ -439,7 +439,7 @@
       '상대 말을 받아치면서 시작하면 투표하는 사람 눈에 잘 띄어요.',
       '주제 \'탕수육은 부먹이다\'. 찬성: "바삭함보다 촉촉함!" 반대: "소스는 찍어야 내 맘대로" → 나머지가 투표.'],
     mafia: ['mind', '밤에는 마피아가 몰래 한 명을 노리고, 낮에는 다 같이 토론과 투표로 마피아를 찾아요. 사회자는 게임이 맡아요.', [
-      '5명부터 해요. 마피아 편은 5~6명이면 1명, 7~9명 2명, 10명부터 3명이에요. 마피아 편 역할은 마피아, 암살자(낮에 직업을 맞히면 처형, 틀리면 본인이 죽음), 스파이예요. 시민 편은 경찰, 의사, 군인, 방귀쟁이, 기자, 정치인, 영매, 시민이에요. 내 역할은 내 카드에서만 보여요.',
+      '5명부터 해요. 마피아 편은 5~6명이면 1명, 7~9명 2명, 10명부터 3명이에요. 마피아가 2명 이상이면 그중 한 명은 암살 능력이 있는 마피아(암살자)예요. 낮에 직업을 맞히면 처형, 틀리면 본인이 죽어요. 10명부터는 스파이도 마피아 편으로 들어가요. 시민 편은 경찰, 의사, 군인, 방귀쟁이, 기자, 정치인, 영매, 시민이에요. 내 역할은 내 카드에서만 보여요.',
       '밤(30초): 채팅이 잠겨요. 마피아는 마피아끼리만 보이는 채팅으로 상의하고 카드에서 죽일 사람을 골라요. 경찰은 한 명을 조사하고, 의사는 살릴 사람 한 명을 골라요.',
       '아침: 지난밤 누가 당했는지 발표해요. 의사가 같은 사람을 골랐으면 살아나요. 경찰의 조사 결과는 경찰 카드에만 떠요.',
       '낮(기본 2분): 다 같이 채팅으로 토론하고, 마피아로 의심되는 사람에게 투표해요.',
@@ -855,7 +855,7 @@
           <p class="muted small">기본: ${ro.def}${ro.unit}${ro.unit === '판' ? ' · 여러 판이면 한 판이 끝나고 12초 뒤 새로 시작해요. 점수는 이어서 합쳐요' : ro.unit === '바퀴' ? ' · 한 바퀴 = 모두 한 번씩' : ''}</p>`; })()}
       ${r.mode === 'mafia' ? `<div class="opt-row"><span>특수 역할 ${isHost ? '<i>(눌러서 켜고 끄기)</i>' : '<i>(방장이 정해요)</i>'}</span>
         <div class="seg2 mroles">${['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매'].map(x => { const on = !Array.isArray(r.mafRoles) || r.mafRoles.includes(x); return `<button type="button" data-mrole="${x}" class="${on ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${x}</button>`; }).join('')}</div>
-        <p class="muted small">인원이 많을수록 켜 둔 역할이 하나씩 더 들어가요. 암살자는 마피아 역할 중 하나예요 (마피아가 1명이면 반반 확률). 스파이는 10명부터예요</p></div>` : ''}
+        <p class="muted small">인원이 많을수록 켜 둔 역할이 하나씩 더 들어가요. 마피아가 2명이 되는 7명부터 둘 중 한 명이 암살자예요. 스파이는 10명부터예요</p></div>` : ''}
       ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
         <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>` : ''}
@@ -922,7 +922,7 @@
     } else if (r.mode === 'mafia') {
       const mi = Game.mafiaInfo(g, myId), me = s || {}, alive = Object.keys(r.players).filter(id => !mi.dead.includes(id));
       const mates = (me.mates || []).map(x => typeof x === 'string' ? { id: x, role: '마피아' } : x), mateIds = mates.map(x => x.id);
-      const DESC = { 마피아: '밤마다 동료와 상의해서 한 명을 없애요. 정체를 들키지 말아요', 암살자: '마피아 편. 밤에는 같이 죽일 사람을 고르고, 낮에 하루 한 번 누군가의 직업을 맞히면 바로 처형해요. 틀리면 내가 죽어요',
+      const DESC = { 마피아: '밤마다 동료와 상의해서 한 명을 없애요. 정체를 들키지 말아요', 암살자: '나는 마피아이고, 마피아 둘 중 암살 능력을 받았어요. 밤에는 동료와 같이 죽일 사람을 고르고, 낮에 하루 한 번 누군가의 직업을 맞히면 바로 처형해요. 틀리면 내가 죽어요',
         스파이: '마피아 편. 경찰이 조사해도 시민으로 보여요. 마피아 채팅을 같이 써요', 경찰: '밤마다 한 명을 조사해서 마피아인지 알아내요', 의사: '밤마다 한 명을 골라 마피아에게서 지켜요. 나도 고를 수 있어요',
         군인: '마피아의 공격을 한 번 버텨요', 방귀쟁이: '밤마다 한 명에게 방귀를 뀌어서, 그 사람은 다음 낮에 말을 못 해요', 기자: '게임 중 딱 한 번, 밤에 고른 사람의 직업을 아침에 모두에게 공개해요',
         정치인: '낮 투표에서 내 표는 2표로 세져요', 영매: '죽은 사람들의 채팅을 몰래 볼 수 있어요', 시민: '능력은 없지만 토론과 투표로 마피아를 찾아요' };
@@ -948,7 +948,7 @@
       }
       card = `${me.alive === false ? '<div class="secret bad"><span class="lbl">죽었어요</span><b class="q">이제 관전만 해요. 죽은 사람끼리만 보이는 채팅을 쓸 수 있어요</b></div>' : ''}
         ${mi.muted === myId && g.phase !== 'night' ? '<div class="secret bad"><span class="lbl">뿡!</span><b class="q">방귀를 맞아서 오늘 낮에는 말을 못 해요. 투표는 할 수 있어요</b></div>' : ''}
-        <div class="secret"><span class="lbl">내 역할 · ${mi.day}일째</span><b class="big">${esc(me.role || '관전')}</b><p class="small">${DESC[me.role] || ''}</p>
+        <div class="secret"><span class="lbl">내 역할 · ${mi.day}일째</span><b class="big">${me.role === '암살자' ? '마피아 <small>(암살자)</small>' : esc(me.role || '관전')}</b><p class="small">${DESC[me.role] || ''}</p>
         ${mates.length ? `<p class="small">마피아 편 동료: <b>${mates.map(x => esc(nick(r, x.id)) + '(' + x.role + ')').join(', ')}</b></p>` : ''}</div>
         ${me.role === '경찰' && (me.res || []).length ? `<span class="lbl">조사 결과</span><ul class="wordlist">${me.res.map(x => `<li><span>${x.day}일째 ${esc(x.nick)}</span><b>${x.mafia ? '마피아!' : '마피아 아님'}</b></li>`).join('')}</ul>` : ''}
         ${act}
