@@ -394,6 +394,9 @@ window.Game = (() => {
     '아이돌 덕질은 인생에 도움이 된다', '좀비가 나타나면 우리 집이 제일 안전하다', '10년 뒤에는 로봇이 숙제를 다 해 준다', '방귀는 참는 것보다 뀌는 게 예의다',
     // 룡 요청(12-25): 입 털기 대회 주제 더 추가
     '순대는 소금보다 쌈장이다', '떡볶이는 밀떡이 쌀떡보다 낫다', '김치찌개엔 참치보다 돼지고기다', '삼겹살은 바싹 익혀 먹어야 한다', '아이스 아메리카노는 겨울에도 마셔야 한다', '팥붕보다 슈붕이 낫다', '편의점 도시락이 집밥보다 낫다', '밥 먹고 바로 눕는 건 행복이다', '영화관 팝콘은 달콤 맛이 짭짤 맛보다 낫다', '월요일보다 일요일 밤이 더 우울하다', '알람은 한 번에 일어나야 한다', '5분만 더 자는 건 인권이다', '씻고 자는 것보다 그냥 자는 게 낫다', '여행은 혼자 가는 게 최고다', '바다보다 산이 낫다', '캠핑보다 호텔이 낫다', '카톡 읽씹보다 안읽씹이 더 서운하다', '이모티콘 없이 대화하면 화난 거다', '전화보다 문자가 편하다', '답장 빨리 하는 사람이 승리자다', '첫눈 오는 날 고백하면 성공한다', '썸은 3개월이 넘으면 끝이다', '소개팅은 밥보다 카페가 낫다', '애인의 핸드폰은 안 보는 게 예의다', '친구랑 돈 거래는 절대 하면 안 된다', '더치페이가 최고의 우정이다', '생일엔 깜짝 파티보다 미리 말해 주는 게 낫다', '선물은 현금이 최고다', '고양이 세수만으로도 충분하다', '강아지가 고양이보다 똑똑하다', '펭귄이 세상에서 제일 귀엽다', '외계인은 이미 지구에 와 있다', '타임머신이 생기면 과거보다 미래로 가야 한다', '투명인간보다 순간이동 능력이 낫다', '하늘을 나는 것보다 물속에서 숨 쉬는 게 낫다', '좀비 세상에서 살아남을 자신이 있다', '게임은 공부에 도움이 된다', '시험 전날 밤샘은 효과가 있다', '조별 과제는 혼자 하는 게 낫다', '방학 숙제는 마지막 날 하는 게 국룰이다', '눈사람은 세 덩이로 만들어야 진짜다', '크리스마스 트리는 11월부터 꺼내도 된다', '새해 다짐은 사흘이면 충분하다', '방귀 소리는 크게 내는 게 깔끔하다', '수박은 씨까지 먹어도 된다', '귤 하얀 껍질은 다 떼고 먹어야 한다', '콜라보다 사이다가 낫다'
+  ,
+    // 룡 요청(12-25): 입 털기 대회 주제 한 번 더 추가
+    '짜파게티는 물 조금 남겨야 맛있다', '떡국은 새해 첫날 꼭 먹어야 한다', '소주보다 콜라가 회식에 어울린다', '치킨 무는 치킨보다 중요하다', '피자 끝 빵은 버려도 된다', '냉면은 물냉보다 비냉이다', '삼각김밥은 참치마요가 최고다', '라면은 냄비째 먹어야 맛있다', '카레는 다음 날 먹어야 더 맛있다', '감자튀김은 케첩보다 마요네즈다', '김밥 꽁다리가 제일 맛있다', '붕어빵은 머리부터 먹어야 한다', '단톡방에서 칼답은 부담스럽다', '프사는 자주 바꾸는 게 좋다', '폰 배터리 50%면 불안하다', '이어폰은 줄 이어폰이 낫다', '게임은 밤새 해도 된다', '주말엔 무조건 집에 있어야 한다', '첫 월급은 부모님 선물에 써야 한다', '용돈은 받는 게 아니라 버는 거다', '친구가 늦으면 10분까지는 봐줘야 한다', '약속 장소엔 10분 일찍 가야 한다', '생일 축하는 자정에 해야 진심이다', '깜짝 이벤트는 민폐다', '노래방에선 첫 곡이 분위기를 정한다', '영화는 혼자 보는 게 제일 편하다', '드라마는 몰아 보는 게 낫다', '웹툰은 미리보기를 결제해야 한다', '고양이 집사가 되면 인생이 바뀐다', '강아지 산책은 하루 두 번이 기본이다', '반려동물 생일도 챙겨야 한다', '햄스터가 제일 키우기 쉽다', '겨울엔 귤 한 박스가 필수다', '눈 오는 날 출근은 재난이다', '여름엔 에어컨 18도가 국룰이다', '비 오는 날엔 파전이다', '산타 할아버지 선물은 양말에 넣어야 한다', '크리스마스엔 치킨보다 케이크가 중요하다', '연말엔 집에서 보내는 게 최고다', '새해 첫 해돋이는 꼭 봐야 한다', '잠옷은 세트로 입어야 한다', '이불 밖은 위험하다', '샤워는 아침보다 밤이다', '머리는 매일 감아야 한다', '외계인이 오면 제일 먼저 치킨을 대접해야 한다', '로봇이 친구가 될 수 있다', '무인도에서 살 수 있다', '100억 받고 평생 라면만 먹을 수 있다'
   ];
   const DEBATE_BOT = { A: ['이건 진짜 상식이에요', '반대하는 사람은 안 해 봐서 그래요', '역사적으로도 그래 왔어요', '제 할머니도 그러셨어요'],
     B: ['그건 말도 안 돼요', '찬성 쪽 근거가 너무 약해요', '다들 속지 마세요', '저는 절대 동의 못 해요'] };
@@ -407,6 +410,20 @@ window.Game = (() => {
     hard: ['나무늘보', '오리너구리', '아르마딜로', '개미핥기', '바다코끼리', '해마', '불가사리', '가오리', '장수풍뎅이', '소금쟁이', '맹꽁이', '도롱뇽', '딱따구리', '독수리', '타조', '백조', '훠궈', '샤부샤부', '쌀국수', '크로플', '티라미수', '약과', '곱창', '닭발', '육회', '오마카세', '브런치', '밀키트', '조향사', '큐레이터', '소믈리에', '성우', '스턴트맨', '동시통역사', '조련사', '등대지기', '천문학자', '고고학자', '기상 캐스터', '바텐더', '경매사', '은행원', '세무사', '사서', '블랙홀', '오로라', '무지개', '화산', '사막', '빙하', '무인도', '피라미드', '등대', '풍차', '미로', '감옥', '지하실', '다락방', '비밀 기지', '타임머신', '투명 망토', '보물 지도', '요술 램프', '월요병', '첫사랑', '짝사랑', '숙취', '야근', '소개팅', '재택근무', '방학 숙제', '다이어트', '새해 다짐', '알람 시계', '자동문', '회전문', '신호등', '횡단보도', '과속 방지턱', '분리수거', '메트로놈', '모래시계', '오르골', '확성기', '무전기', '만화경', '주사위', '체스', '저금통', '자석', '온도계', '청진기', '현미경', '소화기']
   };
   const WHO_LV = { easy: '쉬움', normal: '보통', hard: '어려움' };
+  // 룡 요청(12-25): 한 번 나온 주제·단어는 같은 방에서 다시 안 나오게 (다 쓰면 처음부터 다시 섞어요)
+  function freshList(room, key, pool) {
+    const u = ((room.used = room.used || {})[key]) || [];
+    const idx = pool.map((_, i) => i);
+    return shuffle(idx.filter(i => !u.includes(i))).concat(shuffle(idx.filter(i => u.includes(i)))).map(i => pool[i]);
+  }
+  function markUsed(room, key, pool, items) {
+    room.used = room.used || {};
+    let a = (room.used[key] || []).slice();
+    items.forEach(it => { const i = pool.indexOf(it); if (i >= 0 && !a.includes(i)) a.push(i); });
+    if (a.length >= pool.length) a = items.map(it => pool.indexOf(it)).filter(i => i >= 0);
+    room.used[key] = a;
+  }
+  function freshTake(room, key, pool, n) { const l = freshList(room, key, pool).slice(0, n); markUsed(room, key, pool, l); return l; }
   const WHO_BOT_Q = ['나 사람이야?', '나 먹을 수 있는 거야?', '나 유명해?', '나 하늘 날 수 있어?', '나 직업이야?', '나 무서워?', '나 옷 입고 있어?'];
   const WHO_BOT_A = ['응', '아니', '애매한데', 'ㅋㅋㅋ 비슷해', '완전 아님'];
   const BID_ITEMS = ['황금 붕어빵', '방구 냄새가 담긴 병', '사장님 사인 받은 냅킨', '반쯤 먹은 치킨 다리', '고장 난 타임머신', '투명 우산',
@@ -691,12 +708,12 @@ window.Game = (() => {
         sys(room, `금칙어 정하기! 내 카드에 적힌 사람의 금칙어를 ${ps0}초 안에 써 주세요. 내 금칙어는 다른 사람이 정해요`, 'case');
         return;
       }
-      const words = shuffle(BAN_WORDS);
+      const words = freshTake(room, 'ban', BAN_WORDS, ps.length);
       ps.forEach((p, i) => { g.sec[p.id] = { word: words[i], reroll: 1, fake: 1, caught: 0 }; });
       banGo(room, g, now || Date.now());
     },
     tele(room, g, ps, now) {
-      g.rounds = roundsFor(room, 'tele', 5); g.d.qs = shuffle(TELE_Q).slice(0, g.rounds);
+      g.rounds = roundsFor(room, 'tele', 5); g.d.qs = freshTake(room, 'tele', TELE_Q, g.rounds);
       teleAsk(room, g, now);
     },
     court(room, g, ps, now) {
@@ -705,7 +722,7 @@ window.Game = (() => {
       courtOpen(room, g, now);
     },
     mission(room, g, ps) {
-      const ms = shuffle(MISSIONS);
+      const ms = freshTake(room, 'mission', MISSIONS, ps.length);
       ps.forEach((p, i) => { g.sec[p.id] = { mission: ms[i % ms.length].id, n: 0, done: false }; });
       sys(room, '각자 비밀 미션을 받았어요. 들키지 않게 수다로 달성하세요! 성공하면 +100');
     },
@@ -790,7 +807,7 @@ window.Game = (() => {
   /* 최악의 답변 */
   SETUP.worst = (room, g, ps, now) => {
     g.rounds = roundsFor(room, 'worst', 3);
-    g.d = { qs: shuffle(WORST_Q).slice(0, g.rounds), hist: [] };
+    g.d = { qs: freshTake(room, 'worst', WORST_Q, g.rounds), hist: [] };
     worstAsk(room, g, now);
   };
   function worstAsk(room, g, now) {
@@ -823,7 +840,7 @@ window.Game = (() => {
     const laps = roundsFor(room, 'taboo', 1);
     const base = shuffle(ps.map(p => p.id)).slice(0, laps === 1 ? 5 : 8);
     const order = []; for (let k = 0; k < laps; k++) order.push(...base);   // 두 바퀴면 모두 두 번씩
-    g.rounds = order.length; g.d = { order, words: shuffle(TABOO).slice(0, order.length).map(w => TABOO.indexOf(w)), hist: [] };
+    g.rounds = order.length; g.d = { order, words: freshTake(room, 'taboo', TABOO, order.length).map(w => TABOO.indexOf(w)), hist: [] };
     sys(room, '한 명씩 돌아가며 제시어를 설명해요. 금지어를 말하면 뿡! 나머지는 채팅으로 맞혀요');
     tabooTurn(room, g, now);
   };
@@ -865,7 +882,7 @@ window.Game = (() => {
   /* 진짜 썰 찾기 (예전 가짜 뉴스 공장) */
   SETUP.fake = (room, g, ps, now) => {
     g.rounds = roundsFor(room, 'fake', Math.min(3, ps.length));
-    g.d = { order: shuffle(ps.map(p => p.id)), topics: shuffle(STORY_TOPICS).slice(0, g.rounds), hist: [] };
+    g.d = { order: shuffle(ps.map(p => p.id)), topics: freshTake(room, 'story', STORY_TOPICS, g.rounds), hist: [] };
     fakeAsk(room, g, now);
   };
   // 진짜 썰 찾기: 모두 같은 주제로 '내 이야기'를 써요. 몰래 정해진 한 명만 진짜를, 나머지는 지어낸 가짜를 써요
@@ -909,8 +926,8 @@ window.Game = (() => {
     const POOL = room.mode === 'liar' ? Object.assign({}, LIAR_WORDS, LIAR_FAMOUS) : LIAR_WORDS;
     const keys = shuffle(Object.keys(POOL)), used = new Set(), topics = [];
     for (let i = 0; i < g.rounds; i++) {   // 라운드마다 주제를 돌려 쓰고, 단어는 겹치지 않게
-      const c = keys[i % keys.length], left = POOL[c].filter(w => !used.has(w)), w = pick(left.length ? left : POOL[c]);
-      used.add(w); topics.push([c, w]);
+      const c = keys[i % keys.length], left = POOL[c].filter(w => !used.has(w)), w = freshList(room, 'liar:' + c, left.length ? left : POOL[c])[0];
+      used.add(w); topics.push([c, w]); markUsed(room, 'liar:' + c, POOL[c], [w]);
     }
     g.d = { topics, hist: [] };
     liarOpen(room, g, now);
@@ -1019,7 +1036,7 @@ window.Game = (() => {
 
   /* 최후의 변론, 입 털기 대회: 한 명씩 말하기 */
   SETUP.plead = (room, g, ps, now) => {
-    g.d = { topic: pick(PLEAD_TOPICS), order: shuffle(ps.map(p => p.id)), turn: 0, lines: {}, hist: [] };
+    g.d = { topic: freshTake(room, 'plead', PLEAD_TOPICS, 1)[0], order: shuffle(ps.map(p => p.id)), turn: 0, lines: {}, hist: [] };
     g.rounds = g.d.order.length;
     sys(room, '최후의 변론! 주제: ' + g.d.topic, 'case');
     sys(room, `한 명씩 ${fmtS(T(room, 30))} 동안 채팅으로 나를 변호해요. 다 끝나면 살릴 사람에게 투표!`);
@@ -1031,7 +1048,7 @@ window.Game = (() => {
     const want = roundsFor(room, 'debate', 0);
     for (let i = 0; i < Math.max(3, want); i++) { const a = ids[(i * 2) % ids.length], b = ids[(i * 2 + 1) % ids.length]; if (a !== b) pairs.push([a, b]); }
     g.rounds = want ? Math.min(want, pairs.length) : Math.min(3, pairs.length, Math.max(1, ps.length - 2));
-    g.d = { topics: shuffle(DEBATE_TOPICS).slice(0, Math.max(3, g.rounds)), pairs, hist: [] };
+    g.d = { topics: freshTake(room, 'debate', DEBATE_TOPICS, Math.max(3, g.rounds)), pairs, hist: [] };
     debateOpen(room, g, now);
   };
   // 라운드 시작: 두 사람이 내 카드에서 찬성·반대를 직접 골라요(15초). 겹치거나 안 고르면 랜덤
@@ -1435,7 +1452,7 @@ window.Game = (() => {
     blindRound(room, g, now);
   };
   function blindRound(room, g, now) {
-    const ws = shuffle(DRAW_POOL);
+    const ws = freshTake(room, 'draw', DRAW_POOL, players(room).length);
     players(room).forEach((p, i) => { g.sec[p.id] = { word: ws[i % ws.length] }; });
     g.phase = 'draw'; g.ends = now + T(room, 30) * S; g.d.pics = {}; g.d.queue = null; g.d.cur = -1;
     sys(room, `${g.round}/${g.rounds}라운드: 내 카드에서 제시어를 확인하고 그려요 (${fmtS(T(room, 30))}). 선은 안 보여요!`, 'q');
@@ -1466,7 +1483,7 @@ window.Game = (() => {
 
   // 그림 전달 게임 (그림 → 글 → 그림 → ...)
   SETUP.relay = (room, g, ps, now) => {
-    const ids = shuffle(ps.map(p => p.id)), ws = shuffle(DRAW_POOL);
+    const ids = shuffle(ps.map(p => p.id)), ws = freshTake(room, 'draw', DRAW_POOL, ps.length);
     g.d = { ids, steps: Math.min(ids.length, 6), step: -1, chains: ids.map((id, i) => ({ start: ws[i], items: [] })), sub: {}, task: {} };
     sys(room, `그림 전달 게임! 처음엔 제시어를 그리고, 다음 사람은 그 그림만 보고 글로, 그다음 사람은 글만 보고 다시 그려요. ${g.d.steps}단계 뒤에 어떻게 변했는지 공개해요`, 'case');
     relayStep(room, g, now);
@@ -1503,7 +1520,7 @@ window.Game = (() => {
   /* 비밀 입찰 */
   SETUP.bid = (room, g, ps, now) => {
     g.rounds = roundsFor(room, 'bid', 5);
-    g.d = { items: shuffle(BID_ITEMS).slice(0, g.rounds).map(name => { const v = pick(BID_VALUES); const lo = Math.max(0, v - rnd(4) * 30); return { name, value: v, lo, hi: lo + 120 }; }),
+    g.d = { items: freshTake(room, 'bid', BID_ITEMS, g.rounds).map(name => { const v = pick(BID_VALUES); const lo = Math.max(0, v - rnd(4) * 30); return { name, value: v, lo, hi: lo + 120 }; }),
       coins: {}, goods: {}, hist: [] };
     ps.forEach(p => { g.d.coins[p.id] = 300; g.d.goods[p.id] = 0; });
     sys(room, '비밀 입찰! 모두 300코인으로 시작해요. 가치를 모르는 물건에 몰래 값을 써요. 끝에 코인과 산 물건 가치를 합쳐요', 'case');
@@ -1581,7 +1598,7 @@ window.Game = (() => {
     roles[rest[0]] = '검사';
     if (rest[1]) roles[rest[1]] = '판사';
     rest.slice(2).forEach(i => { roles[i] = '배심원'; });
-    g.d.roles = roles; g.d.def = def; g.d.charge = pick(CHARGES); g.d.used = []; g.d.gavel = 0; g.d.dealt = false; g.d.ready = []; g.d.twisted = false;
+    g.d.roles = roles; g.d.def = def; g.d.charge = freshTake(room, 'charge', CHARGES, 1)[0]; g.d.used = []; g.d.gavel = 0; g.d.dealt = false; g.d.ready = []; g.d.twisted = false;
     Object.keys(g.sec).forEach(id => { if (g.sec[id]) g.sec[id].cards = []; });
     sys(room, `재판 ${g.round}/${g.rounds}: 피고인 ${nick(room, def)} / 죄목: ${g.d.charge}`, 'case');
     sys(room, '역할: ' + Object.entries(roles).map(([i, r]) => nick(room, i) + ' ' + r).join(', '));

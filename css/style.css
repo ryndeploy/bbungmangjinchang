@@ -1168,3 +1168,11 @@ html.dark-bg .mode.sel .ico{background:#ffe066;color:#0b1433}
 #newVer button{flex:none;min-width:max-content}
 #newVer span{flex:1 1 auto;min-width:0}
 @media (max-width:700px){#newVer{left:8px;right:8px;transform:none;max-width:none;top:8px;font-size:14px;padding:6px 8px;gap:8px}#newVer button{font-size:13px;padding:4px 10px}body.has-notice #newVer{top:96px}}
+/* 룡 요청(12-25): 팀전은 참가자 칸과 채팅 말풍선에 팀 색을 칠해요 */
+.players li.tm-R{border-left:8px solid #ff4f6d!important;background:#ffe9ed}
+.players li.tm-B{border-left:8px solid #1846e0!important;background:#e7eeff}
+.players li.tm-R.me,.players li.tm-B.me{box-shadow:inset 0 0 0 3px var(--line)}
+.msg.tm-R .bub{border-left:6px solid #ff4f6d!important}
+.msg.tm-B .bub{border-left:6px solid #1846e0!important}
+.msg.tm-R .bub .who{color:#d81b45}
+.msg.tm-B .bub .who{color:#1846e0}

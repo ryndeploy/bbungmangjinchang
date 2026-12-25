@@ -844,7 +844,7 @@
       if (isHost && p.id !== myId) acts.push(`<button class="linkbtn kick" data-id="${p.id}" type="button">강퇴</button>`);
       if (p.id !== myId && !p.bot) acts.push(`<button class="linkbtn block" data-id="${p.id}" type="button">${isBlocked(p.id) ? '차단 풀기' : '차단'}</button>`);
       if (p.id !== myId && !p.bot && Net.report) acts.push(`<button class="linkbtn report" data-id="${p.id}" type="button">신고</button>`);
-      return `<li class="${p.id === myId ? 'me' : ''} " data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile', false, p.acc, p.face)}
+      return `<li class="${p.id === myId ? 'me' : ''} ${tm ? 'tm-' + tm : ''}" data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile', false, p.acc, p.face)}
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span>${acts.length ? `<span class="acts">${acts.join('')}</span>` : ''}</div>
         ${talk ? '' : `<b class="pt">${score(r, p.id)} P</b>`}</li>`;
     }).join('') + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length) }, () => '<li class="slot">빈 자리</li>').join(''));
@@ -1660,6 +1660,7 @@
     const src = Net.imgOf ? Net.imgOf(i[1]) : '';
     return src ? `<img class="chat-img" src="${esc(src)}" alt="사진" data-img="${esc(i[1])}">` : '<span class="muted small">사진 불러오는 중…</span>';
   }
+  let chatTeams = null;
   function msgHtml(m, roles, canPin) {
     // 룡 요청(12-24): 게임이 내는 글은 일반 채팅과 구분되게 "게임" 표시와 다른 바탕
     if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')} ${m.ch === 'game' ? 'gm' : ''}" data-id="${esc(m.id || '')}">${m.ch === 'game' ? '<i class="gtag">게임</i>' : ''}${esc(m.text)}</div>`;
@@ -1667,7 +1668,8 @@
     if (m.anon) m = Object.assign({}, m, { anon: false });
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
-    return `<div class="msg ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon, m.acc, m.face)}
+    const tm = chatTeams && chatTeams[m.from];
+    return `<div class="msg ${tm ? 'tm-' + tm : ''} ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon, m.acc, m.face)}
         <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : m.only === 'court' ? '작전 회의' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
@@ -1800,6 +1802,7 @@
   function renderChat(r) {
     const now = Date.now(), g = r.game, playing = isPlaying(r);
     const roles = playing && r.mode === 'court' && g.d.roles ? g.d.roles : {};
+    chatTeams = playing && g.teams ? g.teams : (!playing && r.teams && r.mode !== 'chat' ? Object.fromEntries(Object.values(r.players).filter(p => p.team).map(p => [p.id, p.team])) : null);   // 룡 요청(12-25): 팀전은 채팅에도 팀 색
     const vis = r.chat;
     // 답을 내 카드에 쓰는 게임은 게임 채팅이 따로 필요 없어요: 채팅 하나에 게임 안내와 수다를 같이 보여요
     // 룡 결정(12-24): 채팅은 모든 게임에서 하나로. 게임 판정은 그 채팅에서 그대로 해요

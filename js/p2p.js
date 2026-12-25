@@ -166,7 +166,7 @@ window.makePeerNet = function (joinRoom, opt) {
   }
   function viewFor(pid) {
     const v = clone(room);
-    delete v.left;
+    delete v.left; delete v.used; delete v.whoUsed;
     v.chat = v.chat.filter(m => Game.chatSeen(room, pid, m)).slice(-80);   // 룡 요청(12-24): 보내는 양을 줄여 채팅이 더 빨리 도착하게
     if (v.lastGame) v.lastGame = { result: v.lastGame.result || null };
     const g = v.game;
