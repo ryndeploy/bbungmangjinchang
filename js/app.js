@@ -834,7 +834,7 @@
       if (p.id === r.host) sub.push('<span class="tag host">방장</span>');
       const talk = r.mode === 'chat';   // 룡 요청(12-24): 수다방에서는 팀·준비·점수를 안 보여요
       const tm = playing ? Game.teamOf(g, p.id) : (r.teams && !talk ? p.team : '');
-      if (tm) sub.push(`<span class="tag team-${tm}">${Game.TEAM_NAME[tm]}</span>`);
+      // 룡 요청(12-25): 팀은 칸 색으로만 보여 주고 글자 표시는 안 해요
       if (roles[p.id]) sub.push(`<span class="tag role">${roles[p.id]}</span>`);
       if (!playing && !talk && p.id !== r.host) sub.push(`<span class="st ${p.ready ? 'ok' : ''}">${p.ready ? '준비 완료' : '대기'}</span>`);
       if (p.bot) sub.push('<span class="st">봇</span>');
