@@ -1274,7 +1274,7 @@
           <form class="tele-form novel-form" id="novelForm" autocomplete="off">
             <textarea id="novelInput" class="grow" rows="8" maxlength="400" placeholder="다음 문장을 이어 써요" aria-label="이어 쓸 문장"></textarea>
             <button class="btn" type="submit" ${n.need ? 'disabled' : ''}>쓰기</button></form>
-          <p class="small enter-warn">조심! 엔터를 누르면 바로 제출돼요. 줄을 바꾸려면 Shift+엔터${isMob() ? ' (휴대폰은 줄바꿈 없이 이어 써 주세요)' : ''}</p>
+          <p class="small enter-warn">조심! 엔터를 누르면 바로 제출돼요. 다 쓴 다음에 눌러 주세요</p>
           ${n.need ? `<p class="small need-chk" id="needChk" data-need="${esc(n.need)}">'${esc(n.need)}'이(가) 아직 안 들어갔어요. 넣어야 쓰기 버튼이 눌려요</p>` : ''}
           <p class="muted small">${n.need ? '꼭 넣을 말을 넣어야 넘어가요. 쓰다가 시간이 끝나면 15초 더 줘요. 아무것도 안 쓰면 "방구만 뀌었다"로 넘어가요' : '시간이 지나면 "방구만 뀌었다"로 넘어가요'}</p>`;
       } else if (g.phase === 'write') {
@@ -1452,7 +1452,7 @@
   function growTa(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 4, el.id === 'novelInput' ? 520 : 220) + 'px'; }
   $('sidePanel').addEventListener('input', e => { if (e.target.matches && e.target.matches('textarea.grow')) growTa(e.target); });
   $('sidePanel').addEventListener('keydown', e => {
-    if (e.target.matches && e.target.matches('textarea.grow') && e.key === 'Enter' && !e.isComposing && !e.shiftKey) {   // Shift+엔터는 줄바꿈
+    if (e.target.matches && e.target.matches('textarea.grow') && e.key === 'Enter' && !e.isComposing) {
       e.preventDefault(); const f = e.target.closest('form'); if (f) f.requestSubmit();
     }
   });
