@@ -1969,17 +1969,19 @@ window.Game = (() => {
     const sit = g.d.sits[g.round - 1], ids = shuffle(players(room).map(p => p.id));
     const roles = shuffle(sit.r.slice()), extra = shuffle(SKIT_EXTRA.slice());
     const goals = freshTake(room, 'skitgoal', SKIT_GOAL, ids.length).map(x => SKIT_GOAL.indexOf(x));
+    g.d.hint = sit.g === 'dream' ? sit.r.slice() : null;
     g.d.roles = {}; g.d.opts = {}; g.d.end = {}; g.d.guess = {}; g.d.lines = []; g.d.rev = null; g.d.t0 = now; g.sec = {};
     const used = goals.slice();
     ids.forEach((id, i) => {
-      const role = room.skitOwn ? '' : (roles[i] || extra[(i - roles.length) % extra.length]);
+      // 룡 요청(12-25): 드림페어 장면은 드림주(내 자캐) / 드림캐(원작 캐릭터)로 나눠요. 상황 역할은 참고용
+      const role = sit.g === 'dream' ? (['드림주', '드림캐'][i] || '조연') : room.skitOwn ? '' : (roles[i] || extra[(i - roles.length) % extra.length]);
       g.d.roles[id] = role; g.sec[id] = { role, goal: goals[i] };
       const decoy = shuffle(SKIT_GOAL.map((_, k) => k).filter(k => !used.includes(k))).slice(0, 2);
       decoy.forEach(k => used.push(k));
       g.d.opts[id] = shuffle([goals[i]].concat(decoy));
     });
     g.phase = 'talk'; g.ends = now + T(room, 180) * S;
-    sys(room, `상황극 ${g.round}/${g.rounds}: ${sit.s}` + (room.skitOwn ? ' · 각자 내 캐릭터로 연기해요' : ' · 역할: ' + ids.map(id => `${nick(room, id)} = ${g.d.roles[id]}`).join(', '))
+    sys(room, `상황극 ${g.round}/${g.rounds}: ${sit.s}` + (g.d.hint ? ` · 드림페어! ${ids.map(id => `${nick(room, id)} = ${g.d.roles[id]}`).join(', ')} · 설정 참고: ${g.d.hint.join(' / ')} (누가 어느 쪽을 할지는 둘이 정해요)` : room.skitOwn ? ' · 각자 내 캐릭터로 연기해요' : ' · 역할: ' + ids.map(id => `${nick(room, id)} = ${g.d.roles[id]}`).join(', '))
       + ' · 내 카드의 비밀 목표를 들키지 않게, 하지만 꼭 해내요!', 'case');
   }
   function skitGuess(room, g, now) {

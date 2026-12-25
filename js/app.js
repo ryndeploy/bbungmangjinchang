@@ -398,7 +398,7 @@
       '"떡볶이"와 "엽떡"처럼 뜻이 같으면 주인공이 맞음으로 골라 주면 돼요. 2명이면 커플 테스트처럼 할 수 있어요.',
       '주인공 감자, 질문 "제일 좋아하는 계절은?" → 감자는 "겨울", 친구는 "겨울" → 맞힘! 친구 +20, 감자 +10.'],
     skit: ['comm', '상황 카드가 나오면 채팅으로 연기를 해요. 각자 몰래 받은 목표를 장면 속에서 해내고, 끝나면 서로의 목표를 맞혀요.', [
-      '"새벽 3시 편의점"처럼 상황이 나오고, 각자 역할을 받아요. 방장이 장르(일상, 드림페어, 판타지, SF, 드라마)를 고를 수 있어요. 방장이 "내 캐릭터로"를 고르면 역할 없이 자기 캐릭터(자캐)로 해요.',
+      '"새벽 3시 편의점"처럼 상황이 나오고, 각자 역할을 받아요. 방장이 장르(일상, 드림페어, 판타지, SF, 드라마)를 고를 수 있어요. 드림페어 장면은 드림주(내 자캐)와 드림캐(원작 캐릭터)로 나눠요. 방장이 "내 캐릭터로"를 고르면 역할 없이 자기 캐릭터(자캐)로 해요.',
       '내 카드에 나만 아는 비밀 목표가 있어요. 예: "상대에게 뭔가를 빌려 달라고 조르기".',
       '채팅으로 역할에 맞게 연기하면서 목표를 해내요(기본 3분). 절반 넘게 [장면 끝내기]를 누르면 바로 끝나요.',
       '장면이 끝나면 다른 사람마다 보기 3개 중 진짜 목표를 골라요(40초).',
@@ -1134,7 +1134,7 @@
         <p class="muted small">${r.skitOwn ? '역할 없이 각자 자기 캐릭터(자캐)로 상황에 들어가요' : '상황에 맞는 역할이 랜덤으로 정해져요 (예: 졸린 알바생, 라면 사러 온 손님)'}</p>
         <div class="opt-row"><span>장르</span>
         <div class="seg2 sgen">${Object.entries(Game.SKIT_GENRE).map(([k, nm]) => `<button type="button" data-whoopt="sgen" data-v="${k}" class="${(r.skitGenre || 'all') === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${nm} <i>${k === 'all' ? Game.SKIT_SIT.length : Game.SKIT_SIT.filter(x => x.g === k).length}</i></button>`).join('')}</div></div>
-        ${r.skitGenre === 'dream' ? '<p class="muted small">드림페어: 둘이서 하는 관계 중심 장면이에요. [내 캐릭터로]와 같이 쓰면 자캐와 상대 캐릭터로 할 수 있어요</p>' : ''}` : ''}
+        ${r.skitGenre === 'dream' ? '<p class="muted small">드림페어: 한 명은 드림주(내 자캐), 한 명은 드림캐(원작 캐릭터)를 맡아요. 상황 역할은 참고용이고, 3명 이상이면 남는 사람은 조연이에요</p>' : ''}` : ''}
       ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
         <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>
@@ -1201,7 +1201,8 @@
       const sit = ((g.d.sits || [])[g.round - 1] || {}).s || '', others = Object.keys(g.d.opts || {}).filter(id => id !== myId && r.players[id]);
       const rl = id => (g.d.roles || {})[id] ? ` (${esc(g.d.roles[id])})` : '';
       card = `<div class="secret"><span class="lbl">상황극 ${g.round}/${g.rounds}</span><b class="q">${esc(sit)}</b>
-          <p class="small">내 역할: <b>${s.role ? esc(s.role) : '내 캐릭터'}</b></p></div>`;
+          <p class="small">내 역할: <b>${s.role ? esc(s.role) : '내 캐릭터'}</b>${{ 드림주: ' · 내 자캐로 연기해요', 드림캐: ' · 원작 캐릭터로 연기해요', 조연: ' · 두 사람 사이에 끼어드는 역할이에요' }[s.role] || ''}</p>
+          ${g.d.hint ? `<p class="small">설정 참고: ${g.d.hint.map(esc).join(' / ')} · 누가 어느 쪽을 할지는 둘이 정해요</p>` : ''}</div>`;
       if (g.phase === 'talk') {
         const n = Object.keys(g.d.end || {}).filter(id => r.players[id]).length, need = Math.floor(Object.keys(r.players).length / 2) + 1;
         card += `<div class="secret bad"><span class="lbl">나만 아는 비밀 목표</span><b class="q">${esc(Game.SKIT_GOAL[s.goal] || '')}</b><p class="small">채팅으로 연기하면서 해내요. 끝나면 다른 사람들이 내 목표를 맞혀요</p></div>
