@@ -1830,15 +1830,15 @@ window.Game = (() => {
       if (mafiaStepDone(room, g)) g.ends = Math.min(g.ends, now + 2 * S);   // 다 고르면 곧 다음 순서
       return;
     }
-    // 시간 단축 (친구 건의 12-25): 살아 있는 사람 절반 넘게 누르면 남은 낮 시간이 10초로 줄어요
+    // 시간 단축 (친구 건의 12-25): 살아 있는 사람 절반 넘게 누르면 3초 뒤 바로 투표해요
     if (type === 'mcut' && room.mode === 'mafia' && g.phase === 'talk' && g.sec[pid] && g.sec[pid].alive && !g.d.cutDone) {
       g.d.cut = g.d.cut || {};
       if (g.d.cut[pid]) delete g.d.cut[pid]; else g.d.cut[pid] = 1;
       const al = mAlive(room, g), n = al.filter(id => g.d.cut[id]).length, need = Math.floor(al.length / 2) + 1;
       if (n >= need) {
         g.d.cutDone = true;
-        if (g.ends - now > 10 * S) g.ends = now + 10 * S;
-        sys(room, `시간 단축! ${n}명이 동의해서 10초 뒤에 투표해요`, 'q');
+        if (g.ends - now > 3 * S) g.ends = now + 3 * S;
+        sys(room, `시간 단축! ${n}명이 동의해서 3초 뒤에 투표해요`, 'q');
       }
       return;
     }
