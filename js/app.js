@@ -1239,7 +1239,7 @@
         // 시간 단축 (친구 건의 12-25)
         { const al = alive.filter(id => r.players[id]), n = al.filter(id => mi.cut[id]).length, need = Math.floor(al.length / 2) + 1;
           act += mi.cutDone ? `<p class="small cut-note">시간 단축됐어요. 곧 투표해요</p>`
-            : `<div class="cut-row"><button type="button" class="btn ${mi.cut[myId] ? '' : 'ghost'}" data-mcut="1" ${me.alive ? '' : 'disabled'}>${mi.cut[myId] ? '시간 단축 취소' : '시간 단축'}</button><span class="small">${n} / ${need}명 · 절반 넘게 누르면 3초 뒤 투표</span></div>`; }
+            : `<div class="cut-row"><button type="button" class="btn ${mi.cut[myId] ? '' : 'ghost'}" data-mcut="1" ${me.alive ? '' : 'disabled'}>${mi.cut[myId] ? '시간 단축 취소' : '시간 단축'}</button><span class="small">${n} / ${need}명 · 절반 넘게 누르면 바로 투표</span></div>`; }
         if (me.alive && me.role === '암살자' && !mi.assnUsed) act += `<div class="secret bad"><span class="lbl">암살 (하루 한 번)</span><b class="q">직업을 맞히면 바로 처형, 틀리면 내가 죽어요</b>
           <p class="small"><b>1.</b> 노릴 사람 이름을 눌러요</p><div class="assn-btns">${alive.filter(id => id !== myId && !mateIds.includes(id)).map(id => `<button type="button" class="btn ghost ${ASSN.who === id ? 'on' : ''}" data-asswho="${esc(id)}">${esc(nick(r, id))}</button>`).join('')}</div>
           <p class="small"><b>2.</b> ${ASSN.who && r.players[ASSN.who] ? `<b>${esc(nick(r, ASSN.who))}</b> 님의 역할을 눌러서 암살해요` : '그다음 역할을 눌러요'}</p><div class="assn-btns">${mi.ROLES.filter(x => !['마피아', '암살자', '스파이'].includes(x)).map(x => `<button type="button" class="btn ghost" data-assrole="${x}" ${ASSN.who ? '' : 'disabled'}>${x}</button>`).join('')}</div></div>`;
