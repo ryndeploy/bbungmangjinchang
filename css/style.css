@@ -1189,3 +1189,18 @@ html.mob .novel-form textarea,html.mob #novelInput{min-height:220px!important}
 .skit-opts .btn{width:100%;text-align:left;white-space:normal}
 .skit-opts .btn.on{background:#2f6bff;color:#fff}
 .side .opt-row .seg2.sgen{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}.seg2.sgen button{min-width:0;width:auto;white-space:nowrap}.seg2.sgen i{font-style:normal;opacity:.6;font-size:.85em}
+/* 룡 요청(12-25): 캐해 대결 · AU 뽑기 · 편지 교환 */
+.long-form{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.long-form textarea{font:inherit;font-size:16px;line-height:1.5;padding:10px;border:3px solid var(--line);resize:vertical;width:100%;box-sizing:border-box;min-height:90px}
+.long-form .btn{align-self:flex-end}
+.cread-list li{flex-wrap:wrap}
+.cread-list .assn-btns{width:100%;justify-content:flex-end}
+.au-card .au-slot{display:flex;align-items:center;gap:8px;margin:6px 0}
+.au-card .au-slot span{min-width:52px;opacity:.75;font-size:14px}
+.au-card .au-slot b{flex:1;font-size:18px}
+.au-card .au-slot .btn{flex:none}
+.au-item{border:2px solid var(--line);background:#fff;padding:10px;margin:6px 0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.55}
+.letter{background:#fffaf0;border:2px solid #d9c9a3;padding:12px 14px;margin:8px 0;box-shadow:3px 3px 0 #d9c9a3}
+.letter.new{border-color:#c9a45c;box-shadow:4px 4px 0 #c9a45c}
+.letter-body{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.7;margin:6px 0 0;color:#3b2f1c}
+html.dark-bg .letter-body{color:#3b2f1c}

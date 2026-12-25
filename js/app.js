@@ -397,6 +397,28 @@
       '맞힌 사람 +20, 맞힌 사람 한 명마다 주인공 +10. 끝나면 모두가 맞힌 비율로 "찰떡 지수"가 나와요.',
       '"떡볶이"와 "엽떡"처럼 뜻이 같으면 주인공이 맞음으로 골라 주면 돼요. 2명이면 커플 테스트처럼 할 수 있어요.',
       '주인공 감자, 질문 "제일 좋아하는 계절은?" → 감자는 "겨울", 친구는 "겨울" → 맞힘! 친구 +20, 감자 +10.'],
+    cread: ['comm', '상황마다 주인공은 내 캐릭터의 진짜 반응을 쓰고, 나머지는 그 캐릭터가 어떻게 반응할지 예측해서 써요.', [
+      '한 명씩 돌아가며 주인공이 돼요. 상황은 "비를 쫄딱 맞고 들어온 상대를 보면?"처럼 캐릭터의 반응을 묻는 거예요.',
+      '주인공은 내 카드에 내 캐릭터(자캐)의 진짜 반응을, 나머지는 주인공 캐릭터의 반응을 예측해서 써요(기본 60초, 150자까지).',
+      '다 쓰면 한꺼번에 공개되고, 주인공이 예측마다 "완전 똑같아 / 비슷해 / 아니야"를 골라요.',
+      '라운드 수는 바퀴로 정해요. 한 바퀴 = 모두 한 번씩 주인공. 3명 이하면 기본 2바퀴예요.'],
+      '완전 똑같아 +30, 비슷해 +15. 맞힌(비슷해 이상) 사람 한 명마다 주인공 +10.',
+      '시작 전에 서로 어떤 캐릭터로 할지 채팅으로 소개해 두면 더 재밌어요. 드림주·드림캐 둘이 하기에도 좋아요.',
+      '상황 "상대가 갑자기 울기 시작하면?" → 주인공: "말없이 손수건을 건네고 옆에 앉아요" / 예측: "당황해서 손수건부터 찾아요" → 비슷해 +15.'],
+    au: ['comm', '관계·세계관·사건을 뽑아 즉석 AU를 만들고, 각자 그 AU로 짧은 썰을 써요.', [
+      '시작하면 관계(예: 계약 결혼), 세계관(예: 마법 학교), 사건(예: 몸이 바뀜)이 뽑혀요.',
+      '15초 동안 칸마다 한 번씩 누구나 [다시 뽑기]를 할 수 있어요. 방장은 [이걸로 확정]으로 바로 넘어갈 수 있어요.',
+      '확정되면 그 AU로 짧은 썰을 내 카드에 써요(기본 3분, 500자까지). 누구 캐릭터로 써도 돼요.',
+      '다 쓰면 모두의 썰을 이름을 가린 채 공개해요. 3명 이상이면 제일 좋았던 썰에 투표해요.'],
+      '썰을 쓰면 +20, 베스트 썰 +30.', '결과 이미지에 AU 설정과 썰이 같이 남아서 설정 카드처럼 저장할 수 있어요.',
+      '계약 결혼 × 마법 학교 × 몸이 바뀜 → "계약서에 서명한 다음 날 아침, 거울 속에 그 녀석 얼굴이 있었다…"'],
+    letter: ['comm', '편지지 조건에 맞춰 상대(또는 상대 캐릭터)에게 편지를 쓰고, 한 통씩 열어 봐요.', [
+      '시작하면 내 카드에 편지 받을 사람과 편지지 조건이 나와요. 2명이면 서로에게 써요.',
+      '조건은 "\'별\'이라는 단어 꼭 넣기", "마지막 편지인 것처럼 쓰기" 같은 거예요. 꼭 넣을 말이 있으면 넣어야 보내져요.',
+      '정해진 시간(기본 4분, 600자까지) 안에 편지를 써서 봉투에 넣어요.',
+      '시간이 끝나거나 모두 보내면 편지를 한 통씩 열어서 모두에게 보여 줘요.'],
+      '편지를 보내면 +20.', '캐릭터로 써도 되고, 나로 써도 돼요. 결과 이미지로 편지를 저장할 수 있어요.',
+      '조건 "\'추신\'으로 한 줄 덧붙이기" → "…그럼 잘 지내. 추신: 사실 그날 우산 일부러 두고 갔어."'],
     skit: ['comm', '상황 카드가 나오면 채팅으로 연기를 해요. 각자 몰래 받은 목표를 장면 속에서 해내고, 끝나면 서로의 목표를 맞혀요.', [
       '"새벽 3시 편의점"처럼 상황이 나오고, 각자 역할을 받아요. 방장이 장르(일상, 드림페어, 판타지, SF, 드라마)를 고를 수 있어요. 드림페어 장면은 드림주(내 자캐)와 드림캐(원작 캐릭터)로 나눠요. 방장이 "내 캐릭터로"를 고르면 역할 없이 자기 캐릭터(자캐)로 해요.',
       '내 카드에 나만 아는 비밀 목표가 있어요. 예: "상대에게 뭔가를 빌려 달라고 조르기".',
@@ -712,6 +734,22 @@
       if (g.phase === 'answer') return (mn === my ? '나는 주인공! 내 진짜 답 쓰기' : nick(r, mn) + ' 님의 답 맞히기') + ' · ' + q + (g.d.ans && g.d.ans[my] ? ' · 제출함' : ' · 내 카드에서');
       if (g.phase === 'judge') return mn === my ? '맞은 답 고를 차례! 내 카드에서 골라요' : '주인공이 맞은 답을 고르는 중';
       return '결과 공개 중 · 곧 다음 질문';
+    }
+    if (r.mode === 'cread') {
+      const mn = g.d.main, q = (g.d.qs || [])[g.round - 1] || '';
+      if (g.phase === 'answer') return (mn === my ? '나는 주인공! 내 캐릭터의 진짜 반응 쓰기' : nick(r, mn) + ' 님 캐릭터의 반응 예측하기') + ' · ' + q + (g.d.ans && g.d.ans[my] ? ' · 제출함' : ' · 내 카드에서');
+      if (g.phase === 'judge') return mn === my ? '예측 채점할 차례! 내 카드에서 골라요' : '주인공이 예측을 채점하는 중';
+      return '결과 공개 중 · 곧 다음 상황';
+    }
+    if (r.mode === 'au') {
+      const a = g.d.au || {}, au = `${a.rel} × ${a.world} × ${a.event}`;
+      if (g.phase === 'spin') return 'AU 뽑는 중: ' + au + ' · 내 카드에서 다시 뽑기';
+      if (g.phase === 'answer') return 'AU ' + au + (g.d.ans && g.d.ans[my] ? ' · 썰 제출함' : ' · 내 카드에서 썰 쓰기');
+      return '썰 공개! 내 카드에서 읽어요';
+    }
+    if (r.mode === 'letter') {
+      if (g.phase === 'answer') { const to = (g.d.to || {})[my], c = (g.d.cond || {})[my]; return `${nick(r, to)} 님에게 편지 쓰기 · 편지지: ${c ? c.t : ''}` + (g.d.ans && g.d.ans[my] ? ' · 보냄' : ''); }
+      return '편지 개봉 중! 내 카드에서 읽어요';
     }
     if (r.mode === 'skit') {
       const sit = ((g.d.sits || [])[g.round - 1] || {}).s || '';
@@ -1197,6 +1235,36 @@
             ? `<span class="assn-btns"><button type="button" class="btn ${x.ok ? '' : 'ghost'}" data-kj="${i}:1">맞음</button><button type="button" class="btn ${x.ok ? 'ghost' : ''}" data-kj="${i}:0">틀림</button></span>` : `<b>${x.ok ? '맞음 ✓' : '틀림'}</b>`}</li>`).join('')}</ul>
           ${g.phase === 'judge' ? (isMain ? '<div class="who-btns"><button type="button" class="btn" data-kdone="1">다 골랐어</button></div><p class="muted small">뜻이 같으면 맞음으로 골라 주세요. 시간이 끝나면 지금 표시대로 정해져요</p>' : '<p class="muted small">주인공이 맞은 답을 고르는 중이에요</p>') : '<p class="muted small">곧 다음 질문!</p>'}`;
       else card += '<p class="muted small">곧 다음 질문!</p>';
+    } else if (r.mode === 'cread') {
+      const mn = g.d.main, isMain = mn === myId, mine = g.d.ans && g.d.ans[myId], sh = g.d.show, q = (g.d.qs || [])[g.round - 1] || '';
+      card = `<div class="secret"><span class="lbl">${g.round}/${g.rounds} · 주인공 ${esc(nick(r, mn))}${isMain ? ' (나)' : ''}의 캐릭터</span><b class="q">${esc(q)}</b></div>`;
+      if (g.phase === 'answer') card += `<form class="long-form" id="longForm" autocomplete="off">
+          <textarea id="longInput" maxlength="150" rows="3" placeholder="${isMain ? '내 캐릭터의 진짜 반응' : esc(nick(r, mn)) + ' 님 캐릭터라면 이렇게 할 것 같아'}" aria-label="반응 쓰기"></textarea>
+          <button class="btn" type="submit">${mine ? '바꾸기' : '제출'}</button></form>
+          ${mine ? `<p class="small">제출함: <b>${esc(mine)}</b></p>` : `<p class="muted small">${isMain ? '캐해를 맞힌 사람 한 명마다 나도 +10' : '완전 똑같으면 +30, 비슷하면 +15'}</p>`}`;
+      else if (sh) card += `<p class="small">진짜 반응: <b>${esc(sh.ans)}</b></p>
+          <ul class="wordlist know-list cread-list">${sh.list.map((x, i) => `<li><span>${esc(nick(r, x.id))}: ${esc(x.text)}</span>${isMain && g.phase === 'judge'
+            ? `<span class="assn-btns">${[2, 1, 0].map(v => `<button type="button" class="btn ${x.v === v ? '' : 'ghost'}" data-crj="${i}:${v}">${Game.CREAD_LV[v]}</button>`).join('')}</span>` : `<b>${g.phase === 'judge' ? '채점 중' : Game.CREAD_LV[x.v]}</b>`}</li>`).join('')}</ul>
+          ${g.phase === 'judge' ? (isMain ? '<div class="who-btns"><button type="button" class="btn" data-crdone="1">다 골랐어</button></div><p class="muted small">시간이 끝나면 지금 표시대로 정해져요</p>' : '<p class="muted small">주인공이 예측을 채점하는 중이에요</p>') : '<p class="muted small">곧 다음 상황!</p>'}`;
+      else card += '<p class="muted small">곧 다음 상황!</p>';
+    } else if (r.mode === 'au') {
+      const a = g.d.au || {}, rr = g.d.rr || {}, mine = g.d.ans && g.d.ans[myId];
+      card = `<div class="secret au-card"><span class="lbl">AU 뽑기 ${g.round}/${g.rounds}</span>${['rel', 'world', 'event'].map(k => `<p class="au-slot"><span>${Game.AU_NAME[k]}</span><b>${esc(a[k] || '')}</b>${g.phase === 'spin' ? `<button type="button" class="btn tiny ${rr[k] ? 'ghost' : ''}" data-aure="${k}" ${rr[k] ? 'disabled' : ''}>${rr[k] ? '뽑음' : '다시 뽑기'}</button>` : ''}</p>`).join('')}</div>`;
+      if (g.phase === 'spin') card += `<p class="muted small">칸마다 한 번씩 누구나 다시 뽑을 수 있어요. 시간이 끝나면 이대로 확정돼요</p>${r.host === myId ? '<div class="who-btns"><button type="button" class="btn" data-auok="1">이걸로 확정</button></div>' : ''}`;
+      else if (g.phase === 'answer') card += `<form class="long-form" id="longForm" autocomplete="off">
+          <textarea id="longInput" maxlength="500" rows="7" placeholder="이 AU로 짧은 썰을 써요 (500자까지)" aria-label="썰 쓰기"></textarea>
+          <button class="btn" type="submit">${mine ? '바꾸기' : '제출'}</button></form>
+          ${mine ? `<p class="small">제출한 썰: ${esc(mine)}</p>` : '<p class="muted small">쓰면 +20. 3명 이상이면 베스트 썰 투표 +30</p>'}`;
+      else if (g.d.items && g.d.items.length) card += `<span class="lbl">모두의 썰</span>${g.d.items.map((x, i) => `<div class="au-item"><b>${i + 1}번</b> ${esc(x.text)}</div>`).join('')}`;
+    } else if (r.mode === 'letter') {
+      const to = (g.d.to || {})[myId], c = (g.d.cond || {})[myId], mine = g.d.ans && g.d.ans[myId];
+      if (g.phase === 'answer') card = `<div class="secret letter-card"><span class="lbl">편지 ${g.round}/${g.rounds} · 받는 사람</span><b class="q">${esc(nick(r, to))} 님${to === myId ? ' (나)' : ''}</b>
+          <p class="small">편지지 조건: <b>${esc(c ? c.t : '')}</b></p></div>
+          <form class="long-form" id="longForm" autocomplete="off" ${c && c.need ? `data-need="${esc(c.need)}"` : ''}>
+          <textarea id="longInput" maxlength="600" rows="9" placeholder="${esc(nick(r, to))} 님에게" aria-label="편지 쓰기"></textarea>
+          <button class="btn" type="submit">${mine ? '다시 넣기' : '봉투에 넣기'}</button></form>
+          ${mine ? `<p class="small">봉투에 넣었어요. 고쳐 쓰려면 다시 넣으면 돼요</p>` : `<p class="muted small">${c && c.need ? `'${esc(c.need)}'을(를) 꼭 넣어야 보내져요. ` : ''}보내면 +20</p>`}`;
+      else card = `<span class="lbl">편지 개봉</span>${(g.d.shown || []).slice().reverse().map((x, i) => `<div class="letter ${i === 0 ? 'new' : ''}"><p class="small"><b>${esc(x.from)}</b> → <b>${esc(x.to)}</b> · 편지지: ${esc(x.cond)}</p><p class="letter-body">${esc(x.text)}</p></div>`).join('') || '<p class="muted small">보낸 편지가 없어요</p>'}`;
     } else if (r.mode === 'skit') {
       const sit = ((g.d.sits || [])[g.round - 1] || {}).s || '', others = Object.keys(g.d.opts || {}).filter(id => id !== myId && r.players[id]);
       const rl = id => (g.d.roles || {})[id] ? ` (${esc(g.d.roles[id])})` : '';
@@ -1578,6 +1646,10 @@
     else if (b.dataset.cline) { const now = Date.now(); if (now - (window._clineT || 0) < 1500) return; window._clineT = now; Net.chat(b.dataset.cline, 'game'); }
     else if (b.dataset.mcut) Net.act('mcut');
     else if (b.dataset.kj) { const [i, ok] = b.dataset.kj.split(':'); SFX.click(); Net.act('kjudge', { i: +i, ok: ok === '1' }); }
+    else if (b.dataset.crj) { const [i, v] = b.dataset.crj.split(':'); SFX.click(); Net.act('crjudge', { i: +i, v: +v }); }
+    else if (b.dataset.crdone) { SFX.click(); Net.act('crdone', 1); }
+    else if (b.dataset.aure) { SFX.click(); Net.act('aure', b.dataset.aure); }
+    else if (b.dataset.auok) { SFX.click(); Net.act('auok', 1); }
     else if (b.dataset.kdone) { SFX.click(); Net.act('kdone', 1); }
     else if (b.dataset.skend) { SFX.click(); Net.act('skend', 1); }
     else if (b.dataset.skg) { const k = b.dataset.skg, j = k.lastIndexOf('|'); SFX.click(); Net.act('skguess', { t: k.slice(0, j), i: +k.slice(j + 1) }); }
@@ -1598,6 +1670,12 @@
     else if (b.dataset.act === 'fake') { const t = $('fakeTarget'); if (t && t.value) Net.act('fake', t.value); }
   });
   $('sidePanel').addEventListener('submit', e => {
+    if (e.target.id === 'longForm') {   // 룡 요청(12-25): 캐해 대결 · AU 뽑기 · 편지 교환
+      e.preventDefault();
+      const inp = $('longInput'), v = inp.value.trim(), need = e.target.dataset.need; if (!v) return;
+      if (need && !Game.novelHas(v, need)) { toast(`'${need}'을(를) 꼭 넣어 주세요`); inp.focus(); return; }
+      inp.value = ''; SFX.click(); Net.act('answer', v); return;
+    }
     if (e.target.id === 'novelKeyForm') {
       e.preventDefault(); SFX.click(); Net.setNovel('key', $('novelKeyInput').value); return;
     }
@@ -1779,7 +1857,7 @@
   }
   let wasPlaying = false, wasTwo = false, autoTabKey = '', pendingMsgs = [], ruleShownFor = 0;
   // 룡 요청(12-24): 규칙을 몰라서 썰이나 답을 채팅에 쓰는 일이 많아서, 게임이 시작되면 그 게임 규칙을 가운데에 띄워요
-  const CARD_MODES = { worst: '답', fake: '썰', tele: '답', novel: '문장', bid: '입찰 코인', ban: '금칙어', draw: '그림', who: '정답', doodle: '그림', relay: '그림과 설명', know: '답', skit: '목표 맞히기' };
+  const CARD_MODES = { worst: '답', fake: '썰', tele: '답', novel: '문장', bid: '입찰 코인', ban: '금칙어', draw: '그림', who: '정답', doodle: '그림', relay: '그림과 설명', know: '답', skit: '목표 맞히기', cread: '반응', au: '썰', letter: '편지' };
   // 룡 요청(12-24): 마피아 역할을 줄글 말고 역할 이름 + 설명 표로
   const ASSN = { who: '' };
   let maxDraft = null;   // 최대 인원: 확정 전 값
@@ -1852,19 +1930,26 @@
     const g = r && r.game, my = Net.myId; if (!g || !g.d || !isPlaying(r) || !r.players[my]) return null;
     const ans = g.d.ans || {};
     if ((r.mode === 'worst' || r.mode === 'fake') && g.phase === 'answer' && !(my in ans)) return { act: 'text', label: r.mode === 'fake' ? '썰' : '답', max: r.mode === 'fake' ? 150 : 100 };
+    if (r.mode === 'cread' && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '반응', max: 150 };
+    if (r.mode === 'au' && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '썰', max: 500 };
+    if (r.mode === 'letter' && g.phase === 'answer' && !(my in ans) && g.d.to && g.d.to[my]) return { act: 'answer', label: '편지', max: 600, need: (g.d.cond[my] || {}).need };
     if ((r.mode === 'tele' || r.mode === 'know') && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '답', max: r.mode === 'know' ? 30 : 20 };
     if (r.mode === 'relay' && g.phase === 'relay' && ((g.d.task || {})[my] || {}).kind === 'write' && !(g.d.sub || {})[my]) return { act: 'ptext', label: '설명', max: 40 };
     if ((r.mode === 'liar' || r.mode === 'draw') && g.phase === 'guess' && g.sec[my] && g.sec[my].caught) return { act: 'text', label: '정답', max: 20 };
     if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return { act: 'line', label: '소설 문장', max: 400, need: Game.novelInfo(g, my).need };
     return null;
   }
-  const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel', 'know'];
+  const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter'];
   // 지금 내 카드에서 써야 하는 게 있으면 그 안내 문구, 없으면 ''
   function cardTurn(r) {
     const g = r.game, my = Net.myId; if (!g || !g.d) return '';
     const ans = g.d.ans || {};
     if ((r.mode === 'worst' || r.mode === 'tele' || r.mode === 'fake' || r.mode === 'know') && g.phase === 'answer' && !(my in ans) && r.players[my]) return '답 쓸 차례!';
     if (r.mode === 'know' && g.phase === 'judge' && g.d.main === my) return '맞은 답 고를 차례!';
+    if (r.mode === 'cread' && g.phase === 'answer' && !(my in ans) && r.players[my]) return '반응 쓸 차례!';
+    if (r.mode === 'cread' && g.phase === 'judge' && g.d.main === my) return '예측 채점할 차례!';
+    if (r.mode === 'au' && g.phase === 'answer' && !(my in ans) && r.players[my]) return '썰 쓸 차례!';
+    if (r.mode === 'letter' && g.phase === 'answer' && !(my in ans) && r.players[my]) return '편지 쓸 차례!';
     if (r.mode === 'skit' && g.phase === 'guess' && g.d.opts && g.d.opts[my] && Object.keys(g.d.opts).some(t => t !== my && r.players[t] && !(((g.d.guess || {})[my] || {})[t] != null))) return '목표 맞힐 차례!';
     if (r.mode === 'ban' && g.phase === 'pick') { const tg = g.d.pickFor && g.d.pickFor[my]; if (tg && !(g.sec[tg] && g.sec[tg].word)) return '금칙어 정할 차례!'; }
     if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return '내가 이어 쓸 차례!';
@@ -2089,7 +2174,7 @@
   /* ---------- 결과 기록, 이미지 저장 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
   // 룡 요청(12-24): 기록이 남는 게임은 다 이미지로 저장 (그림 게임 3개는 그림 저장이 따로 있어요)
-  const IMG_MODES = ['novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
+  const IMG_MODES = ['novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit', 'cread', 'au', 'letter'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>

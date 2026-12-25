@@ -197,7 +197,7 @@ window.makePeerNet = function (joinRoom, opt) {
         }
         if (!open) {
           delete g.d.rep; delete g.d.liar; delete g.d.topics;
-          if ((g.mode === 'worst' || g.mode === 'fake') && Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text }));
+          if ((g.mode === 'worst' || g.mode === 'fake' || g.mode === 'au') && Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text }));
         }
         if (g.mode === 'bid' && Array.isArray(g.d.items)) {
           // 물건의 진짜 가치는 그 라운드가 공개된 뒤에만
