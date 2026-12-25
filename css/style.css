@@ -1204,3 +1204,148 @@ html.mob .novel-form textarea,html.mob #novelInput{min-height:220px!important}
 .letter.new{border-color:#c9a45c;box-shadow:4px 4px 0 #c9a45c}
 .letter-body{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.7;margin:6px 0 0;color:#3b2f1c}
 html.dark-bg .letter-body{color:#3b2f1c}
+/* ===== 판 게임 (룡 요청 12-26): 네모난 판 + 판 안의 자리·손패 + 아래 채팅창 ===== */
+html:not(.mob) #s-room.boardmode .room-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 330px;gap:22px}
+html:not(.mob) #s-room.boardmode .room-body>.panel.players{display:none}
+html:not(.mob) #s-room.boardmode .room-body>.panel.side{grid-row:1;width:auto;max-width:none;overflow:hidden;padding:18px}
+html:not(.mob) #s-room.boardmode .room-body>.panel.chat{grid-row:2;width:auto;max-width:none;min-height:0}
+#s-room.boardmode .panel.side>h3:first-child{display:none}
+.tbl-wrap{display:flex;gap:18px;height:100%;min-height:0}
+.tbl{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+.tbl .felt{position:absolute;inset:0;border-radius:14px;background:radial-gradient(#2f6b4f,#1e4a37);border:7px solid #8a5a2b;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.tbl.b31 .felt{background:radial-gradient(#3a2a6b,#221747);border-color:#5ee7ff}
+.tbl-info{width:360px;flex:none;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.tbl-info h3{margin:0;font-size:22px}
+.tbl-info .lbl{margin-top:6px}
+.tsmall{font-size:14px;color:#5b6b8c;margin:2px 0}
+.tbl .tsmall{color:#dfe8ff}
+.trank{list-style:none;margin:0;padding:0}
+.trank li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:2px dashed #dbe3f3;font-weight:700;font-size:16px}
+.trank li.on{background:#e3f9ff}
+.tlegend{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
+.tlegend b{margin-right:4px}
+.torder span.on{background:#5ee7ff;font-weight:800;padding:0 4px}.torder span.ko{text-decoration:line-through;opacity:.6}
+.bdot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #0a1633;margin-right:6px;vertical-align:-2px}
+/* 자리 */
+.tseat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:150px;text-align:center;z-index:2}
+.tseat .tav{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;transition:box-shadow .2s}
+.tseat .tav .av{width:60px;height:60px}
+.tseat.turn .tav{box-shadow:0 0 0 6px rgba(94,231,255,.85)}
+.tseat .tnm{background:#fff;border:2px solid #0a1633;font-weight:800;font-size:15px;padding:1px 10px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tseat.turn .tnm{background:#5ee7ff}
+.tseat .tcnt{font-size:12px;color:#fff;background:#0a1633;padding:0 7px}
+.tseat .thp,.tlbl .thp{color:#ff5a6a;font-size:16px;letter-spacing:1px}.thp i{color:rgba(255,255,255,.35);font-style:normal}
+.tseat .teq{font-size:11px;background:#ffe066;border:2px solid #0a1633;padding:0 5px;font-weight:700}.tseat .teq.warn{background:#ff8a8a}
+.tseat .tmark{font-size:13px;min-height:16px}
+.tseat.ko{opacity:.5}
+.tseat.tgt{cursor:pointer}.tseat.tgt .tav{box-shadow:0 0 0 6px #ffe066;animation:tgtPulse 1s infinite}
+@keyframes tgtPulse{50%{box-shadow:0 0 0 10px rgba(255,224,102,.5)}}
+/* 가운데 */
+.tcenter{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;z-index:1}
+.tcenter.row{flex-direction:row;gap:16px}
+.b31-total{font-size:46px;font-weight:900;line-height:1;text-align:center}.b31-total small{display:block;font-size:15px;font-weight:700;margin-top:4px}
+.b31-total.hot{color:#ffb4a8}
+.b31-meter{width:260px;height:12px;border:2px solid #fff;background:rgba(255,255,255,.18)}.b31-meter div{height:100%;background:linear-gradient(90deg,#ffe066,#ff8a3d,#e5484d)}
+.tdeck{width:88px;height:122px;border-radius:10px;border:4px solid #fff;background:repeating-linear-gradient(45deg,#1846e0 0 10px,#2a5cff 10px 20px);color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center;text-align:center;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.tdeck.empty{background:rgba(255,255,255,.12);border-style:dashed;font-size:13px;padding:6px}
+.tlog{position:absolute;left:50%;bottom:226px;transform:translateX(-50%);max-width:86%;background:rgba(10,22,51,.88);color:#fff;border:2px solid #5ee7ff;padding:7px 16px;font-size:15px;font-weight:600;text-align:center;z-index:3}
+/* 카드 */
+.tcard{width:104px;height:146px;flex:none;background:#fff;border:3px solid #0a1633;border-radius:12px;box-shadow:4px 4px 0 #0a1633;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:#0a1633;cursor:pointer;transition:transform .12s}
+.tcard .ic{font-size:32px;line-height:1.1;font-weight:900}.tcard b{font-size:15px}.tcard .ds{font-size:11px;color:#5b6b8c;line-height:1.3;text-align:center}
+.tcard.atk{border-color:#e5484d;box-shadow:4px 4px 0 #e5484d}.tcard.def{border-color:#1846e0;box-shadow:4px 4px 0 #1846e0}.tcard.heal{border-color:#2fa36b;box-shadow:4px 4px 0 #2fa36b}
+.tcard.eq{border-color:#c99a00;box-shadow:4px 4px 0 #c99a00}.tcard.trick{border-color:#8b5cf6;box-shadow:4px 4px 0 #8b5cf6}
+.tcard.danger{outline:4px solid #e5484d}
+.tcard:not(:disabled):hover{transform:translateY(-10px)}
+.tcard.sel{transform:translateY(-14px);outline:4px solid #5ee7ff}
+.tcard:disabled{cursor:default;filter:saturate(.75)}
+.tcard.big{cursor:default;transform:rotate(-4deg) scale(1.08)}
+.thand{position:absolute;left:22px;right:22px;bottom:22px;height:190px;display:flex;justify-content:center;align-items:flex-end;gap:10px;padding:34px 150px 14px;background:rgba(0,0,0,.2);border:2px dashed rgba(255,255,255,.4);border-radius:10px;z-index:2}
+.thand .tlbl{position:absolute;left:12px;top:8px;background:#0a1633;color:#fff;font-weight:800;font-size:14px;padding:3px 10px}
+.thand .tact{position:absolute;right:14px;bottom:16px;display:flex;flex-direction:column;gap:8px}
+.treact{position:absolute;left:50%;bottom:232px;transform:translateX(-50%);background:#fff;border:4px solid #e5484d;box-shadow:5px 5px 0 #0a1633;padding:12px 18px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:340px;animation:tgtPulse 1s infinite}
+.treact b{font-size:20px}.treact .tsmall{color:#5b6b8c}
+.trow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+/* 보드 */
+.tbl.board{background:#fff}
+.bgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:6px}
+.bcell{border:3px solid #0a1633;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:13px;position:relative;min-height:0;text-align:center;line-height:1.1}
+.bcell i{font-style:normal;font-size:22px}
+.bcell.now{outline:4px solid #5ee7ff;z-index:1}
+.c-start{background:#0a1633;color:#fff}.c-coin{background:#d9f7e8}.c-mission{background:#e6f0ff}.c-tele{background:#fff3c4}.c-trap{background:#ffd9dd}.c-box{background:#f1e2ff}.c-swap{background:#ffe9d6}
+.bpawns{position:absolute;left:2px;right:2px;bottom:2px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.bpawn{width:16px;height:16px;border-radius:50%;border:2px solid #0a1633}.bpawn.on{width:20px;height:20px;box-shadow:0 0 0 3px #5ee7ff}
+.bmid{grid-row:2/7;grid-column:2/10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:8px}
+.bdice{font-size:70px;line-height:1;display:flex;flex-direction:column;align-items:center;animation:diceIn .4s}.bdice small{font-size:15px;font-weight:700}
+@keyframes diceIn{from{transform:rotate(-30deg) scale(.6)}to{transform:none}}
+.bev{background:#fff;border:4px solid #0a1633;box-shadow:5px 5px 0 #1846e0;padding:10px 16px;max-width:560px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.bev small{color:#1846e0;font-weight:800;font-size:14px}.bev b{font-size:19px}
+.bev .tsmall{color:#5b6b8c}
+.bturn{font-weight:800;font-size:18px}
+.tbl.board .tsmall{color:#5b6b8c}
+/* 휴대폰: 판이 화면 너비를 다 쓰고, 채팅은 판 아래에 그대로 */
+html.mob #s-room.boardmode .room-body{display:flex;flex-direction:column;overflow-y:auto}
+html.mob #s-room.boardmode .room-body>.panel.side{order:1}html.mob #s-room.boardmode .room-body>.panel.chat{order:2}
+#s-room.boardmode #ansHint{display:none!important}
+html.mob #s-room.boardmode .room-body>.panel.side,html.mob #s-room.boardmode .room-body>.panel.chat{display:flex!important;flex-direction:column;flex:none}
+html.mob #s-room.boardmode .room-body>.panel.players{display:none!important}
+html.mob #s-room.boardmode .room-body>.panel.side{padding:8px}
+html.mob #s-room.boardmode .room-body>.panel.chat{height:430px;margin-top:10px}
+html.mob .tbl-wrap{flex-direction:column;height:auto}
+html.mob .tbl{flex:none;height:600px}
+html.mob .tbl.board{height:380px}
+html.mob .tbl-info{width:auto;overflow:visible}
+html.mob .tseat{width:84px}
+html.mob .tseat .tav,html.mob .tseat .tav .av{width:40px;height:40px}
+html.mob .tseat .tnm{font-size:12px;padding:0 5px;max-width:84px}
+html.mob .tseat .thp{font-size:12px}
+html.mob .tseat .teq{font-size:10px}
+html.mob .tcenter{top:43%}
+html.mob .tcenter.row{gap:8px}
+html.mob .tdeck{width:52px;height:74px;font-size:11px;border-width:3px}
+html.mob .tcard{width:58px;height:86px;padding:4px 2px;border-width:2px;box-shadow:2px 2px 0 #0a1633;border-radius:8px}
+html.mob .tcard .ic{font-size:20px}html.mob .tcard b{font-size:11px}html.mob .tcard .ds{display:none}
+html.mob .tcard.big{width:62px;height:90px}
+html.mob .thand{left:8px;right:8px;bottom:8px;height:146px;padding:30px 6px 8px;gap:5px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+html.mob .thand .tlbl{font-size:11px;left:6px;top:5px;padding:2px 6px}
+html.mob .thand .tact{position:absolute;right:6px;top:3px;bottom:auto;flex-direction:row}
+html.mob .thand .tact .btn{padding:2px 8px;font-size:12px}
+html.mob .tlog{bottom:162px;font-size:12px;padding:5px 8px;max-width:94%}
+html.mob .treact{bottom:160px;min-width:0;width:92%;padding:8px}
+html.mob .treact b{font-size:15px}
+html.mob .b31-total{font-size:34px}html.mob .b31-meter{width:180px}
+html.mob .bgrid{gap:3px}
+html.mob .bcell{border-width:2px;font-size:9px}html.mob .bcell i{font-size:14px}html.mob .bcell>span{display:none}
+html.mob .bpawn{width:10px;height:10px;border-width:1px}html.mob .bpawn.on{width:12px;height:12px}
+html.mob .bdice{font-size:44px}
+html.mob .bev{padding:8px;max-width:100%}html.mob .bev b{font-size:15px}
+html.mob .bmid{gap:6px;padding:4px}
+
+/* 판 게임 PC: 무대(1920) 기준이라 글씨·카드를 크게 (룡 요청 12-26: 잘 보이게) */
+html:not(.mob) .tbl-info{width:400px;font-size:18px}
+html:not(.mob) .tbl-info h3{font-size:26px}
+html:not(.mob) .tbl-info .small,html:not(.mob) .tbl-info p{font-size:17px}
+html:not(.mob) .tlegend{font-size:17px}
+html:not(.mob) .trank li{font-size:20px;padding:7px 8px}
+html:not(.mob) .tsmall{font-size:17px}
+html:not(.mob) .tseat{width:200px}
+html:not(.mob) .tseat .tav,html:not(.mob) .tseat .tav .av{width:76px;height:76px}
+html:not(.mob) .tseat .tnm{font-size:20px;max-width:200px}
+html:not(.mob) .tseat .tcnt{font-size:15px}
+html:not(.mob) .tseat .thp,html:not(.mob) .tlbl .thp{font-size:21px}
+html:not(.mob) .tseat .teq{font-size:14px}
+html:not(.mob) .tseat .tmark{font-size:17px}
+html:not(.mob) .b31-total{font-size:54px}html:not(.mob) .b31-total small{font-size:19px}
+html:not(.mob) .b31-meter{width:320px;height:14px}
+html:not(.mob) .tdeck{width:108px;height:150px;font-size:18px}
+html:not(.mob) .tcard{width:128px;height:178px;padding:10px 6px}
+html:not(.mob) .tcard .ic{font-size:40px}html:not(.mob) .tcard b{font-size:19px}html:not(.mob) .tcard .ds{font-size:14px}
+html:not(.mob) .thand{height:232px;padding:40px 170px 14px}
+html:not(.mob) .thand .tlbl{font-size:17px}
+html:not(.mob) .tlog{bottom:270px;font-size:19px;padding:8px 18px}
+html:not(.mob) .treact{bottom:276px;min-width:420px}html:not(.mob) .treact b{font-size:24px}
+html:not(.mob) .tcenter{top:36%}
+html:not(.mob) .bcell{font-size:17px}html:not(.mob) .bcell i{font-size:30px}
+html:not(.mob) .bpawn{width:20px;height:20px}html:not(.mob) .bpawn.on{width:26px;height:26px}
+html:not(.mob) .bdice{font-size:92px}html:not(.mob) .bdice small{font-size:19px}
+html:not(.mob) .bev{max-width:680px;padding:14px 20px}html:not(.mob) .bev small{font-size:17px}html:not(.mob) .bev b{font-size:25px}
+html:not(.mob) .bturn{font-size:23px}

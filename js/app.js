@@ -385,9 +385,36 @@
     ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요. 방장이 나가거나 방장 연결이 끊기면 방이 없어지고 모두 로비로 가요. 방을 남기려면 먼저 방장을 넘기고 나가요.'],
     ['강퇴', '방장은 참가자 목록의 "강퇴"로 사람을 내보낼 수 있어요. 대기실에서도 게임 중에도 돼요. 내보낸 사람은 그 방이 없어질 때까지 다시 못 들어오고, 게임 중이었다면 그 사람의 이번 판 점수는 지워져요.'],
     ['설정', '소리, 뿡 소리 크기, 닉네임, 화면 방식(자동, PC, 모바일), 글자 크기를 바꿀 수 있어요.']];
-  const GUIDE_TABS = [['basic', '기본 규칙'], ['mind', '추리'], ['word', '말장난'], ['nunchi', '눈치'], ['make', '창작'], ['talk', '토론'], ['plan', '전략'], ['comm', '커뮤'], ['chat', '수다']];
+  const GUIDE_TABS = [['basic', '기본 규칙'], ['mind', '추리'], ['word', '말장난'], ['nunchi', '눈치'], ['make', '창작'], ['talk', '토론'], ['plan', '전략'], ['table', '판'], ['comm', '커뮤'], ['chat', '수다']];
   // 모드 가이드: [탭, 한 줄 요약, 진행 순서, 점수, 팁]. 시간은 기본값이고 방장이 대기실에서 바꿀 수 있어요
   const GUIDE_MODE = {
+    // 룡 요청(12-26): 판 탭 (네모난 판 위에서 하는 카드·보드 게임. 채팅은 판 아래에 그대로 있어요)
+    b31: ['table', '숫자 카드를 차례로 내서 합을 쌓아요. 31을 넘기게 만드는 카드를 낸 사람이 뿡!', [
+      '모두 카드 4장으로 시작해요. 차례가 오면 판 아래 내 손패에서 한 장을 눌러서 내요(기본 15초, 못 내면 저절로 한 장 나가요).',
+      '숫자 카드는 합계에 그만큼 더해요. 내면 한 장을 새로 뽑아요.',
+      '특수 카드: 되돌리기(방향 반대), 건너뛰기(다음 사람 건너뛰기), 제로(합계 그대로), 마이너스(합계 -5), 딱 31(합계를 바로 31로).',
+      '합계가 31을 넘기면 그 사람이 뿡! 맞고, 합계는 0부터 다시 시작해요. 뿡 맞은 사람이 다음 판을 먼저 시작해요.',
+      '뿡이 정해진 횟수(기본 5번)만큼 터지면 끝나요.'],
+      '뿡이 터질 때마다 안 맞은 사람 모두 +10. 숫자 카드로 딱 31을 맞추면 +20.',
+      '내 손패에서 빨간 테두리 카드는 내면 31을 넘기는 카드예요. 특수 카드는 아껴 뒀다가 위험할 때 써요.',
+      '합계 27에서 내 차례, 손패가 9·5·마이너스 → 마이너스를 내서 22로! 다음 사람이 곤란해져요.'],
+    duel: ['table', '뿡!·코막기·환기 카드로 싸우는 카드 배틀이에요. 팀은 없고, 각자 몰래 받은 비밀 목표를 먼저 이루면 이겨요.', [
+      '모두 체력 4, 카드 4장으로 시작해요. 오른쪽 칸에 나만 아는 비밀 목표가 있어요(예: "○○ 님보다 오래 살아남기", "2명 쓰러뜨리기").',
+      '내 차례가 오면 카드 2장을 뽑고, 손패에서 카드를 눌러서 내요(기본 30초). 사람을 골라야 하는 카드는 카드를 누른 뒤 판에서 그 사람을 눌러요.',
+      '뿡!은 한 차례에 한 번만(연속 뿡을 쓰면 한 번 더). 뿡!을 맞은 사람은 8초 안에 코막기나 역풍으로 막을 수 있어요.',
+      '다 쓰면 [차례 끝]. 차례가 끝나면 손패는 체력 수만큼만 남고 나머지는 버려져요.',
+      '체력이 0이 되면 쓰러져요. 누군가 비밀 목표를 이루거나 한 명만 남으면 끝나요.'],
+      '비밀 목표를 이루면 +80, 한 명 쓰러뜨릴 때마다 +20, 끝까지 살아남으면 +20.',
+      '쓰러뜨려야 할 사람을 다른 사람이 먼저 쓰러뜨리면, 내 목표는 "마지막 1명 되기"로 바뀌어요. 목표는 끝날 때 모두에게 공개돼요.',
+      '내 목표 "은하 님보다 오래 살아남기" → 은하 님을 노리는 사람을 몰래 도와주다가, 은하 님이 쓰러지는 순간 승리!'],
+    board: ['table', '주사위로 30칸 판을 돌면서 미션·텔레파시·함정 칸을 밟아요. 끝에 코인이 제일 많은 사람이 이겨요.', [
+      '차례가 오면 판 가운데 [주사위 굴리기]를 눌러요(12초 안에 안 누르면 저절로 굴러가요).',
+      '미션 칸: 채팅으로 미션을 해 보고, 다른 사람이 👍/👎를 눌러요. 👍가 더 많으면 코인 +30.',
+      '텔레파시 칸: 모두 판에 답을 써요. 칸을 밟은 사람과 같은 답이면 둘 다 코인 +20.',
+      '코인 +10~30, 랜덤 상자 -20~+40, 뿡 함정 3칸 뒤로, 자리 바꾸기(고른 사람과 자리 바꿈). 출발 칸을 지나면 +50.',
+      '한 사람 정해진 횟수(기본 8번)만큼 굴리면 끝나요.'],
+      '마지막에 가진 코인이 그대로 점수가 돼요.', '2명, 커플끼리도 할 수 있어요. 미션은 채팅으로 해요.',
+      '미션 "30초 안에 방구로 삼행시" → 채팅에 삼행시 → 친구가 👍 → 코인 +30.'],
     // 룡 요청(12-25): 커뮤 탭 (2~3명, 커플끼리 하기 좋은 게임)
     know: ['comm', '주인공에 대한 질문에 주인공은 진짜 답을, 나머지는 주인공의 답을 맞혀서 써요.', [
       '한 명씩 돌아가며 주인공이 돼요. 질문은 "제일 좋아하는 계절은?"처럼 주인공에 대한 거예요.',
@@ -735,6 +762,9 @@
       if (g.phase === 'judge') return mn === my ? '맞은 답 고를 차례! 내 카드에서 골라요' : '주인공이 맞은 답을 고르는 중';
       return '결과 공개 중 · 곧 다음 질문';
     }
+    if (r.mode === 'b31') { const cur = g.d.order[g.d.turn]; return `합계 ${g.d.total} / ${Game.B31_MAX} · ` + (cur === my ? '내 차례! 판에서 카드를 내요' : nick(r, cur) + ' 님 차례'); }
+    if (r.mode === 'duel') { const cur = g.d.order[g.d.turn], p = g.d.pend; if (p && p.left.includes(my)) return `${nick(r, p.from)} 님의 뿡! 판에서 막을지 골라요`; return (cur === my ? '내 차례! 판에서 카드를 내요' : nick(r, cur) + ' 님 차례') + ` · 내 체력 ${g.d.hp[my] != null ? g.d.hp[my] : '-'}`; }
+    if (r.mode === 'board') { const cur = g.d.order[g.d.turn], e = g.d.ev; if (g.phase === 'roll') return cur === my ? '주사위 굴릴 차례! 판에서 눌러요' : nick(r, cur) + ' 님이 주사위 굴리는 중'; if (g.phase === 'mission' && e && e.by !== my) return '미션 판정! 판에서 👍/👎를 눌러요'; if (g.phase === 'answer' && !(g.d.ans || {})[my]) return '텔레파시! 판에서 답을 써요'; return `코인 ${g.d.coins[my] || 0} · ${nick(r, cur)} 님 차례`; }
     if (r.mode === 'cread') {
       const mn = g.d.main, q = (g.d.qs || [])[g.round - 1] || '';
       if (g.phase === 'answer') return (mn === my ? '나는 주인공! 내 캐릭터의 진짜 반응 쓰기' : nick(r, mn) + ' 님 캐릭터의 반응 예측하기') + ' · ' + q + (g.d.ans && g.d.ans[my] ? ' · 제출함' : ' · 내 카드에서');
@@ -927,6 +957,7 @@
     mountBoard();
     mountSketch();
     // 그림 게임은 그림판(내 카드)을 가운데 크게, 채팅은 오른쪽에 좁게
+    $('s-room').classList.toggle('boardmode', isPlaying(r) && Game.BOARD_MODES.includes(r.mode) && r.game && r.game.phase !== 'done');
     $('s-room').classList.toggle('drawmode', isPlaying(r) && (['doodle', 'blind', 'relay'].includes(r.mode) || (r.mode === 'draw' && r.game && r.game.phase === 'draw')));
     renderChat(r);
     renderVoteSheet(r);
@@ -1202,6 +1233,7 @@
 
   function sideGame(r, g) {
     const myId = Net.myId, s = g.sec[myId] || {}, isHost = r.host === myId;
+    if (Game.BOARD_MODES.includes(r.mode)) return tableView(r, g);   // 룡 요청(12-26): 판 게임은 판 화면
     let card = '';
     if (r.mode === 'ban' && g.phase === 'pick') {
       const tg = g.d.pickFor && g.d.pickFor[myId], tw = tg && g.sec[tg] ? g.sec[tg].word : '';
@@ -1536,6 +1568,109 @@
         <button class="btn tiny ghost" data-act="end" type="button">게임 끝내기</button></div>` : ''}`;
   }
 
+  /* ---------- 판 게임 화면 (룡 요청 12-26): 네모난 판 + 판 안의 자리·손패, 오른쪽 정보 칸 ---------- */
+  let DSEL = '';   // 뿡 결투장에서 고른 카드
+  const SEATS = { 1: [[50, 15]], 2: [[30, 15], [70, 15]], 3: [[11, 38], [50, 15], [89, 38]], 4: [[11, 42], [33, 15], [67, 15], [89, 42]],
+    5: [[10, 45], [21, 16], [50, 15], [79, 16], [90, 45]], 6: [[10, 46], [14, 18], [38, 14], [62, 14], [86, 18], [90, 46]] };
+  function seatXY(i, m) {
+    if (isMob()) {   // 룡 요청(12-26): 휴대폰은 판이 좁아서 자리를 안쪽으로 모아 캐릭터가 판 밖으로 안 나가게
+      const M = { 1: [[50, 12]], 2: [[28, 12], [72, 12]], 3: [[17, 34], [50, 12], [83, 34]], 4: [[16, 36], [37, 12], [63, 12], [84, 36]], 5: [[15, 38], [24, 12], [50, 22], [76, 12], [85, 38]], 6: [[15, 40], [17, 14], [40, 9], [60, 23], [83, 14], [85, 40]] };
+      if (M[m]) return M[m][i];
+      const cols = Math.ceil(m / 2), row = i < cols ? 0 : 1, k = row ? i - cols : i, n = row ? m - cols : cols;
+      return [12 + (k + 0.5) * 76 / n, row ? 27 : 10];
+    }
+    if (SEATS[m]) return SEATS[m][i];
+    const L = 32 + 80 + 32, d = (i + 0.5) / m * L;
+    if (d < 32) return [10, 47 - d]; if (d < 112) return [10 + (d - 32), 14]; return [90, 15 + (d - 112)];
+  }
+  const hearts = (n, max) => '<span class="thp">' + '♥'.repeat(Math.max(0, n)) + '<i>' + '♥'.repeat(Math.max(0, max - n)) + '</i></span>';
+  function tSeats(r, order, opt) {
+    const my = Net.myId, mi = order.indexOf(my), others = mi >= 0 ? order.slice(mi + 1).concat(order.slice(0, mi)) : order.slice();
+    return others.map((id, i) => {
+      const p = r.players[id] || { nick: '나간 사람', color: '#a0a7b8' }, [x, y] = seatXY(i, others.length), o = opt(id) || {};
+      return `<div class="tseat ${o.turn ? 'turn' : ''} ${o.ko ? 'ko' : ''} ${o.tgt ? 'tgt' : ''}" style="left:${x}%;top:${y}%" ${o.tgt ? `data-dt="${esc(id)}" role="button" tabindex="0"` : ''}>
+        <span class="tav">${avatar(p.color, o.ko ? 'cry' : o.turn ? 'grin' : 'smile', false, p.acc, o.ko ? '' : p.face)}</span>
+        <span class="tnm">${esc(p.nick)}</span>${o.n != null ? `<span class="tcnt">🂠 ${o.n}</span>` : ''}${o.sub || ''}</div>`;
+    }).join('');
+  }
+  function tInfo(r, g, body) {
+    const isHost = r.host === Net.myId;
+    return `<div class="tbl-info">${body}${isHost ? `<div class="host-box"><span class="lbl">방장</span><button class="btn tiny ghost" data-act="end" type="button">게임 끝내기</button></div>` : ''}</div>`;
+  }
+  function tCard(k, ic, name, desc, attrs, cls) { return `<button type="button" class="tcard ${k} ${cls || ''}" ${attrs || ''}><span class="ic">${ic}</span><b>${esc(name)}</b><span class="ds">${esc(desc)}</span></button>`; }
+  function tableView(r, g) {
+    const my = Net.myId, s = g.sec[my] || {}, d = g.d || {};
+    if (r.mode === 'b31') {
+      const cur = d.order[d.turn], mine = cur === my && g.phase === 'play', pct = Math.min(100, Math.round(d.total * 100 / Game.B31_MAX));
+      const nextId = d.order[(((d.turn + d.dir) % d.order.length) + d.order.length) % d.order.length];
+      const seats = tSeats(r, d.order, id => ({ turn: id === cur, n: (d.handN || {})[id], sub: `<span class="tmark">${'💨'.repeat(d.marks[id] || 0) || '&nbsp;'}</span>` }));
+      const hand = (s.hand || []).map(c => tCard(c.v ? 'num' : c.t === 'minus' ? 'atk' : c.t === 'zero' ? 'heal' : 'def', c.v ? c.v : { rev: '↩', skip: '⏭', zero: '0', minus: '−5', fix: '31' }[c.t], c.v ? '+' + c.v : Game.B31_SP[c.t][0], c.v ? `합계 ${d.total + c.v}` : Game.B31_SP[c.t][1],
+        `data-b31="${esc(c.id)}" ${mine ? '' : 'disabled'}`, c.v && d.total + c.v > Game.B31_MAX ? 'danger' : '')).join('');
+      const board = `<div class="tbl b31"><div class="felt"></div>${seats}
+        <div class="tcenter"><div class="b31-total ${pct >= 80 ? 'hot' : ''}">${d.total}<small>/ ${Game.B31_MAX} 넘으면 뿡!</small></div><div class="b31-meter"><div style="width:${pct}%"></div></div>
+          <p class="tsmall">방향 ${d.dir > 0 ? '↻' : '↺'} · 지금 ${esc(nick(r, cur))} 님 · 다음 ${esc(nick(r, nextId))} 님${d.last ? ` · 방금 ${esc(d.last.by)}: ${esc(d.last.name)}` : ''}</p></div>
+        <div class="tlog">${g.phase === 'pause' ? esc((d.log || []).slice(-1)[0] || '') + ' · 잠깐 쉬고 다시 시작해요' : mine ? '내 차례! 카드 한 장을 눌러서 내요' : esc(nick(r, cur)) + ' 님 차례예요'}</div>
+        <div class="thand"><span class="tlbl">내 손패${d.marks[my] ? ' · 뿡 ' + d.marks[my] + '번' : ''}</span>${hand || '<span class="tsmall">구경 중이에요</span>'}</div></div>`;
+      return `<div class="tbl-wrap">${board}${tInfo(r, g, `<h3>뿡 31 · ${g.round}/${g.rounds}라운드</h3><p class="small">합계가 ${Game.B31_MAX}을 넘기는 사람이 뿡! 맞아요. 뿡이 ${g.rounds}번 터지면 끝나요</p>
+        <span class="lbl">뿡 맞은 횟수</span><ul class="trank">${d.order.map(id => `<li class="${id === cur ? 'on' : ''}"><span>${esc(nick(r, id))}</span><b>${d.marks[id] || 0}번</b></li>`).join('')}</ul>
+        <span class="lbl">특수 카드</span><ul class="tlegend">${Object.entries(Game.B31_SP).map(([k, v]) => `<li><b>${v[0]}</b> ${v[1]}</li>`).join('')}</ul>
+        <p class="tsmall">빨간 테두리 카드는 내면 ${Game.B31_MAX}을 넘겨요. 숫자로 딱 ${Game.B31_MAX}을 맞추면 +20</p>`)}</div>`;
+    }
+    if (r.mode === 'duel') {
+      const cur = d.order[d.turn], C = Game.DUEL_CARDS, p = d.pend, mine = cur === my && g.phase === 'play' && d.alive[my];
+      const selC = DSEL && (s.hand || []).find(c => c.id === DSEL); if (DSEL && (!selC || !mine)) DSEL = '';
+      const needT = selC && Game.DUEL_TARGET.includes(selC.k);
+      const seats = tSeats(r, d.order, id => ({ turn: id === cur, ko: !d.alive[id], tgt: needT && d.alive[id] && id !== my && (selC.k !== 'steal' || (d.handN || {})[id]), n: d.alive[id] ? (d.handN || {})[id] : null,
+        sub: (d.alive[id] ? hearts(d.hp[id], Game.DUEL_HP) : '<span class="teq">쓰러짐</span>') + (d.eq[id] ? '<span class="teq">😷 방독면</span>' : '') + (p && p.left.includes(id) ? '<span class="teq warn">막는 중…</span>' : '') }));
+      const last = d.last && C[d.last.k];
+      const iReact = g.phase === 'react' && p && p.left.includes(my);
+      const blocks = iReact ? (s.hand || []).filter(c => c.k === 'block' || (c.k === 'reflect' && p.type === 'bang')) : [];
+      const hand = (s.hand || []).map(c => { const k = C[c.k]; const usable = mine && !['block', 'reflect'].includes(c.k) && !(c.k === 'bang' && d.bangs >= d.bangMax) && !(c.k === 'heal' && d.hp[my] >= Game.DUEL_HP) && !(c.k === 'mask' && d.eq[my]);
+        return tCard(k[2], k[3], k[0], k[1], `data-dc="${esc(c.id)}" ${usable ? '' : 'disabled'}`, c.id === DSEL ? 'sel' : ''); }).join('');
+      const logTxt = iReact ? '' : g.phase === 'react' && p ? `${esc(nick(r, p.from))} 님의 ${p.type === 'bomb' ? '냄새 폭탄' : '뿡!'} · ${p.left.map(id => esc(nick(r, id))).join(', ')} 님이 막을지 고르는 중`
+        : needT ? `누구에게 ${esc(C[selC.k][0])}? 판에서 사람을 눌러요 (카드를 다시 누르면 취소)` : mine ? `내 차례! 카드를 눌러서 내요 · 뿡!은 ${Math.max(0, d.bangMax - d.bangs)}번 더` : esc((d.log || []).slice(-1)[0] || nick(r, cur) + ' 님 차례예요');
+      const reactBox = iReact ? `<div class="treact"><b>${esc(nick(r, p.from))} 님의 ${p.type === 'bomb' ? '냄새 폭탄!' : '뿡!'}</b><span class="tsmall">막을 카드를 고르거나 그냥 맞아요</span>
+          <div class="trow">${blocks.map(c => `<button type="button" class="btn" data-drx="${esc(c.id)}">${C[c.k][3]} ${C[c.k][0]}</button>`).join('')}<button type="button" class="btn ghost" data-drx="-">그냥 맞기</button></div></div>` : '';
+      const pk = s.peek && s.peek.until > Date.now() ? `<div class="secret"><span class="lbl">엿보기 · ${esc(s.peek.nick)} 님 손패</span><p class="small">${s.peek.cards.map(k => C[k][3] + ' ' + C[k][0]).join(', ') || '없음'}</p></div>` : '';
+      const board = `<div class="tbl duel"><div class="felt"></div>${seats}
+        <div class="tcenter row"><div class="tdeck">덱 ${d.deckN || 0}장</div>${last ? `<div class="tcard big ${last[2]}"><span class="ic">${last[3]}</span><b>${last[0]}</b><span class="ds">${esc(d.last.by)}${d.last.to ? ' → ' + esc(d.last.to) : ''}</span></div>` : '<div class="tdeck empty">아직 낸 카드 없음</div>'}</div>
+        ${logTxt ? `<div class="tlog">${logTxt}</div>` : ''}${reactBox}
+        <div class="thand"><span class="tlbl">내 손패${d.alive[my] != null ? ' · ' + (d.alive[my] ? hearts(d.hp[my], Game.DUEL_HP) : '쓰러짐') + (d.eq[my] ? ' · 😷' : '') : ''}</span>${hand || '<span class="tsmall">카드가 없어요</span>'}
+          ${mine ? '<div class="tact"><button type="button" class="btn ghost" data-dend="1">차례 끝</button></div>' : ''}</div></div>`;
+      const gl = s.goal ? Game.goalText(r, s.goal) : '';
+      return `<div class="tbl-wrap">${board}${tInfo(r, g, `${gl ? `<div class="secret bad"><span class="lbl">나만 아는 비밀 목표</span><b class="q">${esc(gl)}</b>${s.goal.was ? `<p class="small">처음 목표 "${esc(s.goal.was)}"는 이룰 수 없게 돼서 바뀌었어요</p>` : ''}</div>` : ''}${pk}
+        <span class="lbl">차례 순서</span><p class="small torder">${d.order.map(id => `<span class="${id === cur ? 'on' : ''} ${d.alive[id] ? '' : 'ko'}">${esc(nick(r, id))}</span>`).join(' → ')}</p>
+        <span class="lbl">카드 종류</span><ul class="tlegend">${Object.values(C).map(v => `<li>${v[3]} <b>${v[0]}</b> ${v[1]}</li>`).join('')}</ul>
+        <p class="tsmall">내 차례에 2장 뽑아요. 차례가 끝나면 손패는 체력 수만큼만 남아요. 쓰러뜨리면 +20, 비밀 목표 +80</p>`)}</div>`;
+    }
+    if (r.mode === 'board') {
+      const cur = d.order[d.turn], I = Game.BOARD_INFO, e = d.ev, me = e && e.by === my;
+      const cellRC = i => i <= 9 ? [1, i + 1] : i <= 15 ? [i - 8, 10] : i <= 24 ? [7, 10 - (i - 15)] : [7 - (i - 24), 1];
+      const pawns = {}; d.order.forEach(id => { (pawns[d.pos[id]] = pawns[d.pos[id]] || []).push(id); });
+      const cells = Game.BOARD_CELLS.map((k, i) => { const [rr, cc] = cellRC(i);
+        return `<div class="bcell c-${k} ${d.pos[cur] === i ? 'now' : ''}" style="grid-row:${rr};grid-column:${cc}"><i>${I[k][1]}</i><span>${I[k][0]}</span>
+          <div class="bpawns">${(pawns[i] || []).map(id => `<span class="bpawn ${id === cur ? 'on' : ''}" style="background:${esc((r.players[id] || {}).color || '#ccc')}" title="${esc(nick(r, id))}"></span>`).join('')}</div></div>`; }).join('');
+      let mid = '';
+      const dice = d.dice ? `<div class="bdice" data-n="${d.dice.n}">${['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][d.dice.v - 1]}<small>${esc(nick(r, d.dice.by))} 님 ${d.dice.v}</small></div>` : '';
+      if (g.phase === 'roll') mid = cur === my ? `<button type="button" class="btn big" data-broll="1">🎲 주사위 굴리기</button><p class="tsmall">12초 안에 안 누르면 저절로 굴려요</p>` : `<p class="bturn">${esc(nick(r, cur))} 님이 주사위를 굴릴 차례예요</p>`;
+      else if (e) {
+        const head = `<small>${I[e.k][1]} ${I[e.k][0]} 칸 · ${esc(nick(r, e.by))} 님</small><b>${esc(e.text)}</b>`;
+        if (g.phase === 'swap') mid = `<div class="bev">${head}${me ? `<div class="trow">${d.order.filter(id => id !== my && r.players[id]).map(id => `<button type="button" class="btn tiny" data-bsw="${esc(id)}">${esc(nick(r, id))}</button>`).join('')}</div>` : '<p class="tsmall">고르는 중이에요</p>'}</div>`;
+        else if (g.phase === 'mission') { const y = Object.keys(e.yes).length, n = Object.keys(e.no).length;
+          mid = `<div class="bev">${head}<p class="tsmall">채팅으로 해 보고, 다른 사람이 👍/👎를 눌러요. 👍가 많으면 코인 +30</p>${me ? `<p class="tsmall">👍 ${y} · 👎 ${n}</p>` : `<div class="trow"><button type="button" class="btn ${e.yes[my] ? '' : 'ghost'}" data-bv="1">👍 성공 ${y}</button><button type="button" class="btn ${e.no[my] ? '' : 'ghost'}" data-bv="0">👎 실패 ${n}</button></div>`}</div>`; }
+        else if (g.phase === 'answer') { const mineA = d.ans && d.ans[my];
+          mid = `<div class="bev">${head}<p class="tsmall">${esc(nick(r, e.by))} 님과 같은 답이면 둘 다 코인 +20</p>${mineA ? `<p class="small">내 답: <b>${esc(mineA)}</b></p>` : `<form class="tele-form" id="teleForm" autocomplete="off"><input id="teleInput" maxlength="20" placeholder="내 답" aria-label="텔레파시 답"><button class="btn" type="submit">제출</button></form>`}</div>`; }
+        else mid = `<div class="bev">${head}${e.result ? `<p class="small">${esc(e.result)}</p>` : ''}</div>`;
+      }
+      const board = `<div class="tbl board"><div class="bgrid">${cells}<div class="bmid">${dice}${mid}<p class="tsmall blog">${esc((d.log || []).slice(-1)[0] || '')}</p></div></div></div>`;
+      const rank = d.order.slice().sort((a, b) => (d.coins[b] || 0) - (d.coins[a] || 0));
+      return `<div class="tbl-wrap">${board}${tInfo(r, g, `<h3>뿡망 보드 · ${Math.min(g.round, g.rounds)}/${g.rounds}라운드</h3>
+        <span class="lbl">순위</span><ul class="trank">${rank.map(id => `<li class="${id === cur ? 'on' : ''}"><span><i class="bdot" style="background:${esc((r.players[id] || {}).color || '#ccc')}"></i>${esc(nick(r, id))}</span><b>🪙 ${d.coins[id] || 0}</b></li>`).join('')}</ul>
+        <span class="lbl">칸 종류</span><ul class="tlegend">${Object.values(I).map(v => `<li>${v[1]} <b>${v[0]}</b> ${v[2]}</li>`).join('')}</ul>`)}</div>`;
+    }
+    return '';
+  }
+
   function sideResult(r, g) {
     const res = g.result || { rows: [], titles: [] }, isHost = r.host === Net.myId;
     const title = id => res.titles.filter(t => t.id === id).map(t => `<span class="tag ${t.t.includes('MVP') ? 'mvp' : 'low'}">${t.t}</span>`).join('');
@@ -1602,6 +1737,8 @@
     if (Date.now() - typeSent > 1000) send(); else typeT = setTimeout(send, 1000);
   });
   $('sidePanel').addEventListener('click', e => {
+    const st = e.target.closest('[data-dt]');   // 뿡 결투장: 고른 카드를 판 위의 사람에게
+    if (st && DSEL) { SFX.click(); const c = DSEL; DSEL = ''; Net.act('dplay', { c, t: st.dataset.dt }); return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     SFX.click();
     if (b.dataset.mtab) { modeTab = b.dataset.mtab; const r = Net.room(); if (r) renderSide(r); }
@@ -1646,6 +1783,16 @@
     else if (b.dataset.cline) { const now = Date.now(); if (now - (window._clineT || 0) < 1500) return; window._clineT = now; Net.chat(b.dataset.cline, 'game'); }
     else if (b.dataset.mcut) Net.act('mcut');
     else if (b.dataset.kj) { const [i, ok] = b.dataset.kj.split(':'); SFX.click(); Net.act('kjudge', { i: +i, ok: ok === '1' }); }
+    else if (b.dataset.b31) { SFX.click(); Net.act('b31', b.dataset.b31); }
+    else if (b.dataset.dc) { const r = Net.room(), g = r && r.game, c = g && (g.sec[Net.myId] || {}).hand && g.sec[Net.myId].hand.find(x => x.id === b.dataset.dc); if (!c) return;
+      SFX.click(); if (DSEL === c.id) { DSEL = ''; renderSide(r); return; }
+      if (Game.DUEL_TARGET.includes(c.k)) { DSEL = c.id; renderSide(r); return; }
+      DSEL = ''; Net.act('dplay', { c: c.id }); }
+    else if (b.dataset.dend) { SFX.click(); DSEL = ''; Net.act('dend', 1); }
+    else if (b.dataset.drx) { SFX.click(); Net.act('dreact', { c: b.dataset.drx === '-' ? '' : b.dataset.drx }); }
+    else if (b.dataset.broll) { SFX.click(); Net.act('broll', 1); }
+    else if (b.dataset.bsw) { SFX.click(); Net.act('bswap', b.dataset.bsw); }
+    else if (b.dataset.bv) { SFX.click(); Net.act('bvote', b.dataset.bv === '1' ? 1 : 0); }
     else if (b.dataset.crj) { const [i, v] = b.dataset.crj.split(':'); SFX.click(); Net.act('crjudge', { i: +i, v: +v }); }
     else if (b.dataset.crdone) { SFX.click(); Net.act('crdone', 1); }
     else if (b.dataset.aure) { SFX.click(); Net.act('aure', b.dataset.aure); }
@@ -1931,6 +2078,7 @@
     const ans = g.d.ans || {};
     if ((r.mode === 'worst' || r.mode === 'fake') && g.phase === 'answer' && !(my in ans)) return { act: 'text', label: r.mode === 'fake' ? '썰' : '답', max: r.mode === 'fake' ? 150 : 100 };
     if (r.mode === 'cread' && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '반응', max: 150 };
+    if (r.mode === 'board' && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '텔레파시 답', max: 20 };
     if (r.mode === 'au' && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '썰', max: 500 };
     if (r.mode === 'letter' && g.phase === 'answer' && !(my in ans) && g.d.to && g.d.to[my]) return { act: 'answer', label: '편지', max: 600, need: (g.d.cond[my] || {}).need };
     if ((r.mode === 'tele' || r.mode === 'know') && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '답', max: r.mode === 'know' ? 30 : 20 };
@@ -1939,7 +2087,7 @@
     if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return { act: 'line', label: '소설 문장', max: 400, need: Game.novelInfo(g, my).need };
     return null;
   }
-  const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter'];
+  const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];
   // 지금 내 카드에서 써야 하는 게 있으면 그 안내 문구, 없으면 ''
   function cardTurn(r) {
     const g = r.game, my = Net.myId; if (!g || !g.d) return '';
@@ -1947,6 +2095,11 @@
     if ((r.mode === 'worst' || r.mode === 'tele' || r.mode === 'fake' || r.mode === 'know') && g.phase === 'answer' && !(my in ans) && r.players[my]) return '답 쓸 차례!';
     if (r.mode === 'know' && g.phase === 'judge' && g.d.main === my) return '맞은 답 고를 차례!';
     if (r.mode === 'cread' && g.phase === 'answer' && !(my in ans) && r.players[my]) return '반응 쓸 차례!';
+    if (r.mode === 'b31' && g.phase === 'play' && g.d.order[g.d.turn] === my) return '내 차례! 카드를 내요';
+    if (r.mode === 'duel' && g.phase === 'react' && g.d.pend && g.d.pend.left.includes(my)) return '뿡! 막을지 골라요';
+    if (r.mode === 'duel' && g.phase === 'play' && g.d.order[g.d.turn] === my) return '내 차례!';
+    if (r.mode === 'board' && g.phase === 'roll' && g.d.order[g.d.turn] === my) return '주사위 굴릴 차례!';
+    if (r.mode === 'board' && g.phase === 'answer' && !(my in ans) && r.players[my]) return '텔레파시 답 쓸 차례!';
     if (r.mode === 'cread' && g.phase === 'judge' && g.d.main === my) return '예측 채점할 차례!';
     if (r.mode === 'au' && g.phase === 'answer' && !(my in ans) && r.players[my]) return '썰 쓸 차례!';
     if (r.mode === 'letter' && g.phase === 'answer' && !(my in ans) && r.players[my]) return '편지 쓸 차례!';
@@ -2174,7 +2327,7 @@
   /* ---------- 결과 기록, 이미지 저장 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
   // 룡 요청(12-24): 기록이 남는 게임은 다 이미지로 저장 (그림 게임 3개는 그림 저장이 따로 있어요)
-  const IMG_MODES = ['novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit', 'cread', 'au', 'letter'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
+  const IMG_MODES = ['novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>

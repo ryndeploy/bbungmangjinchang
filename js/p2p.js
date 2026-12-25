@@ -181,6 +181,7 @@ window.makePeerNet = function (joinRoom, opt) {
       const open = g.phase === 'reveal' || g.phase === 'done';
       if (g.d) {
         delete g.d.culprit; delete g.d.words;
+        if (g.mode === 'b31' || g.mode === 'duel') { delete g.d.deck; delete g.d.pile; }   // 판 게임: 덱 순서는 아무도 몰라요
         // 그림 게임: 남의 그림은 공개할 때만, 주인은 결과 때만
         if (g.mode === 'doodle') { if (g.d.pics) g.d.pics = g.d.pics[pid] ? { [pid]: g.d.pics[pid] } : {}; if (!open) delete g.d.owner; if (g.phase !== 'done') delete g.d.hist; }
         if (g.mode === 'blind') { delete g.d.pics; if (g.phase !== 'done') delete g.d.hist; }

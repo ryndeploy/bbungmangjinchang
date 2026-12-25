@@ -59,7 +59,7 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
 
 // 공지 (룡 요청 12-24): 정해진 날까지 화면 위쪽에 띄워요. ✕를 누르면 그 사람한테는 다시 안 떠요
 (() => {
-  const N = { id: 'new-1224b', until: Date.UTC(2026, 11, 24, 15, 0), text: '새 게임 추가! 마피아(테스트)는 "추리" 탭, 그림 게임 3개(낙서 완성 대회, 그림 전달 게임, 안 보고 그리기)는 "창작" 탭에 있어요. 안 보이면 새로고침해 주세요' };
+  const N = { id: 'new-1226', until: Date.UTC(2026, 11, 27, 16, 46), text: '새 탭 "판"! 판을 깔고 하는 게임 3개: 뿡 31(31 넘기면 아웃), 뿡 결투장(카드 결투), 뿡망 보드(주사위 보드). 커뮤 탭과 다른 게임 주제도 잔뜩 늘었어요. 안 보이면 새로고침해 주세요' };
   try { if (Date.now() > N.until || localStorage.getItem('bbung-notice-' + N.id) === '1') return; } catch (e) {}
   const bar = document.createElement('div'); bar.id = 'notice';
   bar.innerHTML = '<i class="ntag">오늘의 공지</i><span></span><button type="button" class="nb">새로고침</button><button type="button" class="nb x" aria-label="공지 닫기">✕</button>';
