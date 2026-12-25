@@ -398,7 +398,7 @@
       '"떡볶이"와 "엽떡"처럼 뜻이 같으면 주인공이 맞음으로 골라 주면 돼요. 2명이면 커플 테스트처럼 할 수 있어요.',
       '주인공 감자, 질문 "제일 좋아하는 계절은?" → 감자는 "겨울", 친구는 "겨울" → 맞힘! 친구 +20, 감자 +10.'],
     skit: ['comm', '상황 카드가 나오면 채팅으로 연기를 해요. 각자 몰래 받은 목표를 장면 속에서 해내고, 끝나면 서로의 목표를 맞혀요.', [
-      '"새벽 3시 편의점"처럼 상황이 나오고, 각자 역할을 받아요. 방장이 "내 캐릭터로"를 고르면 역할 없이 자기 캐릭터(자캐)로 해요.',
+      '"새벽 3시 편의점"처럼 상황이 나오고, 각자 역할을 받아요. 방장이 장르(일상, 드림페어, 판타지, SF, 드라마)를 고를 수 있어요. 방장이 "내 캐릭터로"를 고르면 역할 없이 자기 캐릭터(자캐)로 해요.',
       '내 카드에 나만 아는 비밀 목표가 있어요. 예: "상대에게 뭔가를 빌려 달라고 조르기".',
       '채팅으로 역할에 맞게 연기하면서 목표를 해내요(기본 3분). 절반 넘게 [장면 끝내기]를 누르면 바로 끝나요.',
       '장면이 끝나면 다른 사람마다 보기 3개 중 진짜 목표를 골라요(40초).',
@@ -1131,7 +1131,10 @@
         <button type="button" class="btn tiny ghost" data-mafguide="1">역할 설명 보기</button></div>` : ''}
       ${r.mode === 'skit' ? `<div class="opt-row"><span>역할</span>
         <div class="seg2"><button type="button" data-whoopt="skit" data-v="0" class="${r.skitOwn ? '' : 'on'}" ${isHost ? '' : 'disabled'}>상황 역할 받기</button><button type="button" data-whoopt="skit" data-v="1" class="${r.skitOwn ? 'on' : ''}" ${isHost ? '' : 'disabled'}>내 캐릭터로</button></div></div>
-        <p class="muted small">${r.skitOwn ? '역할 없이 각자 자기 캐릭터(자캐)로 상황에 들어가요' : '상황에 맞는 역할이 랜덤으로 정해져요 (예: 졸린 알바생, 라면 사러 온 손님)'}</p>` : ''}
+        <p class="muted small">${r.skitOwn ? '역할 없이 각자 자기 캐릭터(자캐)로 상황에 들어가요' : '상황에 맞는 역할이 랜덤으로 정해져요 (예: 졸린 알바생, 라면 사러 온 손님)'}</p>
+        <div class="opt-row"><span>장르</span>
+        <div class="seg2 sgen">${Object.entries(Game.SKIT_GENRE).map(([k, nm]) => `<button type="button" data-whoopt="sgen" data-v="${k}" class="${(r.skitGenre || 'all') === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${nm} <i>${k === 'all' ? Game.SKIT_SIT.length : Game.SKIT_SIT.filter(x => x.g === k).length}</i></button>`).join('')}</div></div>
+        ${r.skitGenre === 'dream' ? '<p class="muted small">드림페어: 둘이서 하는 관계 중심 장면이에요. [내 캐릭터로]와 같이 쓰면 자캐와 상대 캐릭터로 할 수 있어요</p>' : ''}` : ''}
       ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
         <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>
@@ -1538,7 +1541,7 @@
     else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
     else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
-    else if (b.dataset.whoopt) { const k = b.dataset.whoopt, v = b.dataset.v; Net.setWhoOpt(k, k === 'lv' ? v : v === '1'); }
+    else if (b.dataset.whoopt) { const k = b.dataset.whoopt, v = b.dataset.v; Net.setWhoOpt(k, k === 'lv' || k === 'sgen' ? v : v === '1'); }
     else if (b.dataset.mrole) { const r = Net.room(); if (r && Net.setMafRoles) { const all = ['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매'], cur = Array.isArray(r.mafRoles) ? r.mafRoles : all; Net.setMafRoles(cur.includes(b.dataset.mrole) ? cur.filter(x => x !== b.dataset.mrole) : cur.concat(b.dataset.mrole)); } }
     else if (b.dataset.wans) Net.act('wans', b.dataset.wans);
     else if (b.dataset.wdone) Net.act('wdone', 1);

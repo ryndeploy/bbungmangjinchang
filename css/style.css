@@ -1188,3 +1188,4 @@ html.mob .novel-form textarea,html.mob #novelInput{min-height:220px!important}
 .skit-opts{flex-direction:column}
 .skit-opts .btn{width:100%;text-align:left;white-space:normal}
 .skit-opts .btn.on{background:#2f6bff;color:#fff}
+.side .opt-row .seg2.sgen{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}.seg2.sgen button{min-width:0;width:auto;white-space:nowrap}.seg2.sgen i{font-style:normal;opacity:.6;font-size:.85em}
