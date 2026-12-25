@@ -436,7 +436,8 @@
       '내 카드에 다른 사람들 정체가 보이고 내 건 가려져요.',
       '채팅으로 "나 사람이야?" 같은 예/아니오 질문을 하면 다른 사람들이 답해 줘요.',
       '질문 방식 "차례대로"(기본): 30초씩 정해진 사람이 정해진 사람에게 질문하고 다음 사람으로 넘어가요. "자유"는 순서 없이 아무나 물어요.',
-      '내 정체의 초성 힌트가 처음부터 보여요. 예: 고양이 → ㄱㅇㅇ',
+      '내 정체의 초성 힌트가 처음부터 보여요. 예: 고양이 → ㄱㅇㅇ. 방장이 힌트를 끄면 질문과 블러핑만으로 맞혀요',
+      '정체는 게임이 골라 주거나(쉬움·보통·어려움), "서로 정해 주기"로 각자 다음 사람의 정체를 직접 써 줄 수 있어요',
       '질문받은 사람은 채팅으로 답하거나 [예] [아니오] [애매해] [몰라] 버튼을 눌러요. 질문한 사람은 [다 들었어]를 누르면 다음 차례로 넘어가요.',
       '알 것 같으면 내 카드 정답 칸에 써요. 틀려도 다시 쓸 수 있어요.',
       '시간이 끝나면 못 맞힌 사람은 30초 동안 마지막으로 딱 한 번 찍을 수 있어요 (맞히면 +20).',
@@ -703,6 +704,7 @@
     if (r.mode === 'debate' && g.phase === 'side') return g.d.order && g.d.order.includes(my) ? '내 카드에서 찬성·반대를 골라요' + (g.d.sides && g.d.sides[my] ? ' · 고름' : '') : '두 사람이 찬성·반대를 고르는 중';
     if (r.mode === 'plead' || r.mode === 'debate') { const sp = Game.speakInfo(g); return sp && sp.speaker ? (sp.speaker === my ? '내 차례! 채팅으로 말해요' : nick(r, sp.speaker) + ' 님이 말하는 중') + ' · ' + sp.topic : (sp ? sp.topic : ''); }
     if (r.mode === 'who' && g.phase === 'talk' && (Game.whoInfo(g) || {}).q) { const q = Game.whoInfo(g).q; if (q.asker === my) return `내 질문 차례 → ${nick(r, q.target)} 님에게 물어봐요`; if (q.target === my) return `${nick(r, q.asker)} 님이 나에게 질문해요`; }
+    if (r.mode === 'who' && g.phase === 'pick') { const tg = ((Game.whoInfo(g) || {}).pickFor || {})[my]; return tg ? `${nick(r, tg)} 님의 정체를 정해 주세요 · 내 카드에서 쓰기` : '정체 정하는 중'; }
     if (r.mode === 'who' && g.phase === 'final' && !s.done) return '마지막 찍기! 내 카드에서 정체를 한 번 적어요';
     if (r.mode === 'who') return s.done ? `내 정체: ${s.who} (맞힘)` : '내 정체: ??? · 질문하고 내 카드에서 맞히기';
     if (r.mode === 'bid') { const b = Game.bidInfo(g, my); return b ? `물건: ${b.name} · 힌트 ${b.lo}~${b.hi} · 내 코인 ${b.coins}` : ''; }
@@ -821,7 +823,7 @@
     $('roomVis').textContent = (r.isPublic ? '공개방' : '비공개방') + (r.pass ? ' · 잠금' : '');
     $('roomCode').textContent = r.code;
     $('gameName').textContent = modeName(r.mode);
-    $('gamePhase').textContent = playing ? (r.mode === 'court' && g.phase === 'pick' ? '변호사 고르는 중' : PHASE[g.phase] || '진행 중') : r.mode === 'chat' ? '수다 중' : '시작 전';
+    $('gamePhase').textContent = playing ? (r.mode === 'court' && g.phase === 'pick' ? '변호사 고르는 중' : r.mode === 'who' && g.phase === 'pick' ? '정체 정하는 중' : PHASE[g.phase] || '진행 중') : r.mode === 'chat' ? '수다 중' : '시작 전';
     $('roundInfo').textContent = `현재 참가자 ${players.length}명` + (playing ? ` · 라운드 ${g.round}/${g.rounds}` : '');
     updateTimer(r);
 
@@ -1099,7 +1101,15 @@
         <button type="button" class="btn tiny ghost" data-mafguide="1">역할 설명 보기</button></div>` : ''}
       ${r.mode === 'who' ? `<div class="opt-row"><span>질문 방식</span>
         <div class="seg2"><button type="button" data-whofree="0" class="${r.whoFree ? '' : 'on'}" ${isHost ? '' : 'disabled'}>차례대로</button><button type="button" data-whofree="1" class="${r.whoFree ? 'on' : ''}" ${isHost ? '' : 'disabled'}>자유</button></div></div>
-        <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>` : ''}
+        <p class="muted small">${r.whoFree ? '순서 없이 아무나 질문해요' : '30초씩 한 사람이 정해진 사람에게 질문하고, 다음 사람으로 넘어가요'}</p>
+        <div class="opt-row"><span>정체 정하기</span>
+        <div class="seg2"><button type="button" data-whoopt="pick" data-v="0" class="${r.whoPick ? '' : 'on'}" ${isHost ? '' : 'disabled'}>랜덤</button><button type="button" data-whoopt="pick" data-v="1" class="${r.whoPick ? 'on' : ''}" ${isHost ? '' : 'disabled'}>서로 정해 주기</button></div></div>
+        <p class="muted small">${r.whoPick ? `시작하면 ${(Game.whoInfo({ mode: 'who', d: {} }) || {}).PICK_SECS || 40}초 동안 각자 다음 사람의 정체를 써요. 내 건 못 봐요` : '게임이 단어를 골라 줘요. 한 방에서 나온 단어는 다시 안 나와요'}</p>
+        ${r.whoPick ? '' : `<div class="opt-row"><span>단어 난이도</span>
+        <div class="seg2">${Object.entries(Game.WHO_LV).map(([k, nm]) => `<button type="button" data-whoopt="lv" data-v="${k}" class="${(r.whoLv || 'normal') === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${nm}</button>`).join('')}</div></div>`}
+        <div class="opt-row"><span>초성 힌트</span>
+        <div class="seg2"><button type="button" data-whoopt="hint" data-v="1" class="${r.whoHint === false ? '' : 'on'}" ${isHost ? '' : 'disabled'}>켜기</button><button type="button" data-whoopt="hint" data-v="0" class="${r.whoHint === false ? 'on' : ''}" ${isHost ? '' : 'disabled'}>끄기</button></div></div>
+        <p class="muted small">${r.whoHint === false ? '초성 없이 질문과 블러핑만으로 맞혀요' : '내 정체의 초성이 힌트로 보여요'}</p>` : ''}
       ${Game.TIME_OPTS[r.mode] ? `<div class="opt-row"><span>${Game.TIME_OPTS[r.mode].label}</span><div class="seg2">${Game.TIME_OPTS[r.mode].opts.map(n => `<button type="button" data-secs="${n}" class="${Game.secsFor(r) === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}초</button>`).join('')}</div></div>
         ${isHost ? `<form class="set-row secs-form" id="secsForm" autocomplete="off"><input id="secsInput" type="number" min="5" max="600" step="5" placeholder="직접 입력 (5~600초)" aria-label="시간 직접 입력"><button class="btn tiny" type="submit">적용</button></form>` : ''}
         ${Game.TIME_OPTS[r.mode].opts.includes(Game.secsFor(r)) ? '' : `<p class="muted small">지금: 직접 정한 ${Game.secsFor(r)}초</p>`}` : ''}
@@ -1226,6 +1236,10 @@
       } else if (g.phase === 'defense') act = `<div class="secret ${mi.nominee === myId ? 'bad' : ''}"><span class="lbl">최후 변론</span><b class="q">${mi.nominee === myId ? '내가 뽑혔어요! 채팅으로 살아야 하는 이유를 말해요' : esc(nick(r, mi.nominee)) + ' 님의 변론을 들어요'}</b></div>`;
       else if (g.phase === 'talk') {
         act = `<p class="small">낮이에요. 채팅으로 토론하고, 시간이 끝나면 투표해요${mi.muted ? ` · 오늘 ${esc(nick(r, mi.muted))} 님은 방귀를 맞아 말을 못 해요` : ''}</p>`;
+        // 시간 단축 (친구 건의 12-25)
+        { const al = alive.filter(id => r.players[id]), n = al.filter(id => mi.cut[id]).length, need = Math.floor(al.length / 2) + 1;
+          act += mi.cutDone ? `<p class="small cut-note">시간 단축됐어요. 곧 투표해요</p>`
+            : `<div class="cut-row"><button type="button" class="btn ${mi.cut[myId] ? '' : 'ghost'}" data-mcut="1" ${me.alive ? '' : 'disabled'}>${mi.cut[myId] ? '시간 단축 취소' : '시간 단축'}</button><span class="small">${n} / ${need}명 · 절반 넘게 누르면 10초 뒤 투표</span></div>`; }
         if (me.alive && me.role === '암살자' && !mi.assnUsed) act += `<div class="secret bad"><span class="lbl">암살 (하루 한 번)</span><b class="q">직업을 맞히면 바로 처형, 틀리면 내가 죽어요</b>
           <p class="small"><b>1.</b> 노릴 사람 이름을 눌러요</p><div class="assn-btns">${alive.filter(id => id !== myId && !mateIds.includes(id)).map(id => `<button type="button" class="btn ghost ${ASSN.who === id ? 'on' : ''}" data-asswho="${esc(id)}">${esc(nick(r, id))}</button>`).join('')}</div>
           <p class="small"><b>2.</b> ${ASSN.who && r.players[ASSN.who] ? `<b>${esc(nick(r, ASSN.who))}</b> 님의 역할을 눌러서 암살해요` : '그다음 역할을 눌러요'}</p><div class="assn-btns">${mi.ROLES.filter(x => !['마피아', '암살자', '스파이'].includes(x)).map(x => `<button type="button" class="btn ghost" data-assrole="${x}" ${ASSN.who ? '' : 'disabled'}>${x}</button>`).join('')}</div></div>`;
@@ -1339,6 +1353,18 @@
           : `<p class="small">지금 말하는 사람: <b>${esc(nick(r, who))}</b>${side ? ' (' + side + ')' : ''}</p>`) : ''}
         ${r.mode === 'plead' ? `<span class="lbl">진행 순서</span><ol class="court-steps"><li class="done"><b>주제 공개</b></li><li class="${g.phase === 'talk' ? 'now' : 'done'}"><b>한 명씩 변론</b> 내 차례에 채팅으로 나를 살려야 하는 이유를 말해요</li><li class="${g.phase === 'vote' ? 'now' : g.phase === 'talk' ? '' : 'done'}"><b>투표</b> 살릴 사람 한 명을 골라요 (나는 못 골라요)</li></ol>` : ''}
         ${r.mode === 'plead' && sp ? `<ul class="wordlist">${sp.order.map((id, i) => `<li><span>${i + 1}. ${esc(nick(r, id))}</span><b>${i < sp.turn ? '끝' : i === sp.turn && g.phase === 'talk' ? '말하는 중' : g.phase === 'talk' ? '대기' : '끝'}</b></li>`).join('')}</ul>` : ''}`;
+    } else if (r.mode === 'who' && g.phase === 'pick') {
+      // 친구 건의(12-25): 서로 정체 정해 주기
+      const wi = Game.whoInfo(g) || {}, tg = wi.pickFor && wi.pickFor[myId], tw = tg && g.sec[tg] ? g.sec[tg].who : '';
+      const total = Object.keys(g.sec).filter(id => r.players[id]).length, done = Object.keys(g.sec).filter(id => r.players[id] && g.sec[id].who).length;
+      card = tg ? `<div class="secret"><span class="lbl">정체 정하기</span><b class="q">${esc(nick(r, tg))} 님의 정체</b>
+          <p class="muted small">${esc(nick(r, tg))} 님이 질문으로 맞혀야 할 정체를 써 주세요. 12글자까지. 사람, 동물, 물건 다 돼요</p></div>
+        <form class="tele-form" id="whoPickForm" autocomplete="off">
+          <input id="whoPickInput" maxlength="12" placeholder="예: 펭귄" aria-label="정체">
+          <button class="btn" type="submit">${tw ? '바꾸기' : '제출'}</button></form>
+        ${tw ? `<p class="small">내가 정한 정체: <b>${esc(tw)}</b></p>` : ''}
+        <p class="muted small">${done}/${total}명 정함. 시간 안에 못 쓰면 랜덤으로 들어가요</p>`
+        : '<p class="muted small">다른 사람들이 정체를 정하는 중이에요</p>';
     } else if (r.mode === 'who') {
       const others = Object.keys(g.sec).filter(id => id !== myId && r.players[id]);
       const wi = Game.whoInfo(g) || {}, wq = wi.q, ansBtns = (wi.ANS || []).map(a => `<button type="button" class="btn ghost ${wq && wq.answered === a ? 'on' : ''}" data-wans="${a}">${a}</button>`).join('');
@@ -1447,6 +1473,7 @@
     else if (b.dataset.secs) Net.setSecs(+b.dataset.secs);
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
     else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
+    else if (b.dataset.whoopt) { const k = b.dataset.whoopt, v = b.dataset.v; Net.setWhoOpt(k, k === 'lv' ? v : v === '1'); }
     else if (b.dataset.mrole) { const r = Net.room(); if (r && Net.setMafRoles) { const all = ['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매'], cur = Array.isArray(r.mafRoles) ? r.mafRoles : all; Net.setMafRoles(cur.includes(b.dataset.mrole) ? cur.filter(x => x !== b.dataset.mrole) : cur.concat(b.dataset.mrole)); } }
     else if (b.dataset.wans) Net.act('wans', b.dataset.wans);
     else if (b.dataset.wdone) Net.act('wdone', 1);
@@ -1480,6 +1507,7 @@
     else if (b.dataset.ccard) { SFX.click(); Net.act('ccard', +b.dataset.ccard); }
     else if (b.dataset.cgavel) Net.act('cgavel', 1);
     else if (b.dataset.cline) { const now = Date.now(); if (now - (window._clineT || 0) < 1500) return; window._clineT = now; Net.chat(b.dataset.cline, 'game'); }
+    else if (b.dataset.mcut) Net.act('mcut');
     else if (b.dataset.asswho) { ASSN.who = ASSN.who === b.dataset.asswho ? '' : b.dataset.asswho; renderRoom(); }
     else if (b.dataset.assrole) { const r = Net.room(), id = ASSN.who, role = b.dataset.assrole; if (!r || !id || !r.players[id]) return;
       ask(`${nick(r, id)} 님이 '${role}'일까요?`, '암살하기', '맞으면 그 사람이 바로 처형되고, 틀리면 내가 죽어요. 하루에 한 번만 할 수 있어요.').then(ok => { if (ok) { Net.act('massn', { id, role }); ASSN.who = ''; } }); }
@@ -1499,6 +1527,11 @@
   $('sidePanel').addEventListener('submit', e => {
     if (e.target.id === 'novelKeyForm') {
       e.preventDefault(); SFX.click(); Net.setNovel('key', $('novelKeyInput').value); return;
+    }
+    if (e.target.id === 'whoPickForm') {
+      e.preventDefault();
+      const inp = $('whoPickInput'), v = inp.value.trim(); if (!v) return;
+      inp.value = ''; SFX.click(); Net.act('whopick', v); return;
     }
     if (e.target.id === 'banForm') {
       e.preventDefault();

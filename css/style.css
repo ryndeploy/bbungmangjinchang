@@ -1154,3 +1154,10 @@ html:not(.mob) .set-tip{font-size:17px}
 /* 룡 요청(12-25): 밤 테마에서 뿡 버튼 글자가 배경색에 묻혀서 밝은 버튼으로 */
 html.dark-bg .btn.bbung{background:#ffe066;color:#0b1433}
 html.dark-bg .mode.sel .ico{background:#ffe066;color:#0b1433}
+/* 마피아 시간 단축 (12-25) */
+.cut-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.cut-row .btn{padding:6px 14px;font-size:15px}
+.cut-note{color:#d0164f;font-weight:800}
+/* 죽은 사람 채팅: 밝은 흰색이라 안 보였어요 (친구 건의 12-25) → 짙은 회색 바탕, 밝은 글씨 */
+.bub.only-dead{background:#3b4256!important;color:#f1f3fa!important}
+.bub.only-dead .who{color:#c7cee3!important}

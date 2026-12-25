@@ -394,6 +394,13 @@ window.Game = (() => {
   const WHO_LIST = ['산타', '유튜버', '외계인', '경찰', '요리사', '대통령', '고양이', '아이돌', '해적', '좀비', '선생님', '배달 기사', '마법사',
     '로봇', '공룡', '의사', '편의점 알바', '축구 선수', '닌자', '펭귄', '농부', '소방관', '왕', '스파이', '헬스 트레이너', '택시 기사', '화가',
     '판사', '프로게이머', '해녀'];
+  // 친구 건의(12-25): 단어를 많이 늘리고 난이도를 나눠요. 실제 사람 이름은 넣지 않아요 (서로 정해 주기로 직접 적으면 돼요)
+  const WHO_WORDS = {
+    easy: ['강아지', '고양이', '토끼', '호랑이', '사자', '코끼리', '기린', '원숭이', '펭귄', '돼지', '닭', '오리', '곰', '판다', '여우', '늑대', '개구리', '거북이', '상어', '고래', '돌고래', '문어', '나비', '개미', '꿀벌', '사과', '바나나', '딸기', '수박', '포도', '귤', '라면', '피자', '치킨', '햄버거', '김밥', '떡볶이', '아이스크림', '케이크', '초콜릿', '우유', '계란', '식빵', '사탕', '경찰', '소방관', '의사', '간호사', '선생님', '요리사', '가수', '화가', '농부', '어부', '군인', '우체부', '택배 기사', '미용사', '축구 선수', '야구 선수', '버스 기사', '학생', '아기', '산타', '눈사람', '로봇', '공룡', '외계인', '유령', '좀비', '해적', '마법사', '왕', '공주', '닌자', '천사', '괴물', '인어', '자동차', '비행기', '기차', '자전거', '배', '휴대폰', '컴퓨터', '텔레비전', '냉장고', '우산', '가방', '신발', '안경', '시계', '연필', '책', '침대', '의자', '칫솔', '거울'],
+    normal: ['너구리', '하마', '캥거루', '코알라', '알파카', '낙타', '고슴도치', '다람쥐', '부엉이', '앵무새', '공작새', '홍학', '해파리', '오징어', '가재', '달팽이', '두더지', '박쥐', '카멜레온', '악어', '수달', '미어캣', '마라탕', '탕후루', '짜장면', '짬뽕', '삼겹살', '순대', '족발', '초밥', '떡국', '김치찌개', '붕어빵', '호떡', '팝콘', '와플', '마카롱', '치즈', '두부', '핫도그', '컵라면', '식혜', '유튜버', '아이돌', '배우', '개그맨', '웹툰 작가', '프로게이머', '바리스타', '헬스 트레이너', '편의점 알바', '택시 기사', '파일럿', '우주비행사', '판사', '변호사', '기자', '사진작가', '마술사', '발레리나', '해녀', '광대', '스파이', '탐정', '배달 기사', '대통령', '뱀파이어', '늑대인간', '요정', '드래곤', '도깨비', '저승사자', '미라', '슈퍼히어로', '산신령', '구미호', '유니콘', '허수아비', '놀이공원', '수영장', '찜질방', '노래방', 'PC방', '편의점', '도서관', '병원', '공항', '지하철', '캠핑', '소풍', '졸업식', '결혼식', '생일 파티', '크리스마스 트리', '눈싸움', '롤러코스터', '회전목마', '엘리베이터', '드론', '헤드폰', '리모컨', '선풍기', '전자레인지', '세탁기', '청소기', '다리미', '손전등', '키보드', '노트북', '카메라', '풍선', '돋보기', '망원경', '나침반', '지구본', '트로피', '왕관', '마이크', '기타', '피아노', '드럼', '바이올린'],
+    hard: ['나무늘보', '오리너구리', '아르마딜로', '개미핥기', '바다코끼리', '해마', '불가사리', '가오리', '장수풍뎅이', '소금쟁이', '맹꽁이', '도롱뇽', '딱따구리', '독수리', '타조', '백조', '훠궈', '샤부샤부', '쌀국수', '크로플', '티라미수', '약과', '곱창', '닭발', '육회', '오마카세', '브런치', '밀키트', '조향사', '큐레이터', '소믈리에', '성우', '스턴트맨', '동시통역사', '조련사', '등대지기', '천문학자', '고고학자', '기상 캐스터', '바텐더', '경매사', '은행원', '세무사', '사서', '블랙홀', '오로라', '무지개', '화산', '사막', '빙하', '무인도', '피라미드', '등대', '풍차', '미로', '감옥', '지하실', '다락방', '비밀 기지', '타임머신', '투명 망토', '보물 지도', '요술 램프', '월요병', '첫사랑', '짝사랑', '숙취', '야근', '소개팅', '재택근무', '방학 숙제', '다이어트', '새해 다짐', '알람 시계', '자동문', '회전문', '신호등', '횡단보도', '과속 방지턱', '분리수거', '메트로놈', '모래시계', '오르골', '확성기', '무전기', '만화경', '주사위', '체스', '저금통', '자석', '온도계', '청진기', '현미경', '소화기']
+  };
+  const WHO_LV = { easy: '쉬움', normal: '보통', hard: '어려움' };
   const WHO_BOT_Q = ['나 사람이야?', '나 먹을 수 있는 거야?', '나 유명해?', '나 하늘 날 수 있어?', '나 직업이야?', '나 무서워?', '나 옷 입고 있어?'];
   const WHO_BOT_A = ['응', '아니', '애매한데', 'ㅋㅋㅋ 비슷해', '완전 아님'];
   const BID_ITEMS = ['황금 붕어빵', '방구 냄새가 담긴 병', '사장님 사인 받은 냅킨', '반쯤 먹은 치킨 다리', '고장 난 타임머신', '투명 우산',
@@ -616,7 +623,7 @@ window.Game = (() => {
     } else if (g.mode === 'plead' || g.mode === 'debate') {
       (d.hist || []).forEach((h, i) => secs.push({ h: g.mode === 'plead' ? `주제: ${h.topic}` : `${i + 1}. ${h.topic}`, rows: h.items.map(x => ({ t: x.who + (x.side ? ' (' + x.side + ')' : '') + ': ' + (x.lines.join(' / ') || '(말 없음)'), s: (x.votes ? x.votes + '표' : '0표') + (x.win ? ' · 승리 +50' : ''), hl: x.win })) }));
     } else if (g.mode === 'who') {
-      secs.push({ h: '각자의 정체', rows: Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => ({ t: N(id) + ': ' + x.who, s: x.done ? (x.last ? '마지막 찍기로 맞힘' : `맞힘 (${x.rank}등)`) + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : '') : '못 맞힘' + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : ''), hl: x.done })) });
+      secs.push({ h: '각자의 정체', rows: Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => ({ t: N(id) + ': ' + x.who + (d.by && d.by[id] ? ` (${N(d.by[id])} 님이 정함)` : ''), s: x.done ? (x.last ? '마지막 찍기로 맞힘' : `맞힘 (${x.rank}등)`) + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : '') : '못 맞힘' + (x.wrong ? ` · 틀린 시도 ${x.wrong}번` : ''), hl: x.done })) });
     } else if (g.mode === 'doodle') {
       (d.hist || []).forEach((h, i) => secs.push({ h: `${i + 1}라운드 낙서 완성`, rows: h.items.slice().sort((a, b) => b.votes - a.votes).map(x => ({ t: `${x.nick}${x.title ? ': ' + x.title : ''}`, s: x.votes + '표' + (x.win ? ' · 1등 +50' : ''), hl: x.win })) }));
     } else if (g.mode === 'blind') {
@@ -1074,18 +1081,48 @@ window.Game = (() => {
   }
 
   /* 나는 누구일까 */
+  // 친구 건의(12-25): 난이도별 단어, 한 방에서 나온 단어는 다시 안 나오게, 초성 힌트 끄기, 서로 단어 정해 주기
+  const WHO_PICK_SECS = 40;
+  function whoPool(room) {
+    const lv = WHO_WORDS[room.whoLv] ? room.whoLv : 'normal';
+    let pool = WHO_WORDS[lv].slice();
+    if (lv === 'normal') pool = pool.concat(WHO_LIST.filter(w => !pool.includes(w)));
+    const used = Array.isArray(room.whoUsed) ? room.whoUsed : [];
+    const fresh = pool.filter(w => !used.includes(w));
+    if (fresh.length < 12) { room.whoUsed = []; return shuffle(pool); }   // 거의 다 나왔으면 처음부터 다시
+    return shuffle(fresh);
+  }
+  const whoOk = w => String(w || '').replace(/\s+/g, ' ').trim().slice(0, 12);
   SETUP.who = (room, g, ps, now) => {
-    const list = shuffle(WHO_LIST);
-    ps.forEach((p, i) => { g.sec[p.id] = { who: list[i], hint: chosung(list[i]), done: false, wrong: 0, rank: 0 }; });   // 룡 요청(12-24): 초성 힌트
     g.d = { rank: 0 };
-    g.ends = now + T(room, 180) * S;
+    if (room.whoPick) {
+      const order = shuffle(ps.map(p => p.id));
+      g.d.pickFor = {}; g.d.by = {};
+      order.forEach((id, i) => { g.d.pickFor[id] = order[(i + 1) % order.length]; g.sec[id] = { who: '', hint: '', done: false, wrong: 0, rank: 0 }; });
+      g.phase = 'pick'; g.ends = now + WHO_PICK_SECS * S; g.nextEvent = now + 3600 * S;
+      sys(room, `단어 정하기! 내 카드에 적힌 사람의 정체를 ${WHO_PICK_SECS}초 안에 써 주세요. 내 정체는 다른 사람이 정해요`, 'case');
+      return;
+    }
+    const list = whoPool(room);
+    ps.forEach((p, i) => { g.sec[p.id] = { who: list[i % list.length], hint: '', done: false, wrong: 0, rank: 0 }; });
+    whoGo(room, g, now);
+  };
+  function whoPicked(room, g) { return Object.keys(g.sec).filter(id => room.players[id] && g.sec[id].who).length; }
+  function whoGo(room, g, now) {
+    const ids = Object.keys(g.sec), rest = whoPool(room).filter(w => !ids.some(id => g.sec[id].who === w));
+    ids.forEach(id => { if (!g.sec[id].who) { g.sec[id].who = rest.shift() || pick(WHO_LIST); if (g.d.by) g.d.by[id] = ''; } });
+    const hintOn = room.whoHint !== false;
+    ids.forEach(id => { g.sec[id].hint = hintOn ? chosung(g.sec[id].who) : ''; });   // 룡 요청(12-24): 초성 힌트 (끌 수 있어요)
+    room.whoUsed = (Array.isArray(room.whoUsed) ? room.whoUsed : []).concat(ids.map(id => g.sec[id].who)).slice(-200);
+    delete g.d.pickFor;
+    g.phase = 'talk'; g.ends = now + T(room, 180) * S;
     sys(room, '나는 누구일까! 남의 정체는 내 카드에 보이고 내 것만 안 보여요. 채팅으로 예/아니오 질문을 하고, 내 카드에서 정답을 맞혀요', 'case');
-    sys(room, '처음 맞히면 +50, 그다음부터 +30, 틀리면 -10');
+    sys(room, '처음 맞히면 +50, 그다음부터 +30, 틀리면 -10' + (hintOn ? '' : ' · 이번 판은 초성 힌트가 없어요'));
     if (room.whoFree !== true) {   // 기본: 차례대로. 질문하는 사람과 대답하는 사람을 정해 줘요
-      g.d.order = shuffle(ps.map(p => p.id)); g.d.qi = -1;
+      g.d.order = shuffle(ids.filter(id => room.players[id])); g.d.qi = -1;
       whoTurn(room, g, now);
     }
-  };
+  }
   const WHO_TURN_SECS = 30;
   // 다음 질문 차례: 아직 못 맞힌 사람이 질문하고, 순서상 그다음 사람이 대답해요
   function whoTurn(room, g, now) {
@@ -1103,7 +1140,7 @@ window.Game = (() => {
     }
     g.d.q = null;
   }
-  function whoInfo(g) { return g && g.mode === 'who' && g.d ? { q: g.d.q || null, turns: !!g.d.order, fin: g.d.fin || null, ANS: WHO_ANS } : null; }
+  function whoInfo(g) { return g && g.mode === 'who' && g.d ? { q: g.d.q || null, turns: !!g.d.order, fin: g.d.fin || null, ANS: WHO_ANS, pickFor: g.d.pickFor || null, LV: WHO_LV, PICK_SECS: WHO_PICK_SECS } : null; }
   // 룡 요청(12-24): 질문받은 사람의 대답 버튼, 질문한 사람의 '다 들었어' 버튼, 끝날 때 한 번씩 마지막 찍기
   const WHO_ANS = ['예', '아니오', '애매해', '몰라'];
   const WHO_FINAL_SECS = 30;
@@ -1311,7 +1348,7 @@ window.Game = (() => {
     if (g.d.news && g.sec[g.d.news]) { g.d.newsUsed = true; sys(room, `기자의 특종! ${nick(room, g.d.news)} 님의 직업은 '${g.sec[g.d.news].role}'예요`, 'verdict'); }
     if (g.d.fart && g.sec[g.d.fart] && g.sec[g.d.fart].alive) { g.d.muted = g.d.fart; sys(room, `뿡! 방귀를 맞은 ${nick(room, g.d.fart)} 님은 오늘 낮에 말을 못 해요`, 'fart', g.d.fart); }
     if (mafiaWin(room, g, now)) return;
-    g.phase = 'talk'; g.ends = now + T(room, 120) * S;
+    g.phase = 'talk'; g.ends = now + T(room, 120) * S; g.d.cut = {}; g.d.cutDone = false;
     sys(room, `낮 토론 시간이에요 (${fmtS(T(room, 120))}). 누가 마피아인지 이야기하고, 끝나면 투표해요`, 'q');
   }
   function mafiaVote(room, g, now) {
@@ -1336,7 +1373,7 @@ window.Game = (() => {
   }
   function mafiaInfo(g, my) {
     if (!g || g.mode !== 'mafia' || !g.d) return null;
-    return { day: g.d.day, dead: g.d.dead, nominee: g.d.nominee || '', step: g.d.step || '', picks: g.d.picks || {}, nightRole: nightRole(g), muted: g.d.muted || '', assnUsed: g.d.assn === my,
+    return { day: g.d.day, dead: g.d.dead, nominee: g.d.nominee || '', step: g.d.step || '', picks: g.d.picks || {}, nightRole: nightRole(g), muted: g.d.muted || '', assnUsed: g.d.assn === my, cut: g.d.cut || {}, cutDone: !!g.d.cutDone,
       mine: { kill: (g.d.picks || {})[my] || '', save: g.d.save, check: g.d.check, news: g.d.news, fart: g.d.fart }, newsUsed: g.d.newsUsed, winner: g.d.winner || '', ROLES: Object.keys(ROLE_TEAM), SPECIALS: MAFIA_SPECIALS };
   }
 
@@ -1757,6 +1794,15 @@ window.Game = (() => {
       for (let i = g.d.strokes.length - 1; i >= 0; i--) if (g.d.strokes[i].by === pid && g.d.strokes[i].turn === g.d.turn) { g.d.strokes.splice(i, 1); break; }
     }
     if (type === 'drawn' && room.mode === 'draw' && g.phase === 'draw' && drawer(g) === pid) { g.d.turn++; drawTurn(room, g, now); }
+    if (type === 'whopick' && room.mode === 'who' && g.phase === 'pick' && g.d.pickFor && g.d.pickFor[pid]) {
+      const w = whoOk(data), tg = g.d.pickFor[pid]; if (!w || !g.sec[tg]) return;
+      const first = !g.sec[tg].who;
+      g.sec[tg].who = w; g.d.by[tg] = pid;
+      const n = Object.keys(g.sec).filter(id => room.players[id]).length;
+      if (first) sys(room, `${nick(room, pid)} 님 단어 제출 (${whoPicked(room, g)}/${n})`);
+      if (whoPicked(room, g) >= n) { sys(room, '모두 정했어요! 시작!', 'start'); whoGo(room, g, now); }
+      return;
+    }
     if (type === 'guess' && room.mode === 'who' && g.phase === 'final' && g.sec[pid] && !g.sec[pid].done && !(g.d.fin || {})[pid]) {
       const t = String(data || '').trim().slice(0, 20); if (!t) return;
       g.d.fin = Object.assign({}, g.d.fin, { [pid]: t });
@@ -1782,6 +1828,18 @@ window.Game = (() => {
       else if (type === 'mfart' && step === '방귀쟁이' && role === '방귀쟁이' && t !== pid) g.d.fart = t;
       else return;
       if (mafiaStepDone(room, g)) g.ends = Math.min(g.ends, now + 2 * S);   // 다 고르면 곧 다음 순서
+      return;
+    }
+    // 시간 단축 (친구 건의 12-25): 살아 있는 사람 절반 넘게 누르면 남은 낮 시간이 10초로 줄어요
+    if (type === 'mcut' && room.mode === 'mafia' && g.phase === 'talk' && g.sec[pid] && g.sec[pid].alive && !g.d.cutDone) {
+      g.d.cut = g.d.cut || {};
+      if (g.d.cut[pid]) delete g.d.cut[pid]; else g.d.cut[pid] = 1;
+      const al = mAlive(room, g), n = al.filter(id => g.d.cut[id]).length, need = Math.floor(al.length / 2) + 1;
+      if (n >= need) {
+        g.d.cutDone = true;
+        if (g.ends - now > 10 * S) g.ends = now + 10 * S;
+        sys(room, `시간 단축! ${n}명이 동의해서 10초 뒤에 투표해요`, 'q');
+      }
       return;
     }
     // 암살자: 낮에 하루 한 번, 한 사람의 직업을 맞히면 바로 처형. 틀리면 암살자가 죽어요 (룡 요청 12-24)
@@ -1967,6 +2025,7 @@ window.Game = (() => {
       else if (g.phase === 'vote') mafiaVoteEnd(room, g, now);
     } else if (m === 'chain') { if (g.phase === 'talk') chainOut(room, g, chainCur(g), '시간 초과', now); }
     else if (m === 'who' && g.phase === 'final') whoFinal(room, g, now);
+    else if (m === 'who' && g.phase === 'pick') { sys(room, '시간 끝! 못 정한 단어는 랜덤으로 넣었어요', 'start'); whoGo(room, g, now); }
     else if (m === 'who' && Object.keys(g.sec).some(id => room.players[id] && !g.sec[id].done)) { sys(room, '질문 시간 끝!', 'start'); whoFinalStart(room, g, now); }
     else if (m === 'who') {
       sys(room, '시간 끝! 정체 공개: ' + Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => nick(room, id) + ' = ' + x.who).join(', '), 'reveal');
@@ -2078,6 +2137,7 @@ window.Game = (() => {
       if (Math.random() < 0.03) { act(room, b.id, 'guess', Math.random() < 0.4 ? g.sec[b.id].who : pick(WHO_LIST), now); return true; }
     }
     if (room.mode === 'who' && g.phase === 'talk' && g.d.q && g.d.q.target === b.id && !g.d.q.answered && Math.random() < 0.2) { act(room, b.id, 'wans', pick(WHO_ANS), now); return true; }
+    if (room.mode === 'who' && g.phase === 'pick' && g.d.pickFor && g.d.pickFor[b.id] && !(g.sec[g.d.pickFor[b.id]] || {}).who && Math.random() < 0.15) { act(room, b.id, 'whopick', pick(WHO_WORDS.normal), now); return true; }
     if (room.mode === 'who' && g.phase === 'final' && g.sec[b.id] && !g.sec[b.id].done && !(g.d.fin || {})[b.id] && Math.random() < 0.2) { act(room, b.id, 'guess', Math.random() < 0.3 ? g.sec[b.id].who : pick(WHO_LIST), now); return true; }
     if (Math.random() > 0.12) return false;
     if (g.phase === 'answer' && room.mode === 'bid' && !(b.id in g.d.ans)) {
@@ -2153,5 +2213,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();
