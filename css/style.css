@@ -1176,3 +1176,7 @@ html.dark-bg .mode.sel .ico{background:#ffe066;color:#0b1433}
 .msg.tm-B .bub{border-left:6px solid #1846e0!important}
 .msg.tm-R .bub .who{color:#d81b45}
 .msg.tm-B .bub .who{color:#1846e0}
+/* 룡 요청(12-25): 소설 입력칸을 아래로 더 길게 (400자까지 쓰니까) */
+.novel-form textarea,#novelInput{min-height:380px!important}
+html.mob .novel-form textarea,html.mob #novelInput{min-height:220px!important}
+.enter-warn{color:#d0164f;font-weight:800;margin:6px 0 2px}

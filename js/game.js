@@ -119,13 +119,10 @@ window.Game = (() => {
     ['갑자기 하루가 생긴다면 뭐 할래?', ['잠', '게임', '여행', '먹방']],
     ['좀비 사태 때 무기로 고를 것은?', ['야구 방망이', '프라이팬', '우산', '빗자루']],
     ['붕어빵 먹는 순서는?', ['머리부터', '꼬리부터', '배부터', '반으로 쪼개기']],
-    ['제일 무서운 상황은?', ['폰 배터리 1%', '엘리베이터 갇힘', '시험 백지', '알람 못 들음']],
     ['카톡 답장 제일 빠른 사람은 몇 초?', ['1초', '10초', '1분', '1시간']],
-    ['다시 태어나면 되고 싶은 동물은?', ['고양이', '강아지', '판다', '새']],
     ['친구가 머리 망쳤을 때 할 말은?', ['괜찮은데?', '머리는 자라', '모자 써', '사진 찍자']],
     ['겨울에 제일 싫은 것은?', ['추위', '건조함', '정전기', '일찍 어두워짐']],
     ['편의점 도시락 반찬 1순위는?', ['소시지', '계란말이', '돈가스', '제육']],
-    ['노래방 첫 곡 장르는?', ['발라드', '아이돌', '트로트', '랩']],
     ['로또 1등 되면 제일 먼저 살 것은?', ['집', '차', '치킨', '건물']],
     ['내가 마법을 하나 쓸 수 있다면?', ['순간 이동', '시간 멈추기', '투명 인간', '마음 읽기']],
     ['영화관 간식 1위는?', ['팝콘', '나초', '오징어', '핫도그']],
@@ -234,7 +231,10 @@ window.Game = (() => {
     '무인도 생존', '동물 농장', '탐정 추리', '헬스장 이야기', '크리스마스', '수학여행',
     '재벌 막장 가족', '타임슬립 사극', '고양이 대통령', '외계인 교환학생', '좀비 편의점 알바', '방귀로 세상 구하기', '귀신 나오는 고시원',
     '냉장고 속 왕국', '은퇴한 슈퍼히어로', '로봇 소개팅', '할머니 무협지', '병아리 조폭', '우주 택배 기사', '엘리베이터 갇힘',
-    '복권 당첨 대소동', '마법 학교 낙제생', '이세계 전생', '아이돌 데뷔 서바이벌', '시골 방탈출', '공룡 동물원'];
+    '복권 당첨 대소동', '마법 학교 낙제생', '이세계 전생', '아이돌 데뷔 서바이벌', '시골 방탈출', '공룡 동물원',
+    // 룡 요청(12-25): 더 추가
+    '크리스마스 대소동', '산타 파업 사건', '눈사람 연쇄 실종', '겨울방학 탐정단', '설날 세뱃돈 전쟁', '급식실 미스터리', '교무실 잠입 작전', '수능 전날 밤', '회사 탈출기', '사장님의 비밀', '편의점 야간 괴담', '택배 기사 모험', '우주 정거장 생활', '해적선 알바', '용사 파티 해체', '마왕의 퇴사', '고양이 왕국 쿠데타', '강아지 탐정', '비둘기 스파이', '펭귄 남극 탈출', '공룡 시대 캠핑', '타임머신 고장', '평행 세계의 나', '투명인간의 하루', '아이돌 연습생', '웹툰 작가 마감', '유튜버 생존기', '먹방 대결', '시골 귀농기', '무인도 리얼리티', '방송 사고', '라디오 사연'
+  ];
   const NOVEL_WORDS = ['치킨', '엘리베이터', '방구', '고양이', '마라탕', '외계인', '숙제', '택배', '붕어빵', '할머니', '유튜브', '지하철',
     '로봇', '눈사람', '라면', '선생님', '비둘기', '노래방', '양말', '냉장고', '공룡', '떡볶이', '우산', '편의점',
     // 룡 요청(12-24): 드라마에 나올 법한 황당한 말
@@ -251,21 +251,30 @@ window.Game = (() => {
     // 웃기고 황당한 말
     '방귀 대장', '엉덩이 탐정', '배꼽 도둑', '콧털', '대머리 독수리', '춤추는 냉장고', '날아다니는 돼지', '분노의 김밥',
     '인생 2회차', '월요병', '알람 10개', '엄마 몰래', '빨간 팬티', '삼겹살 파티', '고무장갑', '꽃게 춤', '똥손', '라면 국물',
-    '오징어 다리', '할머니 슬리퍼', '수상한 아저씨', '편의점 도시락', '세탁기 안', '변기 뚜껑', '닭발', '왕눈이', '무지개 똥'];
+    '오징어 다리', '할머니 슬리퍼', '수상한 아저씨', '편의점 도시락', '세탁기 안', '변기 뚜껑', '닭발', '왕눈이', '무지개 똥',
+    // 룡 요청(12-25): 더 추가
+    '산타 할아버지', '루돌프 코', '크리스마스 양말', '눈썰매', '호떡', '군고구마', '핫팩', '패딩 지퍼', '털모자', '귤 껍질', '팝콘', '콜라 트림', '황금 똥', '방구 대장', '할머니 잔소리', '아빠 개그', '엄마 등짝', '형광펜', '지우개 가루', '수학 문제집', '급식 메뉴', '체육 시간', '쉬는 시간', '교장 선생님', '반장 선거', '조별 과제', '중간고사', '성적표', '졸업 앨범', '알바 사장님', '편의점 폐기', '진상 손님', '퇴근 10분 전', '회식 2차', '월급날', '택시 할증', '막차', '출근길', '점심 메뉴', '고양이 펀치', '강아지 산책', '햄스터 쳇바퀴', '비둘기 떼', '돌고래 소리', '펭귄 걸음', '거북이 속도', '개미 군단', '모기 소리', '바퀴벌레', '블랙홀', '타임머신', '투명 망토', '마법 지팡이', '용의 알', '유니콘 뿔', '좀비 바이러스', '외계인 언어', '로봇 팔', '짝사랑', '고백 편지', '이별 문자', '소개팅 상대', '커플 반지', '데이트 비용', '썸', '읽씹', '하트 이모티콘', '노래방 18번', '탬버린', '마이크 하울링', '댄스 배틀', '막춤', '아이돌 포즈', '셀카봉', '인생 네 컷', '필터 앱', '좋아요 100개', '비밀번호', '와이파이', '배터리 1%', '충전기', '무음 모드', '단톡방 공지', '스팸 문자', '보이스피싱', '택배 분실', '반품 신청'
+  ];
   const NOVEL_FRIEND_START = [
     n => `비가 오는 금요일 저녁, ${josa(n, '은', '는')} 우산을 두고 온 걸 깨달았다.`,
     n => `${josa(n, '이', '가')} 편의점 계산대 앞에서 지갑이 없다는 걸 알았다.`,
     n => `아침에 일어난 ${n}의 휴대폰에 부재중 전화가 열두 통 와 있었다.`,
     n => `${josa(n, '은', '는')} 동아리 방 구석에서 오래된 일기장을 찾았다.`,
     n => `크리스마스이브, ${n}에게 모르는 번호로 문자가 왔다.`,
-    n => `알바 첫날, 사장님은 ${n}에게 열쇠를 맡기고 사라졌다.`];
+    n => `알바 첫날, 사장님은 ${n}에게 열쇠를 맡기고 사라졌다.`,
+    // 룡 요청(12-25): 더 추가
+    n => `${josa(n, '이', '가')} 눈을 떠 보니 처음 보는 교실에 앉아 있었다.`, n => `새벽 세 시, ${n}의 냉장고에서 누군가 말하는 소리가 들렸다.`, n => `${josa(n, '은', '는')} 소개팅 장소에 나갔는데 상대가 초등학교 짝꿍이었다.`, n => `${n}의 강아지가 처음 보는 열쇠를 물고 들어왔다.`, n => `${josa(n, '은', '는')} 도서관에서 빌린 책 사이에서 쪽지를 발견했다.`, n => `버스 맨 뒷자리에서 누군가 ${n}의 이름을 불렀다.`, n => `${josa(n, '이', '가')} 라면을 끓이려고 물을 올렸는데 초인종이 울렸다.`, n => `크리스마스 아침, 트리 아래에 ${n}의 이름이 적힌 커다란 상자가 있었다.`
+  ];
   // 첫 문장: 평범한 하루에 작은 사건이 생기는 자연스러운 시작 (뒤를 이어 쓰기 쉽게)
   const NOVEL_START = ['비가 오는 금요일 저녁, 우산을 두고 온 걸 깨달았다.', '수학여행 첫날 밤, 우리 방 문을 누군가 두드렸다.',
     '오랜만에 연락이 온 친구가 급하게 만나자고 했다.', '편의점 계산대 앞에서 지갑이 없다는 걸 알았다.', '새로 이사 온 집 베란다에서 낯선 편지를 발견했다.',
     '시험이 끝난 날, 선생님이 우리 반만 남으라고 하셨다.', '아침에 일어나 보니 휴대폰에 부재중 전화가 열두 통 와 있었다.', '첫눈이 오던 날, 버스를 잘못 탔다.',
     '동아리 방 구석에서 오래된 일기장을 찾았다.', '엘리베이터가 갑자기 멈추더니 불이 꺼졌다.', '알바 첫날, 사장님이 열쇠를 맡기고 사라졌다.',
     '크리스마스이브에 모르는 번호로 문자가 왔다.', '할머니 댁 다락방에서 이상한 상자가 나왔다.', '단톡방에 "다들 지금 창밖 좀 봐"라는 메시지가 올라왔다.',
-    '졸업식 날, 아무도 모르는 사진 한 장이 칠판에 붙어 있었다.'];
+    '졸업식 날, 아무도 모르는 사진 한 장이 칠판에 붙어 있었다.',
+    // 룡 요청(12-25): 더 추가
+    '눈을 떠 보니 처음 보는 교실에 앉아 있었다.', '택배 상자를 열었는데 안에 또 다른 택배 상자가 들어 있었다.', '고양이가 내 노트북 위에 앉아서 비켜 주지 않았다.', '새벽 세 시, 냉장고에서 누군가 말하는 소리가 들렸다.', '회사 단톡방에 사장님이 이모티콘 하나만 보냈다.', '지하철 막차를 놓친 순간, 휴대폰 배터리가 1%가 됐다.', '소개팅 장소에 나갔는데 상대가 초등학교 짝꿍이었다.', '라면을 끓이려고 물을 올렸는데 초인종이 울렸다.', '편의점 알바 마지막 날, 단골손님이 이상한 부탁을 했다.', '학교 옥상 문이 처음으로 열려 있었다.', '로또 번호를 맞춰 보다가 손이 떨리기 시작했다.', '엄마가 갑자기 "할 말이 있다"며 식탁에 앉으라고 했다.', '놀이공원 회전목마가 멈추지 않았다.', '아침 알람 대신 낯선 노래가 흘러나왔다.', '눈사람이 밤새 자리를 옮겨 놓았다.', '버스 맨 뒷자리에서 누가 내 이름을 불렀다.', '할머니가 갑자기 랩을 하기 시작했다.', 'PC방 옆자리 사람이 내 닉네임을 알고 있었다.', '도서관에서 빌린 책 사이에 쪽지가 끼워져 있었다.', '캠핑장 텐트 밖에서 발소리가 멈췄다.', '강아지가 처음 보는 열쇠를 물고 들어왔다.', '시골 할아버지 댁 논 한가운데에 UFO가 내려앉았다.', '결혼식장에서 신랑이 갑자기 사라졌다.', '수업 시간에 몰래 보낸 쪽지가 선생님 손에 들어갔다.', '크리스마스 아침, 트리 아래에 내 이름이 적힌 커다란 상자가 있었다.'
+  ];
   const NOVEL_BOT = ['그런데 그때 뒤에서 누가 내 이름을 불렀다.', '나는 잠깐 숨을 고르고 다시 생각해 봤다.', '알고 보니 그건 꿈이 아니었다.',
     '갑자기 휴대폰이 울리기 시작했다.', '그래서 일단 친구에게 전화를 걸었다.', '하지만 아무도 그 말을 믿어 주지 않았다.',
     '그 순간 창밖에서 큰 소리가 났다.', '나는 못 본 척하고 집으로 걸어갔다.', '결국 그날은 엄마한테 엄청 혼났다.',
@@ -733,10 +742,10 @@ window.Game = (() => {
     const order = shuffle(ps.map(p => p.id)), laps = roundsFor(room, 'novel', order.length <= 4 ? 3 : 2);
     const kind = NOVEL_KINDS[room.novelKind] ? room.novelKind : 'free';
     const star = kind === 'friend' ? nick(room, pick(order)) : '';
-    const opener = kind === 'friend' ? pick(NOVEL_FRIEND_START)(star) : pick(NOVEL_START);
+    const opener = kind === 'friend' ? freshTake(room, 'novel_fstart', NOVEL_FRIEND_START, 1)[0](star) : freshTake(room, 'novel_start', NOVEL_START, 1)[0];
     g.rounds = order.length * laps;
     g.d = { order, turn: 0, opener, kind, lines: [{ by: '', nick: '첫 문장', text: opener, need: star }], shown: 0, used: [] };
-    if (kind === 'key') g.d.key = String(room.novelKey || '').trim().slice(0, 15) || pick(NOVEL_KEYS);
+    if (kind === 'key') g.d.key = String(room.novelKey || '').trim().slice(0, 15) || freshTake(room, 'novel_key', NOVEL_KEYS, 1)[0];
     sys(room, '소설 방식: ' + NOVEL_KINDS[kind] + (g.d.key ? ` · 키워드 "${g.d.key}"` : ''), 'case');
     sys(room, '첫 문장: ' + opener, 'case');
     const rule = kind === 'word' ? ' 차례마다 받은 단어를 꼭 넣어야 해요.' : kind === 'friend' ? ' 차례마다 받은 친구 닉네임을 꼭 넣어야 해요.' : kind === 'key' ? ' 키워드에 맞춰 써요.' : '';
@@ -747,7 +756,7 @@ window.Game = (() => {
   function novelNeed(room, g) {
     if (g.d.kind === 'word') {
       const left = NOVEL_WORDS.filter(w => !g.d.used.includes(w));
-      const w = pick(left.length ? left : NOVEL_WORDS); g.d.used.push(w); return w;
+      const w = freshList(room, 'novel_word', NOVEL_WORDS).find(x => left.includes(x)) || pick(NOVEL_WORDS); g.d.used.push(w); markUsed(room, 'novel_word', NOVEL_WORDS, [w]); return w;
     }
     if (g.d.kind === 'friend') {
       const me = novelWriter(g), last = g.d.need;
@@ -926,7 +935,7 @@ window.Game = (() => {
     const POOL = room.mode === 'liar' ? Object.assign({}, LIAR_WORDS, LIAR_FAMOUS) : LIAR_WORDS;
     const keys = shuffle(Object.keys(POOL)), used = new Set(), topics = [];
     for (let i = 0; i < g.rounds; i++) {   // 라운드마다 주제를 돌려 쓰고, 단어는 겹치지 않게
-      const c = keys[i % keys.length], left = POOL[c].filter(w => !used.has(w)), w = freshList(room, 'liar:' + c, left.length ? left : POOL[c])[0];
+      const c = keys[i % keys.length], left = POOL[c].filter(w => !used.has(w)), w = freshList(room, 'liar:' + c, POOL[c]).find(x => !left.length || left.includes(x));
       used.add(w); topics.push([c, w]); markUsed(room, 'liar:' + c, POOL[c], [w]);
     }
     g.d = { topics, hist: [] };
@@ -1106,6 +1115,7 @@ window.Game = (() => {
   /* 나는 누구일까 */
   // 친구 건의(12-25): 난이도별 단어, 한 방에서 나온 단어는 다시 안 나오게, 초성 힌트 끄기, 서로 단어 정해 주기
   const WHO_PICK_SECS = 40;
+  const NOVEL_MAX = 400;   // 소설 한 차례 글자 수 (룡 요청 12-25: 150자는 빡세서 늘림)
   function whoPool(room) {
     const lv = WHO_WORDS[room.whoLv] ? room.whoLv : 'normal';
     let pool = WHO_WORDS[lv].slice();
@@ -1520,27 +1530,44 @@ window.Game = (() => {
   /* 비밀 입찰 */
   SETUP.bid = (room, g, ps, now) => {
     g.rounds = roundsFor(room, 'bid', 5);
-    g.d = { items: freshTake(room, 'bid', BID_ITEMS, g.rounds).map(name => { const v = pick(BID_VALUES); const lo = Math.max(0, v - rnd(4) * 30); return { name, value: v, lo, hi: lo + 120 }; }),
-      coins: {}, goods: {}, hist: [] };
-    ps.forEach(p => { g.d.coins[p.id] = 300; g.d.goods[p.id] = 0; });
+    // 룡 요청(12-25): 더 구체적으로. 물건마다 종류(보통 / 저주 / 대박)가 있고, 라운드마다 한 명이 몰래 감정 결과를 받아요
+    const kinds = [];
+    for (let i = 0; i < g.rounds; i++) kinds.push(i > 0 && Math.random() < 0.2 ? 'curse' : i > 0 && Math.random() < 0.15 ? 'jackpot' : 'normal');
+    g.d = { items: freshTake(room, 'bid', BID_ITEMS, g.rounds).map((name, i) => {
+        const kind = kinds[i], shown = pick(BID_VALUES);
+        const v = kind === 'curse' ? -(50 + rnd(11) * 10) : kind === 'jackpot' ? 300 + rnd(21) * 10 : shown;
+        const lo = Math.max(0, shown - rnd(4) * 30);
+        return { name, value: v, kind, lo, hi: lo + 120 };
+      }),
+      coins: {}, goods: {}, bag: {}, hist: [], apprOrder: shuffle(ps.map(p => p.id)) };
+    ps.forEach(p => { g.d.coins[p.id] = 300; g.d.goods[p.id] = 0; g.d.bag[p.id] = []; g.sec[p.id] = { tip: null }; });
     sys(room, '비밀 입찰! 모두 300코인으로 시작해요. 가치를 모르는 물건에 몰래 값을 써요. 끝에 코인과 산 물건 가치를 합쳐요', 'case');
+    sys(room, '라운드마다 한 명이 몰래 감정 결과를 받아요. 저주받은 물건(가치 마이너스)과 대박 물건(엄청 비쌈)이 섞여 있어요. 채팅으로 떠보고 속여 보세요!');
     bidAsk(room, g, now);
   };
   function bidAsk(room, g, now) {
     const it = g.d.items[g.round - 1];
     g.phase = 'answer'; g.ends = now + T(room, 20) * S; g.d.ans = {}; g.d.at = {};
-    sys(room, `비밀 입찰 ${g.round}/${g.rounds}: '${it.name}' · 힌트: 가치는 ${it.lo}~${it.hi}코인 사이`, 'q');
+    const ord = (g.d.apprOrder || []).filter(id => room.players[id]), ap = ord.length ? ord[(g.round - 1) % ord.length] : '';
+    Object.keys(g.sec).forEach(id => { g.sec[id].tip = null; });
+    g.d.appr = ap;
+    if (ap && g.sec[ap]) g.sec[ap].tip = it.kind === 'curse' ? '수상해요… 저주받은 물건 같아요. 사면 가치가 마이너스!'
+      : it.kind === 'jackpot' ? '대박 냄새! 공개 힌트보다 훨씬 비싼 물건이에요'
+      : `진짜 가치는 ${Math.max(0, it.value - 20)}~${it.value + 20}코인 사이예요`;
+    sys(room, `비밀 입찰 ${g.round}/${g.rounds}: '${it.name}' · 공개 힌트: 가치는 ${it.lo}~${it.hi}코인 사이 · 누군가 한 명은 감정 결과를 받았어요`, 'q');
   }
   function bidReveal(room, g, now) {
     const it = g.d.items[g.round - 1];
     const bids = Object.entries(g.d.ans).filter(([id]) => room.players[id]).map(([id, b]) => ({ id, bid: b, at: g.d.at[id] || 0 }))
       .sort((a, b) => b.bid - a.bid || a.at - b.at);
     const win = bids.length && bids[0].bid > 0 ? bids[0] : null;
-    if (win) { g.d.coins[win.id] -= win.bid; g.d.goods[win.id] = (g.d.goods[win.id] || 0) + it.value; }
-    sys(room, (win ? `낙찰: ${nick(room, win.id)} 님 ${win.bid}코인! '${it.name}'의 진짜 가치는 ${it.value}코인 (${it.value - win.bid >= 0 ? '+' : ''}${it.value - win.bid})`
-      : `유찰! '${it.name}'의 진짜 가치는 ${it.value}코인이었어요`) + ' / 입찰: ' + (bids.map(b => nick(room, b.id) + ' ' + b.bid).join(', ') || '없음'), 'reveal');
+    if (win) { g.d.coins[win.id] -= win.bid; g.d.goods[win.id] = (g.d.goods[win.id] || 0) + it.value; (g.d.bag[win.id] = g.d.bag[win.id] || []).push({ name: it.name, value: it.value, bid: win.bid, kind: it.kind }); }
+    const tag = it.kind === 'curse' ? ' (저주받은 물건!)' : it.kind === 'jackpot' ? ' (대박 물건!)' : '';
+    sys(room, (win ? `낙찰: ${nick(room, win.id)} 님 ${win.bid}코인! '${it.name}'의 진짜 가치는 ${it.value}코인${tag} (${it.value - win.bid >= 0 ? '+' : ''}${it.value - win.bid})`
+      : `유찰! '${it.name}'의 진짜 가치는 ${it.value}코인이었어요${tag}`) + ' / 입찰: ' + (bids.map(b => nick(room, b.id) + ' ' + b.bid).join(', ') || '없음')
+      + (g.d.appr && room.players[g.d.appr] ? ` / 이번 감정사: ${nick(room, g.d.appr)} 님` : ''), 'reveal');
     if (win && it.value - win.bid <= -100) g.log.push({ who: nick(room, win.id), text: `'${it.name}'을 ${win.bid}코인에 샀는데 가치 ${it.value}`, why: '비밀 입찰 대참사' });
-    g.d.hist.push({ item: it.name, value: it.value, bids: bids.map(b => ({ nick: nick(room, b.id), bid: b.bid, win: win === b })) });
+    g.d.hist.push({ item: it.name + (it.kind === 'curse' ? ' (저주)' : it.kind === 'jackpot' ? ' (대박)' : ''), value: it.value, appr: g.d.appr ? nick(room, g.d.appr) : '', bids: bids.map(b => ({ nick: nick(room, b.id), bid: b.bid, win: win === b })) });
     g.phase = 'reveal'; g.ends = now + 5 * S;
   }
   function bidFinish(room, g, now) {
@@ -1927,7 +1954,7 @@ window.Game = (() => {
       if (first) sys(room, `${nick(room, pid)} 님 입찰 완료 (${Object.keys(g.d.ans).length}/${players(room).length})`);
     }
     // 소설: 쓰는 사람이 지금 몇 글자째인지 / 기다리는 사람의 단어 찍기 / 공개된 문장에 반응
-    if (type === 'ntype' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) { g.d.typing = Math.max(0, Math.min(150, data | 0)); }
+    if (type === 'ntype' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) { g.d.typing = Math.max(0, Math.min(NOVEL_MAX, data | 0)); }
     if (type === 'nguess' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) !== pid && room.players[pid]) {
       const w = String(data || '').trim().slice(0, 10); if (!norm(w)) return;
       const first = !(g.d.guess || {})[pid]; g.d.guess = Object.assign({}, g.d.guess, { [pid]: w });
@@ -1957,7 +1984,7 @@ window.Game = (() => {
       o.k[data].push(pid);
     }
     if (type === 'line' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) {
-      const t = String(data || '').trim().slice(0, 150); if (!t || !novelHas(t, g.d.need)) return;   // 룡 요청(12-24): 한 문장 150자까지
+      const t = String(data || '').trim().slice(0, NOVEL_MAX); if (!t || !novelHas(t, g.d.need)) return;   // 룡 요청(12-25): 150자 → 400자
       novelAdd(room, g, pid, t, now);
     }
     if (type === 'vote' && g.phase === 'vote' && g.vote && g.vote.voters.includes(pid) && g.vote.opts.some(o => o.id === data && o.by !== pid)) {
@@ -2225,7 +2252,7 @@ window.Game = (() => {
   // 그림 라이어: 지금 그리는 사람, 몇 번째인지, 그림
   function drawInfo(g) { return g && g.d.order && g.d.strokes ? { reacts: (g.d.dr || {})[g.d.turn] || null, REACTS: DRAW_REACTS, drawer: g.phase === 'draw' ? drawer(g) : '', turn: g.d.turn, total: g.d.order.length * g.d.laps, order: g.d.order, strokes: g.d.strokes, cat: g.d.cat } : null; }
   function speakInfo(g) { return g && g.d.order ? { next: g.phase === 'talk' && !g.d.talkDone ? g.d.next || '' : '', speaker: g.phase === 'talk' && !g.d.talkDone ? g.d.order[g.d.turn % g.d.order.length] : '', order: g.d.order, topic: g.d.topic, turn: g.d.turn } : null; }
-  function bidInfo(g, my) { if (!g || !g.d.items) return null; const it = g.d.items[g.round - 1]; return { name: it.name, lo: it.lo, hi: it.hi, coins: (g.d.coins || {})[my] || 0, goods: (g.d.goods || {})[my] || 0, mine: g.d.ans ? g.d.ans[my] : undefined }; }
+  function bidInfo(g, my) { if (!g || !g.d.items) return null; const it = g.d.items[g.round - 1]; return { name: it.name, lo: it.lo, hi: it.hi, coins: (g.d.coins || {})[my] || 0, goods: (g.d.goods || {})[my] || 0, mine: g.d.ans ? g.d.ans[my] : undefined, tip: (g.sec[my] || {}).tip || '', bag: (g.d.bag || {})[my] || [] }; }
   function worstQ(g) { return g && g.d.qs ? g.d.qs[g.round - 1] : ''; }
   function tabooInfo(g) { return g && g.d.order ? { desc: g.d.order[g.round - 1], len: g.d.len || 0 } : null; }
   // 소설: 지금 쓰는 사람과, 쓰는 사람에게만 보이는 바로 앞 문장

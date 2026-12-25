@@ -463,7 +463,7 @@
     novel: ['make', '바로 앞 문장 하나만 보고 다음 문장을 이어 써서 막장 소설을 완성해요.', [
       '방장이 대기실에서 소설 방식을 골라요. 자유: 그냥 이어 써요. 키워드: 방장이 쓴 키워드(비우면 랜덤)에 맞춰 써요. 정해진 단어: 차례마다 받은 단어를 꼭 넣어요. 친구 등장: 첫 문장 주인공이 우리 중 한 명이고, 차례마다 받은 친구 닉네임을 꼭 넣어요.',
       '첫 문장이 주어지고 정해진 순서대로 한 사람씩 써요.',
-      '내 차례가 오면 내 카드에 바로 앞 문장 하나만 보여요. 그 뒤를 한 문장으로 이어 써요(150자까지).',
+      '내 차례가 오면 내 카드에 바로 앞 문장 하나만 보여요. 그 뒤를 한 문장으로 이어 써요(400자까지).',
       '한 차례 시간은 기본 40초예요. 못 쓰면 "방구만 뀌었다" 문장이 대신 들어가요.',
       '4명까지는 3바퀴, 5명부터는 2바퀴 돌아요.',
       '다 쓰면 완성된 소설을 한 문장씩 공개하고, 30초 동안 제일 웃긴 문장에 투표해요. 내 문장에는 못 해요.'],
@@ -1272,8 +1272,9 @@
         card = `<div class="secret"><span class="lbl">내 차례! 바로 앞 문장</span><b class="q">${esc(n.prev)}</b></div>${keyLine}
           ${n.need ? `<div class="secret bad"><span class="lbl">${n.kind === 'friend' ? '꼭 넣을 친구' : '꼭 넣을 단어'}</span><b class="big">${esc(n.need)}</b></div>` : ''}
           <form class="tele-form novel-form" id="novelForm" autocomplete="off">
-            <textarea id="novelInput" class="grow" rows="5" maxlength="150" placeholder="다음 문장을 이어 써요 (엔터로 쓰기)" aria-label="이어 쓸 문장"></textarea>
+            <textarea id="novelInput" class="grow" rows="8" maxlength="400" placeholder="다음 문장을 이어 써요" aria-label="이어 쓸 문장"></textarea>
             <button class="btn" type="submit" ${n.need ? 'disabled' : ''}>쓰기</button></form>
+          <p class="small enter-warn">조심! 엔터를 누르면 바로 제출돼요. 줄을 바꾸려면 Shift+엔터${isMob() ? ' (휴대폰은 줄바꿈 없이 이어 써 주세요)' : ''}</p>
           ${n.need ? `<p class="small need-chk" id="needChk" data-need="${esc(n.need)}">'${esc(n.need)}'이(가) 아직 안 들어갔어요. 넣어야 쓰기 버튼이 눌려요</p>` : ''}
           <p class="muted small">${n.need ? '꼭 넣을 말을 넣어야 넘어가요. 쓰다가 시간이 끝나면 15초 더 줘요. 아무것도 안 쓰면 "방구만 뀌었다"로 넘어가요' : '시간이 지나면 "방구만 뀌었다"로 넘어가요'}</p>`;
       } else if (g.phase === 'write') {
@@ -1387,8 +1388,10 @@
     } else if (r.mode === 'bid') {
       const b = Game.bidInfo(g, myId);
       card = `<div class="secret"><span class="lbl">입찰 ${g.round}/${g.rounds}</span><b class="q">${esc(b.name)}</b>
-          <p class="small">힌트: 가치는 ${b.lo}~${b.hi}코인 사이</p></div>
-        <p class="small">내 코인 <b>${b.coins}</b> · 산 물건 가치 <b>${g.phase === 'done' ? b.goods : '?'}</b></p>
+          <p class="small">공개 힌트: 가치는 ${b.lo}~${b.hi}코인 사이</p></div>
+        ${b.tip && g.phase === 'answer' ? `<div class="secret bad"><span class="lbl">나만 아는 감정 결과</span><b class="q">${esc(b.tip)}</b><p class="small">이번 라운드 감정사는 나예요. 알려 줄지, 속일지는 내 마음!</p></div>` : ''}
+        <p class="small">내 코인 <b>${b.coins}</b> · 산 물건 ${b.bag.length}개 (가치 합 <b>${b.goods}</b>)</p>
+        ${b.bag.length ? `<ul class="wordlist">${b.bag.map(x => `<li><span>${esc(x.name)}${x.kind === 'curse' ? ' (저주)' : x.kind === 'jackpot' ? ' (대박)' : ''}</span><b>${x.bid} → ${x.value}</b></li>`).join('')}</ul>` : ''}
         ${g.phase === 'answer' ? `<form class="tele-form" id="bidForm" autocomplete="off"><input id="bidInput" type="number" inputmode="numeric" min="0" max="${b.coins}" placeholder="0~${b.coins}" aria-label="입찰 금액">
           <button class="btn" type="submit">${b.mine != null ? '바꾸기' : '입찰'}</button></form>
           ${b.mine != null ? `<p class="small">내 입찰: <b>${b.mine}코인</b></p>` : '<p class="muted small">제일 높게 쓴 사람이 사요. 0을 쓰면 안 사요</p>'}` : '<p class="muted small">결과가 채팅에 나왔어요. 곧 다음 물건!</p>'}`;
@@ -1446,10 +1449,10 @@
   // 소설: 쓰는 동안 글자 수만 1초에 한 번 보내요 (내용은 안 보내요)
   let typeSent = 0, typeT = 0;
   // 룡 요청(12-24): 긴 문장도 다 보이게 입력칸이 글에 맞춰 늘어나요. 엔터는 보내기, 줄바꿈은 안 써요
-  function growTa(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 4, el.id === 'novelInput' ? 320 : 220) + 'px'; }
+  function growTa(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 4, el.id === 'novelInput' ? 520 : 220) + 'px'; }
   $('sidePanel').addEventListener('input', e => { if (e.target.matches && e.target.matches('textarea.grow')) growTa(e.target); });
   $('sidePanel').addEventListener('keydown', e => {
-    if (e.target.matches && e.target.matches('textarea.grow') && e.key === 'Enter' && !e.isComposing) {
+    if (e.target.matches && e.target.matches('textarea.grow') && e.key === 'Enter' && !e.isComposing && !e.shiftKey) {   // Shift+엔터는 줄바꿈
       e.preventDefault(); const f = e.target.closest('form'); if (f) f.requestSubmit();
     }
   });
@@ -1782,7 +1785,7 @@
     if (r.mode === 'tele' && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '답', max: 20 };
     if (r.mode === 'relay' && g.phase === 'relay' && ((g.d.task || {})[my] || {}).kind === 'write' && !(g.d.sub || {})[my]) return { act: 'ptext', label: '설명', max: 40 };
     if ((r.mode === 'liar' || r.mode === 'draw') && g.phase === 'guess' && g.sec[my] && g.sec[my].caught) return { act: 'text', label: '정답', max: 20 };
-    if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return { act: 'line', label: '소설 문장', max: 150, need: Game.novelInfo(g, my).need };
+    if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return { act: 'line', label: '소설 문장', max: 400, need: Game.novelInfo(g, my).need };
     return null;
   }
   const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel'];
