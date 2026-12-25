@@ -1158,6 +1158,9 @@ html.dark-bg .mode.sel .ico{background:#ffe066;color:#0b1433}
 .cut-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
 .cut-row .btn{padding:6px 14px;font-size:15px}
 .cut-note{color:#d0164f;font-weight:800}
-/* 죽은 사람 채팅: 밝은 흰색이라 안 보였어요 (친구 건의 12-25) → 짙은 회색 바탕, 밝은 글씨 */
-.bub.only-dead{background:#3b4256!important;color:#f1f3fa!important}
-.bub.only-dead .who{color:#c7cee3!important}
+/* 죽은 사람 채팅 (룡 요청 12-25): 연한 바탕 + 점선 테두리, 글씨는 다른 채팅처럼 진하게 */
+.bub.only-dead{background:#f4f5fa!important;color:#0a1633!important;border:2px dashed #6b7896!important}
+.bub.only-dead .who{color:#3b4a6b!important}
+/* 룡 요청(12-25): 휴대폰에서 "새로고침"의 "침"이 다음 줄로 밀리지 않게 */
+#refreshBtn,#notice .nb,#notice button,.linkbtn,.roomhead .linkbtn,.lobby-tabs button,.seg2 button,.btn.tiny{white-space:nowrap}
+#refreshBtn{flex-shrink:0}
