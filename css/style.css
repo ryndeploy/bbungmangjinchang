@@ -1164,3 +1164,7 @@ html.dark-bg .mode.sel .ico{background:#ffe066;color:#0b1433}
 /* 룡 요청(12-25): 휴대폰에서 "새로고침"의 "침"이 다음 줄로 밀리지 않게 */
 #refreshBtn,#notice .nb,#notice button,.linkbtn,.roomhead .linkbtn,.lobby-tabs button,.seg2 button,.btn.tiny{white-space:nowrap}
 #refreshBtn{flex-shrink:0}
+/* 룡 요청(12-25): 휴대폰에서 새 버전 알림의 [새로고침] 글자가 버튼 밖으로 밀려요 → 버튼은 줄이지 않고, 알림은 화면 폭에 맞춰요 */
+#newVer button{flex:none;min-width:max-content}
+#newVer span{flex:1 1 auto;min-width:0}
+@media (max-width:700px){#newVer{left:8px;right:8px;transform:none;max-width:none;top:8px;font-size:14px;padding:6px 8px;gap:8px}#newVer button{font-size:13px;padding:4px 10px}body.has-notice #newVer{top:96px}}
