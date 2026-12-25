@@ -294,7 +294,8 @@ window.Net = (() => {
     setWhoOpt(k, v) { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play') return;
       if (k === 'hint') { r.whoHint = !!v; sysSet(r, '초성 힌트: ' + (v ? '켜기' : '끄기')); }
       else if (k === 'lv' && Game.WHO_LV[v]) { r.whoLv = v; sysSet(r, '단어 난이도: ' + Game.WHO_LV[v]); }
-      else if (k === 'pick') { r.whoPick = !!v; sysSet(r, '정체 정하기: ' + (v ? '서로 정해 주기' : '랜덤')); } }); },
+      else if (k === 'pick') { r.whoPick = !!v; sysSet(r, '정체 정하기: ' + (v ? '서로 정해 주기' : '랜덤')); }
+      else if (k === 'skit') { r.skitOwn = !!v; sysSet(r, '상황극 역할: ' + (v ? '내 캐릭터로' : '상황 역할 받기')); } }); },
     setWhoFree(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); } }); },
     setBanPickSecs(n) { mutate(() => { const r = store.rooms[myRoom]; n = Math.round(+n); if (r && r.host === myId && r.status !== 'play' && n >= 10 && n <= 300) { r.banPickSecs = n; sysSet(r, '금칙어 정하는 시간: ' + n + '초'); } }); },
     setBanPick(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.banPick = !!v; sysSet(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); } }); },

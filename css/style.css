@@ -1180,3 +1180,11 @@ html.dark-bg .mode.sel .ico{background:#ffe066;color:#0b1433}
 .novel-form textarea,#novelInput{min-height:380px!important}
 html.mob .novel-form textarea,html.mob #novelInput{min-height:220px!important}
 .enter-warn{color:#d0164f;font-weight:800;margin:6px 0 2px}
+/* 룡 요청(12-25): 커뮤 탭 · 나를 얼마나 알까, 즉흥 상황극 */
+.know-list li{align-items:center;gap:8px}
+.know-list li>span:first-child{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.know-list .assn-btns{margin:0;flex:none}
+.skit-g{margin:8px 0 4px}
+.skit-opts{flex-direction:column}
+.skit-opts .btn{width:100%;text-align:left;white-space:normal}
+.skit-opts .btn.on{background:#2f6bff;color:#fff}
