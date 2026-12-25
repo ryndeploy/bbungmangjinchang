@@ -43,6 +43,10 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
       // 룡 요청(12-24): 화면 위쪽 가운데 빈 곳에 알림으로 띄워요
       window.bbungNewVerT = t; if (!window.bbungNewVer) { window.bbungNewVer = true; window.dispatchEvent(new Event('bbung-newver')); }
       if (document.getElementById('newVer')) return;
+      // 룡 요청(12-25): 알림이 너무 자주 떠요 → 위쪽 알림 줄은 창마다 한 번만. 그다음부터는 [공지] 버튼만 깜빡여요
+      let shown = ''; try { shown = sessionStorage.getItem('bbung-newver-bar') || ''; } catch (e) {}
+      if (shown) return;
+      try { sessionStorage.setItem('bbung-newver-bar', '1'); } catch (e) {}
       const bar = document.createElement('div'); bar.id = 'newVer';
       bar.innerHTML = '<span>새 버전이 나왔어요</span><button type="button">새로고침</button><button type="button" class="x" aria-label="닫기">✕</button>';
       bar.querySelector('button').onclick = () => window.bbungReload(t);
@@ -50,7 +54,7 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
       document.body.appendChild(bar);
     } catch (e) {}
   };
-  setTimeout(check, 5000); setInterval(check, 60000);
+  setTimeout(check, 5000); setInterval(check, 180000);   // 3분마다 확인
 }
 
 // 공지 (룡 요청 12-24): 정해진 날까지 화면 위쪽에 띄워요. ✕를 누르면 그 사람한테는 다시 안 떠요
