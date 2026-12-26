@@ -1633,7 +1633,9 @@ window.Game = (() => {
       secs.push({ h: '각자의 비밀 미션', rows: Object.entries(g.sec).filter(([id]) => room.players[id]).map(([id, x]) => ({ t: N(id) + ': ' + missionText(x.mission), s: x.done ? '성공 +100' : `실패 (${x.n || 0}회)`, hl: x.done })) });
     } else if (g.mode === 'novel') {
       title = '뿡망진창 소설.';   // 룡 요청(12-24): 첫 문장을 제목에 붙이지 않아요
-      if (d.kind && d.kind !== 'free') secs.push({ h: '소설 방식', rows: [{ t: NOVEL_KINDS[d.kind] + (d.key ? ` · 키워드 "${d.key}"` : ''), s: d.kind === 'word' ? '차례마다 받은 단어를 넣어 썼어요' : d.kind === 'friend' ? '차례마다 받은 친구 닉네임을 넣어 썼어요' : '' }] });
+      // 룡 요청(12-26): 자유 포함 모든 방식을 이미지에 표시 (인원·문장 수는 안 넣어요)
+      const nk = NOVEL_KINDS[d.kind] ? d.kind : 'free';
+      secs.push({ h: '소설 방식', rows: [{ t: nk === 'key' ? `키워드 '${d.key || ''}'` : NOVEL_KINDS[nk], s: { free: '아무 제한 없이 이어 썼어요', key: '키워드에 맞춰 썼어요', word: '차례마다 받은 단어를 넣어 썼어요', friend: '차례마다 받은 친구 닉네임을 넣어 썼어요' }[nk] }] });
       secs.push({ h: '완성된 소설', chat: true, rows: (d.lines || []).map((l, i) => ({ t: l.text, b: l.need || '', s: (l.by ? l.nick : '첫 문장') + (l.need && l.by ? ` · 넣을 말 '${l.need}'` : '') + (i === d.best ? ' · 베스트 문장' : ''), hl: i === d.best, dim: l.skipped })) });
     } else if (g.mode === 'worst') {
       (d.hist || []).forEach((h, i) => secs.push({ h: `질문 ${i + 1}. ${h.q}`, rows: h.items.length ? h.items.map((x, j) => ({ t: (x.votes != null ? (j + 1) + '등 · ' : '') + x.text, s: x.nick + (x.votes != null ? ' · ' + x.votes + '표' : '') + (x.win ? ' · 최악의 답변 +50' : ''), hl: x.win })) : [{ t: '아무도 답을 안 냈어요', s: '' }] }));
