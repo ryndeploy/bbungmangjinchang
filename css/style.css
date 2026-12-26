@@ -1349,3 +1349,16 @@ html:not(.mob) .bpawn{width:20px;height:20px}html:not(.mob) .bpawn.on{width:26px
 html:not(.mob) .bdice{font-size:92px}html:not(.mob) .bdice small{font-size:19px}
 html:not(.mob) .bev{max-width:680px;padding:14px 20px}html:not(.mob) .bev small{font-size:17px}html:not(.mob) .bev b{font-size:25px}
 html:not(.mob) .bturn{font-size:23px}
+/* 룡 요청(12-26): 설정 창은 제목·탭·닫기 버튼이 고정되고, 가운데 내용만 스크롤돼요 */
+#setModal .set-modal{overflow:hidden}
+#setModal .set-modal > h2,#setModal .set-modal > .set-tabs,#setModal .set-modal > .modal-btns{flex:none}
+#setModal .set-modal > .set-tabs{position:static;margin-bottom:0}
+#setModal .set-modal > .set-pane{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:auto;padding:12px 6px 4px 0}
+#setModal .set-modal > .modal-btns{position:static;margin:0 -48px -40px}
+html.mob #setModal .set-modal > .modal-btns{margin:0 -16px -16px}
+#setModal .set-modal{scrollbar-gutter:auto}
+/* 룡 요청(12-26): 테마 색 칸 크기를 똑같이, 3칸씩 줄 맞춤 */
+#setModal .theme-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#setModal .theme-pick button{margin:0;width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}
+#setModal .theme-pick button i{margin-right:0;flex:none}
+#setModal .theme-pick button+button{border-left:3px solid var(--line)!important}
