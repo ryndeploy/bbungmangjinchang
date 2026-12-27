@@ -3631,6 +3631,10 @@ window.Game = (() => {
   const MSG_REACTS = ['웃김', '반전', '노잼'];          // 변론·토론: 말하는 사람 말에
   const DRAW_REACTS = ['웃김', '잘 그림', '수상함'];   // 그림 라이어: 지금 그리는 그림에
   const novelHas = (text, need) => !need || norm(text).includes(norm(need));
+  // 유저 건의(12-28): 모두에게 보이는 말(꼭 넣을 말·키워드)이나 그 일부는 단어 찍기로 못 찍어요. 예: '고속 충전기' → 고속, 충전기, 고속 충전기 모두 안 됨
+  const novelGuessBad = (g, w) => { const x = norm(w); if (!x) return true; return [g.d.need, g.d.key].some(v => { const y = norm(v || ''); if (!y) return false;
+    if (y.includes(x) || x.includes(y)) return true;
+    return String(v).split(/\s+/).map(norm).some(t => t.length >= 2 && x.includes(t)); }); };
   const novelWriter = g => g.d.order[g.d.turn % g.d.order.length];
   function novelTurn(room, g, now) {
     while (g.d.turn < g.rounds && !room.players[novelWriter(g)]) g.d.turn++;   // 나간 사람 차례는 건너뛰기
@@ -6644,7 +6648,7 @@ window.Game = (() => {
     // 소설: 쓰는 사람이 지금 몇 글자째인지 / 기다리는 사람의 단어 찍기 / 공개된 문장에 반응
     if (type === 'ntype' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) === pid) { g.d.typing = Math.max(0, Math.min(NOVEL_MAX, data | 0)); }
     if (type === 'nguess' && room.mode === 'novel' && g.phase === 'write' && novelWriter(g) !== pid && room.players[pid]) {
-      const w = String(data || '').trim().slice(0, 10); if (!norm(w)) return;
+      const w = String(data || '').trim().slice(0, 10); if (!norm(w) || novelGuessBad(g, w)) return;
       const first = !(g.d.guess || {})[pid]; g.d.guess = Object.assign({}, g.d.guess, { [pid]: w });
       if (first) sys(room, `${nick(room, pid)} 님이 다음 문장에 나올 단어를 찍었어요`);
     }
@@ -7117,5 +7121,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { TEAM_MODES, teamInfo, kpopInfo, ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { TEAM_MODES, teamInfo, kpopInfo, ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, novelGuessBad, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

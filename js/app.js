@@ -1584,7 +1584,7 @@
         card = `<div class="secret"><span class="lbl">지금 쓰는 사람</span><b class="big">${esc(nick(r, n.writer))}</b>
           <p class="small typing">${n.typing ? `${n.typing}글자째 쓰는 중...` : '생각하는 중...'}</p>
           <p class="small">앞 문장은 쓰는 사람만 봐요. 내 차례가 오면 여기에 나와요</p></div>${keyLine}
-          <div class="secret soft"><span class="lbl">단어 찍기</span><b class="q">이번 문장에 나올 것 같은 단어를 찍어요. 맞으면 +10</b>
+          <div class="secret soft"><span class="lbl">단어 찍기</span><b class="q">이번 문장에 나올 것 같은 단어를 찍어요. 맞으면 +10</b>${n.need || n.key ? '<p class="small">꼭 넣을 말과 키워드(그 일부도)는 찍을 수 없어요</p>' : ''}
             <form class="tele-form" id="nguessForm" autocomplete="off"><input id="nguessInput" maxlength="10" placeholder="예: 방귀" aria-label="찍을 단어"><button class="btn" type="submit">찍기</button></form>
             ${n.myGuess ? `<p class="small">내가 찍은 단어: <b>${esc(n.myGuess)}</b> (다시 찍으면 바뀌어요)</p>` : ''}</div>
           ${n.need ? `<p class="small">이번에 꼭 넣을 말: <b>${esc(n.need)}</b></p>` : ''}
@@ -2067,6 +2067,7 @@
     if (e.target.id === 'nguessForm') {
       e.preventDefault();
       const inp = $('nguessInput'), v = inp.value.trim(); if (!v) return;
+      const r = Net.room(); if (r && r.game && Game.novelGuessBad(r.game, v)) { toast('모두에게 보이는 꼭 넣을 말·키워드(또는 그 일부)는 찍을 수 없어요'); inp.select(); return; }
       inp.value = ''; SFX.click(); Net.act('nguess', v); return;
     }
     if (e.target.id === 'ptitleForm') { e.preventDefault(); const v = $('ptitleInput').value.trim(); Net.act('ptext', v); toast('제목을 저장했어요'); return; }
