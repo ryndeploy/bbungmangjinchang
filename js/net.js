@@ -290,13 +290,15 @@ window.Net = (() => {
     setRounds(n) { mutate(() => { const r = store.rooms[myRoom]; const o = r && Game.ROUND_OPTS[r.mode]; if (r && r.host === myId && r.status !== 'play' && o && (n === 0 || o.opts.includes(n))) { r.rounds = Object.assign({}, r.rounds, { [r.mode]: n }); sysSet(r, (o.unit === '판' ? '판 수: ' : o.unit === '바퀴' ? '바퀴 수: ' : '라운드 수: ') + (n ? n + o.unit : '기본')); } }); },
     setMax(n) { mutate(() => { const r = store.rooms[myRoom]; n = n | 0; if (r && r.host === myId && n >= 2 && n <= 12 && n >= Object.keys(r.players).length) { r.max = n; sysSet(r, '최대 인원: ' + n + '명'); } }); },
     setMusic(i) { mutate(() => { const r = store.rooms[myRoom]; i = i | 0; if (r && r.host === myId && i >= 0 && i <= 20) { r.music = i; sysSet(r, '대기실 배경음: ' + ((window.SFX && SFX.TRACKS[i]) || (i + 1) + '번 곡')); } }); },
-    setMafRoles(list) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play' && Array.isArray(list)) { const all = ['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매']; r.mafRoles = all.filter(x => list.includes(x)); sysSet(r, '마피아 특수 역할: ' + (r.mafRoles.join(', ') || '없음')); } }); },
+    setMafRoles(list) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play' && Array.isArray(list)) { const all = ['암살자', '스파이', '사기꾼', '군인', '방귀쟁이', '기자', '정치인', '영매', '탐정', '겁쟁이', '연인']; r.mafRoles = all.filter(x => list.includes(x)); sysSet(r, '마피아 특수 역할: ' + (r.mafRoles.join(', ') || '없음')); } }); },
     setWhoOpt(k, v) { mutate(() => { const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.status === 'play') return;
       if (k === 'hint') { r.whoHint = !!v; sysSet(r, '초성 힌트: ' + (v ? '켜기' : '끄기')); }
       else if (k === 'lv' && Game.WHO_LV[v]) { r.whoLv = v; sysSet(r, '단어 난이도: ' + Game.WHO_LV[v]); }
       else if (k === 'pick') { r.whoPick = !!v; sysSet(r, '정체 정하기: ' + (v ? '서로 정해 주기' : '랜덤')); }
       else if (k === 'skit') { r.skitOwn = !!v; sysSet(r, '상황극 역할: ' + (v ? '내 캐릭터로' : '상황 역할 받기')); }
-      else if (k === 'sgen' && Game.SKIT_GENRE[v]) { r.skitGenre = v; sysSet(r, '상황극 장르: ' + Game.SKIT_GENRE[v]); } }); },
+      else if (k === 'sgen' && Game.SKIT_GENRE[v]) { r.skitGenre = v; sysSet(r, '상황극 장르: ' + Game.SKIT_GENRE[v]); }
+      else if (k === 'mafev') { r.mafEv = !!v; sysSet(r, '랜덤 밤 이벤트: ' + (v ? '켜기' : '끄기')); }
+      else if (k === 'mafcode') { r.mafCode = !!v; sysSet(r, '마피아 암호 단어: ' + (v ? '켜기' : '끄기')); } }); },
     setWhoFree(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); } }); },
     setBanPickSecs(n) { mutate(() => { const r = store.rooms[myRoom]; n = Math.round(+n); if (r && r.host === myId && r.status !== 'play' && n >= 10 && n <= 300) { r.banPickSecs = n; sysSet(r, '금칙어 정하는 시간: ' + n + '초'); } }); },
     setBanPick(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.banPick = !!v; sysSet(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); } }); },

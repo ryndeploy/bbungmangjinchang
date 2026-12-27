@@ -3295,7 +3295,7 @@ window.Game = (() => {
   function openVote(room, g, title, opts, voters, secs, now) {
     g.phase = 'vote'; g.ends = now + secs * S; g.votes = {};
     g.vote = { title, opts, voters };
-    sys(room, '투표 시작: ' + title + (room.voteAnon !== false ? ' (익명)' : ' (공개)'), 'vote');
+    sys(room, '투표 시작: ' + title + (anonVote(room, g) ? ' (익명)' : ' (공개)'), 'vote');
   }
   function tally(g) {
     const c = {};
@@ -3314,7 +3314,7 @@ window.Game = (() => {
   }
   function voteLine(room, g) {
     const rk = voteRank(g);
-    if (room.voteAnon !== false) return rk;
+    if (anonVote(room, g)) return rk;
     return rk + ' / ' + Object.entries(g.votes).map(([v, o]) => nick(room, v) + '→' + ((g.vote.opts.find(x => x.id === o) || {}).label || o)).join(', ');
   }
 
@@ -3430,6 +3430,17 @@ window.Game = (() => {
     } else if (g.mode === 'mafia') {
       secs.push({ h: (d.winner || '') + ' 승리 · 역할', rows: Object.keys(g.sec).filter(id => room.players[id]).map(id => ({ t: `${N(id)}: ${g.sec[id].role}`, s: g.sec[id].alive ? '살아남음' : '죽음', hl: g.sec[id].role === '마피아' })) });
       if ((d.log || []).length) secs.push({ h: '있었던 일', rows: d.log.map(t => ({ t, s: '' })) });
+      if ((d.wills || []).length) secs.push({ h: '유언 모음', rows: d.wills.map(w => ({ t: w.text ? `"${w.text}"` : '(말없이 떠남)', s: `${w.day}일째 · ${w.nick}` })) });
+      // 결과 명장면 (룡 요청 12-28): 투표 없이 자동으로
+      const aw = [], sa = d.susAll || {}, ids = Object.keys(g.sec).filter(id => room.players[id]);
+      const most = ids.filter(id => sa[id]).sort((a, b) => sa[b] - sa[a])[0];
+      if (most) aw.push({ t: '제일 많이 의심받은 사람: ' + N(most), s: `의심 ${sa[most]}번 · ${g.sec[most].role}`, hl: true });
+      const mf = ids.filter(id => isMafia(g, id)).sort((a, b) => (sa[a] || 0) - (sa[b] || 0))[0];
+      if (mf) aw.push({ t: '오늘의 연기왕: ' + N(mf), s: `${g.sec[mf].role}인데 의심 ${sa[mf] || 0}번`, hl: true });
+      const sad = (d.execs || []).filter(x => x.cit).sort((a, b) => b.yes - a.yes)[0];
+      if (sad) aw.push({ t: '제일 억울한 사람: ' + sad.nick, s: `시민인데 찬성 ${sad.yes}표로 처형`, hl: true });
+      if (aw.length) secs.push({ h: '오늘의 명장면', rows: aw });
+      if ((d.codes || []).length) secs.push({ h: '마피아 암호 단어', rows: d.codes.map(c => ({ t: `${c.day}일째: ${c.word}`, s: c.hits.length ? c.hits.map(N).join(', ') + ' 님이 몰래 씀 +15' : '아무도 못 씀', hl: !!c.hits.length })) });
     } else if (g.mode === 'chain') {
       const words = (d.chain || []).map(c => c.word);
       secs.push({ h: `이어진 말 ${words.length}개`, rows: [{ t: words.join(' → ') || '(없음)', s: '' }] });
@@ -4223,20 +4234,44 @@ window.Game = (() => {
   }
 
   /* 마피아 (룡 요청 12-24): 사회자는 게임이 자동으로, 밤은 순서대로 */
-  const MAFIA_DEF = 20;
-  const MAFIA_SPECIALS = ['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매'];
-  const ROLE_TEAM = { 마피아: 'm', 암살자: 'm', 스파이: 'm', 경찰: 'c', 의사: 'c', 시민: 'c', 군인: 'c', 방귀쟁이: 'c', 기자: 'c', 정치인: 'c', 영매: 'c' };
-  const NIGHT_ORDER = [['마피아', '마피아가 죽일 사람을 고르는 중이에요', 20], ['경찰', '경찰이 조사할 사람을 고르는 중이에요', 12], ['의사', '의사가 살릴 사람을 고르는 중이에요', 12],
-    ['기자', '기자가 취재할 사람을 고르는 중이에요', 10], ['방귀쟁이', '방귀쟁이가 방귀 뀔 사람을 고르는 중이에요', 10]];
+  const MAFIA_DEF = 20, MAFIA_WILL = 15;
+  // 룡 요청(12-28): 탐정, 사기꾼, 겁쟁이, 연인 추가
+  const MAFIA_SPECIALS = ['암살자', '스파이', '사기꾼', '군인', '방귀쟁이', '기자', '정치인', '영매', '탐정', '겁쟁이', '연인'];
+  const ROLE_TEAM = { 마피아: 'm', 암살자: 'm', 스파이: 'm', 사기꾼: 'm', 경찰: 'c', 의사: 'c', 시민: 'c', 군인: 'c', 방귀쟁이: 'c', 기자: 'c', 정치인: 'c', 영매: 'c', 탐정: 'c', 겁쟁이: 'c' };
+  const NIGHT_ORDER = [['마피아', '마피아가 죽일 사람을 고르는 중이에요', 20], ['사기꾼', '사기꾼이 누명 씌울 사람을 고르는 중이에요', 10], ['경찰', '경찰이 조사할 사람을 고르는 중이에요', 12],
+    ['탐정', '탐정이 두 사람을 고르는 중이에요', 12], ['의사', '의사가 살릴 사람을 고르는 중이에요', 12],
+    ['기자', '기자가 취재할 사람을 고르는 중이에요', 10], ['방귀쟁이', '방귀쟁이가 방귀 뀔 사람을 고르는 중이에요', 10], ['겁쟁이', '겁쟁이가 숨을지 고르는 중이에요', 8]];
+  // 랜덤 밤 이벤트 (2번째 밤부터 가끔)
+  const MAF_EVENTS = { dark: ['정전', '정전이 됐어요! 오늘 밤 경찰과 탐정의 조사는 실패해요'], fest: ['축제의 밤', '축제의 밤이에요! 오늘 밤은 아무도 죽지 않아요'],
+    fog: ['안개', '짙은 안개가 꼈어요. 내일 투표는 누가 누구를 뽑았는지 안 보여요'], storm: ['폭풍', '폭풍이 몰려와요. 내일 낮 토론 시간이 절반이에요'] };
+  // 마피아 암호 단어: 낮에 마피아가 채팅에 넣으면 +15
+  const MAF_CODES = ['감자', '우산', '고양이', '라면', '바나나', '양말', '치즈', '구름', '피자', '거북이', '편의점', '눈사람', '붕어빵', '선풍기', '냉장고', '펭귄', '수박', '자전거', '도시락', '호박',
+    '안경', '모자', '토끼', '달걀', '김밥', '사과', '케이크', '사탕', '이불', '베개', '택배', '버스', '지하철', '우유', '콜라', '햄버거', '오리', '곰돌이', '연필', '공룡',
+    '로봇', '외계인', '풍선', '컵라면', '떡볶이', '아이스크림', '초콜릿', '강아지', '병아리', '할머니', '노래방', '엘리베이터', '화분', '빗자루', '마스크', '충전기', '이어폰', '수건', '젓가락', '숟가락'];
+  // 아침 뉴스 문구 (룡 요청 12-28): {n} 자리에 이름
+  const MAF_NEWS = {
+    kill: ['[속보] 지난밤 {n} 님이 마피아에게 당했습니다. 현장에는 수상한 방귀 냄새만 남았습니다', '아침 뉴스입니다. {n} 님이 밤사이 마피아의 습격을 받아 쓰러졌습니다', '충격! {n} 님이 새벽에 마피아에게 당했습니다. 목격자는 아무도 없습니다',
+      '[긴급] {n} 님 집 앞에서 마피아의 발자국이 발견됐습니다. {n} 님은 돌아오지 못했습니다', '오늘의 슬픈 소식입니다. {n} 님이 밤에 마피아에게 당했습니다. 마을에 정적이 흐릅니다', '[단독] 마피아가 {n} 님을 노렸고, 이번엔 성공했습니다',
+      '기상 캐스터가 전합니다. 오늘 날씨 맑음, 그리고 {n} 님은 마피아에게 당했습니다', '마을 방송입니다. {n} 님이 지난밤 마피아의 손에 쓰러졌습니다. 범인을 찾아 주세요'],
+    save: ['[기적] 마피아가 누군가를 노렸지만 의사가 살려 냈습니다!', '아침 뉴스입니다. 밤사이 습격이 있었지만 의사의 응급 처치로 모두 무사합니다', '의사 선생님의 활약! 마피아의 공격은 실패로 끝났습니다',
+      '[속보] 습격 현장에 의사가 먼저 도착했습니다. 오늘 아침 희생자는 없습니다', '마피아, 오늘은 의사에게 졌습니다. 아무도 죽지 않았습니다', '마을 병원 소식입니다. 밤에 실려 온 환자가 멀쩡히 걸어 나갔습니다'],
+    armor: ['[속보] 마피아의 공격을 군인이 버텨 냈습니다! 군인의 방탄조끼는 이제 없습니다', '아침 뉴스입니다. 마피아가 군인을 노렸지만, 군인은 끄떡없었습니다', '군인의 투지! 마피아의 습격을 몸으로 막아 냈습니다'],
+    hide: ['[속보] 마피아가 누군가의 집에 들어갔지만 아무도 없었습니다. 어디 숨었을까요?', '아침 뉴스입니다. 마피아가 노린 사람은 이불 속 깊이 숨어 있었습니다', '마피아, 빈집 털이로 허탕! 오늘 아침 희생자는 없습니다'],
+    split: ['[단독] 마피아끼리 의견이 갈렸는지, 지난밤은 아무 일도 없었습니다', '아침 뉴스입니다. 마피아 회의가 결렬됐다는 소문이 돕니다. 희생자는 없습니다', '마피아끼리 싸웠나 봐요. 조용한 아침입니다'],
+    quiet: ['조용한 아침입니다. 지난밤 아무도 죽지 않았습니다', '아침 뉴스입니다. 지난밤은 평화로웠습니다. 다들 잘 주무셨나요?', '[날씨] 맑음. [사건] 없음. 오늘은 이상하게 조용한 아침입니다', '마을 방송입니다. 밤사이 별일 없었습니다. 그래서 더 수상합니다'],
+    fest: ['[축제] 밤새 불꽃놀이가 이어졌고, 아무도 다치지 않았습니다!', '축제의 밤이 끝났습니다. 마피아도 축제를 즐겼는지 희생자는 없습니다'] };
+  const mafNews = (k, n) => pick(MAF_NEWS[k]).split('{n}').join(n || '');
   const mAlive = (room, g) => Object.keys(g.sec).filter(id => room.players[id] && g.sec[id].alive);
   const isMafia = (g, id) => !!g.sec[id] && ROLE_TEAM[g.sec[id].role] === 'm';
-  const looksMafia = (g, id) => !!g.sec[id] && (g.sec[id].role === '마피아' || g.sec[id].role === '암살자');   // 스파이는 경찰에게 시민으로 보여요
+  const looksMafia = (g, id) => !!g.sec[id] && (g.sec[id].role === '마피아' || g.sec[id].role === '암살자');   // 스파이·사기꾼은 경찰에게 시민으로 보여요
+  const anonVote = (room, g) => room.voteAnon !== false || (g && g.mode === 'mafia' && g.d && g.d.ev === 'fog');
   function mafiaRoles(room, n) {
     const on = r => !Array.isArray(room.mafRoles) || room.mafRoles.includes(r);
     const team = n >= 10 ? 3 : n >= 7 ? 2 : 1, out = [];
     // 룡 요청(12-24): 마피아가 2명 이상이면 그중 한 명이 암살 능력을 가진 마피아(암살자), 나머지는 그냥 마피아. 1명이면 그냥 마피아
-    for (let i = 0; i < team; i++) out.push(i === 1 && on('암살자') ? '암살자' : i === 2 && on('스파이') ? '스파이' : '마피아');
-    const cits = n - team, sp = ['경찰', '의사'].concat(['군인', '방귀쟁이', '기자', '정치인', '영매'].filter(on));
+    const third = ['스파이', '사기꾼'].filter(on);   // 세 번째 마피아 자리: 스파이 또는 사기꾼 (둘 다 켜면 랜덤)
+    for (let i = 0; i < team; i++) out.push(i === 1 && on('암살자') ? '암살자' : i === 2 && third.length ? pick(third) : '마피아');
+    const cits = n - team, sp = ['경찰', '의사'].concat(shuffle(['군인', '방귀쟁이', '기자', '정치인', '영매', '탐정', '겁쟁이'].filter(on)));   // 룡 요청(12-28): 특수 역할은 판마다 섞여서 들어가요
     const nSp = Math.min(sp.length, cits >= 4 ? cits - 1 : cits);
     for (let i = 0; i < cits; i++) out.push(i < nSp ? sp[i] : '시민');
     return out;
@@ -4246,16 +4281,25 @@ window.Game = (() => {
     ids.forEach((id, i) => { g.sec[id] = { role: roles[i], alive: true, armor: roles[i] === '군인' ? 1 : 0 }; });
     const team = ids.filter(id => isMafia(g, id));
     team.forEach(id => { g.sec[id].mates = team.filter(x => x !== id).map(x => ({ id: x, role: g.sec[x].role })); });
-    g.d = { day: 0, dead: [], picks: {}, save: '', check: '', news: '', fart: '', muted: '', log: [], newsUsed: false };
+    // 연인 (7명부터): 시민 편 두 명이 서로 알고 시작해요. 한 명이 죽으면 다른 한 명도 쓰러져요
+    if (ids.length >= 7 && (!Array.isArray(room.mafRoles) || room.mafRoles.includes('연인'))) {
+      const cs = shuffle(ids.filter(id => !isMafia(g, id)));
+      if (cs.length >= 2) { g.sec[cs[0]].lover = cs[1]; g.sec[cs[1]].lover = cs[0]; }
+    }
+    g.d = { day: 0, dead: [], picks: {}, save: '', check: '', news: '', fart: '', muted: '', log: [], newsUsed: false,
+      frame: '', det: [], hide: '', noVote: '', ev: '', sus: {}, susAll: {}, wills: [], execs: [], codes: [], pred: {}, predWin: {}, grief: [], willFor: '' };
+    g.d.rolesIn = [...new Set(roles)];
     const cnt = {}; roles.forEach(r => { cnt[r] = (cnt[r] || 0) + 1; });
     sys(room, `마피아 시작! 이번 판 역할: ${Object.entries(cnt).map(([r, n]) => r + (n > 1 ? ' ' + n : '')).join(', ')}. 내 역할은 내 카드에서 확인해요`, 'case');
     mafiaNight(room, g, now);
   };
-  const nightActors = (room, g, role) => mAlive(room, g).filter(id => role === '마피아' ? looksMafia(g, id) : g.sec[id].role === role && !(role === '기자' && g.d.newsUsed));
+  const nightActors = (room, g, role) => mAlive(room, g).filter(id => role === '마피아' ? looksMafia(g, id) : g.sec[id].role === role && !(role === '기자' && g.d.newsUsed) && !(role === '겁쟁이' && g.sec[id].hidUsed));
   function mafiaNight(room, g, now) {
     g.phase = 'night'; g.d.day++; g.vote = null; g.votes = {}; g.d.step = '';
     g.d.picks = {}; g.d.save = ''; g.d.check = ''; g.d.news = ''; g.d.fart = ''; g.d.muted = ''; g.d.nominee = ''; g.d.assn = '';
+    g.d.frame = ''; g.d.det = []; g.d.hide = ''; g.d.noVote = ''; g.d.sus = {}; g.d.pred = {}; g.d.willFor = ''; g.d.ev = '';
     sys(room, `${g.d.day}번째 밤이 됐어요. 모두 눈을 감아요. 지금부터 순서대로 움직여요`, 'q');
+    if (room.mafEv !== false && g.d.day >= 2 && Math.random() < 0.25) { g.d.ev = pick(Object.keys(MAF_EVENTS)); sys(room, `특별한 밤! [${MAF_EVENTS[g.d.ev][0]}] ${MAF_EVENTS[g.d.ev][1]}`, 'case'); }
     g.d.ns = -1; mafiaNightStep(room, g, now);
   }
   function mafiaNightStep(room, g, now) {
@@ -4278,45 +4322,90 @@ window.Game = (() => {
     const role = nightRole(g), ac = nightActors(room, g, role);
     if (!ac.length) return false;
     if (role === '마피아') return ac.every(id => g.d.picks[id]) && new Set(ac.map(id => g.d.picks[id])).size === 1;   // 룡 요청(12-24): 마피아끼리 같은 사람을 골라야 해요
-    return !!{ 경찰: g.d.check, 의사: g.d.save, 기자: g.d.news, 방귀쟁이: g.d.fart }[role];
+    if (role === '탐정') return (g.d.det || []).length >= 2;
+    return !!{ 경찰: g.d.check, 의사: g.d.save, 기자: g.d.news, 방귀쟁이: g.d.fart, 사기꾼: g.d.frame, 겁쟁이: g.d.hide }[role];
+  }
+  // 연인이 죽으면 남은 연인도 슬픔에 쓰러져요 (메시지는 원래 소식 다음에)
+  function mafiaGrief(room, g) {
+    while ((g.d.grief || []).length) { const id = g.d.grief.shift(); sys(room, `💔 연인을 잃은 ${nick(room, id)} 님이 슬픔에 쓰러졌어요`, 'fart', id); }
   }
   function mafiaWin(room, g, now) {
+    mafiaGrief(room, g);
     const al = mAlive(room, g), m = al.filter(id => isMafia(g, id)).length, c = al.length - m;
     if (m && m < c) return false;
     const mafiaWon = m > 0;
     Object.keys(g.sec).forEach(id => { if (isMafia(g, id) === mafiaWon) addPts(g, id, 50); if (g.sec[id].alive) addPts(g, id, 10); });
     sys(room, (mafiaWon ? '마피아 승리! ' : '시민 승리! 마피아를 모두 잡았어요. ') + '역할 공개: ' + Object.keys(g.sec).filter(id => room.players[id]).map(id => `${nick(room, id)} ${g.sec[id].role}`).join(', '), 'verdict');
     g.d.winner = mafiaWon ? '마피아' : '시민';
+    (g.d.codes || []).forEach(c => c.hits.forEach(id => { if (g.sec[id]) addPts(g, id, 15); }));   // 마피아 암호 단어 점수
+    // 죽은 사람 예측: 이길 팀을 맞히면 +30
+    const ok = Object.keys(g.d.predWin || {}).filter(id => g.d.predWin[id] === (mafiaWon ? 'm' : 'c'));
+    ok.forEach(id => addPts(g, id, 30));
+    if (ok.length) sys(room, `예측 성공! ${ok.map(id => nick(room, id)).join(', ')} 님이 이길 팀을 맞혀서 +30`, 'verdict');
     finish(room, g, now); return true;
   }
   function mafiaKill(room, g, id, why) {
     if (!g.sec[id] || !g.sec[id].alive) return;
     g.sec[id].alive = false; g.d.dead.push(id);
     g.d.log.push(`${g.d.day}일째: ${nick(room, id)} (${g.sec[id].role}) ${why}`);
+    const lv = g.sec[id].lover;
+    if (lv && g.sec[lv] && g.sec[lv].alive && room.players[lv]) { (g.d.grief = g.d.grief || []).push(lv); mafiaKill(room, g, lv, '연인을 잃고 슬픔에 쓰러짐'); }
   }
   function mafiaDawn(room, g, now) {
     // 마피아끼리 합을 맞춰야 해요: 살아 있는 마피아가 모두 같은 사람을 골라야 그 사람을 노려요
     const ac = Object.keys(g.sec).filter(id => g.sec[id].alive && room.players[id] && looksMafia(g, id)), ts = new Set(ac.map(id => g.d.picks[id] || ''));
     const split = ac.length > 1 && Object.keys(g.d.picks).length > 0 && (ts.size > 1 || ts.has(''));
     const target = !split && ac.length ? (g.d.picks[ac[0]] || '') : '';
+    const dark = g.d.ev === 'dark';
     const pol = Object.keys(g.sec).find(id => g.sec[id].role === '경찰' && g.sec[id].alive);
-    if (pol && g.d.check && g.sec[g.d.check]) (g.sec[pol].res = g.sec[pol].res || []).push({ day: g.d.day, id: g.d.check, nick: nick(room, g.d.check), mafia: looksMafia(g, g.d.check) });
+    if (pol && g.d.check && g.sec[g.d.check]) (g.sec[pol].res = g.sec[pol].res || []).push({ day: g.d.day, id: g.d.check, nick: nick(room, g.d.check), mafia: looksMafia(g, g.d.check) || (!!g.d.frame && g.d.frame === g.d.check), fail: dark });
+    const det = Object.keys(g.sec).find(id => g.sec[id].role === '탐정' && g.sec[id].alive);
+    if (det && (g.d.det || []).length === 2 && g.d.det.every(x => g.sec[x])) {
+      const [a, b] = g.d.det;
+      (g.sec[det].dres = g.sec[det].dres || []).push({ day: g.d.day, a: nick(room, a), b: nick(room, b), same: isMafia(g, a) === isMafia(g, b), fail: dark });
+    }
+    const cow = Object.keys(g.sec).find(id => g.sec[id].role === '겁쟁이' && g.sec[id].alive);
+    const hid = cow && g.d.hide === 'y' ? cow : '';
+    if (hid) { g.sec[hid].hidUsed = true; g.d.noVote = hid; }
     g.phase = 'dawn';
-    if (target && target === g.d.save) sys(room, '아침이 밝았어요. 마피아가 누군가를 노렸지만 의사가 살려 냈어요!', 'verdict');
-    else if (target && g.sec[target] && g.sec[target].armor) { g.sec[target].armor = 0; sys(room, '아침이 밝았어요. 마피아의 공격을 군인이 버텨 냈어요!', 'verdict'); }
-    else if (target && room.players[target]) { mafiaKill(room, g, target, '밤에 마피아에게 당함'); sys(room, `아침이 밝았어요. 지난밤 ${nick(room, target)} 님이 마피아에게 당했어요`, 'fart', target); }
-    else if (split) sys(room, '아침이 밝았어요. 마피아끼리 의견이 안 맞았는지 아무도 죽지 않았어요', 'start');
-    else sys(room, '아침이 밝았어요. 조용한 밤이었어요. 아무도 죽지 않았어요', 'start');
+    let victim = '';
+    if (g.d.ev === 'fest') sys(room, mafNews('fest'), 'start');
+    else if (target && target === hid) sys(room, mafNews('hide'), 'verdict');
+    else if (target && target === g.d.save) sys(room, mafNews('save'), 'verdict');
+    else if (target && g.sec[target] && g.sec[target].armor) { g.sec[target].armor = 0; sys(room, mafNews('armor'), 'verdict'); }
+    else if (target && room.players[target]) { mafiaKill(room, g, target, '밤에 마피아에게 당함'); victim = target; sys(room, mafNews('kill', nick(room, target)), 'fart', target); }
+    else if (split) sys(room, mafNews('split'), 'start');
+    else sys(room, mafNews('quiet'), 'start');
     if (g.d.news && g.sec[g.d.news]) { g.d.newsUsed = true; sys(room, `기자의 특종! ${nick(room, g.d.news)} 님의 직업은 '${g.sec[g.d.news].role}'예요`, 'verdict'); }
     if (g.d.fart && g.sec[g.d.fart] && g.sec[g.d.fart].alive) { g.d.muted = g.d.fart; sys(room, `뿡! 방귀를 맞은 ${nick(room, g.d.fart)} 님은 오늘 낮에 말을 못 해요`, 'fart', g.d.fart); }
+    if (hid) sys(room, '누군가 밤새 숨어 있었대요. 그 사람은 오늘 투표를 못 해요', 'q');
     if (mafiaWin(room, g, now)) return;
-    g.phase = 'talk'; g.ends = now + T(room, 120) * S; g.d.cut = {}; g.d.cutDone = false;
-    sys(room, `낮 토론 시간이에요 (${fmtS(T(room, 120))}). 누가 마피아인지 이야기하고, 끝나면 투표해요`, 'q');
+    // 유언 한 줄 (룡 요청 12-28): 밤에 당한 사람은 15초 동안 유언을 남겨요
+    if (victim) { g.phase = 'will'; g.d.willFor = victim; g.ends = now + MAFIA_WILL * S; sys(room, `${nick(room, victim)} 님이 유언을 남길 수 있어요 (${MAFIA_WILL}초)`, 'q'); return; }
+    mafiaDay(room, g, now);
+  }
+  function mafiaWillEnd(room, g, now, text) {
+    const id = g.d.willFor; if (!id) { mafiaDay(room, g, now); return; }
+    const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    g.d.wills.push({ day: g.d.day, nick: nick(room, id), text: t });
+    sys(room, t ? `📜 ${nick(room, id)} 님의 유언: "${t}"` : `${nick(room, id)} 님은 말없이 떠났어요`, 'verdict', id);
+    g.d.willFor = ''; mafiaDay(room, g, now);
+  }
+  function mafiaDay(room, g, now) {
+    const secs = Math.max(20, Math.round(T(room, 120) * (g.d.ev === 'storm' ? 0.5 : 1)));
+    g.phase = 'talk'; g.ends = now + secs * S; g.d.cut = {}; g.d.cutDone = false; g.d.sus = {};
+    if (room.mafCode !== false) {
+      const used = (g.d.codes || []).map(c => c.word), word = pick(MAF_CODES.filter(w => !used.includes(w)).length ? MAF_CODES.filter(w => !used.includes(w)) : MAF_CODES);
+      g.d.codes.push({ day: g.d.day, word, hits: [] });
+      Object.keys(g.sec).forEach(id => { if (isMafia(g, id)) g.sec[id].code = word; });
+    }
+    sys(room, `낮 토론 시간이에요 (${fmtS(secs)}${g.d.ev === 'storm' ? ', 폭풍 때문에 절반' : ''}). 누가 마피아인지 이야기하고, 끝나면 투표해요`, 'q');
   }
   function mafiaVote(room, g, now) {
     const al = mAlive(room, g);
     g.d.step = 'pick';
-    openVote(room, g, '마피아로 의심되는 사람은?', al.map(id => ({ id, label: nick(room, id), by: id })), al, 30, now);
+    Object.values(g.d.sus || {}).forEach(t => { g.d.susAll[t] = (g.d.susAll[t] || 0) + 1; });   // 오늘 받은 의심을 쌓아 둬요 (결과 명장면)
+    openVote(room, g, '마피아로 의심되는 사람은?', al.map(id => ({ id, label: nick(room, id), by: id })), al.filter(id => id !== g.d.noVote), 30, now);
   }
   const voteW = (g, id) => g.sec[id] && g.sec[id].role === '정치인' ? 2 : 1;   // 정치인은 2표
   function mafiaVoteEnd(room, g, now) {
@@ -4329,13 +4418,22 @@ window.Game = (() => {
       return;
     }
     const yes = c.y || 0, no = c.n || 0, nom = g.d.nominee;
-    if (yes > no) { mafiaKill(room, g, nom, '투표로 처형됨'); sys(room, `찬성 ${yes} · 반대 ${no}. ${nick(room, nom)} 님이 처형됐어요`, 'fart', nom); if (mafiaWin(room, g, now)) return; }
+    if (yes > no) {
+      mafiaKill(room, g, nom, '투표로 처형됨'); g.d.execs.push({ id: nom, nick: nick(room, nom), yes, cit: !isMafia(g, nom) });
+      sys(room, `찬성 ${yes} · 반대 ${no}. ${nick(room, nom)} 님이 처형됐어요`, 'fart', nom);
+      const ok = Object.keys(g.d.pred || {}).filter(id => g.d.pred[id] === nom && g.sec[id] && !g.sec[id].alive && id !== nom);
+      ok.forEach(id => addPts(g, id, 15));
+      if (ok.length) sys(room, `👻 죽은 사람 ${ok.length}명이 오늘 처형을 맞혔어요 (+15)`, 'q');
+      if (mafiaWin(room, g, now)) return;
+    }
     else sys(room, `찬성 ${yes} · 반대 ${no}. ${nick(room, nom)} 님은 살아남았어요`, 'verdict');
     mafiaNight(room, g, now);
   }
   function mafiaInfo(g, my) {
     if (!g || g.mode !== 'mafia' || !g.d) return null;
-    return { day: g.d.day, dead: g.d.dead, nominee: g.d.nominee || '', step: g.d.step || '', picks: g.d.picks || {}, nightRole: nightRole(g), muted: g.d.muted || '', assnUsed: g.d.assn === my, cut: g.d.cut || {}, cutDone: !!g.d.cutDone,
+    return { ev: g.d.ev || '', EV: MAF_EVENTS, willFor: g.d.willFor || '', sus: g.d.sus || {}, noVote: g.d.noVote || '', pred: (g.d.pred || {})[my] || '', predWin: (g.d.predWin || {})[my] || '',
+      frame: g.d.frame || '', det: g.d.det || [], hide: g.d.hide || '', codes: g.d.codes || [], ROLES_IN: g.d.rolesIn || [],
+      day: g.d.day, dead: g.d.dead, nominee: g.d.nominee || '', step: g.d.step || '', picks: g.d.picks || {}, nightRole: nightRole(g), muted: g.d.muted || '', assnUsed: g.d.assn === my, cut: g.d.cut || {}, cutDone: !!g.d.cutDone,
       mine: { kill: (g.d.picks || {})[my] || '', save: g.d.save, check: g.d.check, news: g.d.news, fart: g.d.fart }, newsUsed: g.d.newsUsed, winner: g.d.winner || '', ROLES: Object.keys(ROLE_TEAM), SPECIALS: MAFIA_SPECIALS };
   }
 
@@ -5458,7 +5556,25 @@ window.Game = (() => {
       sys(room, q ? `${nick(room, pid)} 님의 대답 → ${nick(room, q.asker)}: ${data}` : `${nick(room, pid)} 님의 대답: ${data}`, 'q');
       return;
     }
-    if (room.mode === 'mafia' && g.phase === 'night' && ['mkill', 'msave', 'mcheck', 'mnews', 'mfart'].includes(type) && g.sec[pid] && g.sec[pid].alive) {
+    // 겁쟁이: 숨기 / 안 숨기
+    if (type === 'mhide' && room.mode === 'mafia' && g.phase === 'night' && nightRole(g) === '겁쟁이' && g.sec[pid] && g.sec[pid].alive && g.sec[pid].role === '겁쟁이' && !g.sec[pid].hidUsed) {
+      g.d.hide = data ? 'y' : 'n'; g.ends = Math.min(g.ends, now + 2 * S); return;
+    }
+    // 유언 한 줄
+    if (type === 'mwill' && room.mode === 'mafia' && g.phase === 'will' && g.d.willFor === pid) { mafiaWillEnd(room, g, now, data); return; }
+    // 의심 표시 (낮): 한 명만, 다시 누르면 취소
+    if (type === 'msus' && room.mode === 'mafia' && g.phase === 'talk' && g.sec[pid] && g.sec[pid].alive) {
+      const t = String(data || ''); g.d.sus = Object.assign({}, g.d.sus);
+      if (!t || g.d.sus[pid] === t) delete g.d.sus[pid]; else if (g.sec[t] && g.sec[t].alive && t !== pid && room.players[t]) g.d.sus[pid] = t;
+      return;
+    }
+    // 죽은 사람 예측: 오늘 처형될 사람 / 이길 팀 (이길 팀은 처음 고른 걸로)
+    if (type === 'mpred' && room.mode === 'mafia' && ['talk', 'defense', 'vote', 'will'].includes(g.phase) && g.sec[pid] && !g.sec[pid].alive && data) {
+      if (data.k === 'exec' && g.sec[data.id] && g.sec[data.id].alive) g.d.pred = Object.assign({}, g.d.pred, { [pid]: data.id });
+      else if (data.k === 'win' && (data.t === 'm' || data.t === 'c') && !(g.d.predWin || {})[pid]) g.d.predWin = Object.assign({}, g.d.predWin, { [pid]: data.t });
+      return;
+    }
+    if (room.mode === 'mafia' && g.phase === 'night' && ['mkill', 'msave', 'mcheck', 'mnews', 'mfart', 'mframe', 'mdet'].includes(type) && g.sec[pid] && g.sec[pid].alive) {
       const t = String(data || ''), role = g.sec[pid].role, step = nightRole(g);
       if (!g.sec[t] || !g.sec[t].alive || !room.players[t]) return;
       if (type === 'mkill' && step === '마피아' && looksMafia(g, pid) && !isMafia(g, t)) g.d.picks = Object.assign({}, g.d.picks, { [pid]: t });
@@ -5466,6 +5582,8 @@ window.Game = (() => {
       else if (type === 'msave' && step === '의사' && role === '의사') g.d.save = t;
       else if (type === 'mnews' && step === '기자' && role === '기자' && !g.d.newsUsed && t !== pid) g.d.news = t;
       else if (type === 'mfart' && step === '방귀쟁이' && role === '방귀쟁이' && t !== pid) g.d.fart = t;
+      else if (type === 'mframe' && step === '사기꾼' && role === '사기꾼' && !isMafia(g, t)) g.d.frame = t;
+      else if (type === 'mdet' && step === '탐정' && role === '탐정' && t !== pid) { const d = (g.d.det || []).slice(); const i = d.indexOf(t); if (i >= 0) d.splice(i, 1); else { if (d.length >= 2) d.shift(); d.push(t); } g.d.det = d; }
       else return;
       if (mafiaStepDone(room, g)) g.ends = Math.min(g.ends, now + 2 * S);   // 다 고르면 곧 다음 순서
       return;
@@ -5580,7 +5698,7 @@ window.Game = (() => {
     if (type === 'vote' && g.phase === 'vote' && g.vote && g.vote.voters.includes(pid) && g.vote.opts.some(o => o.id === data && o.by !== pid)) {
       const first = !(pid in g.votes);
       g.votes[pid] = data;
-      if (first) sys(room, `${room.voteAnon !== false ? '누군가' : nick(room, pid) + ' 님이'} 투표했어요 (${Object.keys(g.votes).length}/${g.vote.voters.length})`);
+      if (first) sys(room, `${anonVote(room, g) ? '누군가' : nick(room, pid) + ' 님이'} 투표했어요 (${Object.keys(g.votes).length}/${g.vote.voters.length})`);
     }
   }
 
@@ -5671,7 +5789,8 @@ window.Game = (() => {
     else if (m === 'mafia') {
       if (g.phase === 'night') mafiaNightStep(room, g, now);
       else if (g.phase === 'talk') mafiaVote(room, g, now);
-      else if (g.phase === 'defense') { const al = mAlive(room, g).filter(id => id !== g.d.nominee); g.d.step = 'final'; openVote(room, g, `${nick(room, g.d.nominee)} 님을 처형할까요?`, [{ id: 'y', label: '처형' }, { id: 'n', label: '살려 주기' }], al, 15, now); }
+      else if (g.phase === 'will') mafiaWillEnd(room, g, now, '');
+      else if (g.phase === 'defense') { const al = mAlive(room, g).filter(id => id !== g.d.nominee && id !== g.d.noVote); g.d.step = 'final'; openVote(room, g, `${nick(room, g.d.nominee)} 님을 처형할까요?`, [{ id: 'y', label: '처형' }, { id: 'n', label: '살려 주기' }], al, 15, now); }
       else if (g.phase === 'vote') mafiaVoteEnd(room, g, now);
     } else if (m === 'chain') { if (g.phase === 'talk') chainOut(room, g, chainCur(g), '시간 초과', now); }
     else if (m === 'who' && g.phase === 'final') whoFinal(room, g, now);
@@ -5763,6 +5882,12 @@ window.Game = (() => {
     if ((room.mode === 'doodle' || room.mode === 'blind') && g.phase === 'draw' && !g.d.pics[b.id] && Math.random() < 0.08) { if (room.mode === 'doodle') act(room, b.id, 'ptext', pick(['외계인 고양이', '화난 감자', '우주 라면', '내 얼굴']), now); act(room, b.id, 'pic', botPic(), now); return true; }
     if (room.mode === 'blind' && g.phase === 'guess' && g.d.show && g.d.show.id !== b.id && !g.d.solved && Math.random() < 0.05) { chatAs(room, b, Math.random() < 0.3 ? (g.sec[g.d.show.id] || {}).word || '몰라' : pick(DRAW_POOL), now, 'game'); return true; }
     if (room.mode === 'relay' && g.phase === 'relay' && g.d.task[b.id] && !g.d.sub[b.id] && Math.random() < 0.1) { if (g.d.task[b.id].kind === 'draw') act(room, b.id, 'pic', botPic(), now); else act(room, b.id, 'ptext', pick(DRAW_POOL.concat(['모르겠다', '이상한 감자', '날아가는 무언가'])), now); return true; }
+    if (room.mode === 'mafia' && g.phase === 'will' && g.d.willFor === b.id && Math.random() < 0.3) { act(room, b.id, 'mwill', pick(['범인은 이 안에 있어...', '내 몫까지 살아 줘', '방구 뀐 거 나 아니야', '', '마피아는 조용한 사람이야', '다들 고마웠어']), now); return true; }
+    if (room.mode === 'mafia' && g.sec[b.id] && !g.sec[b.id].alive && ['talk', 'defense'].includes(g.phase) && Math.random() < 0.05) {
+      const al = mAlive(room, g);
+      if (!(g.d.predWin || {})[b.id]) { act(room, b.id, 'mpred', { k: 'win', t: Math.random() < 0.5 ? 'm' : 'c' }, now); return true; }
+      if (!(g.d.pred || {})[b.id] && al.length) { act(room, b.id, 'mpred', { k: 'exec', id: pick(al) }, now); return true; }
+    }
     if (room.mode === 'mafia' && g.sec[b.id] && g.sec[b.id].alive) {
       const al = mAlive(room, g).filter(id => id !== b.id), role = g.sec[b.id].role;
       const step = nightRole(g);
@@ -5772,7 +5897,11 @@ window.Game = (() => {
         if (step === '경찰' && role === '경찰' && !g.d.check) { act(room, b.id, 'mcheck', pick(al), now); return true; }
         if (step === '기자' && role === '기자' && !g.d.news && !g.d.newsUsed) { act(room, b.id, 'mnews', pick(al), now); return true; }
         if (step === '방귀쟁이' && role === '방귀쟁이' && !g.d.fart) { act(room, b.id, 'mfart', pick(al), now); return true; }
+        if (step === '사기꾼' && role === '사기꾼' && !g.d.frame) { const ts = al.filter(id => !isMafia(g, id)); if (ts.length) { act(room, b.id, 'mframe', pick(ts), now); return true; } }
+        if (step === '탐정' && role === '탐정' && (g.d.det || []).length < 2) { const ts = al.filter(id => !(g.d.det || []).includes(id)); if (ts.length) { act(room, b.id, 'mdet', pick(ts), now); return true; } }
+        if (step === '겁쟁이' && role === '겁쟁이' && !g.d.hide && !g.sec[b.id].hidUsed) { act(room, b.id, 'mhide', Math.random() < 0.3, now); return true; }
       }
+      if (g.phase === 'talk' && Math.random() < 0.04 && al.length) { act(room, b.id, 'msus', pick(al), now); return true; }
       if (g.phase === 'vote' && g.vote && g.vote.voters.includes(b.id) && !(b.id in g.votes) && Math.random() < 0.15) { const os = g.vote.opts.filter(o => o.by !== b.id); if (os.length) { act(room, b.id, 'vote', pick(os).id, now); return true; } }
       if (g.phase === 'talk' && Math.random() < 0.03) { chatAs(room, b, pick(['나 진짜 시민이야', '어제 조용하던 사람이 수상해', '난 의사 아님 ㅋㅋ', '누가 마피아야 솔직히 말해', '투표 누구 할 거야?']), now); return true; }
     }
@@ -5896,6 +6025,10 @@ window.Game = (() => {
       if (!mg.sec[p.id].alive) msg.only = 'dead';
       else if (mg.phase === 'night') { if (isMafia(mg, p.id)) msg.only = 'mafia'; else return false; }
       else if (mg.d.muted === p.id) return false;   // 방귀 맞은 사람은 오늘 말을 못 해요
+      else if (isMafia(mg, p.id) && mg.sec[p.id].code && ['talk', 'defense', 'vote', 'will'].includes(mg.phase)) {
+        const c = (mg.d.codes || [])[mg.d.codes.length - 1];
+        if (c && c.word === mg.sec[p.id].code && String(text).includes(c.word) && !c.hits.includes(p.id)) { c.hits.push(p.id); mg.sec[p.id].codeOk = c.day; }   // 점수는 끝날 때 몰래 줘요 (바로 주면 점수 알림으로 들켜요)
+      }
     }
     if (room.mode === 'court' && room.status === 'play' && mg && mg.mode === 'court' && mg.phase === 'prep' && ['피고인', '변호사'].includes((mg.d.roles || {})[p.id])) msg.only = 'court';
     if (ch === 'game' && !msg.only) onChat(room, msg, now);
@@ -5924,5 +6057,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

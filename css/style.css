@@ -1362,3 +1362,18 @@ html.mob #setModal .set-modal > .modal-btns{margin:0 -16px -16px}
 #setModal .theme-pick button{margin:0;width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}
 #setModal .theme-pick button i{margin-right:0;flex:none}
 #setModal .theme-pick button+button{border-left:3px solid var(--line)!important}
+/* 룡 요청(12-28): 가이드에 몇 명부터인지 */
+.guide-list > li > b .g-min{font-style:normal;font-size:.72em;font-weight:800;background:var(--yel,#ffe36e);color:#0a1633;border:2px solid #0a1633;padding:1px 8px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+/* 룡 요청(12-28): 마피아 편이 쓴 낮 채팅은 마피아 편에게만 빨간색 */
+.msg.maf-red .bub{background:#ffd6d9!important;border-color:#d7263d!important}
+.msg.maf-red .bub .who{color:#b3122a!important}
+#s-room.night .msg.maf-red .bub{background:#5a1f2e!important;color:#ffe6ea!important}
+.maf-ppl li{align-items:center}
+.maf-ppl li .btn.tiny{padding:3px 10px;font-size:13px}
+.maf-ppl .sus-n{font-style:normal;font-size:12px;font-weight:800;background:#ffe1e1;color:#b3122a;padding:1px 6px;margin-left:4px;border:2px solid #b3122a}
+.sus-lines{line-height:1.6;opacity:.85}
+.maf-ev{background:#fff6cf!important}
+.lover-line{color:#d6336c}
+/* 룡 요청(12-28): 마피아 특수 역할 버튼이 11개라 4칸씩 줄 맞춤 */
+.side .opt-row .seg2.mroles{display:grid!important;grid-auto-flow:row!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.side .opt-row .seg2.mroles button{border:3px solid var(--line)!important;margin:0;white-space:nowrap;padding-left:2px;padding-right:2px}

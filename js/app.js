@@ -585,11 +585,11 @@
       '주제 \'탕수육은 부먹이다\'. 찬성: "바삭함보다 촉촉함!" 반대: "소스는 찍어야 내 맘대로" → 나머지가 투표.'],
     mafia: ['mind', '밤에는 마피아가 몰래 한 명을 노리고, 낮에는 다 같이 토론과 투표로 마피아를 찾아요. 사회자는 게임이 맡아요.', [
       '5명부터 해요. 마피아 편은 5~6명이면 1명, 7~9명 2명, 10명부터 3명이에요. 역할마다 할 수 있는 건 아래 "역할 한눈에 보기"에 있어요. 내 역할은 내 카드에서만 보여요.',
-      '밤: 채팅이 잠기고 마피아 → 경찰 → 의사 → 기자 → 방귀쟁이 순서로 한 역할씩 카드에서 골라요. 마피아는 마피아끼리만 보이는 채팅으로 상의해요.',
-      '아침: 지난밤 누가 당했는지 발표해요. 의사가 같은 사람을 골랐으면 살아나요. 경찰의 조사 결과는 경찰 카드에만 떠요.',
-      '낮(기본 2분): 다 같이 채팅으로 토론하고, 마피아로 의심되는 사람에게 투표해요.',
+      '밤: 채팅이 잠기고 마피아 → 사기꾼 → 경찰 → 탐정 → 의사 → 기자 → 방귀쟁이 → 겁쟁이 순서로 한 역할씩 카드에서 골라요(이번 판에 없는 역할은 건너뛰어요). 마피아는 마피아끼리만 보이는 채팅으로 상의해요. 2번째 밤부터 가끔 정전, 축제의 밤, 안개, 폭풍 같은 특별한 밤이 와요.',
+      '아침: 지난밤 일을 아침 뉴스로 발표해요. 의사가 같은 사람을 골랐으면 살아나요. 밤에 당한 사람은 15초 동안 유언 한 줄을 남길 수 있어요. 경찰·탐정의 결과는 자기 카드에만 떠요.',
+      '낮(기본 2분): 다 같이 채팅으로 토론하고, 내 카드의 참가자 목록에서 수상한 사람에게 [의심]을 눌러요. 누가 누구를 의심하는지 모두에게 보여요. 마피아 편이 쓴 말은 마피아 편에게만 빨간색으로 보이고, 마피아는 오늘의 암호 단어를 몰래 채팅에 넣으면 끝날 때 +15예요.',
       '가장 많이 뽑힌 사람은 20초 동안 최후 변론을 하고, 나머지가 처형 찬반 투표를 해요. 그다음 다시 밤이에요.',
-      '죽은 사람은 죽은 사람끼리만 보이는 채팅으로 이야기할 수 있어요. 산 사람에게는 안 보여요.'],
+      '죽은 사람은 죽은 사람끼리만 보이는 채팅으로 이야기하고, 카드에서 오늘 처형될 사람(+15)과 이길 팀(+30)을 예측해요. 끝나면 제일 많이 의심받은 사람, 연기왕, 제일 억울한 사람을 뽑아 보여 줘요.'],
       '이긴 편 모두 +50, 끝까지 살아남으면 +10. 마피아를 다 잡으면 시민 승리, 마피아 수가 나머지 수와 같아지면 마피아 승리예요.',
       '죽은 뒤에 산 사람에게 힌트를 주면 안 돼요. 게임이 끝나면 비밀 채팅도 모두에게 공개돼요.',
       '밤에 마피아가 "감자"를 골랐는데 의사도 "감자"를 골랐다 → 아침에 "의사가 살려 냈어요!"'],
@@ -637,7 +637,7 @@
       ? `<ul class="guide-list">${GUIDE_BASIC.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul>`
       : `<ul class="guide-list">${MODES.filter(m => (GUIDE_MODE[m.id] || [])[0] === guideTab).map(m => {
           const [, how, steps, pts, tip, ex] = GUIDE_MODE[m.id];
-          return `<li><b>${m.name}</b><span class="g-k">한 줄 요약</span><span>${how}</span>
+          return `<li><b>${m.name} <i class="g-min">${m.min || 2}명부터</i></b><span class="g-k">한 줄 요약</span><span>${how}</span>
             <span class="g-k">하는 법</span><ol class="g-steps">${steps.map(t => `<li>${t}</li>`).join('')}</ol>${m.id === 'mafia' ? `<span class="g-k">역할</span><div class="g-roles">${mafRoleHtml()}</div>` : ''}
             <span class="g-k">점수</span><span>${pts}</span>${tip ? `<span class="g-k">팁</span><span>${tip}</span>` : ''}${ex ? `<span class="g-k">예시</span><span class="g-ex">${ex}</span>` : ''}</li>`;
         }).join('')}</ul>`;
@@ -1195,8 +1195,10 @@
         return `<div class="opt-row"><span>몇 ${ro.unit}</span><div class="seg2"><button type="button" data-rounds="0" class="${ro.opts.includes(v) ? '' : 'on'}" ${isHost ? '' : 'disabled'}>기본</button>${ro.opts.map(n => `<button type="button" data-rounds="${n}" class="${v === n ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
           <p class="muted small">기본: ${ro.def}${ro.unit}${ro.unit === '판' ? ' · 여러 판이면 한 판이 끝나고 12초 뒤 새로 시작해요. 점수는 이어서 합쳐요' : ro.unit === '바퀴' ? ' · 한 바퀴 = 모두 한 번씩' : ''}</p>`; })()}
       ${r.mode === 'mafia' ? `<div class="opt-row"><span>특수 역할 ${isHost ? '<i>(눌러서 켜고 끄기)</i>' : '<i>(방장이 정해요)</i>'}</span>
-        <div class="seg2 mroles">${['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매'].map(x => { const on = !Array.isArray(r.mafRoles) || r.mafRoles.includes(x); return `<button type="button" data-mrole="${x}" class="${on ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${x}</button>`; }).join('')}</div>
-        <p class="muted small">인원이 많을수록 켜 둔 역할이 하나씩 더 들어가요. 마피아가 2명이 되는 7명부터 둘 중 한 명이 암살자예요. 스파이는 10명부터예요</p>
+        <div class="seg2 mroles">${['암살자', '스파이', '사기꾼', '군인', '방귀쟁이', '기자', '정치인', '영매', '탐정', '겁쟁이', '연인'].map(x => { const on = !Array.isArray(r.mafRoles) || r.mafRoles.includes(x); return `<button type="button" data-mrole="${x}" class="${on ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${x}</button>`; }).join('')}</div>
+        <p class="muted small">인원이 많을수록 켜 둔 역할이 하나씩 더 들어가요. 마피아가 2명이 되는 7명부터 둘 중 한 명이 암살자예요. 스파이·사기꾼은 10명부터(둘 다 켜면 랜덤), 연인은 7명부터예요</p>
+        <div class="opt-row"><span>랜덤 밤 이벤트</span><div class="seg2"><button type="button" data-mafopt="ev" data-v="1" class="${r.mafEv === false ? '' : 'on'}" ${isHost ? '' : 'disabled'}>켜기</button><button type="button" data-mafopt="ev" data-v="0" class="${r.mafEv === false ? 'on' : ''}" ${isHost ? '' : 'disabled'}>끄기</button></div></div>
+        <div class="opt-row"><span>마피아 암호 단어</span><div class="seg2"><button type="button" data-mafopt="code" data-v="1" class="${r.mafCode === false ? '' : 'on'}" ${isHost ? '' : 'disabled'}>켜기</button><button type="button" data-mafopt="code" data-v="0" class="${r.mafCode === false ? 'on' : ''}" ${isHost ? '' : 'disabled'}>끄기</button></div></div>
         <button type="button" class="btn tiny ghost" data-mafguide="1">역할 설명 보기</button></div>` : ''}
       ${r.mode === 'skit' ? `<div class="opt-row"><span>역할</span>
         <div class="seg2"><button type="button" data-whoopt="skit" data-v="0" class="${r.skitOwn ? '' : 'on'}" ${isHost ? '' : 'disabled'}>상황 역할 받기</button><button type="button" data-whoopt="skit" data-v="1" class="${r.skitOwn ? 'on' : ''}" ${isHost ? '' : 'disabled'}>내 캐릭터로</button></div></div>
@@ -1385,38 +1387,64 @@
       const DESC = { 마피아: '밤마다 동료와 상의해서 한 명을 없애요. 정체를 들키지 말아요', 암살자: '나는 마피아이고, 마피아 둘 중 암살 능력을 받았어요. 밤에는 동료와 같이 죽일 사람을 고르고, 낮에 하루 한 번 누군가의 직업을 맞히면 바로 처형해요. 틀리면 내가 죽어요',
         스파이: '마피아 편. 경찰이 조사해도 시민으로 보여요. 마피아 채팅을 같이 써요', 경찰: '밤마다 한 명을 조사해서 마피아인지 알아내요', 의사: '밤마다 한 명을 골라 마피아에게서 지켜요. 나도 고를 수 있어요',
         군인: '마피아의 공격을 한 번 버텨요', 방귀쟁이: '밤마다 한 명에게 방귀를 뀌어서, 그 사람은 다음 낮에 말을 못 해요', 기자: '게임 중 딱 한 번, 밤에 고른 사람의 직업을 아침에 모두에게 공개해요',
-        정치인: '낮 투표에서 내 표는 2표로 세져요', 영매: '죽은 사람들의 채팅을 몰래 볼 수 있어요', 시민: '능력은 없지만 토론과 투표로 마피아를 찾아요' };
+        정치인: '낮 투표에서 내 표는 2표로 세져요', 영매: '죽은 사람들의 채팅을 몰래 볼 수 있어요', 시민: '능력은 없지만 토론과 투표로 마피아를 찾아요',
+        사기꾼: '마피아 편. 밤에 시민 한 명에게 누명을 씌워요. 그날 밤 경찰이 그 사람을 조사하면 마피아로 나와요. 경찰이 조사해도 나는 시민으로 보여요',
+        탐정: '밤마다 두 사람을 골라요. 아침에 둘이 같은 편인지 다른 편인지 내 카드에 떠요', 겁쟁이: '게임에서 한 번, 밤에 숨을 수 있어요. 그 밤엔 공격이 안 통하지만 다음 날 투표를 못 해요' };
       const pickBtns = (type, chosen, filter) => `<div class="maf-pick">${alive.filter(filter).map(id => `<button type="button" class="btn ${chosen === id ? '' : 'ghost'}" data-maf="${type}:${esc(id)}">${esc(nick(r, id))}</button>`).join('')}</div>`;
-      const step = mi.nightRole, myStep = g.phase === 'night' && me.alive && (step === '마피아' ? ['마피아', '암살자'].includes(me.role) : step === me.role && !(step === '기자' && mi.newsUsed));
+      const step = mi.nightRole, myStep = g.phase === 'night' && me.alive && (step === '마피아' ? ['마피아', '암살자'].includes(me.role) : step === me.role && !(step === '기자' && mi.newsUsed) && !(step === '겁쟁이' && me.hidUsed));
       let act = '';
       if (g.phase === 'night') {
-        const ORDER = ['마피아', '경찰', '의사', '기자', '방귀쟁이'];
+        const ORDER = ['마피아', '사기꾼', '경찰', '탐정', '의사', '기자', '방귀쟁이', '겁쟁이'].filter(x => x === '마피아' || mi.ROLES_IN.includes(x));
         const steps = `<ol class="court-steps night-steps">${ORDER.map(x => `<li class="${x === step ? 'now' : ORDER.indexOf(x) < ORDER.indexOf(step) ? 'done' : ''}">${x}</li>`).join('')}</ol>`;
-        if (myStep) {
+        if (myStep && step === '겁쟁이') act = `<div class="secret bad"><span class="lbl">내 차례! 밤 · 숨을까요? (한 번만)</span><b class="q">숨으면 오늘 밤 공격이 안 통하지만, 내일 투표를 못 해요</b>
+            <div class="maf-pick"><button type="button" class="btn ${mi.hide === 'y' ? '' : 'ghost'}" data-mhide="1">숨기</button><button type="button" class="btn ${mi.hide === 'n' ? '' : 'ghost'}" data-mhide="0">안 숨기</button></div></div>`;
+        else if (myStep && step === '탐정') act = `<div class="secret bad"><span class="lbl">내 차례! 밤 · 두 사람 고르기 (${mi.det.length}/2)</span><b class="q">아침에 둘이 같은 편인지 알려 줘요</b>
+            <div class="maf-pick">${alive.filter(id => id !== myId).map(id => `<button type="button" class="btn ${mi.det.includes(id) ? '' : 'ghost'}" data-maf="mdet:${esc(id)}">${esc(nick(r, id))}</button>`).join('')}</div></div>`;
+        else if (myStep) {
           const T = { 마피아: ['죽일 사람', 'mkill', mi.mine.kill, id => !mateIds.includes(id) && id !== myId], 경찰: ['조사할 사람', 'mcheck', mi.mine.check, id => id !== myId], 의사: ['살릴 사람', 'msave', mi.mine.save, () => true],
-            기자: ['직업을 공개할 사람 (한 번만)', 'mnews', mi.mine.news, id => id !== myId], 방귀쟁이: ['방귀 뀔 사람', 'mfart', mi.mine.fart, id => id !== myId] }[step];
+            기자: ['직업을 공개할 사람 (한 번만)', 'mnews', mi.mine.news, id => id !== myId], 방귀쟁이: ['방귀 뀔 사람', 'mfart', mi.mine.fart, id => id !== myId],
+            사기꾼: ['누명 씌울 사람', 'mframe', mi.frame, id => !mateIds.includes(id) && id !== myId] }[step];
           act = `<div class="secret bad"><span class="lbl">내 차례! 밤 · ${T[0]}</span>${pickBtns(T[1], T[2], T[3])}
             ${step === '마피아' && mates.length ? `<p class="small">동료 선택: ${mates.filter(x => ['마피아', '암살자'].includes(x.role)).map(x => esc(nick(r, x.id)) + ' → ' + (mi.picks[x.id] ? esc(nick(r, mi.picks[x.id])) : '아직')).join(', ')}</p>` : ''}</div>`;
         } else act = `<p class="small">밤이에요. 지금은 <b>${esc(step)}</b> 차례예요. 아침까지 기다려요</p>`;
         act = steps + act;
-      } else if (g.phase === 'defense') act = `<div class="secret ${mi.nominee === myId ? 'bad' : ''}"><span class="lbl">최후 변론</span><b class="q">${mi.nominee === myId ? '내가 뽑혔어요! 채팅으로 살아야 하는 이유를 말해요' : esc(nick(r, mi.nominee)) + ' 님의 변론을 들어요'}</b></div>`;
+      } else if (g.phase === 'will') act = mi.willFor === myId ? `<div class="secret bad"><span class="lbl">유언 한 줄 (${'15'}초)</span><b class="q">아래 입력칸에 40자 안으로 남겨요. 모두에게 공개돼요</b></div>`
+        : `<p class="small">${esc(nick(r, mi.willFor))} 님이 유언을 쓰는 중이에요</p>`;
+      else if (g.phase === 'defense') act = `<div class="secret ${mi.nominee === myId ? 'bad' : ''}"><span class="lbl">최후 변론</span><b class="q">${mi.nominee === myId ? '내가 뽑혔어요! 채팅으로 살아야 하는 이유를 말해요' : esc(nick(r, mi.nominee)) + ' 님의 변론을 들어요'}</b></div>`;
       else if (g.phase === 'talk') {
         act = `<p class="small">낮이에요. 채팅으로 토론하고, 시간이 끝나면 투표해요${mi.muted ? ` · 오늘 ${esc(nick(r, mi.muted))} 님은 방귀를 맞아 말을 못 해요` : ''}</p>`;
         // 시간 단축 (친구 건의 12-25)
         { const al = alive.filter(id => r.players[id]), n = al.filter(id => mi.cut[id]).length, need = Math.floor(al.length / 2) + 1;
           act += mi.cutDone ? `<p class="small cut-note">시간 단축됐어요. 곧 투표해요</p>`
             : `<div class="cut-row"><button type="button" class="btn ${mi.cut[myId] ? '' : 'ghost'}" data-mcut="1" ${me.alive ? '' : 'disabled'}>${mi.cut[myId] ? '시간 단축 취소' : '시간 단축'}</button><span class="small">${n} / ${need}명 · 절반 넘게 누르면 바로 투표</span></div>`; }
+        if (me.alive) act += `<p class="small sus-tip">수상한 사람 이름 옆 <b>의심</b>을 눌러요. 다시 누르면 취소예요</p>`;
         if (me.alive && me.role === '암살자' && !mi.assnUsed) act += `<div class="secret bad"><span class="lbl">암살 (하루 한 번)</span><b class="q">직업을 맞히면 바로 처형, 틀리면 내가 죽어요</b>
           <p class="small"><b>1.</b> 노릴 사람 이름을 눌러요</p><div class="assn-btns">${alive.filter(id => id !== myId && !mateIds.includes(id)).map(id => `<button type="button" class="btn ghost ${ASSN.who === id ? 'on' : ''}" data-asswho="${esc(id)}">${esc(nick(r, id))}</button>`).join('')}</div>
           <p class="small"><b>2.</b> ${ASSN.who && r.players[ASSN.who] ? `<b>${esc(nick(r, ASSN.who))}</b> 님의 역할을 눌러서 암살해요` : '그다음 역할을 눌러요'}</p><div class="assn-btns">${mi.ROLES.filter(x => !['마피아', '암살자', '스파이'].includes(x)).map(x => `<button type="button" class="btn ghost" data-assrole="${x}" ${ASSN.who ? '' : 'disabled'}>${x}</button>`).join('')}</div></div>`;
       }
+      const dayPh = ['talk', 'defense', 'vote', 'will'].includes(g.phase);
+      const predBox = me.alive === false && dayPh ? `<div class="secret"><span class="lbl">죽은 사람 예측</span>
+          <p class="small"><b>오늘 처형될 사람</b> (맞히면 +15)</p><div class="maf-pick">${alive.filter(id => r.players[id]).map(id => `<button type="button" class="btn ${mi.pred === id ? '' : 'ghost'}" data-mpred="exec:${esc(id)}">${esc(nick(r, id))}</button>`).join('')}</div>
+          <p class="small"><b>이길 팀</b> (맞히면 +30, 처음 고른 걸로)</p><div class="maf-pick">${[['m', '마피아'], ['c', '시민']].map(([k, n]) => `<button type="button" class="btn ${mi.predWin === k ? '' : 'ghost'}" data-mpred="win:${k}" ${mi.predWin ? 'disabled' : ''}>${n}</button>`).join('')}</div></div>` : '';
+      const codeNow = (mi.codes[mi.codes.length - 1] || {});
+      const codeBox = me.code && dayPh && codeNow.word === me.code ? `<div class="secret bad"><span class="lbl">오늘의 암호 단어 (마피아만)</span><b class="big">${esc(me.code)}</b><p class="small">${me.codeOk === codeNow.day ? '성공! 게임이 끝나면 +15점 (점수는 몰래 받아요)' : '들키지 않게 채팅에 이 단어를 넣으면 +15'}</p></div>` : '';
+      const evBox = mi.ev && mi.EV[mi.ev] ? `<div class="secret maf-ev"><span class="lbl">특별한 밤 · ${esc(mi.EV[mi.ev][0])}</span><p class="small">${esc(mi.EV[mi.ev][1])}</p></div>` : '';
+      const susCnt = {}; Object.values(mi.sus).forEach(t => { susCnt[t] = (susCnt[t] || 0) + 1; });
+      const susLines = Object.entries(mi.sus).filter(([a, b]) => r.players[a] && r.players[b]).map(([a, b]) => `${esc(nick(r, a))} → ${esc(nick(r, b))}`);
       card = `${me.alive === false ? '<div class="secret bad"><span class="lbl">죽었어요</span><b class="q">이제 관전만 해요. 죽은 사람끼리만 보이는 채팅을 쓸 수 있어요</b></div>' : ''}
+        ${mi.noVote === myId && g.phase !== 'night' ? '<div class="secret bad"><span class="lbl">숨었다 나왔어요</span><b class="q">어젯밤 숨어 있어서 오늘은 투표를 못 해요</b></div>' : ''}
+        ${evBox}${codeBox}${predBox}
         ${mi.muted === myId && g.phase !== 'night' ? '<div class="secret bad"><span class="lbl">뿡!</span><b class="q">방귀를 맞아서 오늘 낮에는 말을 못 해요. 투표는 할 수 있어요</b></div>' : ''}
         <div class="secret"><span class="lbl">내 역할 · ${mi.day}일째</span><b class="big">${me.role === '암살자' ? '마피아 <small>(암살자)</small>' : esc(me.role || '관전')}</b><p class="small">${DESC[me.role] || ''}</p>
-        ${mates.length ? `<p class="small">마피아 편 동료: <b>${mates.map(x => esc(nick(r, x.id)) + '(' + x.role + ')').join(', ')}</b></p>` : ''}</div>
-        ${me.role === '경찰' && (me.res || []).length ? `<span class="lbl">조사 결과</span><ul class="wordlist">${me.res.map(x => `<li><span>${x.day}일째 ${esc(x.nick)}</span><b>${x.mafia ? '마피아!' : '마피아 아님'}</b></li>`).join('')}</ul>` : ''}
+        ${mates.length ? `<p class="small">마피아 편 동료: <b>${mates.map(x => esc(nick(r, x.id)) + '(' + x.role + ')').join(', ')}</b></p>` : ''}
+        ${me.lover && r.players[me.lover] ? `<p class="small lover-line">💗 연인: <b>${esc(nick(r, me.lover))}</b> · 한 명이 죽으면 둘 다 쓰러져요</p>` : ''}</div>
+        ${me.role === '경찰' && (me.res || []).length ? `<span class="lbl">조사 결과</span><ul class="wordlist">${me.res.map(x => `<li><span>${x.day}일째 ${esc(x.nick)}</span><b>${x.fail ? '정전으로 실패' : x.mafia ? '마피아!' : '마피아 아님'}</b></li>`).join('')}</ul>` : ''}
+        ${me.role === '탐정' && (me.dres || []).length ? `<span class="lbl">탐정 결과</span><ul class="wordlist">${me.dres.map(x => `<li><span>${x.day}일째 ${esc(x.a)} · ${esc(x.b)}</span><b>${x.fail ? '정전으로 실패' : x.same ? '같은 편' : '다른 편'}</b></li>`).join('')}</ul>` : ''}
         ${act}
-        <span class="lbl">참가자</span><ul class="wordlist">${Object.keys(r.players).map(id => `<li class="${mi.dead.includes(id) ? 'out' : ''}"><span>${esc(nick(r, id))}${id === myId ? ' (나)' : ''}</span><b>${mi.dead.includes(id) ? '죽음' : '살아 있음'}</b></li>`).join('')}</ul>`;
+        <span class="lbl">참가자</span><ul class="wordlist maf-ppl">${Object.keys(r.players).map(id => { const dead = mi.dead.includes(id), sc = susCnt[id] || 0;
+          const canSus = g.phase === 'talk' && me.alive && !dead && id !== myId;
+          return `<li class="${dead ? 'out' : ''} ${sc ? 'sus' : ''}"><span>${esc(nick(r, id))}${id === myId ? ' (나)' : ''}${sc ? ` <i class="sus-n">의심 ${sc}</i>` : ''}</span>${canSus ? `<button type="button" class="btn tiny ${mi.sus[myId] === id ? '' : 'ghost'}" data-msus="${esc(id)}">${mi.sus[myId] === id ? '의심 중' : '의심'}</button>` : `<b>${dead ? '죽음' : '살아 있음'}</b>`}</li>`; }).join('')}</ul>
+        ${g.phase === 'talk' && susLines.length ? `<p class="small sus-lines">${susLines.join('<br>')}</p>` : ''}`;
     } else if (r.mode === 'chain') {
       const ch = Game.chainInfo(g), needTxt = ch.need.map(x => `'${esc(x)}'`).join(' 또는 ');
       const lastBtn = ch.last && ch.last.by !== myId && g.phase === 'talk' ? `<div class="who-btns"><button type="button" class="btn ghost ${(ch.last.cno || []).includes(myId) ? 'on' : ''}" data-cno="${ch.n}">'${esc(ch.last.word)}' 그런 말 없어!${(ch.last.cno || []).length ? ' ' + ch.last.cno.length : ''}</button></div>` : '';
@@ -1748,7 +1776,11 @@
     else if (b.dataset.banpick) Net.setBanPick(b.dataset.banpick === '1');
     else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
     else if (b.dataset.whoopt) { const k = b.dataset.whoopt, v = b.dataset.v; Net.setWhoOpt(k, k === 'lv' || k === 'sgen' ? v : v === '1'); }
-    else if (b.dataset.mrole) { const r = Net.room(); if (r && Net.setMafRoles) { const all = ['암살자', '스파이', '군인', '방귀쟁이', '기자', '정치인', '영매'], cur = Array.isArray(r.mafRoles) ? r.mafRoles : all; Net.setMafRoles(cur.includes(b.dataset.mrole) ? cur.filter(x => x !== b.dataset.mrole) : cur.concat(b.dataset.mrole)); } }
+    else if (b.dataset.mhide) Net.act('mhide', b.dataset.mhide === '1');
+    else if (b.dataset.msus) { const r = Net.room(), mi = r && r.game && Game.mafiaInfo(r.game, Net.myId); Net.act('msus', mi && mi.sus[Net.myId] === b.dataset.msus ? '' : b.dataset.msus); }
+    else if (b.dataset.mpred) { const [k, v] = b.dataset.mpred.split(':'); Net.act('mpred', k === 'exec' ? { k, id: v } : { k, t: v }); }
+    else if (b.dataset.mafopt) { if (Net.setWhoOpt) Net.setWhoOpt('maf' + b.dataset.mafopt, b.dataset.v === '1'); }
+    else if (b.dataset.mrole) { const r = Net.room(); if (r && Net.setMafRoles) { const all = ['암살자', '스파이', '사기꾼', '군인', '방귀쟁이', '기자', '정치인', '영매', '탐정', '겁쟁이', '연인'], cur = Array.isArray(r.mafRoles) ? r.mafRoles : all; Net.setMafRoles(cur.includes(b.dataset.mrole) ? cur.filter(x => x !== b.dataset.mrole) : cur.concat(b.dataset.mrole)); } }
     else if (b.dataset.wans) Net.act('wans', b.dataset.wans);
     else if (b.dataset.wdone) Net.act('wdone', 1);
     else if (b.dataset.cnext) Net.act('cnext', 1);
@@ -1958,7 +1990,7 @@
     const src = Net.imgOf ? Net.imgOf(i[1]) : '';
     return src ? `<img class="chat-img" src="${esc(src)}" alt="사진" data-img="${esc(i[1])}">` : '<span class="muted small">사진 불러오는 중…</span>';
   }
-  let chatTeams = null;
+  let chatTeams = null, chatMaf = null;   // 룡 요청(12-28): 마피아 편이 쓴 말은 마피아 편에게만 빨간색
   function msgHtml(m, roles, canPin) {
     // 룡 요청(12-24): 게임이 내는 글은 일반 채팅과 구분되게 "게임" 표시와 다른 바탕
     if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')} ${m.ch === 'game' ? 'gm' : ''}" data-id="${esc(m.id || '')}">${m.ch === 'game' ? '<i class="gtag">게임</i>' : ''}${esc(m.text)}</div>`;
@@ -1966,8 +1998,8 @@
     if (m.anon) m = Object.assign({}, m, { anon: false });
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
-    const tm = chatTeams && chatTeams[m.from];
-    return `<div class="msg ${tm ? 'tm-' + tm : ''} ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon, m.acc, m.face)}
+    const tm = chatTeams && chatTeams[m.from], mred = chatMaf && !m.only && chatMaf.includes(m.from);
+    return `<div class="msg ${tm ? 'tm-' + tm : ''} ${mred ? 'maf-red' : ''} ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon, m.acc, m.face)}
         <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : m.only === 'court' ? '작전 회의' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
@@ -2013,16 +2045,20 @@
     ['마피아', 'maf', '밤마다 마피아끼리 상의해서 한 명을 없애요. 마피아끼리만 보이는 채팅이 있어요.'],
     ['암살자', 'maf', '마피아 중 한 명(마피아 2명 이상일 때). 낮에 한 번, 내 비밀 카드에서 사람 이름을 누르고 그 사람 역할을 누르면 암살해요. 맞히면 그 사람이 바로 처형, 틀리면 내가 죽고 정체가 들켜요.'],
     ['스파이', 'maf', '마피아 편(10명부터). 경찰이 조사해도 시민으로 나와요. 마피아 채팅을 같이 써요.'],
+    ['사기꾼', 'maf', '마피아 편(10명부터, 스파이 대신 나올 수 있어요). 밤에 시민 한 명에게 누명을 씌워요. 그날 밤 경찰이 그 사람을 조사하면 마피아로 나와요.'],
     ['경찰', 'cit', '밤마다 한 명을 골라 마피아인지 조사해요. 결과는 내 카드에만 떠요.'],
     ['의사', 'cit', '밤마다 한 명을 골라 지켜요. 마피아가 그 사람을 노렸으면 살아나요.'],
     ['기자', 'cit', '게임에서 한 번, 밤에 한 명을 골라 아침에 그 사람 직업을 모두에게 공개해요.'],
     ['방귀쟁이', 'cit', '밤마다 한 명에게 방귀를 뀌어요. 그 사람은 다음 낮에 채팅을 못 해요.'],
     ['군인', 'cit', '마피아에게 한 번 공격당해도 버텨요.'],
     ['정치인', 'cit', '낮 투표에서 내 표가 2표로 세져요.'],
+    ['탐정', 'cit', '밤마다 두 사람을 골라요. 다음 날 아침 내 카드에 둘이 같은 편인지 다른 편인지 떠요.'],
+    ['겁쟁이', 'cit', '게임에서 한 번, 밤에 숨을 수 있어요. 그 밤엔 마피아 공격이 안 통하지만 다음 날 투표를 못 해요.'],
+    ['연인', 'cit', '7명부터. 시민 편 두 명이 서로 연인인 걸 알고 시작해요(원래 역할은 그대로). 한 명이 죽으면 다른 한 명도 슬픔에 쓰러져요.'],
     ['영매', 'cit', '죽은 사람들끼리 하는 채팅을 몰래 볼 수 있어요.'],
     ['시민', 'cit', '능력은 없어요. 토론과 투표로 마피아를 찾아요.']];
   function mafRoleHtml() {
-    return `<div class="night-order"><b>밤 순서</b>${['마피아', '경찰', '의사', '기자', '방귀쟁이'].map(x => `<span>${x}</span>`).join('<i>→</i>')}</div>
+    return `<div class="night-order"><b>밤 순서</b>${['마피아', '사기꾼', '경찰', '탐정', '의사', '기자', '방귀쟁이', '겁쟁이'].map(x => `<span>${x}</span>`).join('<i>→</i>')}</div>
       <h3 class="role-h">역할 한눈에 보기</h3><div class="role-grid">${MAF_ROLES.map(([n, t, d]) => `<div class="role-c ${t}"><div class="role-top"><b>${n}</b><span class="role-team">${t === 'maf' ? '마피아 편' : '시민 편'}</span></div><p>${esc(d)}</p></div>`).join('')}</div>`;
   }
   // 신고 (룡 요청 12-24): 이유를 고르면 방장 컴퓨터로 가요. 누가 했는지는 안 보여요
@@ -2085,6 +2121,7 @@
     if (r.mode === 'relay' && g.phase === 'relay' && ((g.d.task || {})[my] || {}).kind === 'write' && !(g.d.sub || {})[my]) return { act: 'ptext', label: '설명', max: 40 };
     if ((r.mode === 'liar' || r.mode === 'draw') && g.phase === 'guess' && g.sec[my] && g.sec[my].caught) return { act: 'text', label: '정답', max: 20 };
     if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return { act: 'line', label: '소설 문장', max: 400, need: Game.novelInfo(g, my).need };
+    if (r.mode === 'mafia' && g.phase === 'will' && (Game.mafiaInfo(g, my) || {}).willFor === my) return { act: 'mwill', label: '유언', max: 40 };
     return null;
   }
   const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];
@@ -2115,6 +2152,8 @@
   function renderChat(r) {
     const now = Date.now(), g = r.game, playing = isPlaying(r);
     const roles = playing && r.mode === 'court' && g.d.roles ? g.d.roles : {};
+    { const ms0 = playing && r.mode === 'mafia' && g.sec ? g.sec[Net.myId] : null;
+      chatMaf = ms0 && Array.isArray(ms0.mates) && Game.ROLE_TEAM && Game.ROLE_TEAM[ms0.role] === 'm' ? [Net.myId].concat(ms0.mates.map(x => typeof x === 'string' ? x : x.id)) : null; }
     chatTeams = playing && g.teams ? g.teams : (!playing && r.teams && r.mode !== 'chat' ? Object.fromEntries(Object.values(r.players).filter(p => p.team).map(p => [p.id, p.team])) : null);   // 룡 요청(12-25): 팀전은 채팅에도 팀 색
     const vis = r.chat;
     // 답을 내 카드에 쓰는 게임은 게임 채팅이 따로 필요 없어요: 채팅 하나에 게임 안내와 수다를 같이 보여요
