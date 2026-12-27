@@ -1416,3 +1416,33 @@ html.mob .chat-tool.team-tool{padding-left:8px;padding-right:8px;white-space:now
 html.mob .land-grid{gap:4px}
 html.mob .lcell b{font-size:14px}
 html.mob .lcell span{font-size:10px}
+/* 방 위 정보 줄: PC는 그대로, 좁은 화면은 [나가기·방 이름·시간] / [상태·코드] / [버튼 같은 크기] 세 줄 */
+.rh-btns{display:contents}
+html.mob .roomhead{grid-template-areas:"leave name time" "info info info" "game game game";align-items:center}
+html.mob .rh-name{display:contents}
+html.mob .rh-name h1{grid-area:name;min-width:0}
+html.mob .rh-name p{grid-area:info;margin:0;row-gap:8px}
+html.mob .rh-time b{font-size:22px}
+html.mob .rh-btns{display:flex;flex:1 0 100%;gap:6px}
+html.mob .rh-btns .linkbtn{flex:1 1 0;min-width:0;margin:0;padding:5px 0;text-align:center;position:relative}
+html.mob .rh-btns .linkbtn[hidden]{display:none}
+html.mob .roomhead .newsbtn.new::after{top:-6px;right:-6px;width:9px;height:9px}
+@keyframes newsBlinkBg{0%,100%{background:transparent}50%{background:rgba(255,230,109,.28)}}
+html.mob .roomhead .linkbtn.newsbtn.new{animation:newsBlinkBg 1.1s ease-in-out infinite;opacity:1}
+/* 케이팝 덕후 퀴즈 (룡 요청 12-28) */
+.kq-opts .btn{text-align:left}
+.spy-opts .btn.right,.spy-opts .btn.right:disabled{background:#2fbf71;border-color:#1b7a46;color:#fff}
+.kbal-row{display:flex;align-items:stretch;gap:10px;margin:12px 0}
+.kbal-row i{align-self:center;font-style:normal;font-weight:800;color:var(--line);font-size:15px}
+.kbal-btn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;font-size:17px;line-height:1.35;white-space:normal;text-align:center}
+.kbal-btn span{font-size:13px;font-weight:800;opacity:.7}
+.kbal-btn b{font-size:20px}
+.kbal-btn:disabled{opacity:1}
+.fanq-form{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.fanq-form label{display:flex;flex-direction:column;gap:4px;font-weight:800}
+.fanq-form input{width:100%;box-sizing:border-box;padding:10px 12px;border:3px solid var(--line);font:inherit;font-size:16px}
+.fanq-pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px}
+html.mob .fanq-pair{grid-template-columns:1fr}
+html.mob .kbal-btn{font-size:14px;padding:12px 6px}
+.fanq-pair .lbl{grid-column:1/-1;margin:0}
+html.mob .fanq-pair{grid-template-columns:minmax(0,1fr) 34%}

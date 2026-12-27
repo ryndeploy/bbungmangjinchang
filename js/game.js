@@ -3165,6 +3165,7 @@ window.Game = (() => {
   // 라운드 수를 고를 수 있는 모드. unit: 라운드 / 바퀴(모두 한 번씩) / 판(게임 전체를 이어서 다시)
   // 0 = 기본(사람 수에 맞춰 자동)
   const ROUND_OPTS = {
+    kquiz: { opts: [8, 10, 15], unit: '문제', def: '10' }, kbal: { opts: [5, 7, 10], unit: '문제', def: '7' }, fanq: { opts: [2, 3, 4], unit: '문제씩', def: '3' },
     tele: { opts: [3, 5, 7], unit: '라운드', def: '5' }, bid: { opts: [3, 5, 7], unit: '라운드', def: '5' }, worst: { opts: [3, 5, 7], unit: '라운드', def: '3' },
     court: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' }, fake: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' },
     liar: { opts: [1, 2, 3, 5], unit: '라운드', def: '1~2' }, draw: { opts: [1, 2, 3, 5], unit: '라운드', def: '1~2' }, debate: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' },
@@ -3196,6 +3197,7 @@ window.Game = (() => {
     duel: { label: '한 차례 시간', opts: [20, 30, 45, 60], def: 30 },
     board: { label: '미션 시간', opts: [20, 30, 40, 60], def: 40 },
     letter: { label: '편지 쓰는 시간', opts: [120, 180, 240, 300, 420], def: 240 },
+    kquiz: { label: '푸는 시간', opts: [10, 15, 20, 30], def: 20 }, kbal: { label: '고르는 시간', opts: [10, 15, 20], def: 15 }, fanq: { label: '맞히는 시간', opts: [20, 30, 45, 60], def: 30 },
     chain: { label: '한 사람 시간', opts: [5, 7, 10, 15, 20], def: 10 },
     mafia: { label: '낮 토론 시간', opts: [60, 90, 120, 180, 240], def: 120 },
     doodle: { label: '그리는 시간', opts: [45, 60, 90, 120], def: 90 },
@@ -3248,6 +3250,10 @@ window.Game = (() => {
     { id: 'au', name: 'AU 뽑기', desc: '관계·세계관·사건을 뽑아 즉석 AU를 만들고, 각자 그 AU로 짧은 썰을 써서 공개해요', min: 2, secs: 0 },
     { id: 'letter', name: '편지 교환', desc: '편지지 조건에 맞춰 상대(캐릭터)에게 편지를 쓰고, 한 통씩 열어 봐요', min: 2, secs: 0 },
     { id: 'skit', name: '즉흥 상황극', desc: '상황 카드와 몰래 받은 목표로 채팅 연기를 해요. 장면이 끝나면 서로의 목표를 맞혀요', min: 2, secs: 0 },
+    // 룡 요청(12-28): 케이팝 덕후 퀴즈 3종 (커뮤 탭)
+    { id: 'kquiz', name: '덕질 상식 퀴즈', desc: '팬덤 용어, 티켓팅, 음방, 앨범·포카 같은 덕질 문화 퀴즈! 4지선다와 초성 문제를 빨리 맞혀요', min: 2, secs: 0 },
+    { id: 'fanq', name: '최애 영업 퀴즈', desc: '각자 최애 문제를 쓰고 서로 맞혀요. 마지막에 제일 영업 잘한 사람이 영업왕', min: 2, secs: 0 },
+    { id: 'kbal', name: '덕후 밸런스 눈치', desc: '덕질 밸런스 질문에서 다수가 고를 쪽을 맞혀요. 내 취향 말고 눈치 싸움', min: 3, secs: 0 },
     // 룡 요청(12-24): 게임 없이 이야기만 나누는 방
     { id: 'chat', name: '수다방', desc: '게임 없이 친구들이랑 편하게 수다만 떨어요. 뿡과 반응 버튼은 그대로 써요', min: 1, secs: 0, noGame: true }
   ];
@@ -3433,6 +3439,19 @@ window.Game = (() => {
       secs.push({ h: '안 보고 그린 그림', rows: (d.hist || []).map(x => ({ t: `${x.nick}: ${x.word}`, s: x.by ? x.by + ' 님이 맞힘' : '아무도 못 맞힘', hl: !!x.by })) });
     } else if (g.mode === 'relay') {
       (d.chains || []).forEach((c, i) => secs.push({ h: `${i + 1}. 처음 제시어 '${c.start}'`, rows: c.items.map(x => ({ t: x.kind === 'text' ? `${x.nick}: "${x.text}"` : `${x.nick}: (그림)`, s: '' })) }));
+    } else if (g.mode === 'kquiz') {
+      const R = d.right || {};
+      secs.push({ h: '덕력 순위', rows: Object.keys(g.pts).sort((a, b) => (R[b] || 0) - (R[a] || 0)).map((id, i) => ({ t: N(id), s: `${g.rounds}문제 중 ${R[id] || 0}개 맞힘`, hl: i === 0 && R[id] > 0 })) });
+      secs.push({ h: '문제와 정답', rows: (d.hist || []).map((h, i) => ({ t: `${i + 1}. ${h.q}`, s: `정답 ${h.a} · ` + (h.ok.length ? `1등 ${h.ok[0]}` + (h.ok.length > 1 ? ` 외 ${h.ok.length - 1}명` : '') : '아무도 못 맞힘'), hl: !h.ok.length })) });
+    } else if (g.mode === 'kbal') {
+      const H = d.hit || {};
+      secs.push({ h: '눈치 순위', rows: Object.keys(g.pts).sort((a, b) => (H[b] || 0) - (H[a] || 0)).map((id, i) => ({ t: N(id), s: `다수 쪽 ${H[id] || 0}번`, hl: i === 0 && H[id] > 0 })) });
+      secs.push({ h: '덕후들의 선택', rows: (d.hist || []).map(h => ({ t: `${h.a} vs ${h.b}`, s: `${h.ca} : ${h.cb}` + (h.A.length ? ` · A ${h.A.join(', ')}` : '') + (h.B.length ? ` · B ${h.B.join(', ')}` : ''), hl: h.ca !== h.cb })) });
+    } else if (g.mode === 'fanq') {
+      if (d.king && d.king.length) secs.push({ h: '영업왕', rows: d.king.map(k => ({ t: k.nick, s: `최애 ${k.idol} · ${k.n}표 +40`, hl: true })) });
+      const idols = Object.keys(d.idol || {});
+      if (idols.length) secs.push({ h: '모두의 최애', rows: idols.map(id => ({ t: `${N(id)}: ${d.idol[id]}`, s: `맞힌 사람 ${(d.sold || {})[id] || 0}명`, hl: false })) });
+      if ((d.hist || []).length) secs.push({ h: '최애 문제', rows: d.hist.map(h => { const ok = h.list.filter(x => x.ok).map(x => x.nick); return { t: `${h.main}: ${h.q}`, s: `정답 ${h.ans} · ` + (ok.length ? '맞힘 ' + ok.join(', ') : '아무도 못 맞힘'), hl: ok.length > 0 }; }) });
     } else if (g.mode === 'spyteam') {
       secs.push({ h: '숨어 있던 스파이', rows: ['R', 'B'].filter(t => d.spy[t]).map(t => ({ t: `${TEAM_NAME[t]} 팀 안의 스파이: ${N(d.spy[t])}`, s: `진짜 팀은 ${TEAM_NAME[otherT(t)]}`, hl: true })) });
       secs.push({ h: '문제 기록', rows: (d.hist || []).map((h, i) => ({ t: `${i + 1}. ${h.q}`, s: `정답 ${h.a} · 레드 ${h.R} · 블루 ${h.B}` })) });
@@ -5633,6 +5652,337 @@ window.Game = (() => {
     return { mode: g.mode, rep: g.d.rep || {}, my: (g.teams || {})[my] || '', sec: g.sec[my] || {}, d: g.d, TYPE_WIN, LAND_N, otherT, TEAM_NAME };
   }
 
+  /* ================= 케이팝 덕후 퀴즈 3종 (룡 요청 12-28, 커뮤 탭) =================
+     실제 아이돌 이름·노래 가사는 넣지 않아요. 덕질 문화 상식만. (최애 영업 퀴즈는 플레이어가 직접 써요) */
+  // [질문, 보기 4개(첫 번째가 정답, 게임 때 섞어요)] 또는 [초성 · 뜻, null, [정답들]]
+  const KQUIZ = [
+    ["'최애'의 뜻은?", ['가장 좋아하는 멤버', '처음 좋아한 멤버', '가장 나이 많은 멤버', '가장 키 큰 멤버']],
+    ["'차애'는 무슨 뜻일까요?", ['최애 다음으로 좋아하는 멤버', '차 타고 가는 덕질', '차갑게 식은 팬심', '두 번째 앨범']],
+    ['덕질을 처음 시작하는 것을 뭐라고 할까요?', ['입덕', '탈덕', '휴덕', '성덕']],
+    ['덕질을 그만두는 것은?', ['탈덕', '입덕', '덕계못', '올팬']],
+    ['덕질을 잠시 쉬는 것은?', ['휴덕', '탈덕', '재덕', '입덕']],
+    ['좋아하는 가수를 직접 만나는 등 꿈을 이룬 덕후를 줄여서?', ['성덕', '성팬', '덕성', '찐덕']],
+    ["'덕계못'의 뜻은?", ['덕후는 계를 못 탄다', '덕질 계획을 못 세운다', '덕후는 계속 못 참는다', '덕질 계정을 못 찾는다']],
+    ['아이돌에 관심 없는 일반인을 덕후들이 부르는 말은?', ['머글', '뉴비', '라이트', '올팬']],
+    ['그룹의 모든 멤버를 다 좋아하는 팬은?', ['올팬', '개인팬', '솔로팬', '차애팬']],
+    ['같이 덕질하는 친구를 줄여서?', ['덕메', '덕친구', '팬메', '덕후메']],
+    ["'음방'은 무엇의 줄임말?", ['음악 방송', '음원 방송', '음향 방송', '음성 방송']],
+    ['음악 방송 무대를 미리 찍어 두는 것을 뭐라고 할까요?', ['사전 녹화', '생방송', '드라이 리허설', '본방 사수']],
+    ['무대 마지막에 카메라가 한 멤버를 클로즈업하는 순간을 부르는 말은?', ['엔딩요정', '센터요정', '마무리왕', '끝판왕']],
+    ['한 멤버만 따라 찍은 무대 영상은?', ['직캠', '풀캠', '뮤비', '티저']],
+    ['콘서트에서 팬들이 들고 흔드는 공식 불빛 굿즈는?', ['응원봉', '슬로건', '피켓', '전광판']],
+    ['노래 사이사이 팬들이 정해진 구호를 외치는 것은?', ['응원법', '떼창', '추임새', '랩 배틀']],
+    ['콘서트에서 관객이 다 같이 노래를 부르는 것은?', ['떼창', '응원법', '합창단', '리허설']],
+    ['공연 마지막 곡이 끝난 뒤 다시 나와 부르는 무대는?', ['앙코르', '리허설', '오프닝', '인터미션']],
+    ['앨범에 랜덤으로 들어 있는 멤버 사진 카드를 줄여서?', ['포카', '폴카', '사카', '멤카']],
+    ["'미공포'의 뜻은?", ['미공개 포토카드', '미니 공식 포스터', '미리 공개한 포인트 안무', '미국 공연 포스터']],
+    ['판매처에서 추첨으로 특별 포토카드를 주는 이벤트를 흔히 뭐라고 할까요?', ['럭키드로우', '럭키박스', '골든티켓', '럭키세븐']],
+    ['앨범을 여러 장 뜯어 원하는 포카를 찾는 것을 뭐라고 할까요?', ['앨범깡', '앨범탑', '앨범런', '앨범폭']],
+    ['앨범 발매 첫 주의 판매량을 뭐라고 할까요?', ['초동', '첫동', '주동', '초판']],
+    ['곡을 계속 재생해서 음원 순위를 올리는 것을 줄여서?', ['스밍', '다운', '리플', '직캠']],
+    ['정해진 시간에 팬들이 다 같이 스트리밍·투표를 몰아서 하는 것은?', ['총공', '단공', '합공', '떼공']],
+    ['음원 차트 1위를 모두 차지하는 것을 뭐라고 할까요?', ['올킬', '줄세우기', '역주행', '롱런']],
+    ['한 가수의 곡들이 차트 상위권을 줄줄이 차지하는 것은?', ['줄세우기', '올킬', '역주행', '차트인']],
+    ['예전에 나온 곡이 뒤늦게 차트에서 오르는 것은?', ['역주행', '재발매', '리메이크', '정주행']],
+    ['한 음악 방송에서 같은 곡으로 3주 연속 1위를 하는 것은?', ['트리플 크라운', '해트트릭', '그랜드슬램', '퍼펙트 올킬']],
+    ['앨범 대표곡으로 활동하는 곡은?', ['타이틀곡', '수록곡', '보너스 트랙', '인트로']],
+    ['타이틀곡이 아닌, 앨범에 같이 실린 곡은?', ['수록곡', '선공개곡', 'OST', '리믹스']],
+    ['앨범 발매 전에 먼저 공개하는 곡은?', ['선공개곡', '후속곡', '리패키지', '히든 트랙']],
+    ['이미 나온 앨범에 새 곡을 더해 다시 내는 앨범은?', ['리패키지 앨범', '정규 앨범', '싱글 앨범', '라이브 앨범']],
+    ['보통 곡 수가 가장 많은 앨범은?', ['정규 앨범', '미니 앨범', '싱글 앨범', '디지털 싱글']],
+    ['새 앨범으로 활동을 다시 시작하는 것은?', ['컴백', '데뷔', '리부트', '재결합']],
+    ['컴백 전에 짧게 공개되는 예고 영상·사진은?', ['티저', '리액션', '비하인드', '메이킹']],
+    ['앨범 수록곡을 조금씩 이어 들려주는 미리듣기 영상은?', ['하이라이트 메들리', '뮤직비디오', '안무 영상', '리릭 비디오']],
+    ['앨범 발매 날 기자와 팬 앞에서 처음 무대를 보여 주는 행사는?', ['쇼케이스', '팬미팅', '시상식', '팬사인회']],
+    ['팬이 앨범에 사인을 받고 가수와 짧게 대화하는 행사를 줄여서?', ['팬싸', '팬미', '팬콘', '팬캠']],
+    ['가수와 팬이 게임과 토크로 만나는 행사는?', ['팬미팅', '쇼케이스', '시상식', '음악 방송']],
+    ['곡에서 가장 귀에 꽂히는 부분을 뭐라고 할까요?', ['킬링파트', '브릿지', '인트로', '아웃트로']],
+    ['곡의 대표적인, 따라 하기 쉬운 동작은?', ['포인트 안무', '프리스타일', '칼군무', '댄스 브레이크']],
+    ['멤버들의 동작이 칼같이 딱 맞는 군무는?', ['칼군무', '떼군무', '정군무', '일자군무']],
+    ['노래 중간에 춤만 보여 주는 구간은?', ['댄스 브레이크', '브릿지', '후렴', '간주 점프']],
+    ['가수의 춤을 똑같이 따라 추는 영상은?', ['커버 댄스', '리액션', '직캠', '티저']],
+    ['노래가 랜덤으로 나오면 아는 사람이 나와서 춤추는 놀이는?', ['랜덤 플레이 댄스', '댄스 배틀', '플래시몹', '커버 대회']],
+    ['짧은 영상으로 노래의 춤 일부를 따라 하게 퍼뜨리는 것은?', ['챌린지', '티저', '리액션', '하이라이트']],
+    ['그룹에서 노래를 가장 중심으로 맡는 포지션은?', ['메인보컬', '리드보컬', '서브보컬', '메인래퍼']],
+    ['그룹에서 춤을 가장 중심으로 맡는 포지션은?', ['메인댄서', '리드보컬', '센터', '막내']],
+    ['그룹을 이끌고 대표로 인사하는 멤버는?', ['리더', '센터', '맏형', '매니저']],
+    ['무대 대형에서 가운데 서는 멤버를 부르는 말은?', ['센터', '포인트', '메인', '중심조']],
+    ['그룹에서 가장 어린 멤버는?', ['막내', '맏내', '새내기', '꼬맹이']],
+    ['나이는 제일 많은데 막내처럼 귀여운 멤버를 부르는 말은?', ['맏내', '막형', '큰막', '맏막']],
+    ['데뷔하기 전 기획사에서 훈련받는 사람은?', ['연습생', '인턴', '후보생', '신인']],
+    ['데뷔가 거의 정해진 연습생 그룹을 부르는 말은?', ['데뷔조', '신인조', '예비조', '확정조']],
+    ['공식 팬클럽에 붙인 고유한 이름은?', ['팬덤명', '그룹명', '응원명', '구호']],
+    ['팬들이 최애 생일에 카페를 꾸며 여는 이벤트를 줄여서?', ['생카', '생팬', '생축카', '생일팝']],
+    ['생일 카페에서 음료 컵에 끼워 주는 특전은?', ['컵홀더', '코스터', '스티커', '포스터']],
+    ['팬들이 가수에게 선물이나 도시락 등을 보내는 것은?', ['서포트', '역조공', '리액션', '팝업']],
+    ['가수가 반대로 팬에게 선물을 주는 것은?', ['역조공', '답조공', '팬서비스', '역서포트']],
+    ['가수를 따라다니며 사진을 찍어 올리는 팬 사이트 운영자를 줄여서?', ['홈마', '홈팬', '사팬', '찍덕']],
+    ['공연장에서 팬들이 펼쳐 드는 문구 수건이나 천은?', ['슬로건', '현수막', '응원봉', '배너']],
+    ['팬이 직접 찍은 사진을 줄여서?', ['직찍', '셀카', '공식컷', '프리뷰']],
+    ['피 튀길 만큼 치열한 티켓팅을 뜻하는 말은?', ['피켓팅', '광클', '대기전쟁', '혈표']],
+    ['누가 취소한 표를 노려 잡는 티켓팅은?', ['취켓팅', '재켓팅', '양켓팅', '늦켓팅']],
+    ['티켓팅에서 마우스를 엄청 빠르게 누르는 것은?', ['광클', '연클', '폭클', '빛클']],
+    ['무대 앞에서 서서 보는 구역은?', ['스탠딩', '지정석', '시야제한석', '2층석']],
+    ['무대가 일부 가려져서 보이는 좌석은?', ['시야제한석', '스탠딩', 'VIP석', '1열']],
+    ['공연장이나 팝업에서 파는 공식 상품을 흔히 뭐라고 할까요?', ['MD', 'OST', 'MR', 'AR']],
+    ['반주만 있고 목소리는 없는 음원은?', ['MR', 'AR', 'OST', 'EP']],
+    ['드라마나 영화에 들어가는 노래는?', ['OST', 'MR', 'CM송', '인트로']],
+    ['무대에서 귀에 꽂고 반주와 자기 목소리를 듣는 장비는?', ['인이어', '헤드셋', '핀마이크', '모니터 스피커']],
+    ['춤추면서 노래할 때 많이 쓰는, 머리에 거는 마이크는?', ['헤드셋 마이크', '핸드 마이크', '스탠드 마이크', '핀 마이크']],
+    ['가수가 팬들과 하는 실시간 방송을 줄여서?', ['라방', '생방', '실방', '팬방']],
+    ['기획사가 직접 만들어 올리는 예능·브이로그 영상을 줄여서?', ['자컨', '공컨', '자영', '팬컨']],
+    ['무대 뒤 모습을 담은 영상은?', ['비하인드', '티저', '하이라이트', '직캠']],
+    ['다른 사람을 내 가수의 팬으로 만드는 것은?', ['영업', '전도', '광고', '홍보팀']],
+    ['팬이 가수에게 과한 칭찬을 쏟아내는 말을 뭐라고 할까요?', ['주접', '주책', '주사', '주문']],
+    ['덕질 전용 SNS 계정을 줄여서?', ['덕계', '팬계', '부계', '본계']],
+    ['공연에서 부르는 곡 순서 목록은?', ['셋리스트', '큐카드', '대본', '트랙넘버']],
+    ['여러 나라를 돌며 하는 공연은?', ['월드 투어', '앵콜 콘', '팬콘', '단독 콘']],
+    ['팬미팅과 콘서트를 합친 공연을 줄여서?', ['팬콘', '팬쇼', '콘미', '팬페스타']],
+    ['앨범 판매량 100만 장을 넘긴 앨범을 뭐라고 할까요?', ['밀리언셀러', '하프 밀리언', '골드', '플래티넘']],
+    ['CD 대신 카드나 칩으로 음원을 듣는 앨범은?', ['키트 앨범', '디지털 싱글', 'LP', '카세트']],
+    ['아이돌을 뽑는 경쟁형 방송은?', ['오디션 서바이벌', '리얼리티', '토크쇼', '음악 방송']],
+    ['음악 방송에서 1위를 한 뒤 하는 무대는?', ['앵콜 무대', '오프닝 무대', '사전 무대', '리허설']],
+    ['1위를 하면 하겠다고 미리 약속하는 것은?', ['1위 공약', '1위 소감', '1위 선물', '1위 기념']],
+    ['팬들이 생일 등에 지하철·건물에 거는 광고는?', ['전광판 광고', '슬로건', '현수막 응원', '포스터 나눔']],
+    ['콘서트 첫날 공연을 부르는 말은?', ['첫콘', '막콘', '중콘', '앵콘']],
+    ['콘서트 마지막 날 공연을 부르는 말은?', ['막콘', '첫콘', '끝콘', '종콘']],
+    ['그룹 안에서 몇 명만 따로 모여 활동하는 것은?', ['유닛', '솔로', '피처링', '리메이크']],
+    ['다른 가수 곡에 목소리로 참여하는 것은?', ['피처링', '유닛', '커버', '리믹스']],
+    ['콘서트 중간에 무대 대신 틀어 주는 영상은?', ['VCR', 'MR', '인터뷰', '리허설']],
+    ['음악 방송 녹화를 직접 보러 가는 것을 줄여서?', ['공방', '직방', '현방', '관방']],
+    ['포토카드를 넣어 보관하는 단단한 투명 케이스는?', ['탑로더', '바인더', '앨범 커버', '폴라로이드']],
+    ['포토카드를 모아 꽂아 두는 책은?', ['콜렉트북', '스케치북', '다이어리', '방명록']],
+    ['팬들끼리 무료로 나눠 주는 작은 선물은?', ['나눔', '서포트', '역조공', '공구']],
+    ['내 포카와 다른 사람 포카를 맞바꾸는 것은?', ['교환', '양도', '판매', '대리']],
+    ['내가 가진 표나 굿즈를 다른 사람에게 넘기는 것은?', ['양도', '교환', '대리', '분철']],
+    ['여러 명이 앨범을 같이 사서 구성품을 나눠 갖는 것은?', ['분철', '공구', '교환', '대리']],
+    ['여러 명이 모여 한꺼번에 주문하는 것을 줄여서?', ['공구', '분철', '대리구매', '나눔']],
+    ['SNS 실시간 트렌드에 오르는 것을 줄여서?', ['실트', '실검', '실방', '실차']],
+    ['그룹 노래들이 이어지는 이야기 설정을 흔히 뭐라고 할까요?', ['세계관', '스포일러', '시리즈물', '프리퀄']],
+    ['생방송 무대에서 노래를 직접 부르는 것은?', ['라이브', '립싱크', 'AR', '녹음']],
+    ['녹음된 노래에 입만 맞추는 것은?', ['립싱크', '라이브', '핸드싱크', '더빙']],
+    ['팬들이 영화관 등에서 함께 보는 단체 관람을 줄여서?', ['단관', '단콘', '합관', '총관']],
+    ['가수가 혼자(한 팀만) 여는 콘서트를 줄여서?', ['단콘', '합콘', '팬콘', '첫콘']],
+    ['여러 가수가 함께 나오는 공연을 줄여서?', ['합콘', '단콘', '팬콘', '막콘']],
+    ["'케이팝'의 '케이'는 어느 나라를 뜻할까요?", ['한국', '캐나다', '케냐', '캄보디아']],
+    ['아이돌이 처음 대중 앞에 공식적으로 나서는 것은?', ['데뷔', '컴백', '쇼케이스', '팬미팅']],
+    ['활동이 끝나고 다음 활동까지 쉬는 기간은?', ['공백기', '휴덕기', '활동기', '컴백기']],
+    ['공연 사진을 찍는 팬들의 큰 렌즈 카메라를 흔히 부르는 말은?', ['대포', '망원', '광각', '폰카']],
+    // 초성 문제: 내 카드에 답을 써요
+    ['ㅇㄷ · 덕질을 처음 시작하는 것', null, ['입덕']],
+    ['ㅌㄷ · 덕질을 그만두는 것', null, ['탈덕']],
+    ['ㅎㄷ · 덕질을 잠시 쉬는 것', null, ['휴덕']],
+    ['ㅅㄷ · 꿈을 이룬 성공한 덕후', null, ['성덕']],
+    ['ㅊㅇ · 가장 좋아하는 멤버', null, ['최애']],
+    ['ㅈㅋ · 한 멤버만 따라 찍은 영상', null, ['직캠']],
+    ['ㅇㅇㅂ · 콘서트에서 흔드는 공식 불빛 굿즈', null, ['응원봉']],
+    ['ㅍㅋ · 앨범 속 랜덤 사진 카드', null, ['포카', '포토카드']],
+    ['ㅁㄱㅍ · 미공개 포토카드를 줄여서', null, ['미공포']],
+    ['ㅊㄷ · 앨범 발매 첫 주 판매량', null, ['초동']],
+    ['ㅅㅁ · 노래를 계속 틀어 순위 올리기', null, ['스밍', '스트리밍']],
+    ['ㅇㅋ · 음원 차트 1위 싹쓸이', null, ['올킬']],
+    ['ㅇㅈㅎ · 옛날 곡이 뒤늦게 차트를 오름', null, ['역주행']],
+    ['ㅋㅂ · 새 앨범으로 돌아오기', null, ['컴백']],
+    ['ㅌㅈ · 컴백 전 예고 영상', null, ['티저']],
+    ['ㅅㅋㅇㅅ · 발매 날 첫 무대를 보여 주는 행사', null, ['쇼케이스']],
+    ['ㅍㅆ · 사인 받고 짧게 대화하는 행사', null, ['팬싸', '팬사인회']],
+    ['ㅋㄹㅍㅌ · 곡에서 제일 귀에 꽂히는 부분', null, ['킬링파트']],
+    ['ㅋㄱㅁ · 칼같이 딱 맞는 군무', null, ['칼군무']],
+    ['ㅇㄷㅇㅈ · 무대 끝 클로즈업의 주인공', null, ['엔딩요정']],
+    ['ㅁㄴ · 그룹에서 가장 어린 멤버', null, ['막내']],
+    ['ㄹㄷ · 그룹을 이끄는 멤버', null, ['리더']],
+    ['ㅇㅅㅅ · 데뷔 전 훈련받는 사람', null, ['연습생']],
+    ['ㄷㅂㅈ · 데뷔가 거의 정해진 연습생 그룹', null, ['데뷔조']],
+    ['ㅅㅋ · 생일 카페를 줄여서', null, ['생카']],
+    ['ㅇㅈㄱ · 가수가 팬에게 주는 선물', null, ['역조공']],
+    ['ㅎㅁ · 사진 찍어 올리는 팬 사이트 운영자', null, ['홈마', '홈마스터']],
+    ['ㅅㄹㄱ · 공연장에서 펼치는 문구 수건', null, ['슬로건']],
+    ['ㅍㅋㅌ · 피 튀기는 티켓팅', null, ['피켓팅']],
+    ['ㅊㅋㅌ · 취소표를 노리는 티켓팅', null, ['취켓팅']],
+    ['ㄱㅋ · 엄청 빠르게 누르기', null, ['광클']],
+    ['ㅅㅌㄷ · 서서 보는 공연 구역', null, ['스탠딩']],
+    ['ㅇㄴㅇ · 귀에 꽂는 무대 모니터 장비', null, ['인이어']],
+    ['ㅇㅇ · 남을 내 가수 팬으로 만들기', null, ['영업']],
+    ['ㅈㅈ · 가수에게 쏟아내는 과한 칭찬', null, ['주접']],
+    ['ㄷㅁ · 같이 덕질하는 친구', null, ['덕메']],
+    ['ㅁㄱ · 아이돌에 관심 없는 일반인', null, ['머글']],
+    ['ㅇㅍ · 모든 멤버를 다 좋아하는 팬', null, ['올팬']],
+    ['ㄸㅊ · 관객이 다 같이 부르는 노래', null, ['떼창']],
+    ['ㅇㅋㄹ · 마지막 곡 뒤에 다시 나와 부르는 무대', null, ['앙코르', '앵코르']],
+    ['ㅌㅇㅌㄱ · 앨범 대표곡', null, ['타이틀곡', '타이틀']],
+    ['ㅅㄹㄱ · 타이틀곡 말고 앨범에 같이 실린 곡', null, ['수록곡']],
+    ['ㄹㅍㅋㅈ · 새 곡을 더해 다시 낸 앨범', null, ['리패키지']],
+    ['ㅇㄴ · 그룹 안 소그룹 활동', null, ['유닛']],
+    ['ㅍㅊㄹ · 다른 가수 곡에 목소리로 참여', null, ['피처링']],
+    ['ㅁㅋ · 콘서트 마지막 날', null, ['막콘']],
+    ['ㄷㅋ · 혼자 여는 콘서트를 줄여서', null, ['단콘']],
+    ['ㅂㅊ · 앨범 구성품을 나눠 갖기', null, ['분철']],
+    ['ㄱㄱ · 여럿이 모여 한꺼번에 주문하기', null, ['공구', '공동구매']],
+    ['ㅇㄷ · 표나 굿즈를 남에게 넘기기', null, ['양도']],
+    ['ㅌㄹㄷ · 포카를 넣는 단단한 투명 케이스', null, ['탑로더']],
+    ['ㅅㄹㅅㅌ · 공연 곡 순서 목록', null, ['셋리스트', '셋리']],
+    ['ㄹㅂ · 실시간 라이브 방송을 줄여서', null, ['라방']],
+    ['ㅈㅉ · 팬이 직접 찍은 사진', null, ['직찍']],
+    ['ㅅㅍㅌ · 팬이 가수에게 보내는 선물과 응원', null, ['서포트']],
+    ['ㄷㅂ · 처음 공식적으로 나서는 것', null, ['데뷔']]
+  ].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i);
+  const KQUIZ_FAST = [20, 15];   // 1등 +20, 2등 +15, 나머지 맞힘 +10
+
+  SETUP.kquiz = (room, g, ps, now) => {
+    g.rounds = roundsFor(room, 'kquiz', 10);
+    const raw = freshTake(room, 'kquiz', KQUIZ, g.rounds);
+    g.d = { list: raw.map(x => x[1] ? (() => { const o = shuffle(x[1].slice()); return { q: x[0], o, a: o.indexOf(x[1][0]) }; })() : { q: x[0], o: null, a: x[2] }),
+      ans: {}, at: {}, hist: [], right: {} };
+    g.rounds = g.d.list.length;
+    sys(room, '덕질 상식 퀴즈! 덕질 용어·문화 문제가 나와요. 4지선다는 보기를 누르고, 초성 문제는 답을 써요', 'case');
+    sys(room, '맞히면 +10, 가장 빨리 맞힌 사람 +20, 두 번째 +15. 한 번 내면 못 바꿔요');
+    kqAsk(room, g, now);
+  };
+  function kqAsk(room, g, now) {
+    const q = g.d.list[g.round - 1];
+    g.phase = 'answer'; g.ends = now + T(room, 20) * S; g.d.ans = {}; g.d.at = {}; g.d.t0 = now;
+    sys(room, `${g.round}/${g.rounds}번 ${q.o ? '' : '[초성] '}${q.q}`, 'q');
+  }
+  function kqOk(q, v) { return q.o ? String(v) === String(q.a) : answerOk(v, q.a); }
+  function kqReveal(room, g, now) {
+    const q = g.d.list[g.round - 1], ids = Object.keys(g.d.ans).filter(id => room.players[id]);
+    const ok = ids.filter(id => kqOk(q, g.d.ans[id])).sort((a, b) => g.d.at[a] - g.d.at[b]);
+    ok.forEach((id, i) => { const p = KQUIZ_FAST[i] || 10; addPts(g, id, p); g.d.right[id] = (g.d.right[id] || 0) + 1; });
+    const A = q.o ? q.o[q.a] : q.a[0];
+    sys(room, `정답: ${A} · ` + (ok.length ? ok.map((id, i) => `${nick(room, id)} +${KQUIZ_FAST[i] || 10}`).join(', ') : '아무도 못 맞혔어요!'), 'reveal');
+    g.d.hist.push({ q: q.q, a: A, ok: ok.map(id => nick(room, id)), n: ids.length });
+    g.phase = 'reveal'; g.ends = now + 4 * S;
+  }
+
+  /* 덕후 밸런스 눈치: 다수가 고를 쪽을 맞혀요 */
+  const KBAL = [
+    ['티켓팅 성공', '미공포 득템'], ['1열 시야제한석', '2층 정중앙'], ['생일 카페 투어', '집에서 생일 라이브 보기'], ['평생 직캠만 보기', '평생 무대 영상만 보기'],
+    ['최애가 내 이름 불러 주기', '최애랑 사진 한 장'], ['팬싸 당첨', '콘서트 1열'], ['컴백 날짜 미리 알기', '타이틀곡 미리 듣기'], ['최애 포카 1장', '차애 포카 10장'],
+    ['앨범 깡으로 포카 모으기', '교환으로 하나씩 구하기'], ['응원봉 들고 떼창', '조용히 집중해서 감상'], ['새벽 컴백 대기', '아침에 일어나서 몰아 보기'], ['비하인드 영상', '무대 영상'],
+    ['음방 1위', '음원 차트 1위'], ['정규 앨범 한 장', '미니 앨범 두 장'], ['최애랑 같은 학교', '최애랑 같은 동네'], ['덕메 10명', '혼자 조용히 덕질'],
+    ['굿즈 전부 사기', '공연 전부 가기'], ['실물 앨범', '음원만'], ['최애의 라방', '최애의 손편지'], ['입덕 영상 다시 보기', '최신 영상 보기'],
+    ['탑로더 꾸미기', '콜렉트북에 정리하기'], ['음방 사녹 새벽 출근', '막콘 원정'], ['팬미팅', '콘서트'], ['내 최애가 센터', '내 최애가 킬링파트'],
+    ['컴백 티저 다 보기', '컴백 날까지 스포 안 보기'], ['응원법 완벽히 외우기', '내 맘대로 소리 지르기'], ['최애 셀카 매일', '최애 무대 매주'], ['해외 투어 원정', '국내 공연 전부'],
+    ['덕질 계정 공개', '덕질 계정 비밀'], ['최애 곡 하루 종일 반복', '앨범 전체 순서대로'], ['생카 컵홀더 모으기', '생카 포토존 인증'], ['시즌 그리팅', '포토북'],
+    ['최애가 내 댓글 읽기', '최애가 내 팬레터 읽기'], ['팬싸에서 말 잘하기', '팬싸에서 그냥 웃고 끝'], ['엔딩요정 직캠', '칼군무 풀캠'], ['입덕 계기 노래', '요즘 노래'],
+    ['공방 당첨', '팬싸 당첨'], ['최애의 요리 영상', '최애의 게임 영상'], ['수록곡 무대', '타이틀곡 무대'], ['콘서트 스탠딩', '콘서트 지정석'],
+    ['언박싱 영상 찍기', '혼자 조용히 뜯기'], ['나눔 받기', '내가 나눔 하기'], ['유닛 활동', '완전체 활동'], ['솔로 앨범', '그룹 앨범'],
+    ['최애랑 밥 한 끼', '최애 콘서트 평생 무료'], ['덕질 일기 쓰기', '덕질 사진만 저장'], ['슬로건 들기', '응원봉 들기'], ['생일 전광판 광고 보러 가기', '생일 서포트 모금 참여'],
+    ['직관', '집관'], ['덕질 비용 한도 정하기', '마음 가는 대로 쓰기'], ['한정판 굿즈', '많이 싸게 파는 굿즈'], ['굿즈 줄 3시간', '온라인 새로고침 3시간'],
+    ['최애가 꿈에 나오기', '최애가 내 플레이리스트 듣기'], ['취켓팅으로 버티기', '처음부터 양도 찾기'], ['컴백 쇼케이스', '컴백 첫 음방'], ['포카 앞면 예쁨', '포카 뒷면 사인'],
+    ['최애 손글씨', '최애 음성 메시지'], ['막내 라인', '맏이 라인'], ['메인보컬 직캠', '메인댄서 직캠'], ['랜플댄 참가', '랜플댄 구경'],
+    ['커버 댄스 배우기', '응원법 연습'], ['덕질 휴가 쓰기', '퇴근 후 덕질'], ['굿즈 모으기', '경험 모으기'], ['공연 전날 밤새 기다리기', '공연 당일 여유롭게'],
+    ['앵콜 무대 직캠', '1위 소감 영상'], ['최애 실물 1초', '최애 영상 통화 1분'], ['데뷔 초 영상', '최근 영상'], ['팬덤명 외치기', '최애 이름 외치기'],
+    ['덕메와 단관', '혼자 집중 관람'], ['MD 포카 세트', '랜덤 포카 한 장의 설렘'], ['최애 생일에 휴가', '컴백 날 휴가'], ['셋리스트 미리 보기', '셋리스트 스포 금지'],
+    ['최애랑 눈 마주침(착각)', '우리 구역에 손 흔들어 줌'], ['앨범 10장', '사인 앨범 1장'], ['직캠 댓글 정독', '직캠만 집중'], ['팝업 오픈런', '마감 직전 여유 방문'],
+    ['1위 공약 직관', '1위 공약 영상으로'], ['새벽 4시까지 덕질', '일찍 자고 아침 덕질'], ['나만 아는 숨은 명곡', '다 아는 히트곡'], ['공식 굿즈', '팬 제작 굿즈'],
+    ['최애 솔로곡', '그룹 단체곡'], ['3시간 서서 보기', '앉아서 편하게 보기'], ['무대 의상 레전드', '사복 패션 레전드'], ['머리 내린 스타일', '머리 올린 스타일'],
+    ['컴백마다 콘셉트 변신', '한 콘셉트 꾸준히'], ['귀여운 콘셉트', '강렬한 콘셉트'], ['라방에서 내 댓글 읽힘', '라방 다시 보기 완주'], ['덕메 영업 성공', '머글 친구 영업 성공'],
+    ['앨범 뜯자마자 포카 확인', '포토북부터 천천히'], ['투어 굿즈 모자', '투어 굿즈 티셔츠'], ['앨범 재킷 사진', '무대 사진'], ['시상식 무대', '음방 무대'],
+    ['시상식 대상', '음방 트리플 크라운'], ['음원 줄세우기', '밀리언셀러'], ['최애 예능 출연', '최애 드라마 출연'], ['최애가 OST 부르기', '최애가 피처링하기'],
+    ['최애 생일에 편지', '최애 생일에 서포트'], ['콘서트 VCR', '콘서트 토크 시간'], ['디데이 세며 기다린 컴백', '갑자기 깜짝 컴백'], ['연습생 시절 영상', '데뷔 쇼케이스 영상'],
+    ['덕질 단톡방', '덕질 SNS'], ['아무도 모르는 덕질', '가족도 다 아는 덕질'], ['팬레터 쓰기', '생카 가기'], ['응원봉 꾸미기', '응원봉 그대로'],
+    ['최애 노래 노래방', '최애 춤 따라 추기'], ['바로 앞 시야제한석', '저 멀리 정면'], ['하루 매니저', '하루 스타일리스트'], ['하루 동안 최애 되기', '하루 동안 최애 친구 되기'],
+    ['최애 목소리 알람', '최애 사진 배경화면'], ['직캠 1000만 조회', '무대 영상 1위'], ['공연장 앞 포토존', '좌석 인증샷'], ['첫콘', '막콘'],
+    ['덕질 브이로그 찍기', '덕질은 조용히'], ['리패키지까지 사기', '원래 앨범만'], ['공구 총대 맡기', '공구 참여만'], ['최애 이름 굿즈', '그룹 로고 굿즈'],
+    ['최애와 같은 생일', '최애와 같은 MBTI'], ['컴백 무대 첫 방송', '컴백 마지막 방송'], ['평생 응원봉 배터리 무료', '평생 앨범 10% 할인'], ['티켓 양도 성공', '굿즈 교환 성공']];
+  SETUP.kbal = (room, g, ps, now) => {
+    g.rounds = roundsFor(room, 'kbal', 7);
+    g.d = { qs: freshTake(room, 'kbal', KBAL, g.rounds), ans: {}, hist: [], res: null, hit: {} };
+    g.rounds = g.d.qs.length;
+    sys(room, '덕후 밸런스 눈치! 두 가지 중에 다른 사람들이 더 많이 고를 쪽을 골라요. 내 취향이 아니라 다수가 정답이에요', 'case');
+    sys(room, '다수 쪽에 서면 +20, 반반이면 모두 +10. 답 공개 뒤에 채팅으로 진짜 취향을 털어놔도 좋아요');
+    kbAsk(room, g, now);
+  };
+  function kbAsk(room, g, now) {
+    const q = g.d.qs[g.round - 1];
+    g.phase = 'answer'; g.ends = now + T(room, 15) * S; g.d.ans = {}; g.d.res = null;
+    sys(room, `${g.round}/${g.rounds} 다수는 어느 쪽? A) ${q[0]} vs B) ${q[1]}`, 'q');
+  }
+  function kbReveal(room, g, now) {
+    const q = g.d.qs[g.round - 1], ids = Object.keys(g.d.ans).filter(id => room.players[id]);
+    const A = ids.filter(id => g.d.ans[id] === '0'), B = ids.filter(id => g.d.ans[id] === '1');
+    let win = [], msg;
+    if (!ids.length) msg = '아무도 안 골랐어요';
+    else if (A.length === B.length) { win = ids; win.forEach(id => addPts(g, id, 10)); msg = `반반! 모두 +10`; }
+    else { win = A.length > B.length ? A : B; win.forEach(id => addPts(g, id, 20)); msg = `다수는 ${A.length > B.length ? 'A' : 'B'}! ${win.map(id => nick(room, id)).join(', ')} +20`; }
+    win.forEach(id => { g.d.hit[id] = (g.d.hit[id] || 0) + 1; });
+    g.d.res = { a: A.length, b: B.length, A: A.map(id => nick(room, id)), B: B.map(id => nick(room, id)) };
+    sys(room, `A) ${q[0]} ${A.length}명 · B) ${q[1]} ${B.length}명 → ${msg}`, 'reveal');
+    g.d.hist.push({ a: q[0], b: q[1], ca: A.length, cb: B.length, A: g.d.res.A, B: g.d.res.B });
+    g.phase = 'reveal'; g.ends = now + 5 * S;
+  }
+
+  /* 최애 영업 퀴즈: 각자 최애 문제를 쓰고, 다른 사람이 맞혀요 */
+  const FANQ_WRITE = 150, FANQ_JUDGE = 20, FANQ_VOTE = 25;
+  const FANQ_EX = ['최애의 생일은 몇 월?', '최애의 포지션은?', '최애가 데뷔한 해는?', '최애의 별명은?', '최애가 제일 좋아하는 음식은?', '최애의 MBTI는?', '최애가 자주 하는 말버릇은?', '최애가 무서워하는 것은?'];
+  const FANQ_BOT = [
+    { idol: '별빛소년단 막내', list: [['최애가 제일 좋아하는 음식은?', '떡볶이'], ['최애의 포지션은?', '메인댄서'], ['최애의 별명은?', '햄찌'], ['최애의 생일은 몇 월?', '3월']] },
+    { idol: '초록달 리더', list: [['최애가 무서워하는 것은?', '벌레'], ['최애의 MBTI는?', 'ENFP'], ['최애가 자주 하는 말은?', '대박'], ['최애가 좋아하는 색은?', '초록']] },
+    { idol: '파도소녀 메인보컬', list: [['최애의 고향은?', '부산'], ['최애가 키우는 동물은?', '강아지'], ['최애의 취미는?', '그림'], ['최애가 잘하는 운동은?', '수영']] },
+    { idol: '새벽7시 래퍼', list: [['최애가 데뷔한 해는?', '2023'], ['최애의 별명은?', '곰돌이'], ['최애가 좋아하는 계절은?', '겨울'], ['최애가 좋아하는 과자는?', '초코칩']] }];
+  const FANQ_BOT_A = ['떡볶이', '메인보컬', '3월', '강아지', '초록', 'ENFP', '겨울', '부산', '대박', '벌레', '수영', '2022', '곰돌이', '고양이', '치킨', '파랑'];
+  SETUP.fanq = (room, g, ps, now) => {
+    const k = roundsFor(room, 'fanq', 3);
+    g.d = { order: shuffle(ps.map(p => p.id)), k, idol: {}, cnt: {}, queue: [], cur: null, ans: {}, show: null, hist: [], pv: {}, hit: {}, sold: {} };
+    ps.forEach(p => { g.sec[p.id] = {}; });
+    g.phase = 'write'; g.ends = now + FANQ_WRITE * S; g.rounds = 1;
+    sys(room, `최애 영업 퀴즈! 내 카드에 최애 이름과 최애 문제 ${k}개(문제 + 정답)를 써요. 실제 아이돌도, 자캐도 괜찮아요 (${fmtS(FANQ_WRITE)})`, 'case');
+    sys(room, '다른 사람이 내 문제를 맞히면 그 사람 +20, 나도 +10. 마지막에 "영업당했다" 투표 1등은 영업왕 +40');
+  };
+  function fanqStart(room, g, now) {
+    const q = [];
+    for (let i = 0; i < g.d.k; i++) g.d.order.forEach(id => { if (room.players[id] && g.sec[id] && g.sec[id].fq && g.sec[id].fq[i]) q.push([id, i]); });
+    g.d.queue = q; g.rounds = Math.max(1, q.length); g.round = 1;
+    if (!q.length) { sys(room, '아무도 문제를 안 써서 게임을 끝내요', 'verdict'); finish(room, g, now); return; }
+    const miss = g.d.order.filter(id => room.players[id] && !(g.sec[id] && g.sec[id].fq));
+    sys(room, `문제 ${q.length}개 준비 완료!` + (miss.length ? ` (${miss.map(id => nick(room, id)).join(', ')} 님은 안 써서 빠져요)` : ''), 'start');
+    fanqAsk(room, g, now);
+  }
+  function fanqAsk(room, g, now) {
+    const [id, i] = g.d.queue[g.round - 1], fq = (g.sec[id] && g.sec[id].fq) || [];
+    g.d.main = id; g.d.ans = {}; g.d.show = null;
+    if (!room.players[id] || !fq[i]) { g.phase = 'reveal'; g.ends = now + 1 * S; return; }
+    g.d.cur = { p: id, i, q: fq[i][0], idol: g.d.idol[id] || '' };
+    g.phase = 'answer'; g.ends = now + T(room, 30) * S;
+    sys(room, `${g.round}/${g.rounds} ${nick(room, id)} 님의 최애 '${g.d.cur.idol}' 문제: ${fq[i][0]} · 내 카드에 답을 써요`, 'q');
+  }
+  function fanqJudge(room, g, now) {
+    const c = g.d.cur, a = c && (g.sec[c.p].fq[c.i] || [])[1];
+    if (!c || !a) { g.phase = 'reveal'; g.ends = now + 1 * S; return; }
+    const list = Object.entries(g.d.ans).filter(([id]) => id !== c.p && room.players[id]).map(([id, t]) => ({ id, text: t, ok: answerOk(t, [a]) }));
+    g.d.show = { ans: a, list };
+    if (!list.length) { fanqScore(room, g, now); return; }
+    g.phase = 'judge'; g.ends = now + FANQ_JUDGE * S;
+    sys(room, `정답은 '${a}'! ${nick(room, c.p)} 님이 맞은 답을 골라 주세요 (비슷한 답은 미리 맞음 표시)`, 'reveal');
+  }
+  function fanqScore(room, g, now) {
+    const sh = g.d.show || { ans: '', list: [] }, c = g.d.cur || {}, hit = sh.list.filter(x => x.ok);
+    hit.forEach(x => { addPts(g, x.id, 20); addPts(g, c.p, 10); g.d.hit[x.id] = (g.d.hit[x.id] || 0) + 1; });
+    g.d.sold[c.p] = (g.d.sold[c.p] || 0) + hit.length;
+    g.d.hist.push({ main: nick(room, c.p), idol: c.idol, q: c.q, ans: sh.ans, list: sh.list.map(x => ({ nick: nick(room, x.id), text: x.text, ok: x.ok })) });
+    sys(room, sh.list.length ? (hit.length ? `맞힌 사람: ${hit.map(x => nick(room, x.id)).join(', ')} (+20, ${nick(room, c.p)} +${hit.length * 10})` : '아무도 못 맞혔어요! 영업 더 해야겠어요') : '답을 낸 사람이 없어요', 'verdict');
+    g.phase = 'reveal'; g.ends = now + 5 * S;
+  }
+  function fanqVoteStart(room, g, now) {
+    const can = g.d.order.filter(id => room.players[id] && g.sec[id] && g.sec[id].fq);
+    if (can.length < 2 || players(room).length < 3) { fanqEnd(room, g, now); return; }
+    g.phase = 'pvote'; g.ends = now + FANQ_VOTE * S; g.d.pv = {};
+    sys(room, '마지막! 누구 최애한테 제일 영업당했나요? 내 카드에서 골라요 (내 최애는 못 골라요)', 'vote');
+  }
+  function fanqEnd(room, g, now) {
+    const c = {}; Object.entries(g.d.pv || {}).forEach(([v, t]) => { if (room.players[v] && t !== v) c[t] = (c[t] || 0) + 1; });
+    const top = Math.max(0, ...Object.values(c)), win = top ? Object.keys(c).filter(id => c[id] === top) : [];
+    win.forEach(id => addPts(g, id, 40));
+    g.d.king = win.map(id => ({ nick: nick(room, id), idol: g.d.idol[id] || '', n: top }));
+    if (win.length) sys(room, `영업왕: ${win.map(id => `${nick(room, id)} (최애 ${g.d.idol[id] || '?'})`).join(', ')} · ${top}표 +40`, 'verdict');
+    finish(room, g, now);
+  }
+  function kpopInfo(g) {
+    if (!g || !g.d || !['kquiz', 'kbal', 'fanq'].includes(g.mode)) return null;
+    return { d: g.d, FANQ_EX, FAST: KQUIZ_FAST };
+  }
+
   function teleAsk(room, g, now) {
     g.phase = 'answer'; g.ends = now + T(room, 30) * S; g.d.ans = {};
     sys(room, `텔레파시 ${g.round}/${g.rounds}: ${g.d.qs[g.round - 1][0]}`, 'q');
@@ -6028,8 +6378,35 @@ window.Game = (() => {
       const first = !(pid in g.d.ans); g.d.ans[pid] = a;
       if (first) sys(room, `${nick(room, pid)} 님 ${pid === g.d.main ? '(주인공) ' : ''}답 제출 (${Object.keys(g.d.ans).length}/${players(room).length})`);
     }
-    if (type === 'kjudge' && room.mode === 'know' && g.phase === 'judge' && pid === g.d.main && g.d.show && data && g.d.show.list[data.i]) g.d.show.list[data.i].ok = !!data.ok;
+    if (type === 'kjudge' && (room.mode === 'know' || room.mode === 'fanq') && g.phase === 'judge' && pid === g.d.main && g.d.show && data && g.d.show.list[data.i]) g.d.show.list[data.i].ok = !!data.ok;
     if (type === 'kdone' && room.mode === 'know' && g.phase === 'judge' && pid === g.d.main) knowScore(room, g, now);
+    // 케이팝 덕후 퀴즈 3종 (룡 요청 12-28)
+    if (type === 'kdone' && room.mode === 'fanq' && g.phase === 'judge' && pid === g.d.main) { fanqScore(room, g, now); return; }
+    if (type === 'kq' && room.mode === 'kquiz' && g.phase === 'answer' && room.players[pid] && !(pid in g.d.ans)) {
+      const q = g.d.list[g.round - 1]; let v;
+      if (q.o) { v = data | 0; if (v < 0 || v > 3) return; v = String(v); } else { v = String(data || '').trim().slice(0, 20); if (!v) return; }
+      g.d.ans = Object.assign({}, g.d.ans, { [pid]: v }); g.d.at = Object.assign({}, g.d.at, { [pid]: now });
+      return;
+    }
+    if (type === 'kb' && room.mode === 'kbal' && g.phase === 'answer' && room.players[pid] && (data === 0 || data === 1 || data === '0' || data === '1')) { g.d.ans = Object.assign({}, g.d.ans, { [pid]: String(data) }); return; }
+    if (type === 'fw' && room.mode === 'fanq' && g.phase === 'write' && g.sec[pid] && data && typeof data === 'object') {
+      const idol = String(data.idol || '').trim().slice(0, 20), list = (Array.isArray(data.list) ? data.list : []).slice(0, g.d.k)
+        .map(x => [String((x || [])[0] || '').trim().slice(0, 60), String((x || [])[1] || '').trim().slice(0, 30)]).filter(x => x[0] && x[1]);
+      if (!idol || !list.length) return;
+      const first = !g.sec[pid].fq; g.sec[pid].fq = list; g.d.idol = Object.assign({}, g.d.idol, { [pid]: idol }); g.d.cnt = Object.assign({}, g.d.cnt, { [pid]: list.length });
+      if (first) sys(room, `${nick(room, pid)} 님이 최애 문제를 다 썼어요 (${Object.keys(g.d.cnt).filter(id => room.players[id]).length}/${players(room).length})`);
+      if (players(room).every(p => g.sec[p.id] && g.sec[p.id].fq)) g.ends = Math.min(g.ends, now + 2 * S);
+      return;
+    }
+    if (type === 'answer' && room.mode === 'fanq' && g.phase === 'answer' && room.players[pid] && pid !== g.d.main) {
+      const a = String(data || '').trim().slice(0, 30); if (!a) return;
+      g.d.ans = Object.assign({}, g.d.ans, { [pid]: a }); return;
+    }
+    if (type === 'fpv' && room.mode === 'fanq' && g.phase === 'pvote' && room.players[pid] && data !== pid && g.d.idol[data]) {
+      g.d.pv = Object.assign({}, g.d.pv, { [pid]: data });
+      if (players(room).every(p => g.d.pv[p.id] || !Object.keys(g.d.idol).some(t => t !== p.id && room.players[t]))) g.ends = Math.min(g.ends, now + 1 * S);
+      return;
+    }
     // 판 게임 (룡 요청 12-26)
     if (type === 'b31' && room.mode === 'b31' && g.phase === 'play' && b31Cur(g) === pid && g.sec[pid]) { const c = g.sec[pid].hand.find(x => x.id === data); if (c) b31Play(room, g, pid, c, now); }
     if (type === 'dplay' && room.mode === 'duel' && g.phase === 'play' && duelCur(g) === pid && g.d.alive[pid] && data) duelPlay(room, g, pid, data, now);
@@ -6328,7 +6705,7 @@ window.Game = (() => {
 
     if (room.mode === 'novel' && g.phase === 'write' && !room.players[novelWriter(g)]) { novelTurn(room, g, now); changed = true; }
     const all = players(room).length;
-    const needAns = all;
+    const needAns = room.mode === 'fanq' ? all - (room.players[g.d.main] ? 1 : 0) : all;
     if (room.mode === 'who' && g.phase === 'talk' && Object.keys(g.sec).filter(id => room.players[id]).every(id => g.sec[id].done)) { finish(room, g, now); return true; }
     if (room.mode === 'chain' && g.phase === 'talk' && g.d.alive) { const gone = g.d.alive.filter(id => !room.players[id]); if (gone.length) { gone.forEach(id => chainOut(room, g, id, '나감', now)); return true; } }
     if (room.mode === 'court' && g.phase === 'talk' && g.d.stages && g.d.stage < g.d.stages.length - 1 && now >= g.d.stageEnds) { courtStage(room, g, now, g.d.stage + 1); changed = true; }
@@ -6336,7 +6713,7 @@ window.Game = (() => {
       const q = g.d.q;
       if (!q || now >= q.ends || !room.players[q.asker] || !room.players[q.target] || (g.sec[q.asker] || {}).done) { whoTurn(room, g, now); changed = true; }
     }
-    if ((room.mode === 'know' || room.mode === 'cread') && (g.phase === 'answer' || g.phase === 'judge') && !room.players[g.d.main]) { sys(room, '주인공이 나가서 다음 질문으로 넘어가요'); g.phase = 'reveal'; g.ends = now; changed = true; }
+    if ((room.mode === 'know' || room.mode === 'cread' || room.mode === 'fanq') && (g.phase === 'answer' || g.phase === 'judge') && !room.players[g.d.main]) { sys(room, '주인공이 나가서 다음 질문으로 넘어가요'); g.phase = 'reveal'; g.ends = now; changed = true; }
     if (room.mode === 'skit' && g.phase === 'guess' && skitGuessDone(room, g)) { skitReveal(room, g, now); return true; }
     // 판 게임: 나간 사람 차례는 넘겨요
     if (room.mode === 'b31' && g.phase === 'play' && !room.players[b31Cur(g)]) { g.d.order = g.d.order.filter(id => room.players[id]); if (g.d.order.length < 2) { finish(room, g, now); return true; } g.d.turn %= g.d.order.length; b31Turn(room, g, now); return true; }
@@ -6394,6 +6771,22 @@ window.Game = (() => {
       else doodleNext(room, g, now);
     } else if (m === 'blind') blindTimeout(room, g, now);
     else if (m === 'relay') { if (g.phase === 'relay') relayStep(room, g, now); else relayShow(room, g, now); }
+    else if (m === 'kquiz') {
+      if (g.phase === 'answer') kqReveal(room, g, now);
+      else if (g.round < g.rounds) { g.round++; kqAsk(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'kbal') {
+      if (g.phase === 'answer') kbReveal(room, g, now);
+      else if (g.round < g.rounds) { g.round++; kbAsk(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'fanq') {
+      if (g.phase === 'write') fanqStart(room, g, now);
+      else if (g.phase === 'answer') fanqJudge(room, g, now);
+      else if (g.phase === 'judge') fanqScore(room, g, now);
+      else if (g.phase === 'pvote') fanqEnd(room, g, now);
+      else if (g.round < g.rounds) { g.round++; fanqAsk(room, g, now); }
+      else fanqVoteStart(room, g, now);
+    }
     else if (m === 'spyteam') {
       if (g.phase === 'quiz') spyReveal(room, g, now);
       else if (g.phase === 'show') { if (g.round < g.rounds) { g.round++; spyAsk(room, g, now); } else spyVoteStart(room, g, now); }
@@ -6509,6 +6902,18 @@ window.Game = (() => {
     if ((room.mode === 'doodle' || room.mode === 'blind') && g.phase === 'draw' && !g.d.pics[b.id] && Math.random() < 0.08) { if (room.mode === 'doodle') act(room, b.id, 'ptext', pick(['외계인 고양이', '화난 감자', '우주 라면', '내 얼굴']), now); act(room, b.id, 'pic', botPic(), now); return true; }
     if (room.mode === 'blind' && g.phase === 'guess' && g.d.show && g.d.show.id !== b.id && !g.d.solved && Math.random() < 0.05) { chatAs(room, b, Math.random() < 0.3 ? (g.sec[g.d.show.id] || {}).word || '몰라' : pick(DRAW_POOL), now, 'game'); return true; }
     if (room.mode === 'relay' && g.phase === 'relay' && g.d.task[b.id] && !g.d.sub[b.id] && Math.random() < 0.1) { if (g.d.task[b.id].kind === 'draw') act(room, b.id, 'pic', botPic(), now); else act(room, b.id, 'ptext', pick(DRAW_POOL.concat(['모르겠다', '이상한 감자', '날아가는 무언가'])), now); return true; }
+    if (room.mode === 'kquiz' && g.phase === 'answer' && !(b.id in g.d.ans) && Math.random() < 0.12) {
+      const q = g.d.list[g.round - 1], right = Math.random() < 0.6;
+      act(room, b.id, 'kq', q.o ? (right ? q.a : rnd(4)) : (right ? q.a[0] : pick(['입덕', '포카', '직캠', '컴백', '몰라'])), now); return true;
+    }
+    if (room.mode === 'kbal' && g.phase === 'answer' && !(b.id in g.d.ans) && Math.random() < 0.15) { act(room, b.id, 'kb', Math.random() < 0.6 ? 0 : 1, now); return true; }
+    if (room.mode === 'kbal' && g.phase === 'reveal' && Math.random() < 0.02) { chatAs(room, b, pick(['나는 사실 반대쪽', '이건 고민도 안 했지', '아 이거 너무 어렵다', 'ㅋㅋㅋ 다들 똑같네', '진짜 취향은 B']), now); return true; }
+    if (room.mode === 'fanq') {
+      if (g.phase === 'write' && g.sec[b.id] && !g.sec[b.id].fq && Math.random() < 0.1) { const t = pick(FANQ_BOT); act(room, b.id, 'fw', { idol: t.idol, list: shuffle(t.list.slice()).slice(0, g.d.k) }, now); return true; }
+      if (g.phase === 'answer' && b.id !== g.d.main && !(b.id in g.d.ans) && Math.random() < 0.12) { act(room, b.id, 'answer', pick(FANQ_BOT_A), now); return true; }
+      if (g.phase === 'judge' && g.d.main === b.id && Math.random() < 0.2) { act(room, b.id, 'kdone', 1, now); return true; }
+      if (g.phase === 'pvote' && !g.d.pv[b.id] && Math.random() < 0.15) { const c = Object.keys(g.d.idol).filter(id => id !== b.id && room.players[id]); if (c.length) { act(room, b.id, 'fpv', pick(c), now); return true; } }
+    }
     if (TEAM_MODES.includes(room.mode) && g.teams && g.teams[b.id]) {
       const t = g.teams[b.id];
       if (room.mode === 'spyteam') {
@@ -6712,5 +7117,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { TEAM_MODES, teamInfo, ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { TEAM_MODES, teamInfo, kpopInfo, ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

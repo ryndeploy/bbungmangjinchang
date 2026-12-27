@@ -203,14 +203,18 @@ window.makePeerNet = function (joinRoom, opt) {
           if (Array.isArray(g.d.codes)) g.d.codes = g.d.codes.map((c, i) => i === g.d.codes.length - 1 ? { day: c.day, word: '', hits: [] } : c);
         }
         if (!open) {
-          delete g.d.rep; delete g.d.liar; delete g.d.topics;
+          if (!(Game.TEAM_MODES || []).includes(g.mode)) delete g.d.rep;   // 팀전 대표는 모두 알아야 해요
+          delete g.d.liar; delete g.d.topics;
           if ((g.mode === 'worst' || g.mode === 'fake' || g.mode === 'au') && Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text }));
         }
         // 팀전 (룡 요청 12-28): 스파이 정체, 경매 물건 가치, 땅따먹기 답은 가려요
         if (g.mode === 'spyteam' && g.phase !== 'done') delete g.d.spy;
+        if (g.mode === 'spyteam' && Array.isArray(g.d.qs)) g.d.qs = g.d.qs.map((q, i) => (i < g.round - 1 || g.phase === 'done' || (i === g.round - 1 && g.phase !== 'quiz')) ? q : i === g.round - 1 ? [q[0], q[1], -1] : null);   // 정답은 스파이 카드(sec.know)로만
         { const myT = (room.game.teams || {})[pid];   // 상대 팀이 고른 답·입찰은 공개 전까지 안 보여요
           if (g.mode === 'spyteam' && g.phase === 'quiz' && g.d.pick) Object.keys(g.d.pick).forEach(t => { if (t !== myT) g.d.pick[t] = -1; });
           if (g.mode === 'tbid' && g.phase === 'tbid' && g.d.bids) Object.keys(g.d.bids).forEach(t => { if (t !== myT) g.d.bids[t] = -1; }); }
+        // 덕질 상식 퀴즈: 지금 문제의 정답과 다음 문제는 공개 전까지 안 보여요
+        if (g.mode === 'kquiz' && Array.isArray(g.d.list)) g.d.list = g.d.list.map((q, i) => (i < g.round - 1 || g.phase === 'done' || (i === g.round - 1 && g.phase !== 'answer')) ? q : i === g.round - 1 ? { q: q.q, o: q.o, a: null } : null);
         if (g.mode === 'land' && Array.isArray(g.d.cells)) g.d.cells = g.d.cells.map((c, i) => c.o ? c : { k: c.k, v: c.v, q: i === g.d.cur ? c.q : '', a: [], o: '' });
         if (g.mode === 'tbid' && Array.isArray(g.d.items)) g.d.items = g.d.items.map((it, i) => (i < g.round - 1 || (i === g.round - 1 && (g.phase === 'show' || g.phase === 'dump')) || g.phase === 'done') ? it : { name: it.name, lo: it.lo, hi: it.hi });
         if (g.mode === 'bid' && Array.isArray(g.d.items)) {

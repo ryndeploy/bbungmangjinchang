@@ -444,6 +444,30 @@
       '마지막에 가진 코인이 그대로 점수가 돼요.', '2명, 커플끼리도 할 수 있어요. 미션은 채팅으로 해요.',
       '미션 "30초 안에 방구로 삼행시" → 채팅에 삼행시 → 친구가 👍 → 코인 +30.'],
     // 룡 요청(12-25): 커뮤 탭 (2~3명, 커플끼리 하기 좋은 게임)
+    kquiz: ['comm', '덕질 용어와 팬덤 문화 문제를 빨리 맞혀요. 4지선다는 보기를 누르고, 초성 문제는 답을 써요.', [
+      '문제가 나오면 내 카드에서 답을 내요(기본 20초). 한 번 내면 못 바꿔요.',
+      '4지선다는 A~D 보기를 누르고, 초성 문제(예: ㅇㄷ · 덕질을 처음 시작하는 것)는 내 카드나 채팅 입력칸에 답을 써요.',
+      '시간이 끝나거나 모두 내면 정답이 공개돼요. 실제 아이돌 이름이나 가사 문제는 없어요.',
+      '문제 수는 8, 10, 15개 중에서 골라요.'],
+      '맞히면 +10, 가장 빨리 맞힌 사람 +20, 두 번째 +15.',
+      '헷갈리면 조금 늦더라도 정확하게! 틀리면 0점이에요.',
+      "'미공포'의 뜻은? → A. 미공개 포토카드 ✓ 를 제일 먼저 누른 감자 +20."],
+    fanq: ['comm', '각자 최애 문제를 쓰고 서로 맞혀요. 다른 사람을 내 최애에게 영업하는 게임이에요.', [
+      '처음 2분 30초 동안 내 카드에 최애 이름과 최애 문제(문제 + 정답)를 써요. 실제 아이돌도, 자캐도 괜찮아요.',
+      '돌아가며 한 문제씩 나와요. 문제 낸 사람 빼고 모두 답을 써요(기본 30초).',
+      '정답이 공개되면 문제 낸 사람이 맞은 답을 골라요. 비슷한 답은 미리 맞음으로 표시돼요.',
+      '문제를 다 풀면 "누구 최애한테 제일 영업당했나" 투표를 해요(3명 이상일 때).'],
+      '맞힌 사람 +20, 맞힌 사람 한 명마다 문제 낸 사람 +10. 영업왕 +40.',
+      '정답은 짧게! "3월", "떡볶이"처럼 쓰면 맞히기 쉬워요. 문제 낸 사람은 채팅으로 힌트를 줘도 돼요.',
+      '감자의 최애 문제 "최애가 제일 좋아하는 음식은?" 정답 "떡볶이" → 친구가 "떡볶이" → 친구 +20, 감자 +10.'],
+    kbal: ['comm', '덕질 밸런스 질문 두 가지 중에, 다른 사람들이 더 많이 고를 쪽을 맞혀요.', [
+      '"티켓팅 성공 vs 미공포 득템"처럼 A와 B가 나와요.',
+      '내 취향이 아니라, 다수가 고를 것 같은 쪽을 내 카드에서 눌러요(기본 15초). 시간 안에는 바꿀 수 있어요.',
+      '공개되면 몇 명이 어느 쪽을 골랐는지 보여요. 채팅으로 진짜 취향을 털어놔도 좋아요.',
+      '3명부터 할 수 있어요. 문제 수는 5, 7, 10개 중에서 골라요.'],
+      '다수 쪽에 선 사람 +20. 반반이면 모두 +10.',
+      '친구들 취향을 떠올려 보세요. 눈치가 빠를수록 이겨요.',
+      'A) 첫콘 vs B) 막콘 → 4명 중 3명이 막콘 → 막콘을 고른 3명 +20.'],
     know: ['comm', '주인공에 대한 질문에 주인공은 진짜 답을, 나머지는 주인공의 답을 맞혀서 써요.', [
       '한 명씩 돌아가며 주인공이 돼요. 질문은 "제일 좋아하는 계절은?"처럼 주인공에 대한 거예요.',
       '주인공은 내 카드에 진짜 내 답을 쓰고, 나머지는 주인공이 뭐라고 썼을지 맞혀서 써요(기본 30초).',
@@ -815,6 +839,16 @@
       if (g.phase === 'guess') return '컷! 내 카드에서 다른 사람 목표 맞히기';
       return '목표 공개 중 · 곧 다음 상황';
     }
+    if (r.mode === 'kquiz') { const q = (g.d.list || [])[g.round - 1] || {}; return `${g.round}/${g.rounds} ${q.q || ''}` + ((g.d.ans || {})[my] != null ? ' · 냈어요' : g.phase === 'answer' ? ' · 내 카드에서 답하기' : ''); }
+    if (r.mode === 'kbal') { const q = (g.d.qs || [])[g.round - 1] || ['', '']; return `다수는? ${q[0]} vs ${q[1]}` + ((g.d.ans || {})[my] != null ? ' · 골랐어요' : g.phase === 'answer' ? ' · 내 카드에서 고르기' : ''); }
+    if (r.mode === 'fanq') {
+      if (g.phase === 'write') return (g.sec[my] || {}).fq ? '최애 문제 냄 · 다른 사람 기다리는 중' : '내 카드에서 최애와 최애 문제 쓰기';
+      if (g.phase === 'pvote') return '영업왕 투표! 내 카드에서 골라요';
+      const c = g.d.cur || {};
+      if (g.phase === 'answer') return c.p === my ? '내 문제를 다른 사람들이 맞히는 중' : `${nick(r, c.p)} 님 최애 문제: ${c.q || ''}` + ((g.d.ans || {})[my] ? ' · 제출함' : ' · 내 카드에서');
+      if (g.phase === 'judge') return c.p === my ? '맞은 답 고를 차례! 내 카드에서 골라요' : '문제 낸 사람이 채점하는 중';
+      return '결과 공개 중 · 곧 다음 문제';
+    }
     if (r.mode === 'tele') return `질문 ${g.round}. ${Game.teleQ(g)}` + (g.d.ans && g.d.ans[my] ? ' · 제출함' : ' · 내 카드에서 답 쓰기');
     if (r.mode === 'court') return '내 역할: ' + ((g.d.roles || {})[my] || '방청객') + ' · 피고인 ' + ((r.players[g.d.def] || {}).nick || '');
     if (r.mode === 'mission') return '내 미션: ' + Game.missionText(s.mission) + (s.done ? ' · 성공!' : '');
@@ -857,7 +891,7 @@
   });
 
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중', final: '마지막 찍기', night: '밤', defense: '최후 변론', prep: '작전 회의', will: '유언', dawn: '아침', quiz: '팀 상의 중', svote: '스파이 찾는 중', show: '결과 보는 중', type: '타자 치는 중', solve: '문제 푸는 중', steal: '가로채기', tbid: '팀 상의 중', dump: '떠넘기기 고민 중' };
+  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중', final: '마지막 찍기', night: '밤', defense: '최후 변론', prep: '작전 회의', will: '유언', dawn: '아침', quiz: '팀 상의 중', svote: '스파이 찾는 중', show: '결과 보는 중', type: '타자 치는 중', solve: '문제 푸는 중', steal: '가로채기', tbid: '팀 상의 중', dump: '떠넘기기 고민 중', judge: '채점 중', pvote: '영업왕 투표 중' };
   // 점수가 바뀌면 바로 보여 줘요: 채팅 위 한 줄 + 프로필 위 +점수
   let lastPts = null, lastPtsGame = null, scoreBarT = null;
   function showScoreChanges(r) {
@@ -949,7 +983,7 @@
     $('roomVis').textContent = (r.isPublic ? '공개방' : '비공개방') + (r.pass ? ' · 잠금' : '');
     $('roomCode').textContent = r.code;
     $('gameName').textContent = modeName(r.mode);
-    $('gamePhase').textContent = playing ? (r.mode === 'land' && g.phase === 'pick' ? '칸 고르는 중' : r.mode === 'court' && g.phase === 'pick' ? '변호사 고르는 중' : r.mode === 'who' && g.phase === 'pick' ? '정체 정하는 중' : PHASE[g.phase] || '진행 중') : r.mode === 'chat' ? '수다 중' : '시작 전';
+    $('gamePhase').textContent = playing ? (r.mode === 'fanq' && g.phase === 'write' ? '최애 문제 쓰는 중' : r.mode === 'kbal' && g.phase === 'answer' ? '고르는 중' : r.mode === 'land' && g.phase === 'pick' ? '칸 고르는 중' : r.mode === 'court' && g.phase === 'pick' ? '변호사 고르는 중' : r.mode === 'who' && g.phase === 'pick' ? '정체 정하는 중' : PHASE[g.phase] || '진행 중') : r.mode === 'chat' ? '수다 중' : '시작 전';
     $('roundInfo').textContent = `현재 참가자 ${players.length}명` + (playing ? ` · 라운드 ${g.round}/${g.rounds}` : '');
     updateTimer(r);
 
@@ -1165,7 +1199,9 @@
     if (html === sideHtml) return;
     const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'tyInput' || ae.id === 'tbInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput' || ae.id === 'bpSecsInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
+    const kept = [...$('sidePanel').querySelectorAll('[data-keep]')].map(x => [x.id, x.value]);   // 여러 칸 쓰는 카드(최애 영업)는 쓰던 글을 지켜요
     sideHtml = html; $('sidePanel').innerHTML = html;
+    kept.forEach(([id, v]) => { const el = $(id); if (el && el.hasAttribute('data-keep') && v) el.value = v; });
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); if ($(kid).tagName === 'TEXTAREA') growTa($(kid)); if (kid === 'novelInput') $(kid).dispatchEvent(new Event('input', { bubbles: true })); }
   }
 
@@ -1345,6 +1381,50 @@
           ${others.map(t => `<div class="skit-g"><span class="lbl">${esc(nick(r, t))}${rl(t)}의 목표는?</span><div class="assn-btns skit-opts">${(g.d.opts[t] || []).map((k, i) => `<button type="button" class="btn ${mg[t] === i ? 'on' : 'ghost'}" data-skg="${esc(t)}|${i}">${esc(Game.SKIT_GOAL[k] || '')}</button>`).join('')}</div></div>`).join('')}`;
       } else if (g.d.rev) {
         card += `<span class="lbl">비밀 목표 공개</span><ul class="wordlist know-list">${g.d.rev.map(x => `<li><span>${esc(x.nick)}${x.role ? ' (' + esc(x.role) + ')' : ''}: ${esc(x.goal)}</span><b>${x.hits.length ? '맞힘 ' + x.hits.length + '명' : '아무도 못 맞힘'}</b></li>`).join('')}</ul><p class="muted small">곧 다음 상황!</p>`;
+      }
+    } else if (r.mode === 'kquiz') {
+      const q = (g.d.list || [])[g.round - 1] || { q: '', o: null }, mine = (g.d.ans || {})[myId], done = mine != null, rev = g.phase !== 'answer';
+      const nAns = Object.keys(g.d.ans || {}).filter(id => r.players[id]).length, total = Object.keys(r.players).length;
+      card = `<div class="secret"><span class="lbl">덕질 상식 ${g.round}/${g.rounds}${q.o ? '' : ' · 초성'}</span><b class="q">${esc(q.q)}</b></div>`;
+      if (q.o) card += `<div class="assn-btns spy-opts kq-opts">${q.o.map((o, i) => {
+          const pickd = done && String(mine) === String(i), right = rev && q.a === i;
+          return `<button type="button" class="btn ${right ? 'right' : pickd ? '' : 'ghost'}" data-kq="${i}" ${done || rev ? 'disabled' : ''}>${'ABCD'[i]}. ${esc(o)}${right ? ' ✓' : ''}${pickd ? ' (내 답)' : ''}</button>`; }).join('')}</div>`;
+      else if (!rev && !done) card += `<form class="tele-form" id="kqForm" autocomplete="off"><input id="kqInput" maxlength="20" placeholder="초성에 맞는 답" aria-label="답"><button class="btn" type="submit">제출</button></form>`;
+      else card += `<p class="small">${done ? `내 답: <b>${esc(mine)}</b>` : '답을 안 냈어요'}${rev && Array.isArray(q.a) ? ` · 정답: <b>${esc(q.a[0])}</b>` : ''}</p>`;
+      card += `<p class="muted small">${rev ? '곧 다음 문제!' : done ? `냈어요! ${nAns}/${total}명 냄` : '한 번 내면 못 바꿔요. 빨리 맞힐수록 점수가 커요 (1등 +20, 2등 +15, 그 외 +10)'}</p>`;
+    } else if (r.mode === 'kbal') {
+      const q = (g.d.qs || [])[g.round - 1] || ['', ''], mine = (g.d.ans || {})[myId], res = g.d.res;
+      const nAns = Object.keys(g.d.ans || {}).filter(id => r.players[id]).length, total = Object.keys(r.players).length;
+      card = `<div class="secret"><span class="lbl">덕후 밸런스 ${g.round}/${g.rounds} · 다수는 어느 쪽?</span><b class="q">내 취향 말고, 다수가 고를 쪽을 골라요</b></div>
+        <div class="kbal-row">${[0, 1].map(i => `<button type="button" class="btn kbal-btn ${mine === String(i) ? '' : 'ghost'}" data-kb="${i}" ${g.phase !== 'answer' ? 'disabled' : ''}><span>${'AB'[i]}</span>${esc(q[i])}${res ? `<b>${i ? res.b : res.a}명</b>` : ''}</button>`).join('<i>vs</i>')}</div>`;
+      card += res ? `<p class="small">${res.a === res.b ? '반반이라 모두 +10!' : `다수는 ${res.a > res.b ? 'A' : 'B'}!`} ${mine == null ? '' : (res.a === res.b || (mine === '0') === (res.a > res.b)) ? '맞혔어요 ✓' : '아쉽게 소수 쪽이었어요'}</p><p class="muted small">채팅으로 진짜 취향을 털어놔요. 곧 다음 질문!</p>`
+        : `<p class="muted small">${mine != null ? `골랐어요 (${nAns}/${total}명). 시간 안에는 바꿀 수 있어요` : '다수 쪽에 서면 +20, 반반이면 모두 +10'}</p>`;
+    } else if (r.mode === 'fanq') {
+      const d = g.d, isMain = d.main === myId, mine = (d.ans || {})[myId], fq = s.fq;
+      if (g.phase === 'write') {
+        const done = Object.keys(d.cnt || {}).filter(id => r.players[id]).length, total = Object.keys(r.players).length, ex = Game.kpopInfo(g).FANQ_EX;
+        card = `<div class="secret"><span class="lbl">최애 영업 준비</span><b class="q">내 최애와 최애 문제 ${d.k}개를 써요</b><p class="small">실제 아이돌도, 자캐도 괜찮아요. 다른 사람이 맞히면 그 사람 +20, 나도 +10</p></div>
+          <form class="fanq-form" id="fwForm" autocomplete="off">
+            <label class="small">최애 이름<input id="fwIdol" data-keep maxlength="20" placeholder="예: ○○ 그룹 막내" value="${esc(d.idol[myId] || '')}"></label>
+            ${[...Array(d.k)].map((_, i) => `<div class="fanq-pair"><span class="lbl">문제 ${i + 1}</span><input id="fwQ${i}" data-keep maxlength="60" placeholder="예: ${esc(ex[i % ex.length])}" value="${esc(fq && fq[i] ? fq[i][0] : '')}" aria-label="문제 ${i + 1}"><input id="fwA${i}" data-keep maxlength="30" placeholder="정답 (짧게)" value="${esc(fq && fq[i] ? fq[i][1] : '')}" aria-label="문제 ${i + 1} 정답"></div>`).join('')}
+            <button class="btn" type="submit">${fq ? '고쳐서 다시 내기' : '다 썼어'}</button></form>
+          <p class="muted small">${fq ? '냈어요! 시간 안에는 고칠 수 있어요. ' : ''}${done}/${total}명 다 씀. 정답은 짧게 써야 맞히기 쉬워요</p>`;
+      } else if (g.phase === 'pvote') {
+        const opts = Object.keys(d.idol || {}).filter(id => id !== myId && r.players[id]);
+        card = `<div class="secret"><span class="lbl">영업왕 투표</span><b class="q">누구 최애한테 제일 영업당했나요?</b></div>
+          <div class="maf-pick">${opts.map(id => `<button type="button" class="btn ${d.pv[myId] === id ? '' : 'ghost'}" data-fpv="${esc(id)}">${esc(nick(r, id))} · ${esc(d.idol[id])}</button>`).join('')}</div>
+          <p class="muted small">제일 많이 받은 사람이 영업왕 +40</p>`;
+      } else {
+        const c = d.cur || {}, sh = d.show;
+        card = `<div class="secret"><span class="lbl">${g.round}/${g.rounds} · ${esc(nick(r, c.p))}${isMain ? ' (나)' : ''}의 최애 ${esc(c.idol || '')}</span><b class="q">${esc(c.q || '')}</b></div>`;
+        if (g.phase === 'answer') card += isMain ? `<p class="small">내 문제예요! 정답: <b>${esc(((fq || [])[c.i] || [])[1] || '')}</b></p><p class="muted small">다른 사람들이 맞히는 중이에요. 채팅으로 힌트를 줘도 돼요 (정답을 말하면 재미없어요)</p>`
+          : `<form class="tele-form" id="teleForm" autocomplete="off"><input id="teleInput" maxlength="30" placeholder="정답" aria-label="내 답"><button class="btn" type="submit">${mine ? '답 바꾸기' : '제출'}</button></form>
+            ${mine ? `<p class="small">제출한 답: <b>${esc(mine)}</b></p>` : '<p class="muted small">맞히면 +20</p>'}`;
+        else if (sh) card += `<p class="small">정답: <b>${esc(sh.ans)}</b></p>
+          <ul class="wordlist know-list">${sh.list.map((x, i) => `<li><span>${esc(nick(r, x.id))}: ${esc(x.text)}</span>${isMain && g.phase === 'judge'
+            ? `<span class="assn-btns"><button type="button" class="btn ${x.ok ? '' : 'ghost'}" data-kj="${i}:1">맞음</button><button type="button" class="btn ${x.ok ? 'ghost' : ''}" data-kj="${i}:0">틀림</button></span>` : `<b>${x.ok ? '맞음 ✓' : '틀림'}</b>`}</li>`).join('')}</ul>
+          ${g.phase === 'judge' ? (isMain ? '<div class="who-btns"><button type="button" class="btn" data-kdone="1">다 골랐어</button></div><p class="muted small">뜻이 같으면 맞음으로 골라 주세요. 시간이 끝나면 지금 표시대로 정해져요</p>' : '<p class="muted small">문제 낸 사람이 맞은 답을 고르는 중이에요</p>') : '<p class="muted small">곧 다음 문제!</p>'}`;
+        else card += '<p class="muted small">곧 다음 문제!</p>';
       }
     } else if (r.mode === 'tele') {
       const mine = g.d.ans && g.d.ans[myId];
@@ -1905,6 +1985,9 @@
     else if (b.dataset.cgavel) Net.act('cgavel', 1);
     else if (b.dataset.cline) { const now = Date.now(); if (now - (window._clineT || 0) < 1500) return; window._clineT = now; Net.chat(b.dataset.cline, 'game'); }
     else if (b.dataset.mcut) Net.act('mcut');
+    else if (b.dataset.kq) { SFX.click(); Net.act('kq', +b.dataset.kq); }
+    else if (b.dataset.kb) { SFX.click(); Net.act('kb', +b.dataset.kb); }
+    else if (b.dataset.fpv) { SFX.click(); Net.act('fpv', b.dataset.fpv); }
     else if (b.dataset.kj) { const [i, ok] = b.dataset.kj.split(':'); SFX.click(); Net.act('kjudge', { i: +i, ok: ok === '1' }); }
     else if (b.dataset.b31) { SFX.click(); Net.act('b31', b.dataset.b31); }
     else if (b.dataset.dc) { const r = Net.room(), g = r && r.game, c = g && (g.sec[Net.myId] || {}).hand && g.sec[Net.myId].hand.find(x => x.id === b.dataset.dc); if (!c) return;
@@ -2000,6 +2083,14 @@
       const r = Net.room(), need = r && r.game ? Game.novelInfo(r.game, Net.myId).need : '';
       if (!Game.novelHas(v, need)) { toast(`'${need}'${need ? '을(를)' : ''} 문장에 꼭 넣어 주세요`); inp.focus(); return; }
       inp.value = ''; SFX.click(); Net.act('line', v); return;
+    }
+    if (e.target.id === 'kqForm') { e.preventDefault(); const inp = $('kqInput'), v = inp.value.trim(); if (!v) return; inp.value = ''; SFX.click(); Net.act('kq', v); return; }
+    if (e.target.id === 'fwForm') {
+      e.preventDefault(); const r = Net.room(), k = r && r.game && r.game.d ? r.game.d.k : 3;
+      const idol = $('fwIdol').value.trim(), list = [...Array(k)].map((_, i) => [($('fwQ' + i) || {}).value || '', ($('fwA' + i) || {}).value || ''].map(x => x.trim())).filter(x => x[0] && x[1]);
+      if (!idol) { toast('최애 이름을 써 주세요'); $('fwIdol').focus(); return; }
+      if (!list.length) { toast('문제와 정답을 하나 이상 써 주세요'); return; }
+      SFX.click(); Net.act('fw', { idol, list }); toast(`문제 ${list.length}개를 냈어요`); return;
     }
     if (e.target.id === 'tyForm') { e.preventDefault(); const inp = $('tyInput'), v = inp.value.trim(); if (!v) return; inp.value = ''; SFX.click(); Net.act('type', v); return; }
     if (e.target.id === 'tbForm') { e.preventDefault(); const inp = $('tbInput'), v = Math.round(+inp.value); if (!(v >= 0)) return; inp.value = ''; SFX.click(); Net.act('tb', v); return; }
@@ -2214,19 +2305,26 @@
     if (r.mode === 'au' && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '썰', max: 500 };
     if (r.mode === 'letter' && g.phase === 'answer' && !(my in ans) && g.d.to && g.d.to[my]) return { act: 'answer', label: '편지', max: 600, need: (g.d.cond[my] || {}).need };
     if ((r.mode === 'tele' || r.mode === 'know') && g.phase === 'answer' && !(my in ans)) return { act: 'answer', label: '답', max: r.mode === 'know' ? 30 : 20 };
+    if (r.mode === 'kquiz' && g.phase === 'answer' && !(my in ans)) { const q = (g.d.list || [])[g.round - 1]; if (q && !q.o) return { act: 'kq', label: '초성 답', max: 20 }; }
+    if (r.mode === 'fanq' && g.phase === 'answer' && g.d.main !== my && !(my in ans)) return { act: 'answer', label: '답', max: 30 };
     if (r.mode === 'relay' && g.phase === 'relay' && ((g.d.task || {})[my] || {}).kind === 'write' && !(g.d.sub || {})[my]) return { act: 'ptext', label: '설명', max: 40 };
     if ((r.mode === 'liar' || r.mode === 'draw') && g.phase === 'guess' && g.sec[my] && g.sec[my].caught) return { act: 'text', label: '정답', max: 20 };
     if (r.mode === 'novel' && g.phase === 'write' && (Game.novelInfo(g, my) || {}).writer === my) return { act: 'line', label: '소설 문장', max: 400, need: Game.novelInfo(g, my).need };
     if (r.mode === 'mafia' && g.phase === 'will' && (Game.mafiaInfo(g, my) || {}).willFor === my) return { act: 'mwill', label: '유언', max: 40 };
     return null;
   }
-  const ONE_CHAT = ['spyteam', 'typing', 'land', 'tbid', 'tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];
+  const ONE_CHAT = ['kquiz', 'kbal', 'fanq', 'spyteam', 'typing', 'land', 'tbid', 'tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];
   // 지금 내 카드에서 써야 하는 게 있으면 그 안내 문구, 없으면 ''
   function cardTurn(r) {
     const g = r.game, my = Net.myId; if (!g || !g.d) return '';
     const ans = g.d.ans || {};
     if ((r.mode === 'worst' || r.mode === 'tele' || r.mode === 'fake' || r.mode === 'know') && g.phase === 'answer' && !(my in ans) && r.players[my]) return '답 쓸 차례!';
     if (r.mode === 'know' && g.phase === 'judge' && g.d.main === my) return '맞은 답 고를 차례!';
+    if ((r.mode === 'kquiz' || r.mode === 'kbal') && g.phase === 'answer' && !(my in ans) && r.players[my]) return r.mode === 'kbal' ? '고를 차례!' : '답할 차례!';
+    if (r.mode === 'fanq' && g.phase === 'write' && !(g.sec[my] || {}).fq && r.players[my]) return '최애 문제 쓸 차례!';
+    if (r.mode === 'fanq' && g.phase === 'answer' && g.d.main !== my && !(my in ans) && r.players[my]) return '답 쓸 차례!';
+    if (r.mode === 'fanq' && g.phase === 'judge' && g.d.main === my) return '맞은 답 고를 차례!';
+    if (r.mode === 'fanq' && g.phase === 'pvote' && !(g.d.pv || {})[my] && r.players[my]) return '영업왕 투표!';
     if (r.mode === 'cread' && g.phase === 'answer' && !(my in ans) && r.players[my]) return '반응 쓸 차례!';
     if (r.mode === 'b31' && g.phase === 'play' && g.d.order[g.d.turn] === my) return '내 차례! 카드를 내요';
     if (r.mode === 'duel' && g.phase === 'react' && g.d.pend && g.d.pend.left.includes(my)) return '뿡! 막을지 골라요';
@@ -2468,7 +2566,7 @@
   /* ---------- 결과 기록, 이미지 저장 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
   // 룡 요청(12-24): 기록이 남는 게임은 다 이미지로 저장 (그림 게임 3개는 그림 저장이 따로 있어요)
-  const IMG_MODES = ['spyteam', 'typing', 'land', 'tbid', 'novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
+  const IMG_MODES = ['kquiz', 'kbal', 'fanq', 'spyteam', 'typing', 'land', 'tbid', 'novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>
