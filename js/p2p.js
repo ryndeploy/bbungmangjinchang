@@ -167,7 +167,8 @@ window.makePeerNet = function (joinRoom, opt) {
   function viewFor(pid) {
     const v = clone(room);
     delete v.left; delete v.used; delete v.whoUsed;
-    v.chat = v.chat.filter(m => Game.chatSeen(room, pid, m)).slice(-80);   // 룡 요청(12-24): 보내는 양을 줄여 채팅이 더 빨리 도착하게
+    v.chat = v.chat.filter(m => Game.chatSeen(room, pid, m)).slice(-80)
+      .map(m => !m.hideFor ? m : Object.assign({}, m, { hideFor: m.hideFor.includes(pid) ? [pid] : undefined }, m.hideFor.includes(pid) ? { text: '(내 비밀 단어가 들어 있어서 나한테만 가렸어요)' } : {}));   // 룡 요청(12-28): 남이 말한 내 금칙어·정체는 나한테만 가려요   // 룡 요청(12-24): 보내는 양을 줄여 채팅이 더 빨리 도착하게
     if (v.lastGame) v.lastGame = { result: v.lastGame.result || null };
     const g = v.game;
     if (g) {

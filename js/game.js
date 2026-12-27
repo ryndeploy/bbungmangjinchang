@@ -11,6 +11,11 @@ window.Game = (() => {
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const chosung = s => [...String(s)].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('');
   const S = 1000;
+  // 점수 구멍 막기 (룡 요청 12-28): 기호·띄어쓰기를 다 빼고 비교 / 말 속 단어를 가리기
+  const bare = s => String(s).toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎ]/g, '');
+  const hasWord = (text, w) => { const x = bare(w); return !!x && bare(text).includes(x); };
+  const hasCho = (text, w) => { const c = bare(chosung(w)); return c.length >= 2 && /^[ㄱ-ㅎ]+$/.test(c) && bare(text).includes(c); };
+  const maskWord = (text, w) => { const t = String(text), i = t.indexOf(w); return i >= 0 ? t.slice(0, i) + '○'.repeat([...w].length) + t.slice(i + w.length) : '(단어가 들어 있어서 가렸어요)'; };
 
   function sys(room, text, kind, pid) {
     // 게임 규칙이 내는 알림은 게임 채팅에만 떠요
@@ -3738,14 +3743,14 @@ window.Game = (() => {
     if (g.phase !== 'talk') return;
     const w = TABOO[g.d.words[g.round - 1]], desc = tabooDesc(g), t = norm(msg.text);
     if (msg.from === desc) {
-      const bad = [w[0]].concat(w[1]).find(b => t.includes(norm(b)));
+      const bad = [w[0]].concat(w[1]).find(b => t.includes(norm(b)) || hasWord(msg.text, b) || hasCho(msg.text, b));
       if (!bad) return;
       addPts(g, desc, -20);
       room.chat.push(msg); msg.pushed = true; msg.caught = true;
       g.log.push({ who: msg.nick, text: msg.text, why: `설명 금지 '${bad}'` });
       sys(room, `뿡! ${msg.nick} 님이 금지어 '${bad}'를 말했어요 (-20). 제시어는 '${w[0]}'였어요`, 'fart', msg.from);
       tabooEnd(room, g, now, '금지어를 말해서 실패', `'${bad}' 말함 · -20`, false);
-    } else if (t.includes(norm(w[0])) && (!g.teams || sameTeam(g, msg.from, desc))) {
+    } else if (answerOk(msg.text, [w[0]]) && (!g.teams || sameTeam(g, msg.from, desc))) {   // 여러 단어를 한꺼번에 던지면 안 쳐요
       addPts(g, msg.from, 30); addPts(g, desc, 30);
       room.chat.push(msg); msg.pushed = true;
       sys(room, `정답! ${msg.nick} 님이 '${w[0]}'를 맞혔어요 (${msg.nick} +30, ${nick(room, desc)} +30)`, 'verdict');
@@ -3869,7 +3874,7 @@ window.Game = (() => {
   }
   function liarCheck(room, g, msg) {
     if (g.phase !== 'talk' && g.phase !== 'draw') return;
-    const s = g.sec[msg.from]; if (!s || !s.word || !norm(msg.text).includes(norm(s.word))) return;
+    const s = g.sec[msg.from]; if (!s || !s.word || !(msg.saidWord || hasWord(msg.text, s.word))) return;
     addPts(g, msg.from, -10);
     room.chat.push(msg); msg.pushed = true; msg.caught = true;
     sys(room, `뿡! ${msg.nick} 님이 단어를 직접 말했어요 (-10)`, 'fart', msg.from);
@@ -4547,7 +4552,7 @@ window.Game = (() => {
   function blindCheck(room, g, msg, now) {
     if (g.phase !== 'guess' || !g.d.show || g.d.solved || msg.from === g.d.show.id) return;
     const w = (g.sec[g.d.show.id] || {}).word || '';
-    if (!w || !norm(msg.text).includes(norm(w))) return;
+    if (!w || msg.masked || !answerOk(msg.text, [w])) return;   // 여러 단어를 한꺼번에 던지면 안 쳐요
     g.d.solved = msg.from; addPts(g, msg.from, 30); addPts(g, g.d.show.id, 20);
     sys(room, `정답! ${msg.nick} 님이 '${w}'를 맞혔어요 (맞힌 사람 +30, 그린 사람 +20)`, 'verdict');
     (g.d.hist = g.d.hist || []).push({ nick: g.d.show.nick, word: w, pic: g.d.show.pic, by: msg.nick });
@@ -5601,11 +5606,16 @@ window.Game = (() => {
     sys(room, `땅따먹기 끝! 레드 ${r}점 (${g.d.cells.filter(c => c.o === 'R').length}칸) vs 블루 ${b}점 (${g.d.cells.filter(c => c.o === 'B').length}칸)`, 'verdict');
     finish(room, g, now);
   }
+  const LAND_TRIES = 3;
   function landChat(room, msg, now) {
     const g = room.game; if (!g || g.mode !== 'land' || !g.teams) return;
     const t = g.teams[msg.from], c = g.d.cells[g.d.cur]; if (!c || !t) return;
     const ok = (g.phase === 'solve' && t === g.d.team) || (g.phase === 'steal' && t !== g.d.team);
-    if (!ok || !answerOk(msg.text, c.a)) return;
+    if (!ok) return;
+    const tk = g.d.cur + ':' + g.phase, tr = (g.d.tries = g.d.tries || {})[tk] = g.d.tries[tk] || {};
+    if ((tr[msg.from] || 0) >= LAND_TRIES) return;   // 한 사람이 한 문제에 3번까지만 (마구 던지기 방지)
+    tr[msg.from] = (tr[msg.from] || 0) + 1;
+    if (!answerOk(msg.text, c.a)) { if (tr[msg.from] === LAND_TRIES) sys(room, `${msg.nick} 님은 이 문제 기회를 다 썼어요 (한 문제에 ${LAND_TRIES}번)`); return; }
     room.chat.push(msg); msg.pushed = true;   // 답 말풍선이 정답 발표보다 먼저 보이게
     landWin(room, g, t, g.phase === 'steal' ? '가로채기' : '정답', msg.from, now);
   }
@@ -7062,9 +7072,17 @@ window.Game = (() => {
     const g = room.game;
     return room.status === 'play' && !!g && !!room.players[pid] && (pid in g.pts);
   }
+  // 지금 이 사람의 게임 채팅이 잠겼으면 그 이유 (룡 요청 12-28: 답 베끼기·짜고 치기 막기)
+  function chatLock(room, pid) {
+    const g = room.game; if (room.status !== 'play' || !g || g.phase === 'done' || !room.players[pid]) return '';
+    if (g.phase === 'answer' && ['tele', 'kquiz', 'kbal', 'board'].includes(room.mode)) return '답을 고르는 동안은 채팅이 잠겨요 (서로 맞추기·베끼기 방지)';
+    if (g.phase === 'answer' && ['know', 'cread', 'fanq'].includes(room.mode) && g.d && g.d.main === pid && (room.mode === 'fanq' || (g.d.ans && pid in g.d.ans))) return '내 답을 다른 사람이 맞히는 동안은 채팅이 잠겨요';
+    return '';
+  }
   // 이 사람이 이 메시지를 봐도 되나 (마피아 비밀 채팅·죽은 사람 채팅)
   function chatSeen(room, viewer, m) {
     if (!m.only) return true;
+    if (m.only === 'self') return viewer === m.from;
     const g = room.game;
     if (g && g.mode === 'court' && m.only === 'court' && room.status === 'play' && g.phase !== 'done') return ['피고인', '변호사'].includes((g.d.roles || {})[viewer]);
     if (m.only === 'team') return !(g && g.teams && room.status === 'play' && g.phase !== 'done') || g.teams[viewer] === m.team;
@@ -7072,10 +7090,30 @@ window.Game = (() => {
     const s = g.sec[viewer]; if (!s) return false;
     return m.only === 'mafia' ? ROLE_TEAM[s.role] === 'm' : m.only === 'dead' ? !s.alive || s.role === '영매' : true;
   }
+  // 공개된 정보로 쉽게 점수 얻기 막기: 비밀 단어가 든 말은 가리거나, 그 사람한테만 가려요
+  function chatGuard(room, g, msg) {
+    const from = msg.from, text = String(msg.text);
+    if (room.mode === 'ban' && g.phase === 'talk') {   // 남이 내 금칙어를 말하면 나한테만 가려요
+      const ids = Object.keys(g.sec).filter(id => id !== from && room.players[id] && g.sec[id].word && hasWord(text, g.sec[id].word));
+      if (ids.length) msg.hideFor = ids;
+    }
+    if (room.mode === 'who') {   // 남이 내 정체를 말하면 나한테만 가려요
+      const ids = Object.keys(g.sec).filter(id => id !== from && room.players[id] && !g.sec[id].done && g.sec[id].who && bare(g.sec[id].who).length >= 2 && hasWord(text, g.sec[id].who));
+      if (ids.length) msg.hideFor = ids;
+    }
+    if ((room.mode === 'liar' || room.mode === 'draw') && (g.phase === 'talk' || g.phase === 'draw' || g.phase === 'vote')) {   // 단어를 직접 말하면 모두에게 가려요 (라이어가 알면 안 돼서)
+      const w = (g.sec[from] || {}).word || ''; if (w && hasWord(text, w)) { msg.text = maskWord(text, w); msg.masked = true; msg.saidWord = true; }
+    }
+    if (room.mode === 'blind' && g.phase === 'guess' && g.d.show && g.d.show.id === from) {   // 그린 사람이 자기 단어를 말하면 가려요
+      const w = (g.sec[from] || {}).word || ''; if (w && (hasWord(text, w) || hasCho(text, w))) { msg.text = maskWord(text, w); msg.masked = true; }
+    }
+    if (room.mode === 'skit' && g.phase === 'talk' && /목표|미션/.test(text)) { msg.text = '(목표 이야기는 가려요. 연기로 보여 주세요)'; msg.masked = true; }
+  }
   function chatAs(room, p, text, now, ch) {
     if (badWord(text)) return false;   // 패드립·일베 용어는 방장 기기에서 한 번 더 걸러요
     const wantTeam = ch === 'team';
     if (ch !== 'free' && ch !== 'game') ch = room.status === 'play' && room.game ? 'game' : 'free';
+    if (ch === 'free' && gameChatOk(room, p.id)) ch = 'game';   // 게임 중인 사람은 게임 채팅으로 (잠금 우회 방지)
     if (ch === 'game' && !gameChatOk(room, p.id)) ch = 'free';
     const msg = { id: uid(), from: p.id, nick: p.nick, color: p.color, text, t: now, ch };
     if (p.acc) msg.acc = p.acc;
@@ -7093,6 +7131,10 @@ window.Game = (() => {
     }
     // 룡 요청(12-28): 우리 팀 채팅 (팀끼리만 보여요)
     if (wantTeam && room.status === 'play' && mg && mg.teams && mg.teams[p.id] && mg.phase !== 'done' && room.mode !== 'mafia') { msg.only = 'team'; msg.team = mg.teams[p.id]; msg.ch = 'game'; }
+    { const why = ch === 'game' && !msg.only && !/^\[\[[ei]:[\w-]+\]\]$/.test(String(text)) ? chatLock(room, p.id) : '';
+      if (why && p.bot) return false;
+      if (why) { msg.only = 'self'; msg.locked = true; msg.text = '[안 보내짐] ' + why; room.chat.push(msg); return true; } }
+    if (ch === 'game' && !msg.only && room.status === 'play' && mg && mg.phase !== 'done') chatGuard(room, mg, msg);
     if (room.mode === 'land' && room.status === 'play' && mg && mg.mode === 'land' && (mg.phase === 'solve' || mg.phase === 'steal')) landChat(room, msg, now);
     if (room.mode === 'court' && room.status === 'play' && mg && mg.mode === 'court' && mg.phase === 'prep' && ['피고인', '변호사'].includes((mg.d.roles || {})[p.id])) msg.only = 'court';
     if (ch === 'game' && !msg.only) onChat(room, msg, now);
@@ -7121,5 +7163,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { TEAM_MODES, teamInfo, kpopInfo, ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, novelGuessBad, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { TEAM_MODES, teamInfo, kpopInfo, ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, chatLock, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, novelGuessBad, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

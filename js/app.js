@@ -458,7 +458,7 @@
       '정답이 공개되면 문제 낸 사람이 맞은 답을 골라요. 비슷한 답은 미리 맞음으로 표시돼요.',
       '문제를 다 풀면 "누구 최애한테 제일 영업당했나" 투표를 해요(3명 이상일 때).'],
       '맞힌 사람 +20, 맞힌 사람 한 명마다 문제 낸 사람 +10. 영업왕 +40.',
-      '정답은 짧게! "3월", "떡볶이"처럼 쓰면 맞히기 쉬워요. 문제 낸 사람은 채팅으로 힌트를 줘도 돼요.',
+      '정답은 짧게! "3월", "떡볶이"처럼 쓰면 맞히기 쉬워요. 내 문제를 맞히는 동안은 정답이 새지 않게 채팅이 잠겨요.',
       '감자의 최애 문제 "최애가 제일 좋아하는 음식은?" 정답 "떡볶이" → 친구가 "떡볶이" → 친구 +20, 감자 +10.'],
     kbal: ['comm', '덕질 밸런스 질문 두 가지 중에, 다른 사람들이 더 많이 고를 쪽을 맞혀요.', [
       '"티켓팅 성공 vs 미공포 득템"처럼 A와 B가 나와요.',
@@ -1417,7 +1417,7 @@
       } else {
         const c = d.cur || {}, sh = d.show;
         card = `<div class="secret"><span class="lbl">${g.round}/${g.rounds} · ${esc(nick(r, c.p))}${isMain ? ' (나)' : ''}의 최애 ${esc(c.idol || '')}</span><b class="q">${esc(c.q || '')}</b></div>`;
-        if (g.phase === 'answer') card += isMain ? `<p class="small">내 문제예요! 정답: <b>${esc(((fq || [])[c.i] || [])[1] || '')}</b></p><p class="muted small">다른 사람들이 맞히는 중이에요. 채팅으로 힌트를 줘도 돼요 (정답을 말하면 재미없어요)</p>`
+        if (g.phase === 'answer') card += isMain ? `<p class="small">내 문제예요! 정답: <b>${esc(((fq || [])[c.i] || [])[1] || '')}</b></p><p class="muted small">다른 사람들이 맞히는 중이에요. 정답이 새지 않게 이때는 채팅이 잠겨요</p>`
           : `<form class="tele-form" id="teleForm" autocomplete="off"><input id="teleInput" maxlength="30" placeholder="정답" aria-label="내 답"><button class="btn" type="submit">${mine ? '답 바꾸기' : '제출'}</button></form>
             ${mine ? `<p class="small">제출한 답: <b>${esc(mine)}</b></p>` : '<p class="muted small">맞히면 +20</p>'}`;
         else if (sh) card += `<p class="small">정답: <b>${esc(sh.ans)}</b></p>
@@ -2184,11 +2184,12 @@
     if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')} ${m.ch === 'game' ? 'gm' : ''}" data-id="${esc(m.id || '')}">${m.ch === 'game' ? '<i class="gtag">게임</i>' : ''}${esc(m.text)}</div>`;
     const mine = m.from === Net.myId;
     if (m.anon) m = Object.assign({}, m, { anon: false });
+    if (m.hideFor && m.hideFor.includes(Net.myId)) m = Object.assign({}, m, { text: '(내 비밀 단어가 들어 있어서 나한테만 가렸어요)' });   // 룡 요청(12-28)
     const who = m.anon ? '???' : esc(m.nick) + (roles[m.from] ? ` <i class="role-i">${roles[m.from]}</i>` : '');
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
     const tm = chatTeams && chatTeams[m.from], mred = chatMaf && !m.only && chatMaf.includes(m.from);
     return `<div class="msg ${tm ? 'tm-' + tm : ''} ${mred ? 'maf-red' : ''} ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon, m.acc, m.face)}
-        <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''} ${m.only === 'team' && m.team ? 'ot-' + esc(m.team) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : m.only === 'court' ? '작전 회의' : m.only === 'team' ? '우리 팀끼리' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
+        <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''} ${m.only === 'team' && m.team ? 'ot-' + esc(m.team) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : m.only === 'court' ? '작전 회의' : m.only === 'team' ? '우리 팀끼리' : m.only === 'self' ? '나만 보임' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
     const html = list.map(m => msgHtml(m, roles, canPin)).join('');
@@ -2381,6 +2382,7 @@
     const ca = playing && cardAns(r), fi = $('freeInput');
     const ms = playing && r.mode === 'mafia' && g.sec ? g.sec[Net.myId] : null, mNight = playing && r.mode === 'mafia' && g.phase === 'night';
     fi.dataset.lock = ca ? `지금은 ${eulJ(ca.label)} ${isMob() ? '"내 카드" 탭' : '오른쪽 카드'}에 쓰는 시간이에요. 다 내면 채팅할 수 있어요`
+      : playing && Game.chatLock(r, Net.myId) ? Game.chatLock(r, Net.myId)
       : mNight && ms && ms.alive && !['마피아', '암살자', '스파이', '사기꾼'].includes(ms.role) ? '밤이에요. 아침이 될 때까지 채팅할 수 없어요'
       : !mNight && ms && ms.alive && g.d && g.d.muted === Net.myId ? '뿡! 방귀를 맞아서 오늘 낮에는 말을 못 해요' : '';
     const cPrep = playing && r.mode === 'court' && g.phase === 'prep' && ['피고인', '변호사'].includes((g.d.roles || {})[Net.myId]);
