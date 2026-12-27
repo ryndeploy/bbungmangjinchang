@@ -15,7 +15,6 @@ window.Game = (() => {
   const bare = s => String(s).toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎ]/g, '');
   const hasWord = (text, w) => { const x = bare(w); return !!x && bare(text).includes(x); };
   const hasCho = (text, w) => { const c = bare(chosung(w)); return c.length >= 2 && /^[ㄱ-ㅎ]+$/.test(c) && bare(text).includes(c); };
-  const maskWord = (text, w) => { const t = String(text), i = t.indexOf(w); return i >= 0 ? t.slice(0, i) + '○'.repeat([...w].length) + t.slice(i + w.length) : '(단어가 들어 있어서 가렸어요)'; };
 
   function sys(room, text, kind, pid) {
     // 게임 규칙이 내는 알림은 게임 채팅에만 떠요
@@ -5606,16 +5605,11 @@ window.Game = (() => {
     sys(room, `땅따먹기 끝! 레드 ${r}점 (${g.d.cells.filter(c => c.o === 'R').length}칸) vs 블루 ${b}점 (${g.d.cells.filter(c => c.o === 'B').length}칸)`, 'verdict');
     finish(room, g, now);
   }
-  const LAND_TRIES = 3;
   function landChat(room, msg, now) {
     const g = room.game; if (!g || g.mode !== 'land' || !g.teams) return;
     const t = g.teams[msg.from], c = g.d.cells[g.d.cur]; if (!c || !t) return;
     const ok = (g.phase === 'solve' && t === g.d.team) || (g.phase === 'steal' && t !== g.d.team);
-    if (!ok) return;
-    const tk = g.d.cur + ':' + g.phase, tr = (g.d.tries = g.d.tries || {})[tk] = g.d.tries[tk] || {};
-    if ((tr[msg.from] || 0) >= LAND_TRIES) return;   // 한 사람이 한 문제에 3번까지만 (마구 던지기 방지)
-    tr[msg.from] = (tr[msg.from] || 0) + 1;
-    if (!answerOk(msg.text, c.a)) { if (tr[msg.from] === LAND_TRIES) sys(room, `${msg.nick} 님은 이 문제 기회를 다 썼어요 (한 문제에 ${LAND_TRIES}번)`); return; }
+    if (!ok || !answerOk(msg.text, c.a)) return;
     room.chat.push(msg); msg.pushed = true;   // 답 말풍선이 정답 발표보다 먼저 보이게
     landWin(room, g, t, g.phase === 'steal' ? '가로채기' : '정답', msg.from, now);
   }
@@ -7075,8 +7069,7 @@ window.Game = (() => {
   // 지금 이 사람의 게임 채팅이 잠겼으면 그 이유 (룡 요청 12-28: 답 베끼기·짜고 치기 막기)
   function chatLock(room, pid) {
     const g = room.game; if (room.status !== 'play' || !g || g.phase === 'done' || !room.players[pid]) return '';
-    if (g.phase === 'answer' && ['tele', 'kquiz', 'kbal', 'board'].includes(room.mode)) return '답을 고르는 동안은 채팅이 잠겨요 (서로 맞추기·베끼기 방지)';
-    if (g.phase === 'answer' && ['know', 'cread', 'fanq'].includes(room.mode) && g.d && g.d.main === pid && (room.mode === 'fanq' || (g.d.ans && pid in g.d.ans))) return '내 답을 다른 사람이 맞히는 동안은 채팅이 잠겨요';
+    // 룡 12-28: 답 고르는 중 채팅 잠금·주인공 채팅 잠금은 너무 막혀서 뺐어요. 잠글 일이 생기면 여기에 이유를 돌려줘요
     return '';
   }
   // 이 사람이 이 메시지를 봐도 되나 (마피아 비밀 채팅·죽은 사람 채팅)
@@ -7093,27 +7086,20 @@ window.Game = (() => {
   // 공개된 정보로 쉽게 점수 얻기 막기: 비밀 단어가 든 말은 가리거나, 그 사람한테만 가려요
   function chatGuard(room, g, msg) {
     const from = msg.from, text = String(msg.text);
-    if (room.mode === 'ban' && g.phase === 'talk') {   // 남이 내 금칙어를 말하면 나한테만 가려요
-      const ids = Object.keys(g.sec).filter(id => id !== from && room.players[id] && g.sec[id].word && hasWord(text, g.sec[id].word));
-      if (ids.length) msg.hideFor = ids;
-    }
+    // 금칙어 사냥은 가리지 않아요 (가리면 글자 수·위치로 내 금칙어를 짐작할 수 있어서, 룡 12-28)
     if (room.mode === 'who') {   // 남이 내 정체를 말하면 나한테만 가려요
       const ids = Object.keys(g.sec).filter(id => id !== from && room.players[id] && !g.sec[id].done && g.sec[id].who && bare(g.sec[id].who).length >= 2 && hasWord(text, g.sec[id].who));
       if (ids.length) msg.hideFor = ids;
     }
-    if ((room.mode === 'liar' || room.mode === 'draw') && (g.phase === 'talk' || g.phase === 'draw' || g.phase === 'vote')) {   // 단어를 직접 말하면 모두에게 가려요 (라이어가 알면 안 돼서)
-      const w = (g.sec[from] || {}).word || ''; if (w && hasWord(text, w)) { msg.text = maskWord(text, w); msg.masked = true; msg.saidWord = true; }
-    }
+    // 라이어는 가리지 않아요 (가리면 글자 수로 단어를 짐작할 수 있어서, 룡 12-28). 단어를 직접 말하면 벌점만
     if (room.mode === 'blind' && g.phase === 'guess' && g.d.show && g.d.show.id === from) {   // 그린 사람이 자기 단어를 말하면 가려요
-      const w = (g.sec[from] || {}).word || ''; if (w && (hasWord(text, w) || hasCho(text, w))) { msg.text = maskWord(text, w); msg.masked = true; }
+      const w = (g.sec[from] || {}).word || ''; if (w && (hasWord(text, w) || hasCho(text, w))) { msg.text = '(그린 사람이 단어를 말해서 가렸어요)'; msg.masked = true; }   // 글자 수가 안 드러나게 통째로
     }
-    if (room.mode === 'skit' && g.phase === 'talk' && /목표|미션/.test(text)) { msg.text = '(목표 이야기는 가려요. 연기로 보여 주세요)'; msg.masked = true; }
   }
   function chatAs(room, p, text, now, ch) {
     if (badWord(text)) return false;   // 패드립·일베 용어는 방장 기기에서 한 번 더 걸러요
     const wantTeam = ch === 'team';
     if (ch !== 'free' && ch !== 'game') ch = room.status === 'play' && room.game ? 'game' : 'free';
-    if (ch === 'free' && gameChatOk(room, p.id)) ch = 'game';   // 게임 중인 사람은 게임 채팅으로 (잠금 우회 방지)
     if (ch === 'game' && !gameChatOk(room, p.id)) ch = 'free';
     const msg = { id: uid(), from: p.id, nick: p.nick, color: p.color, text, t: now, ch };
     if (p.acc) msg.acc = p.acc;

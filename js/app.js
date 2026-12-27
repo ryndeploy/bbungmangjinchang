@@ -458,7 +458,7 @@
       '정답이 공개되면 문제 낸 사람이 맞은 답을 골라요. 비슷한 답은 미리 맞음으로 표시돼요.',
       '문제를 다 풀면 "누구 최애한테 제일 영업당했나" 투표를 해요(3명 이상일 때).'],
       '맞힌 사람 +20, 맞힌 사람 한 명마다 문제 낸 사람 +10. 영업왕 +40.',
-      '정답은 짧게! "3월", "떡볶이"처럼 쓰면 맞히기 쉬워요. 내 문제를 맞히는 동안은 정답이 새지 않게 채팅이 잠겨요.',
+      '정답은 짧게! "3월", "떡볶이"처럼 쓰면 맞히기 쉬워요. 문제 낸 사람은 채팅으로 힌트를 줘도 돼요.',
       '감자의 최애 문제 "최애가 제일 좋아하는 음식은?" 정답 "떡볶이" → 친구가 "떡볶이" → 친구 +20, 감자 +10.'],
     kbal: ['comm', '덕질 밸런스 질문 두 가지 중에, 다른 사람들이 더 많이 고를 쪽을 맞혀요.', [
       '"티켓팅 성공 vs 미공포 득템"처럼 A와 B가 나와요.',
@@ -1417,7 +1417,7 @@
       } else {
         const c = d.cur || {}, sh = d.show;
         card = `<div class="secret"><span class="lbl">${g.round}/${g.rounds} · ${esc(nick(r, c.p))}${isMain ? ' (나)' : ''}의 최애 ${esc(c.idol || '')}</span><b class="q">${esc(c.q || '')}</b></div>`;
-        if (g.phase === 'answer') card += isMain ? `<p class="small">내 문제예요! 정답: <b>${esc(((fq || [])[c.i] || [])[1] || '')}</b></p><p class="muted small">다른 사람들이 맞히는 중이에요. 정답이 새지 않게 이때는 채팅이 잠겨요</p>`
+        if (g.phase === 'answer') card += isMain ? `<p class="small">내 문제예요! 정답: <b>${esc(((fq || [])[c.i] || [])[1] || '')}</b></p><p class="muted small">다른 사람들이 맞히는 중이에요. 채팅으로 힌트를 줘도 돼요 (정답을 말하면 재미없어요)</p>`
           : `<form class="tele-form" id="teleForm" autocomplete="off"><input id="teleInput" maxlength="30" placeholder="정답" aria-label="내 답"><button class="btn" type="submit">${mine ? '답 바꾸기' : '제출'}</button></form>
             ${mine ? `<p class="small">제출한 답: <b>${esc(mine)}</b></p>` : '<p class="muted small">맞히면 +20</p>'}`;
         else if (sh) card += `<p class="small">정답: <b>${esc(sh.ans)}</b></p>
