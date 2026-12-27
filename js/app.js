@@ -279,6 +279,9 @@
   function bgmNow() {
     const r = cur === 's-room' && window.Net && Net.room && Net.room();
     const wait = !!r && (r.status !== 'play' || !r.game || r.game.phase === 'done');
+    // 룡 요청(12-28): 마피아는 밤에 긴장감 있는 곡, 아침부터는 상쾌한 곡을 작게
+    const mg = r && r.status === 'play' && r.game && r.game.mode === 'mafia' && r.game.phase !== 'done' ? r.game : null;
+    if (SFX.mood) SFX.mood(mg ? (mg.phase === 'night' ? 'night' : 'day') : '');
     SFX.bgm(cur === 's-title' || cur === 's-lobby' || wait, wait, r && r.music != null ? r.music : undefined);
   }
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, function once() { SFX.unlock(); bgmNow(); removeEventListener(ev, once, true); }, true));
@@ -389,6 +392,31 @@
   // 모드 가이드: [탭, 한 줄 요약, 진행 순서, 점수, 팁]. 시간은 기본값이고 방장이 대기실에서 바꿀 수 있어요
   const GUIDE_MODE = {
     // 룡 요청(12-26): 판 탭 (네모난 판 위에서 하는 카드·보드 게임. 채팅은 판 아래에 그대로 있어요)
+    // 룡 요청(12-28): 팀전 게임 4개 (레드·블루 팀이 자동으로 켜져요)
+    spyteam: ['mind', '각 팀에 상대 팀 스파이가 한 명씩 몰래 섞여 있어요. 팀끼리 문제를 풀고, 끝에 우리 팀 스파이를 찾아요.', [
+      '6명부터 해요. 시작하면 레드·블루로 나뉘고, 각 팀에 상대 팀 스파이가 한 명씩 몰래 들어가요. 스파이는 내 카드에서 자기가 스파이인 걸 알아요.',
+      '라운드마다 4지선다 문제(상식, 넌센스)가 나와요. 팀원은 [우리 팀] 채팅으로 상의하고, 대표(라운드마다 돌아가요)가 내 카드에서 답을 눌러요.',
+      '스파이는 정답(★)을 알고 있어요. 들키지 않게 틀린 답으로 끌고 가야 해요. 스파이가 대표가 되는 판도 있어요.',
+      '모든 문제가 끝나면 팀마다 "우리 팀 스파이"를 투표해요.'],
+      '맞힌 팀 +20, 틀린 팀이 있으면 상대 팀(스파이의 진짜 팀) +10. 스파이를 찾으면 +40, 못 찾으면 상대 팀 +40', '스파이는 너무 티 나게 우기지 말고, 맞는 척 헷갈리게 만들어요', ''],
+    typing: ['nunchi', '문장이 뜨면 빨리, 정확하게 쳐요. 우리 팀 힘의 평균만큼 가운데 줄이 당겨져요.', [
+      '4명부터 해요. 레드·블루로 나뉘어요.',
+      '라운드마다 문장 하나가 떠요(기본 20초). 내 카드 입력칸에 그대로 치고 엔터를 눌러요. 붙여넣기는 안 돼요.',
+      '정확도(오타가 적을수록)와 빠르기로 힘이 정해지고, 팀원 힘의 평균 차이만큼 줄이 움직여요.',
+      '줄을 10칸 끝까지 당기거나, 라운드가 다 끝났을 때 줄이 우리 쪽에 있으면 이겨요.'],
+      '내 힘만큼 점수, 이긴 팀 +30', '띄어쓰기도 정확도에 들어가요', ''],
+    land: ['table', '5×5 판에서 팀이 번갈아 칸을 골라 문제를 풀어요. 맞히면 그 칸이 우리 땅!', [
+      '4명부터 해요. 레드·블루로 나뉘고, 칸마다 문제 종류(초성, 넌센스, 상식)와 점수(10~30)가 보여요.',
+      '차례가 온 팀의 대표가 내 카드의 판에서 칸을 골라요(15초). [우리 팀] 채팅으로 상의해요.',
+      '그 팀은 시간 안에 채팅으로 답을 써요. 누가 써도 맞으면 그 칸이 우리 땅이에요. 우리 팀 채팅으로 쓰면 상대 팀은 답을 못 봐요.',
+      '못 맞히면 상대 팀이 15초 동안 가로챌 수 있어요. 둘 다 못 맞히면 그 칸은 막혀요.'],
+      '칸 점수만큼 팀 점수, 가로·세로·대각선 한 줄을 다 차지하면 +30', '점수 높은 칸은 어려워요. 한 줄 보너스를 노려 봐요', ''],
+    tbid: ['plan', '비밀 입찰을 팀으로 해요. 팀 지갑으로 몰래 입찰하고, 저주받은 물건은 상대 팀에 떠넘겨요.', [
+      '4명부터 해요. 팀마다 지갑 600코인으로 시작해요.',
+      '라운드마다 물건이 나오고 공개 힌트(가치 범위)가 보여요. 팀마다 한 명이 몰래 감정 결과를 받아요.',
+      '[우리 팀] 채팅으로 상의하고, 대표(라운드마다 돌아가요)가 입찰 금액을 써요. 더 높게 쓴 팀이 사요.',
+      '저주받은 물건을 사면, 팀마다 한 번 100코인을 내고 상대 팀에 떠넘길 수 있어요.'],
+      '끝에 남은 돈 + 산 물건 가치가 높은 팀이 이겨요. 이긴 팀 +30', '감정 결과를 팀에 알려 줄지는 받은 사람 마음이에요', ''],
     b31: ['table', '숫자 카드를 차례로 내서 합을 쌓아요. 31을 넘기게 만드는 카드를 낸 사람이 뿡!', [
       '모두 카드 4장으로 시작해요. 차례가 오면 판 아래 내 손패에서 한 장을 눌러서 내요(기본 15초, 못 내면 저절로 한 장 나가요).',
       '숫자 카드는 합계에 그만큼 더해요. 내면 한 장을 새로 뽑아요.',
@@ -829,7 +857,7 @@
   });
 
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중', final: '마지막 찍기', night: '밤', defense: '최후 변론', prep: '작전 회의' };
+  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중', final: '마지막 찍기', night: '밤', defense: '최후 변론', prep: '작전 회의', will: '유언', dawn: '아침', quiz: '팀 상의 중', svote: '스파이 찾는 중', show: '결과 보는 중', type: '타자 치는 중', solve: '문제 푸는 중', steal: '가로채기', tbid: '팀 상의 중', dump: '떠넘기기 고민 중' };
   // 점수가 바뀌면 바로 보여 줘요: 채팅 위 한 줄 + 프로필 위 +점수
   let lastPts = null, lastPtsGame = null, scoreBarT = null;
   function showScoreChanges(r) {
@@ -921,7 +949,7 @@
     $('roomVis').textContent = (r.isPublic ? '공개방' : '비공개방') + (r.pass ? ' · 잠금' : '');
     $('roomCode').textContent = r.code;
     $('gameName').textContent = modeName(r.mode);
-    $('gamePhase').textContent = playing ? (r.mode === 'court' && g.phase === 'pick' ? '변호사 고르는 중' : r.mode === 'who' && g.phase === 'pick' ? '정체 정하는 중' : PHASE[g.phase] || '진행 중') : r.mode === 'chat' ? '수다 중' : '시작 전';
+    $('gamePhase').textContent = playing ? (r.mode === 'land' && g.phase === 'pick' ? '칸 고르는 중' : r.mode === 'court' && g.phase === 'pick' ? '변호사 고르는 중' : r.mode === 'who' && g.phase === 'pick' ? '정체 정하는 중' : PHASE[g.phase] || '진행 중') : r.mode === 'chat' ? '수다 중' : '시작 전';
     $('roundInfo').textContent = `현재 참가자 ${players.length}명` + (playing ? ` · 라운드 ${g.round}/${g.rounds}` : '');
     updateTimer(r);
 
@@ -1135,7 +1163,7 @@
   function renderSide(r) {
     const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
-    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput' || ae.id === 'bpSecsInput') ? ae.id : '', keep = kid ? ae.value : null;
+    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'tyInput' || ae.id === 'tbInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput' || ae.id === 'bpSecsInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     sideHtml = html; $('sidePanel').innerHTML = html;
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); if ($(kid).tagName === 'TEXTAREA') growTa($(kid)); if (kid === 'novelInput') $(kid).dispatchEvent(new Event('input', { bubbles: true })); }
@@ -1172,6 +1200,7 @@
       ${isHost ? '' : '<p class="muted small">모드는 방장이 골라요</p>'}
       ${talkOnly ? '' : `<div class="opt-row"><span>팀</span>
         <div class="seg2"><button type="button" data-teams="0" class="${r.teams ? '' : 'on'}" ${isHost ? '' : 'disabled'}>개인전</button><button type="button" data-teams="1" class="${r.teams ? 'on' : ''}" ${isHost ? '' : 'disabled'}>팀전</button>${isHost && r.teams ? '<button type="button" data-act="shuffleTeams">팀 섞기</button>' : ''}</div></div>
+      ${Game.TEAM_MODES.includes(r.mode) ? `<p class="muted small"><b>이 게임은 늘 팀전이에요.</b> 레드·블루를 섞으려면 [팀 섞기]를 눌러요</p>` : ''}
       ${r.teams ? `<p class="muted small">레드 vs 블루, 팀원 점수를 합쳐요. 4명부터 팀전이 돼요${{ taboo: '. 설명 금지는 우리 팀만 맞힐 수 있어요', tele: '. 텔레파시는 팀원끼리 같은 답이어야 점수', ban: '. 금칙어는 상대 팀을 걸리게 해야 점수' }[r.mode] || ''}</p>` : ''}
       `}<div class="opt-row"><span>최대 인원 ${isHost ? '' : '<i>(방장이 정해요)</i>'}</span>
         ${(() => { const mv = isHost && maxDraft != null ? maxDraft : r.max, dirty = isHost && maxDraft != null && maxDraft !== r.max;   // 룡 요청(12-24): 다 고른 뒤 [확정]을 눌러야 바뀌어요
@@ -1590,10 +1619,68 @@
           <button class="btn" type="submit">${b.mine != null ? '바꾸기' : '입찰'}</button></form>
           ${b.mine != null ? `<p class="small">내 입찰: <b>${b.mine}코인</b></p>` : '<p class="muted small">제일 높게 쓴 사람이 사요. 0을 쓰면 안 사요</p>'}` : '<p class="muted small">결과가 채팅에 나왔어요. 곧 다음 물건!</p>'}`;
     }
+    if (Game.TEAM_MODES.includes(r.mode)) card = teamCard(r, g, myId);
     const myTeam = Game.teamOf(g, myId);
     return `<h3>내 비밀 카드${myTeam ? ` <span class="tag team-${myTeam}">${Game.TEAM_NAME[myTeam]} 팀</span>` : ''}</h3>${card}${voteBlock(r, g)}
       ${isHost ? `<div class="host-box"><span class="lbl">방장</span><p class="small">모드는 게임을 끝낸 뒤 대기실에서 바꿀 수 있어요</p>
         <button class="btn tiny ghost" data-act="end" type="button">게임 끝내기</button></div>` : ''}`;
+  }
+
+
+  /* ---------- 팀전 게임 4개 (룡 요청 12-28) ---------- */
+  function teamCard(r, g, my) {
+    const ti = Game.teamInfo(g, my); if (!ti) return '';
+    const d = g.d, t = ti.my, TN = ti.TEAM_NAME, s = ti.sec || {}, o = t ? ti.otherT(t) : '';
+    if (!t) return '<p class="muted small">이번 판은 구경만 해요</p>';
+    const tip = `<p class="small team-tip">채팅 입력칸 옆 <b>[우리 팀]</b>을 켜면 우리 팀한테만 보여요</p>`;
+    const repName = id => esc(nick(r, id)) + (id === my ? ' (나)' : '');
+    if (r.mode === 'spyteam') {
+      const q = d.qs[g.round - 1] || ['', [], 0], isRep = d.rep[t] === my, pk = d.pick || {};
+      let h = s.spy ? `<div class="secret bad"><span class="lbl">나는 스파이!</span><b class="q">진짜 팀은 ${TN[s.real]} 팀</b><p class="small">${TN[t]} 팀 사이에 숨어 있어요. 정답(★)을 알고 있으니 티 안 나게 틀린 답으로 끌고 가요. ${TN[s.real]} 팀이 이기면 나도 이겨요</p></div>`
+        : `<div class="secret"><span class="lbl">우리 팀 · ${TN[t]}</span><p class="small">우리 팀 안에 상대 팀 스파이가 한 명 숨어 있어요. 끝에 찾아내면 +40</p></div>`;
+      if (g.phase === 'quiz') h += `<div class="secret"><span class="lbl">${g.round}/${g.rounds}번 문제 · 우리 대표 ${repName(d.rep[t])}</span><b class="q">${esc(q[0])}</b>
+        <div class="spy-opts">${q[1].map((c, i) => `<button type="button" class="btn ${pk[t] === i ? '' : 'ghost'} ${s.spy && s.know === i ? 'spy-know' : ''}" ${isRep ? `data-sans="${i}"` : 'disabled'}>${i + 1}. ${esc(c)}${s.spy && s.know === i ? ' ★' : ''}</button>`).join('')}</div>
+        <p class="small">${isRep ? '팀 채팅으로 상의하고 답을 눌러요. 시간 안에 바꿀 수 있어요' : '대표가 골라요. 팀 채팅으로 의견을 내요'}${pk[t] != null && pk[t] >= 0 ? ` · 우리 팀 선택: <b>${pk[t] + 1}번</b>` : ''}${pk[o] != null ? ' · 상대 팀은 골랐어요' : ''}</p></div>${tip}`;
+      else if (g.phase === 'svote') h += `<div class="secret bad"><span class="lbl">우리 팀 스파이 찾기</span><b class="q">수상한 팀원을 눌러요</b>
+        <div class="maf-pick">${Object.keys(g.teams).filter(id => g.teams[id] === t && id !== my && r.players[id]).map(id => `<button type="button" class="btn ${d.sv[my] === id ? '' : 'ghost'}" data-svote="${esc(id)}">${esc(nick(r, id))}</button>`).join('')}</div>
+        <p class="small">${s.spy ? '나는 스파이라 내 표는 안 세요. 그래도 눌러서 티 안 나게 해요' : '우리 팀이 제일 많이 고른 사람이 스파이면 +40'}</p></div>`;
+      else { const hs = d.hist[d.hist.length - 1]; if (hs) h += `<div class="secret"><span class="lbl">방금 문제</span><b class="q">${esc(hs.q)}</b><p class="small">정답 <b>${esc(hs.a)}</b> · 레드 ${esc(hs.R)} · 블루 ${esc(hs.B)}</p></div>`; }
+      return h;
+    }
+    if (r.mode === 'typing') {
+      const pos = 50 - d.rope / ti.TYPE_WIN * 50, mine = (d.res || {})[my];
+      let h = `<div class="rope-box"><div class="rope-lbl"><b class="rr">레드</b><span>${d.rope > 0 ? '레드 쪽 ' + d.rope + '칸' : d.rope < 0 ? '블루 쪽 ' + (-d.rope) + '칸' : '가운데'} · 끝까지 ${ti.TYPE_WIN}칸</span><b class="rb">블루</b></div><div class="rope-bar"><i style="left:${pos}%"></i></div></div>`;
+      if (g.phase === 'type') h += `<div class="secret"><span class="lbl">${g.round}/${g.rounds}라운드 · 그대로 쳐요</span><b class="q type-line">${esc(d.lines[g.round - 1])}</b></div>
+        ${mine ? `<p class="small">냈어요! 정확도 <b>${Math.round(mine.acc * 100)}%</b> · ${mine.sec}초 · 힘 <b>${mine.pow}</b></p>` : `<form class="tele-form" id="tyForm" autocomplete="off"><input id="tyInput" maxlength="120" placeholder="여기에 쳐요 (붙여넣기 안 돼요)" aria-label="문장 치기" spellcheck="false" autocomplete="off"><button class="btn" type="submit">내기</button></form>
+        <p class="muted small">빨리, 정확하게 칠수록 힘이 세요. 엔터로 내요</p>`}`;
+      else h += `<p class="small">곧 다음 문장이 나와요</p>`;
+      return h;
+    }
+    if (r.mode === 'land') {
+      const N = ti.LAND_N, myTurn = d.team === t, isRep = g.phase === 'pick' && d.rep === my, cur = d.cells[d.cur];
+      const cells = d.cells.map((c, i) => { const own = c.o === 'R' ? 'own-r' : c.o === 'B' ? 'own-b' : c.o === 'X' ? 'own-x' : '';
+        return `<button type="button" class="lcell ${own} ${i === d.cur ? 'cur' : ''} k-${esc(c.k)}" ${isRep && !c.o ? `data-lpick="${i}"` : 'disabled'}><span>${esc(c.k)}</span><b>${c.v}</b></button>`; }).join('');
+      const grid = `<div class="land-grid" style="grid-template-columns:repeat(${N},1fr)">${cells}</div>
+        <p class="small land-score"><b class="rr">레드 ${d.cells.filter(c => c.o === 'R').length}칸</b> · <b class="rb">블루 ${d.cells.filter(c => c.o === 'B').length}칸</b> · ${d.turn + 1}/${g.rounds}번째 차례</p>`;
+      let h = '';   // 문제·차례 안내를 판보다 위에 (휴대폰에서 스크롤 안 해도 보이게)
+      if (g.phase === 'pick') h += `<div class="secret ${isRep ? 'bad' : ''}"><span class="lbl">${TN[d.team]} 팀 차례 · 대표 ${repName(d.rep)}</span><b class="q">${isRep ? '판에서 칸을 눌러 골라요 (15초)' : myTurn ? '대표가 칸을 골라요. 팀 채팅으로 상의해요' : '상대 팀이 칸을 고르는 중이에요'}</b></div>`;
+      else if (cur && (g.phase === 'solve' || g.phase === 'steal')) { const mine = (g.phase === 'solve') === myTurn;
+        h += `<div class="secret ${mine ? 'bad' : ''}"><span class="lbl">${esc(cur.k)} · ${cur.v}점 · ${g.phase === 'steal' ? TN[ti.otherT(d.team)] + ' 팀 가로채기!' : TN[d.team] + ' 팀이 풀어요'}</span><b class="q">${esc(cur.q)}</b><p class="small">${mine ? '채팅에 답을 써요. 우리 팀 채팅으로 쓰면 상대 팀은 못 봐요' : g.phase === 'solve' ? '못 맞히면 우리 팀이 가로챌 수 있어요' : '상대 팀이 가로채는 중이에요'}</p></div>`; }
+      return h + grid + tip;
+    }
+    if (r.mode === 'tbid') {
+      const it = d.items[g.round - 1] || {}, isRep = g.phase === 'tbid' && d.rep[t] === my, bids = d.bids || {};
+      let h = `<div class="tbid-wal"><span class="rr">레드 지갑 <b>${d.wallet.R}</b></span><span class="rb">블루 지갑 <b>${d.wallet.B}</b></span>${d.dump[t] ? '<span class="small">떠넘기기 카드 1장</span>' : '<span class="small">떠넘기기 씀</span>'}</div>`;
+      if (g.phase === 'tbid') h += `<div class="secret"><span class="lbl">경매 ${g.round}/${g.rounds} · 우리 대표 ${repName(d.rep[t])}</span><b class="q">${esc(it.name)}</b><p class="small">공개 힌트: ${it.lo}~${it.hi}코인</p></div>
+        ${s.tip ? `<div class="secret bad"><span class="lbl">감정 결과 (나만 알아요)</span><b class="q">${esc(s.tip)}</b><p class="small">팀 채팅으로 알려 줄지는 내 마음이에요</p></div>` : ''}
+        ${isRep ? `<form class="tele-form" id="tbForm" autocomplete="off"><input id="tbInput" type="number" min="0" max="${d.wallet[t]}" step="10" placeholder="입찰 금액 (0이면 안 사요)" aria-label="입찰 금액"><button class="btn" type="submit">${bids[t] != null && bids[t] >= 0 ? '바꾸기' : '입찰'}</button></form>` : ''}
+        <p class="small">${bids[t] != null && bids[t] >= 0 ? `우리 팀 입찰: <b>${bids[t]}코인</b>` : isRep ? '팀 채팅으로 상의하고 금액을 써요' : '대표가 금액을 써요. 팀 채팅으로 의견을 내요'}${bids[o] != null ? ' · 상대 팀은 냈어요' : ''}</p>${tip}`;
+      else if (g.phase === 'dump') h += d.win === t ? `<div class="secret bad"><span class="lbl">저주받은 물건을 샀어요!</span><b class="q">100코인을 내고 ${TN[o]} 팀에 떠넘길까요?</b><div class="maf-pick"><button type="button" class="btn" data-tdump="1">떠넘기기</button></div></div>` : `<p class="small">${TN[d.win]} 팀이 떠넘기기를 고민 중이에요</p>`;
+      else h += `<p class="small">곧 다음 물건이 나와요</p>`;
+      h += `<span class="lbl">산 물건</span><ul class="wordlist">${['R', 'B'].map(x => `<li><span>${TN[x]}</span><b>${d.bag[x].map(b => esc(b.name) + (b.value != null && g.phase !== 'tbid' ? '(' + b.value + ')' : '')).join(', ') || '없음'}</b></li>`).join('')}</ul>`;
+      return h;
+    }
+    return '';
   }
 
   /* ---------- 판 게임 화면 (룡 요청 12-26): 네모난 판 + 판 안의 자리·손패, 오른쪽 정보 칸 ---------- */
@@ -1777,6 +1864,10 @@
     else if (b.dataset.whofree) Net.setWhoFree(b.dataset.whofree === '1');
     else if (b.dataset.whoopt) { const k = b.dataset.whoopt, v = b.dataset.v; Net.setWhoOpt(k, k === 'lv' || k === 'sgen' ? v : v === '1'); }
     else if (b.dataset.mhide) Net.act('mhide', b.dataset.mhide === '1');
+    else if (b.dataset.sans) Net.act('sans', +b.dataset.sans);
+    else if (b.dataset.svote) Net.act('svote', b.dataset.svote);
+    else if (b.dataset.lpick) Net.act('lpick', +b.dataset.lpick);
+    else if (b.dataset.tdump) Net.act('tdump', 1);
     else if (b.dataset.msus) { const r = Net.room(), mi = r && r.game && Game.mafiaInfo(r.game, Net.myId); Net.act('msus', mi && mi.sus[Net.myId] === b.dataset.msus ? '' : b.dataset.msus); }
     else if (b.dataset.mpred) { const [k, v] = b.dataset.mpred.split(':'); Net.act('mpred', k === 'exec' ? { k, id: v } : { k, t: v }); }
     else if (b.dataset.mafopt) { if (Net.setWhoOpt) Net.setWhoOpt('maf' + b.dataset.mafopt, b.dataset.v === '1'); }
@@ -1910,6 +2001,8 @@
       if (!Game.novelHas(v, need)) { toast(`'${need}'${need ? '을(를)' : ''} 문장에 꼭 넣어 주세요`); inp.focus(); return; }
       inp.value = ''; SFX.click(); Net.act('line', v); return;
     }
+    if (e.target.id === 'tyForm') { e.preventDefault(); const inp = $('tyInput'), v = inp.value.trim(); if (!v) return; inp.value = ''; SFX.click(); Net.act('type', v); return; }
+    if (e.target.id === 'tbForm') { e.preventDefault(); const inp = $('tbInput'), v = Math.round(+inp.value); if (!(v >= 0)) return; inp.value = ''; SFX.click(); Net.act('tb', v); return; }
     if (e.target.id !== 'teleForm') return;
     e.preventDefault();
     const inp = $('teleInput'), v = inp.value.trim(); if (!v) return;
@@ -1990,7 +2083,10 @@
     const src = Net.imgOf ? Net.imgOf(i[1]) : '';
     return src ? `<img class="chat-img" src="${esc(src)}" alt="사진" data-img="${esc(i[1])}">` : '<span class="muted small">사진 불러오는 중…</span>';
   }
-  let chatTeams = null, chatMaf = null;   // 룡 요청(12-28): 마피아 편이 쓴 말은 마피아 편에게만 빨간색
+  let chatTeams = null, chatMaf = null;
+  // 룡 요청(12-28): 우리 팀 채팅 켜기/끄기
+  let teamTalk = false;
+  const teamChatOk = r => !!r && isPlaying(r) && r.game && r.game.teams && r.game.teams[Net.myId] && r.mode !== 'mafia' && r.game.phase !== 'done';   // 룡 요청(12-28): 마피아 편이 쓴 말은 마피아 편에게만 빨간색
   function msgHtml(m, roles, canPin) {
     // 룡 요청(12-24): 게임이 내는 글은 일반 채팅과 구분되게 "게임" 표시와 다른 바탕
     if (m.sys) return `<div class="sys k-${esc(m.kind || 'sys')} ${m.ch === 'game' ? 'gm' : ''}" data-id="${esc(m.id || '')}">${m.ch === 'game' ? '<i class="gtag">게임</i>' : ''}${esc(m.text)}</div>`;
@@ -2000,7 +2096,7 @@
     const pin = canPin && !m.pinned ? `<button class="pin" data-id="${esc(m.id)}" type="button" title="흑역사로 박제">박제</button>` : (m.pinned ? '<span class="pinned">박제됨</span>' : '');
     const tm = chatTeams && chatTeams[m.from], mred = chatMaf && !m.only && chatMaf.includes(m.from);
     return `<div class="msg ${tm ? 'tm-' + tm : ''} ${mred ? 'maf-red' : ''} ${mine && !m.anon ? 'mine' : ''} ${m.caught ? 'caught' : ''} ${m.pending ? 'pending' : ''}" data-id="${esc(m.id)}" ${m.anon ? '' : `data-pid="${esc(m.from)}"`}>${avatar(m.anon ? '#9aa8c4' : (m.color || '#ccc'), 'smile', m.anon, m.acc, m.face)}
-        <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : m.only === 'court' ? '작전 회의' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
+        <div class="bub ${tapped === m.id ? 'tap' : ''} ${media(m.text) ? 'media' : ''} ${m.only ? 'only-' + esc(m.only) : ''} ${m.only === 'team' && m.team ? 'ot-' + esc(m.team) : ''}"><span class="who">${who}${m.only ? ` <i class="only-tag">${m.only === 'mafia' ? '마피아끼리' : m.only === 'court' ? '작전 회의' : m.only === 'team' ? '우리 팀끼리' : '죽은 사람끼리'}</i>` : ''}</span>${media(m.text) || esc(m.text)}${pin}${m.spk ? mreacts(m) : ''}</div></div>`;
   }
   function fillLog(log, list, roles, canPin) {
     const html = list.map(m => msgHtml(m, roles, canPin)).join('');
@@ -2124,7 +2220,7 @@
     if (r.mode === 'mafia' && g.phase === 'will' && (Game.mafiaInfo(g, my) || {}).willFor === my) return { act: 'mwill', label: '유언', max: 40 };
     return null;
   }
-  const ONE_CHAT = ['tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];
+  const ONE_CHAT = ['spyteam', 'typing', 'land', 'tbid', 'tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];
   // 지금 내 카드에서 써야 하는 게 있으면 그 안내 문구, 없으면 ''
   function cardTurn(r) {
     const g = r.game, my = Net.myId; if (!g || !g.d) return '';
@@ -2186,11 +2282,14 @@
     const ca = playing && cardAns(r), fi = $('freeInput');
     const ms = playing && r.mode === 'mafia' && g.sec ? g.sec[Net.myId] : null, mNight = playing && r.mode === 'mafia' && g.phase === 'night';
     fi.dataset.lock = ca ? `지금은 ${eulJ(ca.label)} ${isMob() ? '"내 카드" 탭' : '오른쪽 카드'}에 쓰는 시간이에요. 다 내면 채팅할 수 있어요`
-      : mNight && ms && ms.alive && !['마피아', '암살자', '스파이'].includes(ms.role) ? '밤이에요. 아침이 될 때까지 채팅할 수 없어요'
+      : mNight && ms && ms.alive && !['마피아', '암살자', '스파이', '사기꾼'].includes(ms.role) ? '밤이에요. 아침이 될 때까지 채팅할 수 없어요'
       : !mNight && ms && ms.alive && g.d && g.d.muted === Net.myId ? '뿡! 방귀를 맞아서 오늘 낮에는 말을 못 해요' : '';
     const cPrep = playing && r.mode === 'court' && g.phase === 'prep' && ['피고인', '변호사'].includes((g.d.roles || {})[Net.myId]);
-    fi.dataset.hint = ms && ms.alive === false ? '죽은 사람끼리만 보이는 채팅이에요' : mNight && ms && ['마피아', '암살자', '스파이'].includes(ms.role) ? '마피아끼리만 보이는 채팅이에요'
+    fi.dataset.hint = ms && ms.alive === false ? '죽은 사람끼리만 보이는 채팅이에요' : mNight && ms && ['마피아', '암살자', '스파이', '사기꾼'].includes(ms.role) ? '마피아끼리만 보이는 채팅이에요'
       : cPrep ? '작전 회의: 피고인과 변호사 둘만 보이는 채팅이에요' : '';
+    { const tc = teamChatOk(r); $('teamBtn').hidden = !tc; if (!tc) teamTalk = false; $('teamBtn').classList.toggle('on', teamTalk);
+      $('teamBtn').textContent = isMob() ? (teamTalk ? '팀 ✓' : '팀') : (teamTalk ? '우리 팀 ✓' : '우리 팀'); $('freeForm').classList.toggle('team-on', teamTalk);
+      if (tc && teamTalk) fi.dataset.hint = '우리 팀한테만 보이는 채팅이에요'; else if (!fi.dataset.hint) fi.placeholder = '메시지를 입력해...'; }
     $('s-room').classList.toggle('night', !!mNight);
     const lockOn = !!fi.dataset.lock;
     if (lockOn !== !!fi.disabled) { fi.disabled = lockOn; $('emoBtn').disabled = lockOn; $('picBtn').disabled = lockOn; $('freeForm').classList.toggle('locked', lockOn); }
@@ -2298,7 +2397,7 @@
         before: new Set(r.chat.filter(m => m.from === Net.myId).map(m => m.id)) });
     }
     if (imgData) { const id = Net.img(imgData, inGame ? 'game' : 'free'); if (!id) { if (pendingMsgs.length && pendingMsgs[pendingMsgs.length - 1].text === t) pendingMsgs.pop(); toast('사진을 보내지 못했어요'); if (r) renderRoom(); return; } if (pendingMsgs.length && pendingMsgs[pendingMsgs.length - 1].text === t) pendingMsgs[pendingMsgs.length - 1].text = '[[i:' + id + ']]'; }
-    else Net.chat(t, inGame ? 'game' : 'free');
+    else Net.chat(t, inGame ? (teamTalk && teamChatOk(r) ? 'team' : 'game') : 'free');
     if (r) renderRoom();
     setTimeout(() => { const l = $('freeLog'); l.scrollTop = l.scrollHeight; }, 60);   // 내가 보내면 맨 아래로
   }
@@ -2312,6 +2411,9 @@
   document.addEventListener('click', e => { if (!$('emoPanel').hidden && !e.target.closest('#emoPanel, #emoBtn')) $('emoPanel').hidden = true; });
   // 사진: 룡 요청(12-24) 긴 쪽 1024px까지 보내고, 채팅에는 조금 크게, 누르면 원래 크기로
   let lastPic = 0;
+  $('teamBtn').addEventListener('click', () => { teamTalk = !teamTalk; SFX.click(); renderRoom(); $('freeInput').focus(); });
+  // 타자 줄다리기: 붙여넣기·끌어다 놓기는 안 돼요
+  ['paste', 'drop'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.id === 'tyInput') { e.preventDefault(); toast('직접 쳐야 해요'); } }, true));
   $('picBtn').addEventListener('click', () => {
     if (!Net.img) { toast('사진 올리기를 쓸 수 없어요'); return; }
     if (Date.now() - lastPic < 3000) { toast('사진은 3초에 한 장씩 올릴 수 있어요'); return; }
@@ -2366,7 +2468,7 @@
   /* ---------- 결과 기록, 이미지 저장 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
   // 룡 요청(12-24): 기록이 남는 게임은 다 이미지로 저장 (그림 게임 3개는 그림 저장이 따로 있어요)
-  const IMG_MODES = ['novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
+  const IMG_MODES = ['spyteam', 'typing', 'land', 'tbid', 'novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec =>

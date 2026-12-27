@@ -206,6 +206,13 @@ window.makePeerNet = function (joinRoom, opt) {
           delete g.d.rep; delete g.d.liar; delete g.d.topics;
           if ((g.mode === 'worst' || g.mode === 'fake' || g.mode === 'au') && Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text }));
         }
+        // 팀전 (룡 요청 12-28): 스파이 정체, 경매 물건 가치, 땅따먹기 답은 가려요
+        if (g.mode === 'spyteam' && g.phase !== 'done') delete g.d.spy;
+        { const myT = (room.game.teams || {})[pid];   // 상대 팀이 고른 답·입찰은 공개 전까지 안 보여요
+          if (g.mode === 'spyteam' && g.phase === 'quiz' && g.d.pick) Object.keys(g.d.pick).forEach(t => { if (t !== myT) g.d.pick[t] = -1; });
+          if (g.mode === 'tbid' && g.phase === 'tbid' && g.d.bids) Object.keys(g.d.bids).forEach(t => { if (t !== myT) g.d.bids[t] = -1; }); }
+        if (g.mode === 'land' && Array.isArray(g.d.cells)) g.d.cells = g.d.cells.map((c, i) => c.o ? c : { k: c.k, v: c.v, q: i === g.d.cur ? c.q : '', a: [], o: '' });
+        if (g.mode === 'tbid' && Array.isArray(g.d.items)) g.d.items = g.d.items.map((it, i) => (i < g.round - 1 || (i === g.round - 1 && (g.phase === 'show' || g.phase === 'dump')) || g.phase === 'done') ? it : { name: it.name, lo: it.lo, hi: it.hi });
         if (g.mode === 'bid' && Array.isArray(g.d.items)) {
           // 물건의 진짜 가치는 그 라운드가 공개된 뒤에만
           g.d.items = g.d.items.map((it, i) => (i < g.round - 1 || (i === g.round - 1 && open)) ? it : { name: it.name, lo: it.lo, hi: it.hi });
@@ -253,7 +260,7 @@ window.makePeerNet = function (joinRoom, opt) {
       const p = pid && room.players[pid];
       if (!p) return;
       const now = Date.now();
-      if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 300), now, d.ch === 'game' ? 'game' : 'free'); trim(room); }
+      if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 300), now, d.ch === 'game' || d.ch === 'team' ? d.ch : 'free'); trim(room); }
       else if (d.t === 'act' && typeof d.type === 'string') Game.act(room, pid, d.type, d.data, now);
       else if (d.t === 'img' && typeof d.id === 'string' && /^[\w-]{4,24}$/.test(d.id) && okImg(d.data)) {
         if (now - (imgLast[pid] || 0) < 3000) return;   // 너무 연달아 올리지 않게
@@ -614,6 +621,7 @@ window.makePeerNet = function (joinRoom, opt) {
       hostDo(r => {
         if (r.mode === m || r.status === 'play') return;
         r.mode = m;
+        if (Game.TEAM_MODES && Game.TEAM_MODES.includes(m) && !r.teams) { r.teams = true; Game.balanceTeams(r, true); }   // 룡 요청(12-28): 팀전 게임은 팀이 자동으로 켜져요
         const name = Game.MODES.find(x => x.id === m).name;
         if (r.status === 'play') { sysSet(r, '방장이 모드를 ' + name + ro(name) + ' 바꿨어요. 새 판 시작!'); Game.start(r, Date.now()); }
         else sysSet(r, '모드를 ' + name + ro(name) + ' 골랐어요');

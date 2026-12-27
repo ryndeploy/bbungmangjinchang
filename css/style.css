@@ -1377,3 +1377,42 @@ html.mob #setModal .set-modal > .modal-btns{margin:0 -16px -16px}
 /* 룡 요청(12-28): 마피아 특수 역할 버튼이 11개라 4칸씩 줄 맞춤 */
 .side .opt-row .seg2.mroles{display:grid!important;grid-auto-flow:row!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .side .opt-row .seg2.mroles button{border:3px solid var(--line)!important;margin:0;white-space:nowrap;padding-left:2px;padding-right:2px}
+/* 룡 요청(12-28): 시간 단축 버튼과 글자가 붙지 않게, 글자는 버튼 아래 한 줄로 */
+.cut-row{flex-direction:column;align-items:flex-start;gap:6px}
+.cut-row .small{display:block;line-height:1.4;opacity:.85}
+/* 룡 요청(12-28): 우리 팀 채팅 + 팀전 게임 4개 */
+.chat-tool.team-tool.on{background:var(--line);color:var(--hi,var(--yel))}
+#freeForm.team-on #freeInput{border-color:#3a8bff;background:#eef5ff}
+.bub.only-team{background:#eef5ff!important}
+.bub.only-team.ot-R{background:#ffecee!important;border-color:#e5484d!important}
+.bub.only-team.ot-B{background:#eaf2ff!important;border-color:#3a8bff!important}
+.rr{color:#d7263d}.rb{color:#1f6fe0}
+.spy-opts{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0}
+.spy-opts .btn{text-align:left;justify-content:flex-start;white-space:normal;line-height:1.35}
+.spy-opts .btn.spy-know{outline:3px dashed #d7263d;outline-offset:2px}
+.team-tip{opacity:.8}
+.rope-box{margin:6px 0 12px}
+.rope-lbl{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
+.rope-lbl span{opacity:.8}
+.rope-bar{position:relative;height:16px;border:3px solid var(--line);background:linear-gradient(90deg,#ffd6d9 0 50%,#d6e6ff 50% 100%)}
+.rope-bar:after{content:'';position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:var(--line)}
+.rope-bar i{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#ffe36e;border:3px solid var(--line);transition:left .6s}
+.type-line{user-select:none;-webkit-user-select:none;font-size:1.15em;line-height:1.5}
+.land-grid{display:grid;gap:5px;margin:6px 0}
+.lcell{aspect-ratio:1/1;border:3px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;padding:2px;cursor:default;color:var(--line);min-width:0}
+.lcell span{font-size:11px;font-weight:700;opacity:.75}
+.lcell b{font-size:16px}
+.lcell[data-lpick]{cursor:pointer;background:#fff6cf}
+.lcell[data-lpick]:hover{background:#ffe36e}
+.lcell.own-r{background:#e5484d;color:#fff}.lcell.own-b{background:#3a8bff;color:#fff}.lcell.own-x{background:#c9cfdc;color:#6b7896}
+.lcell.cur{outline:4px solid #ffb400;outline-offset:-2px}
+.lcell:disabled{opacity:1}
+.land-score{text-align:center}
+.tbid-wal{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:4px 0 10px;font-weight:700}
+.spy-opts .btn:disabled{opacity:1;background:#fff;color:var(--line);border-color:var(--line)}
+.spy-opts .btn:not(.ghost):disabled{background:var(--line);color:#fff}
+html.mob .chat-tool.team-tool{padding-left:8px;padding-right:8px;white-space:nowrap}
+#freeForm #freeInput{min-width:0}
+html.mob .land-grid{gap:4px}
+html.mob .lcell b{font-size:14px}
+html.mob .lcell span{font-size:10px}

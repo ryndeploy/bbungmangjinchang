@@ -238,7 +238,7 @@ window.Net = (() => {
       mutate(() => {
         const r = store.rooms[myRoom]; if (!r) return;
         const p = r.players[myId]; if (!p) return;
-        Game.chatAs(r, p, text, Date.now(), ch === 'game' ? 'game' : 'free');
+        Game.chatAs(r, p, text, Date.now(), ch === 'game' || ch === 'team' ? ch : 'free');
         trim(r);
       });
     },
@@ -261,6 +261,7 @@ window.Net = (() => {
       mutate(() => {
         const r = store.rooms[myRoom]; if (!r || r.host !== myId || r.mode === m || r.status === 'play') return;
         r.mode = m;
+        if (Game.TEAM_MODES && Game.TEAM_MODES.includes(m) && !r.teams) { r.teams = true; Game.balanceTeams(r, true); }   // 룡 요청(12-28): 팀전 게임은 팀이 자동으로 켜져요
         const name = Game.MODES.find(x => x.id === m).name;
         if (r.status === 'play') {
           sysSet(r, '방장이 모드를 ' + name + ro(name) + ' 바꿨어요. 새 판 시작!');

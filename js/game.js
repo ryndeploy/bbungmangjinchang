@@ -3169,7 +3169,7 @@ window.Game = (() => {
     court: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' }, fake: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' },
     liar: { opts: [1, 2, 3, 5], unit: '라운드', def: '1~2' }, draw: { opts: [1, 2, 3, 5], unit: '라운드', def: '1~2' }, debate: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' },
     taboo: { opts: [1, 2], unit: '바퀴', def: '1' }, novel: { opts: [2, 3, 4], unit: '바퀴', def: '2~3' },
-    ban: { opts: [1, 2, 3], unit: '판', def: '1' }, chain: { opts: [1, 2, 3], unit: '판', def: '1' }, doodle: { opts: [1, 2, 3], unit: '라운드', def: '2' }, blind: { opts: [1, 2, 3], unit: '라운드', def: '1' }, mission: { opts: [1, 2, 3], unit: '판', def: '1' }, know: { opts: [1, 2, 3], unit: '바퀴', def: '1~2' }, skit: { opts: [1, 2, 3], unit: '라운드', def: '2' }, cread: { opts: [1, 2, 3], unit: '바퀴', def: '1~2' }, au: { opts: [1, 2, 3], unit: '라운드', def: '1' }, letter: { opts: [1, 2, 3], unit: '라운드', def: '1' }, b31: { opts: [3, 5, 7], unit: '라운드', def: '5' }, duel: { opts: [1, 2, 3], unit: '판', def: '1' }, board: { opts: [5, 8, 12], unit: '라운드', def: '8' }, who: { opts: [1, 2, 3], unit: '판', def: '1' }, plead: { opts: [1, 2, 3], unit: '판', def: '1' }
+    ban: { opts: [1, 2, 3], unit: '판', def: '1' }, chain: { opts: [1, 2, 3], unit: '판', def: '1' }, doodle: { opts: [1, 2, 3], unit: '라운드', def: '2' }, blind: { opts: [1, 2, 3], unit: '라운드', def: '1' }, mission: { opts: [1, 2, 3], unit: '판', def: '1' }, know: { opts: [1, 2, 3], unit: '바퀴', def: '1~2' }, skit: { opts: [1, 2, 3], unit: '라운드', def: '2' }, cread: { opts: [1, 2, 3], unit: '바퀴', def: '1~2' }, au: { opts: [1, 2, 3], unit: '라운드', def: '1' }, letter: { opts: [1, 2, 3], unit: '라운드', def: '1' }, b31: { opts: [3, 5, 7], unit: '라운드', def: '5' }, spyteam: { opts: [5, 7, 9], unit: '문제', def: '7' }, typing: { opts: [5, 7, 10], unit: '라운드', def: '7' }, land: { opts: [10, 16, 25], unit: '차례', def: '16' }, tbid: { opts: [6, 8, 10], unit: '라운드', def: '8' }, duel: { opts: [1, 2, 3], unit: '판', def: '1' }, board: { opts: [5, 8, 12], unit: '라운드', def: '8' }, who: { opts: [1, 2, 3], unit: '판', def: '1' }, plead: { opts: [1, 2, 3], unit: '판', def: '1' }
   };
   function roundsFor(room, mode, def) { const o = ROUND_OPTS[mode], v = room.rounds && room.rounds[mode]; return o && o.opts.includes(v) ? v : def; }
   const TIME_OPTS = {
@@ -3192,6 +3192,7 @@ window.Game = (() => {
     cread: { label: '쓰는 시간', opts: [30, 45, 60, 90, 120], def: 60 },
     au: { label: '썰 쓰는 시간', opts: [120, 180, 240, 300, 420], def: 180 },
     b31: { label: '한 사람 시간', opts: [8, 10, 15, 20], def: 15 },
+    spyteam: { label: '상의 시간', opts: [30, 40, 60, 90], def: 40 }, typing: { label: '한 문장 시간', opts: [15, 20, 30], def: 20 }, land: { label: '푸는 시간', opts: [20, 30, 45, 60], def: 30 }, tbid: { label: '상의 시간', opts: [20, 30, 45, 60], def: 30 },
     duel: { label: '한 차례 시간', opts: [20, 30, 45, 60], def: 30 },
     board: { label: '미션 시간', opts: [20, 30, 40, 60], def: 40 },
     letter: { label: '편지 쓰는 시간', opts: [120, 180, 240, 300, 420], def: 240 },
@@ -3234,6 +3235,11 @@ window.Game = (() => {
     { id: 'bid', name: '비밀 입찰', desc: '가치를 모르는 황당한 물건에 몰래 값을 써요. 끝에 코인과 물건 가치로 승부', min: 2, secs: 0 },
     // 룡 요청(12-25): 커뮤 탭 (2~3명, 커플끼리 하기 좋은 게임)
     // 룡 요청(12-26): 판 탭 (네모난 판 위에서 하는 카드·보드 게임)
+    // 룡 요청(12-28): 팀전 게임 4개 (레드·블루 팀이 자동으로 켜져요)
+    { id: 'spyteam', name: '잠입 스파이 팀전', desc: '각 팀에 상대 팀 스파이가 몰래 섞여요. 팀 채팅으로 상의해 문제를 풀고, 끝에 우리 팀 스파이를 찾아요', min: 6, secs: 0 },
+    { id: 'typing', name: '타자 줄다리기', desc: '문장을 빨리, 정확하게 쳐서 팀 힘만큼 줄을 당겨요. 끝까지 당기면 승리', min: 4, secs: 0 },
+    { id: 'land', name: '땅따먹기 퀴즈판', desc: '팀이 번갈아 칸을 골라 초성·넌센스·상식 문제를 풀어요. 맞히면 우리 땅, 틀리면 상대가 가로채요', min: 4, secs: 0 },
+    { id: 'tbid', name: '팀 경매전', desc: '팀 지갑으로 비밀 입찰! 팀 채팅으로 상의하고, 저주받은 물건은 상대 팀에 떠넘겨요', min: 4, secs: 0 },
     { id: 'b31', name: '뿡 31', desc: '숫자 카드를 차례로 내서 합을 쌓아요. 31을 넘기는 사람이 뿡! 특수 카드로 눈치 싸움', min: 2, secs: 0 },
     { id: 'duel', name: '뿡 결투장', desc: '뿡!·코막기·환기 카드로 싸우는 카드 배틀. 각자 몰래 받은 비밀 목표를 먼저 이루면 승리', min: 2, secs: 0 },
     { id: 'board', name: '뿡망 보드', desc: '주사위로 30칸 판을 돌아요. 미션·텔레파시·함정·상자 칸! 끝에 코인이 많은 사람이 승리', min: 2, secs: 0 },
@@ -3283,7 +3289,7 @@ window.Game = (() => {
     if (room.mode === 'chat') { room.status = 'wait'; room.game = null; return; }   // 수다방은 게임을 시작하지 않아요
     const ps = players(room);
     const g = room.game = newGame(room, room.mode, now);
-    if (room.teams && ps.length >= 4) { balanceTeams(room, false); g.teams = {}; ps.forEach(p => { g.teams[p.id] = p.team; }); }
+    if ((room.teams || TEAM_MODES.includes(room.mode)) && ps.length >= 4) { balanceTeams(room, false); g.teams = {}; ps.forEach(p => { g.teams[p.id] = p.team; }); }
     ps.forEach(p => { g.pts[p.id] = 0; });
     const of = ROUND_OPTS[room.mode] && ROUND_OPTS[room.mode].unit === '판' ? roundsFor(room, room.mode, 1) : 1;
     if (of > 1) g.set = { no: Math.min(room.setNo || 1, of), of };
@@ -3427,6 +3433,18 @@ window.Game = (() => {
       secs.push({ h: '안 보고 그린 그림', rows: (d.hist || []).map(x => ({ t: `${x.nick}: ${x.word}`, s: x.by ? x.by + ' 님이 맞힘' : '아무도 못 맞힘', hl: !!x.by })) });
     } else if (g.mode === 'relay') {
       (d.chains || []).forEach((c, i) => secs.push({ h: `${i + 1}. 처음 제시어 '${c.start}'`, rows: c.items.map(x => ({ t: x.kind === 'text' ? `${x.nick}: "${x.text}"` : `${x.nick}: (그림)`, s: '' })) }));
+    } else if (g.mode === 'spyteam') {
+      secs.push({ h: '숨어 있던 스파이', rows: ['R', 'B'].filter(t => d.spy[t]).map(t => ({ t: `${TEAM_NAME[t]} 팀 안의 스파이: ${N(d.spy[t])}`, s: `진짜 팀은 ${TEAM_NAME[otherT(t)]}`, hl: true })) });
+      secs.push({ h: '문제 기록', rows: (d.hist || []).map((h, i) => ({ t: `${i + 1}. ${h.q}`, s: `정답 ${h.a} · 레드 ${h.R} · 블루 ${h.B}` })) });
+    } else if (g.mode === 'typing') {
+      secs.push({ h: '줄다리기 기록', rows: (d.hist || []).map((h, i) => ({ t: `${i + 1}. ${h.line}`, s: `레드 ${h.R.toFixed(1)} · 블루 ${h.B.toFixed(1)} · 줄 ${h.rope > 0 ? '레드 ' + h.rope : h.rope < 0 ? '블루 ' + (-h.rope) : '가운데'}${h.best ? ' · 최고 ' + h.best : ''}` })) });
+    } else if (g.mode === 'land') {
+      const cnt = t => d.cells.filter(c => c.o === t).length;
+      secs.push({ h: '땅 결과', rows: [{ t: `레드 ${cnt('R')}칸 · 블루 ${cnt('B')}칸`, s: `한 줄 완성: 레드 ${d.lines.R.length}, 블루 ${d.lines.B.length}`, hl: true }] });
+      secs.push({ h: '문제 기록', rows: (d.hist || []).map(h => ({ t: h.q, s: `정답 ${h.a} · ${h.who}` })) });
+    } else if (g.mode === 'tbid') {
+      secs.push({ h: '팀 지갑과 물건', rows: ['R', 'B'].map(t => ({ t: `${TEAM_NAME[t]}: 남은 돈 ${d.wallet[t]}코인`, s: d.bag[t].map(x => `${x.name}(${x.value}${x.dumped ? ', 떠넘겨 받음' : ''})`).join(', ') || '산 물건 없음' })) });
+      secs.push({ h: '경매 기록', rows: (d.hist || []).map((h, i) => ({ t: `${i + 1}. ${h.item} · 가치 ${h.value}`, s: `레드 ${h.R} · 블루 ${h.B} → ${h.win}` })) });
     } else if (g.mode === 'mafia') {
       secs.push({ h: (d.winner || '') + ' 승리 · 역할', rows: Object.keys(g.sec).filter(id => room.players[id]).map(id => ({ t: `${N(id)}: ${g.sec[id].role}`, s: g.sec[id].alive ? '살아남음' : '죽음', hl: g.sec[id].role === '마피아' })) });
       if ((d.log || []).length) secs.push({ h: '있었던 일', rows: d.log.map(t => ({ t, s: '' })) });
@@ -5061,6 +5079,560 @@ window.Game = (() => {
     g.phase = 'show'; g.ends = now + 4 * S;
   }
 
+
+  /* ===== 팀전 게임 4개 (룡 요청 12-28): 레드·블루 팀 나누기를 그대로 써요 ===== */
+  const TEAM_MODES = ['spyteam', 'typing', 'land', 'tbid'];
+  const otherT = t => t === 'R' ? 'B' : 'R';
+  // 팀원 목록 (진짜 팀 기준: 스파이는 원래 팀)
+  const realTeam = (g, id) => (g.sec[id] && g.sec[id].real) || (g.teams || {})[id] || '';
+  const teamIds = (room, g, t, real) => Object.keys(g.teams || {}).filter(id => room.players[id] && (real ? realTeam(g, id) : g.teams[id]) === t);
+  // 팀 점수: 인원이 달라도 공평하게 (팀 합계 = v × 평균 인원)
+  function teamAdd(room, g, t, v) {
+    const ids = teamIds(room, g, t, true); if (!ids.length) return;
+    const avg = Object.keys(g.teams || {}).filter(id => room.players[id]).length / 2;
+    ids.forEach(id => addPts(g, id, Math.round(v * avg / ids.length)));
+  }
+  // 팀 대표: 라운드마다 돌아가요 (지금 있는 사람만)
+  const teamRep = (room, g, t, k) => { const ids = teamIds(room, g, t, false).sort(); return ids.length ? ids[(k || 0) % ids.length] : ''; };
+  const answerOk = (guess, list) => { const n = norm(String(guess).replace(/[.,!?~'"]/g, '')); return list.some(a => { const x = norm(a); return n === x || (x.length >= 2 && n.includes(x) && n.length <= x.length + 4); }); };
+
+  /* 잠입 스파이 팀전 */
+  const SPYQ = [
+    ["무지개는 보통 몇 가지 색으로 말할까요?", ["5가지", "6가지", "7가지", "8가지"], 2],
+    ["한국의 수도는?", ["부산", "서울", "인천", "대전"], 1],
+    ["일주일은 며칠일까요?", ["5일", "6일", "7일", "8일"], 2],
+    ["물이 어는 온도는 섭씨 몇 도일까요?", ["0도", "10도", "-10도", "4도"], 0],
+    ["거미의 다리는 몇 개일까요?", ["6개", "8개", "10개", "4개"], 1],
+    ["태양계에서 가장 큰 행성은?", ["토성", "지구", "목성", "화성"], 2],
+    ["펭귄이 사는 곳으로 가장 유명한 곳은?", ["북극", "남극", "사막", "정글"], 1],
+    ["한글을 만든 왕은?", ["태조", "세종대왕", "정조", "광개토대왕"], 1],
+    ["1년은 몇 개월일까요?", ["10개월", "11개월", "12개월", "13개월"], 2],
+    ["바다의 물맛은?", ["달다", "짜다", "시다", "쓰다"], 1],
+    ["삼각형의 꼭짓점은 몇 개일까요?", ["2개", "3개", "4개", "5개"], 1],
+    ["곤충의 다리는 몇 개일까요?", ["4개", "6개", "8개", "10개"], 1],
+    ["지구에서 가장 넓은 바다는?", ["대서양", "인도양", "태평양", "북극해"], 2],
+    ["해가 뜨는 방향은?", ["동쪽", "서쪽", "남쪽", "북쪽"], 0],
+    ["윤년의 2월은 며칠까지 있을까요?", ["28일", "29일", "30일", "31일"], 1],
+    ["사람의 심장은 몇 개일까요?", ["1개", "2개", "3개", "4개"], 0],
+    ["축구 한 팀은 경기장에 몇 명이 뛸까요?", ["9명", "10명", "11명", "12명"], 2],
+    ["대한민국 국기의 이름은?", ["태극기", "무궁화기", "한글기", "태양기"], 0],
+    ["얼음이 녹으면 무엇이 될까요?", ["수증기", "물", "눈", "소금"], 1],
+    ["나비가 되기 전 모습은?", ["올챙이", "애벌레", "병아리", "새끼 거북"], 1],
+    ["올챙이가 자라면?", ["물고기", "개구리", "도마뱀", "뱀"], 1],
+    ["하루는 몇 시간일까요?", ["12시간", "20시간", "24시간", "30시간"], 2],
+    ["피아노 건반의 흰색과 함께 있는 색은?", ["빨간색", "검은색", "파란색", "초록색"], 1],
+    ["김치의 주재료로 가장 흔한 채소는?", ["당근", "배추", "감자", "오이"], 1],
+    ["설날에 주로 먹는 음식은?", ["송편", "떡국", "팥죽", "냉면"], 1],
+    ["추석에 주로 빚는 떡은?", ["송편", "인절미", "가래떡", "백설기"], 0],
+    ["동지에 먹는 음식은?", ["팥죽", "삼계탕", "떡국", "잡채"], 0],
+    ["복날에 많이 먹는 음식은?", ["삼계탕", "팥빙수", "떡볶이", "짜장면"], 0],
+    ["빛의 삼원색이 아닌 것은?", ["빨강", "초록", "파랑", "노랑"], 3],
+    ["달이 지구 주위를 한 바퀴 도는 데 걸리는 시간은 대략?", ["하루", "일주일", "한 달", "일 년"], 2],
+    ["지구가 태양 주위를 한 바퀴 도는 데 걸리는 시간은?", ["하루", "한 달", "일 년", "십 년"], 2],
+    ["세계에서 가장 높은 산은?", ["한라산", "에베레스트", "백두산", "후지산"], 1],
+    ["한국에서 가장 높은 산은?", ["설악산", "지리산", "한라산", "북한산"], 2],
+    ["물고기가 숨 쉬는 기관은?", ["폐", "아가미", "피부", "지느러미"], 1],
+    ["식물이 햇빛으로 양분을 만드는 것을 무엇이라 할까요?", ["광합성", "호흡", "증발", "발효"], 0],
+    ["사과는 영어로?", ["Banana", "Apple", "Orange", "Grape"], 1],
+    ["고양이 울음소리는?", ["멍멍", "야옹", "꿀꿀", "음메"], 1],
+    ["소 울음소리는?", ["음메", "꽥꽥", "짹짹", "어흥"], 0],
+    ["사람의 손가락은 한 손에 몇 개?", ["4개", "5개", "6개", "10개"], 1],
+    ["주사위 한 면에 있는 점의 최대 개수는?", ["5개", "6개", "7개", "8개"], 1],
+    ["100의 절반은?", ["25", "40", "50", "60"], 2],
+    ["3 곱하기 4는?", ["7", "10", "12", "14"], 2],
+    ["신호등에서 멈추라는 색은?", ["초록", "노랑", "빨강", "파랑"], 2],
+    ["우리 몸에서 가장 큰 기관은?", ["간", "피부", "폐", "뇌"], 1],
+    ["얼룩말의 줄무늬 색은?", ["빨강과 흰색", "검정과 흰색", "파랑과 노랑", "초록과 검정"], 1],
+    ["물을 끓이면 나오는 것은?", ["얼음", "수증기", "모래", "소금"], 1],
+    ["개미 사회에서 알을 낳는 개미는?", ["일개미", "병정개미", "여왕개미", "수개미"], 2],
+    ["한국의 화폐 단위는?", ["엔", "원", "달러", "위안"], 1],
+    ["사계절이 아닌 것은?", ["봄", "여름", "장마", "겨울"], 2],
+    ["눈사람 코에 자주 꽂는 채소는?", ["오이", "당근", "무", "양파"], 1],
+    ["[넌센스] 세상에서 가장 뜨거운 바다는?", ["열바다", "불바다", "태평양", "사해"], 1],
+    ["[넌센스] 왕이 넘어지면?", ["킹콩", "왕콩", "콩왕", "킹받네"], 0],
+    ["[넌센스] 소가 웃으면?", ["우하하", "소웃음", "우스워", "음메헤헤"], 1],
+    ["[넌센스] 세상에서 제일 쉬운 숫자는?", ["190000", "1000", "0", "1"], 0],
+    ["[넌센스] 바나나가 웃으면?", ["바나나킥", "바나나우유", "바나나 껍질", "웃는 바나나"], 0],
+    ["[넌센스] 개가 사람을 가르치면?", ["개인지도", "개선생", "개교", "개학"], 0],
+    ["[넌센스] 아몬드가 죽으면?", ["다이아몬드", "아몬드빵", "죽은 아몬드", "땅콩"], 0],
+    ["[넌센스] 세상에서 가장 빠른 닭은?", ["후다닥", "치킨", "통닭", "닭가슴살"], 0],
+    ["[넌센스] 펭귄이 다니는 중학교는?", ["남극중", "냉장고중", "추워중", "빙하중"], 2],
+    ["[넌센스] 오리가 얼면?", ["언덕", "오리털", "얼음오리", "빙오리"], 0],
+    ["[넌센스] 자동차를 톡 치면?", ["카톡", "차톡", "톡차", "빵빵"], 0],
+    ["[넌센스] 반성문을 영어로 하면?", ["글로벌", "sorry", "반성english", "미안문"], 0],
+    ["[넌센스] 왕이 궁에 가기 싫을 때 하는 말은?", ["궁시렁궁시렁", "왕싫어", "궁안가", "왕왕"], 0],
+    ["[넌센스] 세상에서 가장 가난한 왕은?", ["최저임금", "거지왕", "빈털터리왕", "동전왕"], 0],
+    ["[넌센스] 고기 먹을 때 따라오는 개는?", ["이쑤시개", "숟가락개", "고기개", "멍멍이"], 0],
+    ["[넌센스] 미소의 반대말은?", ["당기소", "울음", "찡그림", "화남"], 0],
+    ["[넌센스] 딸기가 직장을 잃으면?", ["딸기시럽", "딸기잼", "실업딸기", "퇴사딸기"], 0],
+    ["[넌센스] 경찰서의 반대말은?", ["경찰앉아", "도둑서", "경찰누워", "소방서"], 0],
+    ["[넌센스] 세상에서 가장 큰 코는?", ["멕시코", "코끼리코", "왕코", "주먹코"], 0],
+    ["[넌센스] 사과가 웃으면?", ["풋사과", "사과즙", "빨간사과", "웃는사과"], 0],
+    ["[넌센스] 쥐가 네 마리 모이면?", ["쥐포", "쥐떼", "사쥐", "쥐며느리"], 0],
+    ["[넌센스] 똥이 웃으면?", ["똥그랑땡", "똥방구", "웃똥", "똥꾸"], 0],
+    ["[넌센스] 컴퓨터가 싫어하는 술은?", ["버그술", "바이러스", "에러주", "막걸리"], 1],
+    ["[넌센스] 날마다 가슴에 흑심을 품은 것은?", ["연필", "도둑", "고양이", "지우개"], 0],
+    ["[넌센스] 머리를 감으면 오히려 더러워지는 것은?", ["붓", "수건", "빗", "거울"], 0],
+    ["[넌센스] 먹으면 먹을수록 커지는 것은?", ["나이", "배", "풍선", "욕심"], 0],
+    ["[넌센스] 엄마가 길을 잃으면?", ["맘마미아", "엄마없다", "미아엄마", "길엄마"], 0],
+    ["[넌센스] 세 사람만 탈 수 있는 차는?", ["인삼차", "삼차", "셋차", "3인차"], 0],
+    ["달의 모양이 가장 둥글 때를 무엇이라 할까요?", ["초승달", "반달", "보름달", "그믐달"], 2],
+    ["토끼의 귀 모양은 보통?", ["짧고 둥글다", "길다", "없다", "세모다"], 1],
+    ["바닷물이 하루에 두 번 들어왔다 나가는 것은?", ["밀물과 썰물", "파도", "태풍", "해일"], 0],
+    ["화산에서 흘러나오는 뜨거운 것은?", ["얼음", "용암", "모래", "흙탕물"], 1],
+    ["나무의 나이를 알 수 있는 것은?", ["잎", "나이테", "뿌리", "꽃"], 1],
+    ["비행기를 처음 만들어 하늘을 난 형제는?", ["라이트 형제", "그림 형제", "마리오 형제", "이씨 형제"], 0],
+    ["한국의 국화(나라꽃)는?", ["장미", "무궁화", "벚꽃", "진달래"], 1],
+    ["한국 전통 옷의 이름은?", ["기모노", "한복", "치파오", "사리"], 1],
+    ["도레미파솔라시 다음에 오는 음은?", ["레", "도", "미", "솔"], 1],
+    ["개구리는 겨울에 보통 무엇을 할까요?", ["겨울잠", "이사", "짝짓기", "털갈이"], 0],
+    ["곰이 겨울에 자는 잠을 무엇이라 할까요?", ["낮잠", "겨울잠", "늦잠", "쪽잠"], 1],
+    ["바닷속에서 다리가 여덟 개인 동물은?", ["오징어", "문어", "게", "새우"], 1],
+    ["오징어의 다리는 몇 개일까요?", ["6개", "8개", "10개", "12개"], 2],
+    ["봄에 피는 분홍색 꽃으로 유명한 나무는?", ["벚나무", "소나무", "은행나무", "단풍나무"], 0],
+    ["가을에 잎이 노랗게 물드는 나무는?", ["소나무", "은행나무", "대나무", "야자나무"], 1],
+    ["삼각김밥을 싸는 검은 것은?", ["미역", "김", "다시마", "깻잎"], 1],
+    ["우리나라 사계절 중 가장 더운 계절은?", ["봄", "여름", "가을", "겨울"], 1],
+    ["컴퓨터 화면을 뜻하는 말은?", ["키보드", "마우스", "모니터", "스피커"], 2],
+    ["반대말 연결이 맞는 것은?", ["크다-높다", "길다-짧다", "빠르다-급하다", "춥다-차다"], 1],
+    ["세 변의 길이가 모두 같은 삼각형은?", ["직각삼각형", "정삼각형", "이등변삼각형", "둔각삼각형"], 1],
+    ["1시간은 몇 분일까요?", ["30분", "60분", "90분", "100분"], 1],
+    ["시계의 짧은 바늘은 무엇을 가리킬까요?", ["초", "분", "시", "날짜"], 2],
+    ["우체통 색으로 가장 흔한 색은?", ["파랑", "빨강", "초록", "노랑"], 1],
+    ["밀가루의 원료는?", ["쌀", "밀", "콩", "옥수수"], 1],
+    ["두부의 원료는?", ["콩", "쌀", "감자", "밀"], 0]];
+  SETUP.spyteam = (room, g, ps, now) => {
+    g.rounds = roundsFor(room, 'spyteam', 7);
+    const spy = {};
+    ['R', 'B'].forEach(t => { const ids = teamIds(room, g, t, false); const s = pick(ids); spy[t] = s; });
+    Object.keys(g.teams).forEach(id => { g.sec[id] = {}; });
+    ['R', 'B'].forEach(t => { if (spy[t]) { g.sec[spy[t]].spy = true; g.sec[spy[t]].real = otherT(t); } });
+    g.d = { spy, qs: freshTake(room, 'spyq', SPYQ, g.rounds), pick: {}, hist: [], sv: {} };
+    sys(room, '잠입 스파이 팀전! 각 팀에 상대 팀 스파이가 한 명씩 몰래 섞여 있어요. 팀 채팅으로 상의해서 대표가 답을 골라요', 'case');
+    sys(room, '스파이는 정답을 알고 있어요. 들키지 않게 틀린 답으로 끌고 가요. 마지막에 우리 팀 스파이를 찾아요');
+    spyAsk(room, g, now);
+  };
+  function spyAsk(room, g, now) {
+    const q = g.d.qs[g.round - 1];
+    g.phase = 'quiz'; g.ends = now + T(room, 40) * S; g.d.pick = {};
+    g.d.rep = { R: teamRep(room, g, 'R', g.round - 1), B: teamRep(room, g, 'B', g.round - 1) };
+    Object.keys(g.sec).forEach(id => { if (g.sec[id].spy) g.sec[id].know = q[2]; });
+    sys(room, `${g.round}/${g.rounds}번 문제: ${q[0]} · 대표: 레드 ${nick(room, g.d.rep.R)}, 블루 ${nick(room, g.d.rep.B)}`, 'q');
+  }
+  function spyReveal(room, g, now) {
+    const q = g.d.qs[g.round - 1], res = {};
+    ['R', 'B'].forEach(t => {
+      const a = g.d.pick[t];
+      if (a === q[2]) { teamAdd(room, g, t, 20); res[t] = '정답 +20'; }
+      else { teamAdd(room, g, otherT(t), 10); res[t] = a == null ? '못 고름' : '오답'; }
+    });
+    sys(room, `정답: ${q[1][q[2]]} · 레드 ${g.d.pick.R != null ? q[1][g.d.pick.R] : '-'} (${res.R}) · 블루 ${g.d.pick.B != null ? q[1][g.d.pick.B] : '-'} (${res.B}). 틀린 팀이 있으면 그 팀의 스파이 쪽이 +10`, 'reveal');
+    g.d.hist.push({ q: q[0], a: q[1][q[2]], R: g.d.pick.R != null ? q[1][g.d.pick.R] : '-', B: g.d.pick.B != null ? q[1][g.d.pick.B] : '-' });
+    g.phase = 'show'; g.ends = now + 5 * S;
+  }
+  function spyVoteStart(room, g, now) {
+    g.phase = 'svote'; g.ends = now + T(room, 30) * S; g.d.sv = {};
+    sys(room, '마지막! 우리 팀 안의 스파이를 찾아요. 내 카드에서 수상한 팀원을 눌러요 (30초)', 'vote');
+  }
+  function spyFinish(room, g, now) {
+    const lines = [];
+    ['R', 'B'].forEach(t => {
+      const voters = teamIds(room, g, t, false).filter(id => !g.sec[id].spy), c = {};
+      voters.forEach(id => { const v = g.d.sv[id]; if (v) c[v] = (c[v] || 0) + 1; });
+      const top = Object.keys(c).sort((a, b) => c[b] - c[a])[0], sp = g.d.spy[t];
+      if (top && top === sp) { teamAdd(room, g, t, 40); lines.push(`${TEAM_NAME[t]} 팀이 스파이 ${nick(room, sp)} 님을 찾았어요! +40`); }
+      else if (sp) { teamAdd(room, g, otherT(t), 40); lines.push(`${TEAM_NAME[t]} 팀의 스파이는 ${nick(room, sp)} 님이었어요. 못 찾아서 ${TEAM_NAME[otherT(t)]} 팀 +40`); }
+    });
+    sys(room, lines.join(' / '), 'verdict');
+    Object.keys(g.teams).forEach(id => { if (g.sec[id] && g.sec[id].real) g.teams[id] = g.sec[id].real; });   // 결과는 진짜 팀으로
+    finish(room, g, now);
+  }
+
+  /* 타자 줄다리기 */
+  const TYPE_LINES = [
+    "방구를 뀌었는데 아무도 모른 척해 줬다",
+    "오늘 저녁은 떡볶이에 치즈를 듬뿍 올린다",
+    "고양이가 내 키보드 위에서 낮잠을 잔다",
+    "월요일 아침 알람은 왜 이렇게 빨리 울릴까",
+    "편의점 삼각김밥은 뜯는 순서가 중요하다",
+    "눈사람 코에 당근 대신 바나나를 꽂았다",
+    "라면 물은 눈대중이 국룰이다",
+    "엘리베이터에서 방구 뀐 범인은 바로 나",
+    "붕어빵은 머리부터 먹어야 덜 미안하다",
+    "택배 기사님 오늘도 감사합니다",
+    "우리 집 강아지는 산책 가자는 말을 알아듣는다",
+    "치킨은 반반 무 많이가 진리다",
+    "시험 전날 밤에는 방 청소가 제일 재밌다",
+    "버스를 놓쳐서 달렸는데 다음 정류장에서 탔다",
+    "아이스크림이 녹기 전에 빨리 먹어야 한다",
+    "고무장갑 낀 손으로 휴대폰을 만졌다",
+    "펭귄은 뒤뚱뒤뚱 걸어도 수영은 엄청 잘한다",
+    "오늘의 운세는 대길, 근데 지갑을 잃어버렸다",
+    "냉장고 문을 열었다가 왜 열었는지 까먹었다",
+    "양말 한 짝은 늘 세탁기 속으로 사라진다",
+    "노래방 첫 곡은 무조건 신나는 걸로 가자",
+    "할머니 댁에 가면 밥이 세 그릇씩 나온다",
+    "우산을 챙기면 비가 안 오고 안 챙기면 온다",
+    "친구가 보낸 ㅋ 하나에 서운함이 느껴진다",
+    "방탈출에서 힌트를 세 번이나 썼다",
+    "고양이 앞에서는 누구나 목소리가 높아진다",
+    "김밥 꼬다리는 만드는 사람의 특권이다",
+    "다이어트는 내일부터 시작하기로 했다",
+    "바나나 껍질에 미끄러지는 건 만화에서만 일어난다",
+    "스마트폰 배터리가 1퍼센트일 때 제일 급하다",
+    "감자튀김은 케첩에 찍어야 제맛이다",
+    "잠옷 차림으로 택배를 받으러 나갔다",
+    "동생이 내 과자를 몰래 먹고 봉지만 남겼다",
+    "수박은 한가운데 빨간 부분이 제일 달다",
+    "지하철에서 졸다가 종점까지 갔다",
+    "오리 한 마리가 공원 연못에서 우리를 쳐다봤다",
+    "겨울에는 귤 까먹으면서 이불 속에 있는 게 최고",
+    "선풍기 앞에서 아아아 소리 내 봤다",
+    "소풍날 아침에는 알람 없이도 일찍 일어난다",
+    "토끼는 당근보다 풀을 더 좋아한대",
+    "뿡뿡 소리가 나는 방석을 의자 위에 올려 뒀다",
+    "외계인이 지구에 오면 떡볶이부터 먹었으면",
+    "모기는 꼭 불 끄고 누우면 나타난다",
+    "영화관 팝콘은 영화 시작 전에 다 먹는다",
+    "공룡이 지금 살아 있다면 애완 공룡을 키울 거다",
+    "급식 메뉴에 치킨이 나오면 교실이 시끄러워진다",
+    "곰돌이 인형 없이는 잠이 안 온다",
+    "피자 마지막 조각은 늘 눈치 게임이다",
+    "아빠의 아재 개그는 들을수록 중독된다",
+    "눈이 오면 강아지보다 내가 더 신난다",
+    "계란 프라이는 반숙이 국민 취향이다",
+    "엄마가 부를 때 대답은 일단 네라고 한다",
+    "자전거 타다가 넘어져도 아무렇지 않은 척",
+    "도서관에서 재채기가 나오면 세상이 멈춘다",
+    "택시 기사님이 내 노래 취향을 맞혔다",
+    "친구 집 와이파이 비밀번호는 늘 너무 길다",
+    "카레는 다음 날 먹으면 더 맛있다",
+    "달팽이는 천천히 가도 결국 도착한다",
+    "공원 비둘기들이 내 과자를 노리고 있다",
+    "주말에는 열두 시까지 자는 게 예의다",
+    "산타 할아버지는 우리 집 주소를 알까",
+    "라면에 계란을 넣을지 말지 오늘도 고민했다",
+    "빨래를 널자마자 소나기가 내렸다",
+    "고양이는 상자만 보면 일단 들어간다",
+    "노트북 충전기를 두고 온 날은 하루가 길다",
+    "햄스터 볼에 해바라기씨가 가득 찼다",
+    "배고플 때 장 보면 카트가 꽉 찬다",
+    "삼겹살은 바싹 구워야 한다는 친구와 싸웠다",
+    "놀이공원 줄이 길수록 더 타고 싶어진다",
+    "오늘 처음 본 사람한테 반말이 나왔다",
+    "감기 걸렸을 때 엄마 죽이 제일 맛있다",
+    "커피를 마셨는데 졸음이 더 쏟아진다",
+    "단톡방 공지는 아무도 안 읽는다",
+    "고속도로 휴게소 호두과자는 못 참지",
+    "택배 상자 뜯을 때가 제일 설렌다",
+    "개구리는 비 오는 날 제일 신나게 운다",
+    "숙제를 다 했는데 공책을 두고 왔다",
+    "할 일이 많을수록 유튜브가 재밌어진다",
+    "붕어빵 안에 슈크림이 들어 있으면 이득",
+    "머리를 감고 나왔는데 비가 쏟아졌다",
+    "친구 생일 선물로 대왕 양말을 샀다",
+    "우리 반 반장은 목소리가 제일 크다",
+    "토마토는 과일일까 채소일까 아직도 모르겠다",
+    "강아지가 내 신발 한 짝을 숨겨 놨다",
+    "겨울 바다에서 신발이 젖었다",
+    "호떡 꿀이 손에 흘러서 끈적끈적하다",
+    "롤러코스터 타기 전에는 늘 후회한다",
+    "오늘은 이상하게 신호등이 다 초록불이다",
+    "감자는 삶아도 굽어도 튀겨도 맛있다",
+    "고양이 털은 검은 옷에만 붙는다",
+    "운동은 내일부터 진짜로 시작한다",
+    "마지막 남은 떡볶이 떡은 양보할 수 없다",
+    "시계를 봤더니 벌써 새벽 두 시였다",
+    "엄마 몰래 먹은 아이스크림이 제일 맛있다",
+    "눈 감고 걷다가 문에 부딪혔다",
+    "우리 뿡망진창 최고 오늘도 뿡뿡"];
+  const TYPE_WIN = 10;
+  function lev(a, b) {
+    a = [...a]; b = [...b]; const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, i) => i);
+    for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+    return prev[n];
+  }
+  SETUP.typing = (room, g, ps, now) => {
+    g.rounds = roundsFor(room, 'typing', 7);
+    g.d = { lines: freshTake(room, 'typing', TYPE_LINES, g.rounds), rope: 0, res: {}, hist: [] };
+    Object.keys(g.teams).forEach(id => { g.sec[id] = {}; });
+    sys(room, `타자 줄다리기! 문장이 뜨면 내 카드 입력칸에 빨리, 정확하게 쳐요. 팀 평균 힘만큼 줄이 당겨지고, 줄을 ${TYPE_WIN}칸 끝까지 당기면 이겨요`, 'case');
+    typeAsk(room, g, now);
+  };
+  function typeAsk(room, g, now) {
+    g.phase = 'type'; g.d.t0 = now; g.ends = now + T(room, 20) * S; g.d.res = {};
+    sys(room, `${g.round}/${g.rounds}라운드: "${g.d.lines[g.round - 1]}"`, 'q');
+  }
+  function typeReveal(room, g, now) {
+    const avg = t => { const ids = teamIds(room, g, t, false); return ids.length ? ids.reduce((a, id) => a + ((g.d.res[id] || {}).pow || 0), 0) / ids.length : 0; };
+    const aR = avg('R'), aB = avg('B'), move = Math.round((aR - aB) * 1.2);
+    g.d.rope = Math.max(-TYPE_WIN, Math.min(TYPE_WIN, g.d.rope + move));
+    Object.entries(g.d.res).forEach(([id, x]) => addPts(g, id, Math.round(x.pow)));
+    const best = Object.entries(g.d.res).sort((a, b) => b[1].pow - a[1].pow)[0];
+    sys(room, `레드 힘 ${aR.toFixed(1)} vs 블루 힘 ${aB.toFixed(1)} → 줄이 ${move === 0 ? '그대로' : (move > 0 ? '레드' : '블루') + ' 쪽으로 ' + Math.abs(move) + '칸'}! (지금 ${g.d.rope > 0 ? '레드 쪽 ' + g.d.rope : g.d.rope < 0 ? '블루 쪽 ' + (-g.d.rope) : '가운데'})${best ? ` · 이번 최고: ${nick(room, best[0])} 님 (정확도 ${Math.round(best[1].acc * 100)}%, ${best[1].sec}초)` : ''}`, 'reveal');
+    g.d.hist.push({ line: g.d.lines[g.round - 1], R: aR, B: aB, rope: g.d.rope, best: best ? nick(room, best[0]) : '' });
+    g.phase = 'show'; g.ends = now + 4 * S;
+  }
+  function typeFinish(room, g, now) {
+    const w = g.d.rope > 0 ? 'R' : g.d.rope < 0 ? 'B' : '';
+    if (w) teamAdd(room, g, w, 30);
+    sys(room, w ? `${TEAM_NAME[w]} 팀이 줄다리기에서 이겼어요! +30` : '줄이 딱 가운데! 무승부예요', 'verdict');
+    finish(room, g, now);
+  }
+
+  /* 땅따먹기 퀴즈판 */
+  const LANDQ = [
+    ["초성", "과일 · ㅅㄱ", ["사과"]],
+    ["초성", "과일 · ㅂㄴㄴ", ["바나나"]],
+    ["초성", "과일 · ㄸㄱ", ["딸기"]],
+    ["초성", "과일 · ㅅㅂ", ["수박"]],
+    ["초성", "과일 · ㅂㅅㅇ", ["복숭아"]],
+    ["초성", "과일 · ㅍㄷ", ["포도"]],
+    ["초성", "과일 · ㅊㅇ", ["참외"]],
+    ["초성", "과일 · ㅍㅇㅇㅍ", ["파인애플"]],
+    ["초성", "동물 · ㄱㄹ", ["기린", "고래", "고릴라"]],
+    ["초성", "동물 · ㅋㄲㄹ", ["코끼리"]],
+    ["초성", "동물 · ㅎㄹㅇ", ["호랑이"]],
+    ["초성", "동물 · ㄱㅇㅇ", ["고양이"]],
+    ["초성", "동물 · ㅍㄱ", ["펭귄"]],
+    ["초성", "동물 · ㄷㄹㅈ", ["다람쥐"]],
+    ["초성", "동물 · ㄱㅂㅇ", ["거북이"]],
+    ["초성", "동물 · ㅋㄱㄹ", ["캥거루"]],
+    ["초성", "동물 · ㅎㅅㅌ", ["햄스터"]],
+    ["초성", "음식 · ㄸㅂㅇ", ["떡볶이"]],
+    ["초성", "음식 · ㄱㅂ", ["김밥", "국밥"]],
+    ["초성", "음식 · ㅉㅈㅁ", ["짜장면"]],
+    ["초성", "음식 · ㅅㄱㅅ", ["삼겹살"]],
+    ["초성", "음식 · ㅂㅂㅂ", ["비빔밥"]],
+    ["초성", "음식 · ㄷㄱㅅ", ["돈가스", "돈까스"]],
+    ["초성", "음식 · ㅎㅂㄱ", ["햄버거"]],
+    ["초성", "음식 · ㅂㅇㅃ", ["붕어빵"]],
+    ["초성", "간식 · ㅇㅇㅅㅋㄹ", ["아이스크림"]],
+    ["초성", "간식 · ㅊㅋㄹ", ["초콜릿", "초콜렛"]],
+    ["초성", "간식 · ㅍㅋ", ["팝콘"]],
+    ["초성", "물건 · ㅇㅅ", ["우산"]],
+    ["초성", "물건 · ㅅㄱ", ["시계"]],
+    ["초성", "물건 · ㄴㅈㄱ", ["냉장고"]],
+    ["초성", "물건 · ㅅㅌㄱ", ["세탁기"]],
+    ["초성", "물건 · ㅅㅍㄱ", ["선풍기"]],
+    ["초성", "물건 · ㅈㅇㄱ", ["지우개"]],
+    ["초성", "물건 · ㅊㅅ", ["칫솔"]],
+    ["초성", "탈것 · ㅈㄷㅊ", ["자동차"]],
+    ["초성", "탈것 · ㅂㅎㄱ", ["비행기"]],
+    ["초성", "탈것 · ㅈㅈㄱ", ["자전거"]],
+    ["초성", "탈것 · ㅈㅎㅊ", ["지하철"]],
+    ["초성", "탈것 · ㅎㄹㅋㅌ", ["헬리콥터"]],
+    ["초성", "직업 · ㅅㅂㄱ", ["소방관"]],
+    ["초성", "직업 · ㅇㄹㅅ", ["요리사"]],
+    ["초성", "직업 · ㅅㅅㄴ", ["선생님"]],
+    ["초성", "장소 · ㄷㅅㄱ", ["도서관"]],
+    ["초성", "장소 · ㄴㅇㄱㅇ", ["놀이공원"]],
+    ["초성", "장소 · ㅍㅇㅈ", ["편의점"]],
+    ["초성", "장소 · ㅅㅇㅈ", ["수영장"]],
+    ["초성", "계절 · ㄱㅇ", ["겨울", "가을"]],
+    ["초성", "날씨 · ㅁㅈㄱ", ["무지개"]],
+    ["초성", "자연 · ㅎㅅ", ["화산"]],
+    ["넌센스", "세상에서 가장 뜨거운 바다는?", ["불바다"]],
+    ["넌센스", "왕이 넘어지면?", ["킹콩"]],
+    ["넌센스", "소가 웃으면?", ["우하하", "소웃음"]],
+    ["넌센스", "바나나가 웃으면?", ["바나나킥"]],
+    ["넌센스", "아몬드가 죽으면?", ["다이아몬드"]],
+    ["넌센스", "세상에서 가장 빠른 닭은?", ["후다닥"]],
+    ["넌센스", "오리가 얼면?", ["언덕"]],
+    ["넌센스", "자동차를 톡 치면?", ["카톡"]],
+    ["넌센스", "반성문을 영어로 하면?", ["글로벌"]],
+    ["넌센스", "왕이 궁에 가기 싫을 때 하는 말은?", ["궁시렁궁시렁", "궁시렁"]],
+    ["넌센스", "세상에서 가장 가난한 왕은?", ["최저임금"]],
+    ["넌센스", "고기 먹을 때 따라오는 개는?", ["이쑤시개"]],
+    ["넌센스", "미소의 반대말은?", ["당기소"]],
+    ["넌센스", "딸기가 직장을 잃으면?", ["딸기시럽"]],
+    ["넌센스", "경찰서의 반대말은?", ["경찰앉아"]],
+    ["넌센스", "세상에서 가장 큰 코는?", ["멕시코"]],
+    ["넌센스", "사과가 웃으면?", ["풋사과"]],
+    ["넌센스", "쥐가 네 마리 모이면?", ["쥐포"]],
+    ["넌센스", "똥이 웃으면?", ["똥그랑땡"]],
+    ["넌센스", "컴퓨터가 싫어하는 것은?", ["바이러스"]],
+    ["넌센스", "날마다 가슴에 흑심을 품은 것은?", ["연필"]],
+    ["넌센스", "머리를 감으면 오히려 더러워지는 것은?", ["붓"]],
+    ["넌센스", "먹으면 먹을수록 늘어나는 것은?", ["나이"]],
+    ["넌센스", "엄마가 길을 잃으면?", ["맘마미아"]],
+    ["넌센스", "세 사람만 탈 수 있는 차는?", ["인삼차"]],
+    ["넌센스", "개가 사람을 가르치면?", ["개인지도"]],
+    ["넌센스", "세상에서 제일 쉬운 숫자는?", ["190000", "십구만"]],
+    ["넌센스", "펭귄이 다니는 중학교는?", ["추워중"]],
+    ["넌센스", "신사가 자기소개할 때 하는 말은?", ["신사임당"]],
+    ["넌센스", "물고기의 반대말은?", ["불고기"]],
+    ["넌센스", "깨뜨리고 칭찬받는 것은?", ["신기록", "기록"]],
+    ["넌센스", "다리는 다리인데 못 건너는 다리는?", ["헛다리", "책상다리", "의자다리"]],
+    ["넌센스", "눈은 눈인데 못 보는 눈은?", ["쌓인 눈", "함박눈", "첫눈", "눈사람"]],
+    ["넌센스", "배는 배인데 못 타는 배는?", ["먹는 배", "배", "뱃살"]],
+    ["넌센스", "차는 차인데 못 타는 차는?", ["녹차", "홍차", "보리차", "유자차"]],
+    ["넌센스", "말은 말인데 못 타는 말은?", ["거짓말", "양말", "반말", "혼잣말"]],
+    ["넌센스", "발은 발인데 못 걷는 발은?", ["꽃다발", "발바닥", "고무발"]],
+    ["넌센스", "빵은 빵인데 먹지 못하는 빵은?", ["깜빵", "곰보빵", "빵점"]],
+    ["넌센스", "개 중에 가장 아름다운 개는?", ["무지개"]],
+    ["넌센스", "소금 장수가 싫어하는 사람은?", ["싱거운 사람"]],
+    ["넌센스", "세상에서 가장 착한 사자는?", ["자원봉사자", "봉사자"]],
+    ["넌센스", "가장 지루한 중학교는?", ["로딩중"]],
+    ["넌센스", "할아버지가 좋아하는 돈은?", ["할머니", "곶감"]],
+    ["상식", "무지개는 몇 가지 색?", ["7", "일곱", "7가지", "일곱가지"]],
+    ["상식", "한글을 만든 왕은?", ["세종대왕", "세종"]],
+    ["상식", "일주일은 며칠?", ["7", "7일", "칠일"]],
+    ["상식", "태양계에서 가장 큰 행성은?", ["목성"]],
+    ["상식", "거미 다리는 몇 개?", ["8", "8개", "여덟"]],
+    ["상식", "곤충 다리는 몇 개?", ["6", "6개", "여섯"]],
+    ["상식", "한국에서 가장 높은 산은?", ["한라산"]],
+    ["상식", "세계에서 가장 높은 산은?", ["에베레스트", "에베레스트산"]],
+    ["상식", "대한민국 수도는?", ["서울"]],
+    ["상식", "일본의 수도는?", ["도쿄", "동경"]],
+    ["상식", "미국의 수도는?", ["워싱턴", "워싱턴디씨", "워싱턴D.C."]],
+    ["상식", "프랑스의 수도는?", ["파리"]],
+    ["상식", "영국의 수도는?", ["런던"]],
+    ["상식", "중국의 수도는?", ["베이징", "북경"]],
+    ["상식", "물이 어는 온도는 몇 도?", ["0", "0도", "영도"]],
+    ["상식", "물이 끓는 온도는 몇 도?", ["100", "100도", "백도"]],
+    ["상식", "올챙이가 자라면?", ["개구리"]],
+    ["상식", "애벌레가 자라면?", ["나비", "나방"]],
+    ["상식", "설날에 먹는 음식은?", ["떡국"]],
+    ["상식", "추석에 빚는 떡은?", ["송편"]],
+    ["상식", "동지에 먹는 죽은?", ["팥죽"]],
+    ["상식", "지구에서 가장 넓은 바다는?", ["태평양"]],
+    ["상식", "해가 지는 방향은?", ["서쪽", "서"]],
+    ["상식", "하루는 몇 시간?", ["24", "24시간"]],
+    ["상식", "1년은 며칠? (윤년 아닐 때)", ["365", "365일"]],
+    ["상식", "축구 한 팀 선수는 몇 명?", ["11", "11명", "열한명"]],
+    ["상식", "한국 나라꽃은?", ["무궁화"]],
+    ["상식", "한국 돈의 단위는?", ["원"]],
+    ["상식", "식물이 햇빛으로 양분을 만드는 일은?", ["광합성"]],
+    ["상식", "물고기가 숨 쉬는 기관은?", ["아가미"]],
+    ["상식", "나무 나이를 알 수 있는 무늬는?", ["나이테"]],
+    ["상식", "달이 가장 둥근 날의 달은?", ["보름달"]],
+    ["상식", "피아노 건반 색 두 가지 중 하나는? (흰색 말고)", ["검은색", "검정", "검정색"]],
+    ["상식", "빛의 삼원색 중 하나 (빨강 초록 말고)", ["파랑", "파란색", "파랑색"]],
+    ["상식", "얼음이 녹으면?", ["물"]],
+    ["상식", "3 곱하기 7은?", ["21", "이십일"]],
+    ["상식", "12 나누기 4는?", ["3", "삼"]],
+    ["상식", "10 곱하기 10은?", ["100", "백"]],
+    ["상식", "신호등에서 건너라는 색은?", ["초록", "초록색", "녹색", "파란불", "초록불"]],
+    ["상식", "사계절 중 눈이 오는 계절은?", ["겨울"]],
+    ["상식", "한국 전통 옷 이름은?", ["한복"]],
+    ["상식", "곰이 겨울에 자는 잠은?", ["겨울잠", "동면"]],
+    ["상식", "오징어 다리는 몇 개?", ["10", "10개", "열개"]],
+    ["상식", "문어 다리는 몇 개?", ["8", "8개", "여덟개"]],
+    ["상식", "두부를 만드는 재료는?", ["콩", "대두"]],
+    ["상식", "김치를 담그는 대표 채소는?", ["배추"]],
+    ["상식", "1시간은 몇 분?", ["60", "60분", "육십분"]],
+    ["상식", "태극기의 바탕색은?", ["흰색", "하양", "흰", "하얀색"]],
+    ["상식", "지구가 태양을 도는 데 걸리는 시간은?", ["1년", "일년", "365일"]],
+    ["초성", "동물 · ㅌㄲ", ["토끼"]],
+    ["초성", "동물 · ㄱㄱㄹ", ["개구리"]],
+    ["초성", "음식 · ㄹㅁ", ["라면"]],
+    ["초성", "물건 · ㅇㄱ", ["안경"]],
+    ["상식", "한국의 바다 중 동쪽 바다는?", ["동해"]],
+    ["상식", "사람 몸에서 피를 온몸으로 보내는 기관은?", ["심장"]],
+    ["상식", "바다 물맛은?", ["짜다", "짠맛", "짬"]],
+    ["상식", "한국의 국기 이름은?", ["태극기"]]];
+  const LAND_N = 5, LAND_CAT = { 초성: '초성', 넌센스: '넌센스', 상식: '상식' };
+  const LAND_LINES = (() => { const L = [], n = LAND_N; for (let i = 0; i < n; i++) { L.push([...Array(n)].map((_, j) => i * n + j)); L.push([...Array(n)].map((_, j) => j * n + i)); }
+    L.push([...Array(n)].map((_, j) => j * n + j)); L.push([...Array(n)].map((_, j) => j * n + (n - 1 - j))); return L; })();
+  SETUP.land = (room, g, ps, now) => {
+    g.rounds = Math.min(LAND_N * LAND_N, roundsFor(room, 'land', 16));
+    const byK = k => LANDQ.filter(x => x[0] === k);
+    const ks = shuffle([...Array(LAND_N * LAND_N)].map((_, i) => ['초성', '넌센스', '상식'][i % 3]));
+    const pools = { 초성: freshTake(room, 'land_초성', byK('초성'), 9), 넌센스: freshTake(room, 'land_넌센스', byK('넌센스'), 9), 상식: freshTake(room, 'land_상식', byK('상식'), 9) };
+    const cells = ks.map(k => { const q = pools[k].shift() || pick(byK(k)); return { k, v: pick([10, 10, 20, 20, 30]), q: q[1], a: q[2], o: '' }; });
+    g.d = { cells, turn: 0, team: 'R', cur: -1, lines: { R: [], B: [] }, hist: [] };
+    Object.keys(g.teams).forEach(id => { g.sec[id] = {}; });
+    sys(room, '땅따먹기 퀴즈판! 팀이 번갈아 칸을 골라 문제를 풀어요. 맞히면 그 칸이 우리 땅! 틀리면 상대 팀이 가로챌 수 있어요', 'case');
+    sys(room, '답은 채팅에 쓰면 돼요. 팀 채팅으로 쓰면 상대 팀은 못 봐요. 가로·세로·대각선 한 줄을 다 차지하면 +30');
+    landPick(room, g, now);
+  };
+  const landOpen = g => g.d.cells.map((c, i) => c.o ? -1 : i).filter(i => i >= 0);
+  function landPick(room, g, now) {
+    g.phase = 'pick'; g.ends = now + 15 * S; g.d.cur = -1;
+    g.d.rep = teamRep(room, g, g.d.team, Math.floor(g.d.turn / 2));
+    sys(room, `${g.d.turn + 1}번째 차례: ${TEAM_NAME[g.d.team]} 팀! 대표 ${nick(room, g.d.rep)} 님이 판에서 칸을 골라요 (15초, 팀 채팅으로 상의)`, 'q');
+  }
+  function landSolve(room, g, i, now) {
+    const c = g.d.cells[i]; g.d.cur = i; g.phase = 'solve'; g.ends = now + T(room, 30) * S;
+    sys(room, `[${c.k} · ${c.v}점] ${c.q} · ${TEAM_NAME[g.d.team]} 팀이 채팅으로 답해요 (${fmtS(T(room, 30))})`, 'q');
+  }
+  function landWin(room, g, t, how, by, now) {
+    const c = g.d.cells[g.d.cur]; c.o = t; teamAdd(room, g, t, c.v);
+    let msg = `${how}! ${by ? nick(room, by) + ' 님이 ' : ''}'${c.a[0]}' 정답 → ${TEAM_NAME[t]} 팀 땅 +${c.v}`;
+    LAND_LINES.forEach((L, li) => { if (!g.d.lines[t].includes(li) && L.every(x => g.d.cells[x].o === t)) { g.d.lines[t].push(li); teamAdd(room, g, t, 30); msg += ' · 한 줄 완성! +30'; } });
+    sys(room, msg, 'verdict');
+    g.d.hist.push({ q: c.q, a: c.a[0], who: TEAM_NAME[t] + (how === '가로채기' ? ' (가로챔)' : '') });
+    landAfter(room, g, now);
+  }
+  function landAfter(room, g, now) { g.phase = 'show'; g.ends = now + 3 * S; }
+  function landNext(room, g, now) {
+    g.d.turn++; g.round = g.d.turn + 1;
+    if (g.d.turn >= g.rounds || !landOpen(g).length) { landFinish(room, g, now); return; }
+    g.d.team = otherT(g.d.team); landPick(room, g, now);
+  }
+  function landFinish(room, g, now) {
+    const sc = t => g.d.cells.filter(c => c.o === t).reduce((a, c) => a + c.v, 0) + g.d.lines[t].length * 30;
+    const r = sc('R'), b = sc('B');
+    sys(room, `땅따먹기 끝! 레드 ${r}점 (${g.d.cells.filter(c => c.o === 'R').length}칸) vs 블루 ${b}점 (${g.d.cells.filter(c => c.o === 'B').length}칸)`, 'verdict');
+    finish(room, g, now);
+  }
+  function landChat(room, msg, now) {
+    const g = room.game; if (!g || g.mode !== 'land' || !g.teams) return;
+    const t = g.teams[msg.from], c = g.d.cells[g.d.cur]; if (!c || !t) return;
+    const ok = (g.phase === 'solve' && t === g.d.team) || (g.phase === 'steal' && t !== g.d.team);
+    if (!ok || !answerOk(msg.text, c.a)) return;
+    room.chat.push(msg); msg.pushed = true;   // 답 말풍선이 정답 발표보다 먼저 보이게
+    landWin(room, g, t, g.phase === 'steal' ? '가로채기' : '정답', msg.from, now);
+  }
+
+  /* 팀 경매전 */
+  const TBID_WALLET = 600;
+  SETUP.tbid = (room, g, ps, now) => {
+    g.rounds = roundsFor(room, 'tbid', 8);
+    const kinds = []; for (let i = 0; i < g.rounds; i++) kinds.push(i > 0 && Math.random() < 0.25 ? 'curse' : i > 0 && Math.random() < 0.15 ? 'jackpot' : 'normal');
+    g.d = { items: freshTake(room, 'bid', BID_ITEMS, g.rounds).map((name, i) => {
+        const kind = kinds[i], shown = pick(BID_VALUES);
+        const v = kind === 'curse' ? -(50 + rnd(11) * 10) : kind === 'jackpot' ? 300 + rnd(21) * 10 : shown;
+        const lo = Math.max(0, shown - rnd(4) * 30); return { name, value: v, kind, lo, hi: lo + 120 }; }),
+      wallet: { R: TBID_WALLET, B: TBID_WALLET }, bag: { R: [], B: [] }, dump: { R: true, B: true }, bids: {}, hist: [], win: '' };
+    Object.keys(g.teams).forEach(id => { g.sec[id] = { tip: null }; });
+    sys(room, `팀 경매전! 팀마다 지갑 ${TBID_WALLET}코인. 팀 채팅으로 상의하고 대표가 입찰해요. 끝에 남은 돈 + 산 물건 가치가 높은 팀이 이겨요`, 'case');
+    sys(room, '팀마다 한 명이 몰래 감정 결과를 받아요. 저주받은 물건을 사면, 팀마다 한 번 100코인을 내고 상대 팀에 떠넘길 수 있어요');
+    tbidAsk(room, g, now);
+  };
+  function tbidAsk(room, g, now) {
+    const it = g.d.items[g.round - 1];
+    g.phase = 'tbid'; g.ends = now + T(room, 30) * S; g.d.bids = {}; g.d.win = '';
+    g.d.rep = { R: teamRep(room, g, 'R', g.round - 1), B: teamRep(room, g, 'B', g.round - 1) };
+    Object.keys(g.sec).forEach(id => { g.sec[id].tip = null; });
+    ['R', 'B'].forEach(t => { const ids = teamIds(room, g, t, false); const ap = ids.length ? ids[(g.round + (t === 'B' ? 1 : 0)) % ids.length] : ''; if (ap) g.sec[ap].tip = it.kind === 'curse' ? '수상해요… 저주받은 물건 같아요!' : it.kind === 'jackpot' ? '대박 냄새! 공개 힌트보다 훨씬 비싸요' : `진짜 가치는 ${Math.max(0, it.value - 20)}~${it.value + 20}코인 사이예요`; });
+    sys(room, `경매 ${g.round}/${g.rounds}: '${it.name}' · 공개 힌트 ${it.lo}~${it.hi}코인 · 대표: 레드 ${nick(room, g.d.rep.R)}, 블루 ${nick(room, g.d.rep.B)}`, 'q');
+  }
+  function tbidReveal(room, g, now) {
+    const it = g.d.items[g.round - 1], bR = g.d.bids.R || 0, bB = g.d.bids.B || 0;
+    const w = bR === bB ? '' : bR > bB ? 'R' : 'B';
+    const tag = it.kind === 'curse' ? ' (저주받은 물건!)' : it.kind === 'jackpot' ? ' (대박 물건!)' : '';
+    if (w) { g.d.wallet[w] -= g.d.bids[w]; g.d.bag[w].push({ name: it.name, value: it.value, kind: it.kind, paid: g.d.bids[w] }); }
+    sys(room, (w ? `낙찰: ${TEAM_NAME[w]} 팀 ${g.d.bids[w]}코인!` : bR ? '같은 금액이라 유찰!' : '아무도 안 사서 유찰!') + ` (레드 ${bR}, 블루 ${bB}) '${it.name}'의 진짜 가치는 ${it.value}코인${tag}`, 'reveal');
+    g.d.hist.push({ item: it.name + (it.kind === 'curse' ? ' (저주)' : it.kind === 'jackpot' ? ' (대박)' : ''), value: it.value, R: bR, B: bB, win: w ? TEAM_NAME[w] : '유찰' });
+    g.d.win = w;
+    if (w && it.kind === 'curse' && g.d.dump[w] && g.d.wallet[w] >= 100) { g.phase = 'dump'; g.ends = now + 10 * S; sys(room, `${TEAM_NAME[w]} 팀, 떠넘기기 카드를 쓸까요? 100코인을 내면 이 물건을 ${TEAM_NAME[otherT(w)]} 팀에 넘겨요 (10초)`, 'q'); return; }
+    g.phase = 'show'; g.ends = now + 4 * S;
+  }
+  function tbidFinish(room, g, now) {
+    const tot = t => g.d.wallet[t] + g.d.bag[t].reduce((a, x) => a + x.value, 0);
+    const r = tot('R'), b = tot('B');
+    teamAdd(room, g, 'R', Math.round((r - TBID_WALLET) / 10) + (r > b ? 30 : 0)); teamAdd(room, g, 'B', Math.round((b - TBID_WALLET) / 10) + (b > r ? 30 : 0));
+    sys(room, `경매 끝! 레드 ${r}코인어치 vs 블루 ${b}코인어치 (남은 돈 + 물건 가치)${r === b ? ' · 무승부' : ` · ${TEAM_NAME[r > b ? 'R' : 'B'] } 팀 승리! +30`}`, 'verdict');
+    finish(room, g, now);
+  }
+  function teamInfo(g, my) {
+    if (!g || !TEAM_MODES.includes(g.mode) || !g.d) return null;
+    return { mode: g.mode, rep: g.d.rep || {}, my: (g.teams || {})[my] || '', sec: g.sec[my] || {}, d: g.d, TYPE_WIN, LAND_N, otherT, TEAM_NAME };
+  }
+
   function teleAsk(room, g, now) {
     g.phase = 'answer'; g.ends = now + T(room, 30) * S; g.d.ans = {};
     sys(room, `텔레파시 ${g.round}/${g.rounds}: ${g.d.qs[g.round - 1][0]}`, 'q');
@@ -5556,6 +6128,37 @@ window.Game = (() => {
       sys(room, q ? `${nick(room, pid)} 님의 대답 → ${nick(room, q.asker)}: ${data}` : `${nick(room, pid)} 님의 대답: ${data}`, 'q');
       return;
     }
+    // ===== 팀전 게임 =====
+    if (type === 'sans' && room.mode === 'spyteam' && g.phase === 'quiz' && g.teams) {
+      const t = g.teams[pid], i = data | 0;
+      if (!t || g.d.rep[t] !== pid || i < 0 || i > 3) return;
+      g.d.pick = Object.assign({}, g.d.pick, { [t]: i });
+      if (g.d.pick.R != null && g.d.pick.B != null) g.ends = Math.min(g.ends, now + 2 * S);
+      return;
+    }
+    if (type === 'svote' && room.mode === 'spyteam' && g.phase === 'svote' && g.teams && g.teams[pid] && g.teams[data] === g.teams[pid] && data !== pid) { g.d.sv = Object.assign({}, g.d.sv, { [pid]: data }); return; }
+    if (type === 'type' && room.mode === 'typing' && g.phase === 'type' && g.teams && g.teams[pid] && !g.d.res[pid]) {
+      const want = g.d.lines[g.round - 1], got = String(data || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      const acc = Math.max(0, 1 - lev(got, want) / Math.max(want.length, 1)), sec = Math.max(1, Math.round((now - g.d.t0) / 100) / 10), lim = T(room, 20);
+      const spd = Math.max(0.3, 1 - 0.7 * Math.min(1, sec / lim));
+      g.d.res = Object.assign({}, g.d.res, { [pid]: { acc, sec, pow: Math.round(acc * acc * spd * 100) / 10 } });
+      if (Object.keys(g.teams).filter(id => room.players[id]).every(id => g.d.res[id])) g.ends = Math.min(g.ends, now + 1 * S);
+      return;
+    }
+    if (type === 'lpick' && room.mode === 'land' && g.phase === 'pick' && g.d.rep === pid) { const i = data | 0; if (g.d.cells[i] && !g.d.cells[i].o) landSolve(room, g, i, now); return; }
+    if (type === 'tb' && room.mode === 'tbid' && g.phase === 'tbid' && g.teams) {
+      const t = g.teams[pid], n = Math.round(+data);
+      if (!t || g.d.rep[t] !== pid || !(n >= 0) || n > g.d.wallet[t]) return;
+      g.d.bids = Object.assign({}, g.d.bids, { [t]: n });
+      if (g.d.bids.R != null && g.d.bids.B != null) g.ends = Math.min(g.ends, now + 2 * S);
+      return;
+    }
+    if (type === 'tdump' && room.mode === 'tbid' && g.phase === 'dump' && g.teams && g.teams[pid] === g.d.win && g.d.dump[g.d.win]) {
+      const w = g.d.win, o = otherT(w), it = g.d.bag[w].pop();
+      g.d.dump[w] = false; g.d.wallet[w] -= 100; if (it) g.d.bag[o].push(Object.assign({}, it, { dumped: true }));
+      sys(room, `떠넘기기! ${TEAM_NAME[w]} 팀이 100코인을 내고 저주받은 '${it ? it.name : ''}'을(를) ${TEAM_NAME[o]} 팀에 넘겼어요`, 'fart');
+      g.phase = 'show'; g.ends = now + 3 * S; return;
+    }
     // 겁쟁이: 숨기 / 안 숨기
     if (type === 'mhide' && room.mode === 'mafia' && g.phase === 'night' && nightRole(g) === '겁쟁이' && g.sec[pid] && g.sec[pid].alive && g.sec[pid].role === '겁쟁이' && !g.sec[pid].hidUsed) {
       g.d.hide = data ? 'y' : 'n'; g.ends = Math.min(g.ends, now + 2 * S); return;
@@ -5743,6 +6346,11 @@ window.Game = (() => {
       if (ch) { if (duelCheck(room, g, now)) return true; if (g.d.pend && !g.d.pend.left.length) { g.d.pend = null; g.phase = 'play'; } if (!g.d.alive[duelCur(g)]) duelEndTurn(room, g, now); return true; }
     }
     if (room.mode === 'board' && (g.phase === 'roll' || g.phase === 'swap') && !room.players[boardCur(g)]) { boardNext(room, g, now); return true; }
+    // 팀전: 대표가 나가면 다른 팀원이 대표가 돼요
+    if ((room.mode === 'spyteam' && g.phase === 'quiz') || (room.mode === 'tbid' && g.phase === 'tbid')) {
+      ['R', 'B'].forEach(t => { if (g.d.rep && g.d.rep[t] && !room.players[g.d.rep[t]]) { g.d.rep[t] = teamRep(room, g, t, g.round - 1); changed = true; } });
+    }
+    if (room.mode === 'land' && g.phase === 'pick' && g.d.rep && !room.players[g.d.rep]) { g.d.rep = teamRep(room, g, g.d.team, Math.floor(g.d.turn / 2)); changed = true; }
     const early = (g.phase === 'answer' && Object.keys(g.d.ans || {}).length >= needAns) ||
       (g.phase === 'vote' && g.vote && Object.keys(g.votes).length >= g.vote.voters.length);
     if (!(g.ends && now >= g.ends) && !early) return changed;
@@ -5786,6 +6394,25 @@ window.Game = (() => {
       else doodleNext(room, g, now);
     } else if (m === 'blind') blindTimeout(room, g, now);
     else if (m === 'relay') { if (g.phase === 'relay') relayStep(room, g, now); else relayShow(room, g, now); }
+    else if (m === 'spyteam') {
+      if (g.phase === 'quiz') spyReveal(room, g, now);
+      else if (g.phase === 'show') { if (g.round < g.rounds) { g.round++; spyAsk(room, g, now); } else spyVoteStart(room, g, now); }
+      else if (g.phase === 'svote') spyFinish(room, g, now);
+    } else if (m === 'typing') {
+      if (g.phase === 'type') typeReveal(room, g, now);
+      else if (Math.abs(g.d.rope) >= TYPE_WIN || g.round >= g.rounds) typeFinish(room, g, now);
+      else { g.round++; typeAsk(room, g, now); }
+    } else if (m === 'land') {
+      if (g.phase === 'pick') { const op = landOpen(g); if (op.length) { sys(room, '시간이 끝나서 칸을 랜덤으로 골랐어요'); landSolve(room, g, pick(op), now); } else landFinish(room, g, now); }
+      else if (g.phase === 'solve') { g.phase = 'steal'; g.ends = now + 15 * S; sys(room, `시간 끝! ${TEAM_NAME[otherT(g.d.team)]} 팀, 15초 안에 채팅으로 가로채요`, 'q'); }
+      else if (g.phase === 'steal') { const c = g.d.cells[g.d.cur]; c.o = 'X'; sys(room, `아무도 못 맞혔어요. 정답은 '${c.a[0]}'. 이 칸은 막혔어요`, 'reveal'); g.d.hist.push({ q: c.q, a: c.a[0], who: '없음' }); landAfter(room, g, now); }
+      else landNext(room, g, now);
+    } else if (m === 'tbid') {
+      if (g.phase === 'tbid') tbidReveal(room, g, now);
+      else if (g.phase === 'dump') { g.phase = 'show'; g.ends = now + 2 * S; }
+      else if (g.round < g.rounds) { g.round++; tbidAsk(room, g, now); }
+      else tbidFinish(room, g, now);
+    }
     else if (m === 'mafia') {
       if (g.phase === 'night') mafiaNightStep(room, g, now);
       else if (g.phase === 'talk') mafiaVote(room, g, now);
@@ -5882,6 +6509,29 @@ window.Game = (() => {
     if ((room.mode === 'doodle' || room.mode === 'blind') && g.phase === 'draw' && !g.d.pics[b.id] && Math.random() < 0.08) { if (room.mode === 'doodle') act(room, b.id, 'ptext', pick(['외계인 고양이', '화난 감자', '우주 라면', '내 얼굴']), now); act(room, b.id, 'pic', botPic(), now); return true; }
     if (room.mode === 'blind' && g.phase === 'guess' && g.d.show && g.d.show.id !== b.id && !g.d.solved && Math.random() < 0.05) { chatAs(room, b, Math.random() < 0.3 ? (g.sec[g.d.show.id] || {}).word || '몰라' : pick(DRAW_POOL), now, 'game'); return true; }
     if (room.mode === 'relay' && g.phase === 'relay' && g.d.task[b.id] && !g.d.sub[b.id] && Math.random() < 0.1) { if (g.d.task[b.id].kind === 'draw') act(room, b.id, 'pic', botPic(), now); else act(room, b.id, 'ptext', pick(DRAW_POOL.concat(['모르겠다', '이상한 감자', '날아가는 무언가'])), now); return true; }
+    if (TEAM_MODES.includes(room.mode) && g.teams && g.teams[b.id]) {
+      const t = g.teams[b.id];
+      if (room.mode === 'spyteam') {
+        if (g.phase === 'quiz' && g.d.rep[t] === b.id && g.d.pick[t] == null && Math.random() < 0.1) { const q = g.d.qs[g.round - 1]; const right = Math.random() < (g.sec[b.id].spy ? 0.2 : 0.7); act(room, b.id, 'sans', right ? q[2] : (q[2] + 1 + rnd(3)) % 4, now); return true; }
+        if (g.phase === 'svote' && !g.d.sv[b.id] && Math.random() < 0.15) { const ms = teamIds(room, g, t, false).filter(id => id !== b.id); if (ms.length) { act(room, b.id, 'svote', pick(ms), now); return true; } }
+        if (g.phase === 'quiz' && Math.random() < 0.03) { chatAs(room, b, pick(['나는 2번 같아', '이거 1번 아니야?', '확실해?', '스파이가 누구지', '대표 믿는다']), now, 'team'); return true; }
+      }
+      if (room.mode === 'typing' && g.phase === 'type' && !g.d.res[b.id] && Math.random() < 0.12) {
+        const want = g.d.lines[g.round - 1]; let got = want; if (Math.random() < 0.6) { const a = [...want]; for (let k = 0; k < 1 + rnd(4); k++) a[rnd(a.length)] = '뿡'; got = a.join(''); }
+        act(room, b.id, 'type', got, now); return true;
+      }
+      if (room.mode === 'land') {
+        if (g.phase === 'pick' && g.d.rep === b.id && Math.random() < 0.2) { const op = landOpen(g); if (op.length) { act(room, b.id, 'lpick', pick(op), now); return true; } }
+        const mine = (g.phase === 'solve' && t === g.d.team) || (g.phase === 'steal' && t !== g.d.team);
+        if (mine && Math.random() < 0.05) { const c = g.d.cells[g.d.cur]; chatAs(room, b, Math.random() < 0.35 ? c.a[0] : pick(['음...', '모르겠다', '감자', '이거 아냐?', '사과']), now, Math.random() < 0.5 ? 'team' : 'game'); return true; }
+      }
+      if (room.mode === 'tbid') {
+        if (g.phase === 'tbid' && g.d.rep[t] === b.id && g.d.bids[t] == null && Math.random() < 0.1) { const it = g.d.items[g.round - 1]; act(room, b.id, 'tb', Math.min(g.d.wallet[t], Math.max(0, it.lo + rnd(120) - 30)), now); return true; }
+        if (g.phase === 'dump' && g.d.win === t && Math.random() < 0.15) { act(room, b.id, 'tdump', 1, now); return true; }
+        if (g.phase === 'tbid' && Math.random() < 0.02) { chatAs(room, b, pick(['이거 비싸 보여', '감정 결과 있는 사람?', '조금만 써', '저주 같은데']), now, 'team'); return true; }
+      }
+      return false;
+    }
     if (room.mode === 'mafia' && g.phase === 'will' && g.d.willFor === b.id && Math.random() < 0.3) { act(room, b.id, 'mwill', pick(['범인은 이 안에 있어...', '내 몫까지 살아 줘', '방구 뀐 거 나 아니야', '', '마피아는 조용한 사람이야', '다들 고마웠어']), now); return true; }
     if (room.mode === 'mafia' && g.sec[b.id] && !g.sec[b.id].alive && ['talk', 'defense'].includes(g.phase) && Math.random() < 0.05) {
       const al = mAlive(room, g);
@@ -6008,12 +6658,14 @@ window.Game = (() => {
     if (!m.only) return true;
     const g = room.game;
     if (g && g.mode === 'court' && m.only === 'court' && room.status === 'play' && g.phase !== 'done') return ['피고인', '변호사'].includes((g.d.roles || {})[viewer]);
+    if (m.only === 'team') return !(g && g.teams && room.status === 'play' && g.phase !== 'done') || g.teams[viewer] === m.team;
     if (!g || g.mode !== 'mafia' || g.phase === 'done' || room.status !== 'play') return true;   // 끝나면 다 공개
     const s = g.sec[viewer]; if (!s) return false;
     return m.only === 'mafia' ? ROLE_TEAM[s.role] === 'm' : m.only === 'dead' ? !s.alive || s.role === '영매' : true;
   }
   function chatAs(room, p, text, now, ch) {
     if (badWord(text)) return false;   // 패드립·일베 용어는 방장 기기에서 한 번 더 걸러요
+    const wantTeam = ch === 'team';
     if (ch !== 'free' && ch !== 'game') ch = room.status === 'play' && room.game ? 'game' : 'free';
     if (ch === 'game' && !gameChatOk(room, p.id)) ch = 'free';
     const msg = { id: uid(), from: p.id, nick: p.nick, color: p.color, text, t: now, ch };
@@ -6030,6 +6682,9 @@ window.Game = (() => {
         if (c && c.word === mg.sec[p.id].code && String(text).includes(c.word) && !c.hits.includes(p.id)) { c.hits.push(p.id); mg.sec[p.id].codeOk = c.day; }   // 점수는 끝날 때 몰래 줘요 (바로 주면 점수 알림으로 들켜요)
       }
     }
+    // 룡 요청(12-28): 우리 팀 채팅 (팀끼리만 보여요)
+    if (wantTeam && room.status === 'play' && mg && mg.teams && mg.teams[p.id] && mg.phase !== 'done' && room.mode !== 'mafia') { msg.only = 'team'; msg.team = mg.teams[p.id]; msg.ch = 'game'; }
+    if (room.mode === 'land' && room.status === 'play' && mg && mg.mode === 'land' && (mg.phase === 'solve' || mg.phase === 'steal')) landChat(room, msg, now);
     if (room.mode === 'court' && room.status === 'play' && mg && mg.mode === 'court' && mg.phase === 'prep' && ['피고인', '변호사'].includes((mg.d.roles || {})[p.id])) msg.only = 'court';
     if (ch === 'game' && !msg.only) onChat(room, msg, now);
     if (!msg.pushed) room.chat.push(msg);
@@ -6057,5 +6712,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { TEAM_MODES, teamInfo, ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();

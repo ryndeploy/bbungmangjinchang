@@ -186,6 +186,17 @@ window.SFX = (() => {
         72, _, 76, _, 79, _, 83, _,  81, _, _, _, 76, _, _, _,  77, _, 74, _, 72, _, 74, _,  71, _, _, _, 67, _, _, _],
       root: [41, 40, 38, 43, 36, 45, 38, 43], bass: [0, _, _, _, 7, _, _, _], pad: [M7, m7, m7, D7, M7, m7, m7, D7] }
   ];
+  // 룡 요청(12-28): 마피아 전용 배경음. 밤은 긴장감 있게, 아침은 상쾌하게 작게 (곡 목록에는 안 나와요)
+  const MOODS = {
+    night: { name: '마피아 밤', bpm: 72, lead: 'triangle', lv: 0.09, bassType: 'sine', bv: 0.26, hat: k => k === 4, soft: true, lvl: 0.75,
+      mel: [57, _, _, 60, _, _, 64, _,  63, _, _, _, 60, _, _, _,  57, _, _, 60, _, _, 65, _,  64, _, _, _, _, _, 63, _,
+        69, _, _, 68, _, _, 64, _,  65, _, _, _, 63, _, _, _,  60, _, 62, _, 63, _, 64, _,  57, _, _, _, _, _, _, _],
+      root: [33, 33, 29, 32, 33, 33, 29, 28], bass: [0, _, 0, _, 0, _, 7, _], pad: [m7, m7, M7, D7, m7, m7, M7, D7] },
+    day: { name: '마피아 아침', bpm: 96, lead: 'sine', lv: 0.1, bassType: 'sine', bv: 0.16, hat: () => false, soft: true, lvl: 0.4,
+      mel: [79, _, 84, _, 83, _, 79, _,  76, _, _, _, 74, _, 76, _,  77, _, 81, _, 79, _, 77, _,  76, _, _, _, _, _, _, _,
+        84, _, 86, _, 84, _, 81, _,  79, _, _, _, 76, _, 79, _,  81, _, 79, _, 77, _, 74, _,  72, _, _, _, _, _, _, _],
+      root: [48, 43, 41, 48, 45, 43, 41, 43], bass: [0, _, _, _, 7, _, _, _], pad: [M7, D7, M7, M7, m7, D7, M7, D7] } };
+  let moodK = '', moodT = null;
   let trk = TRACKS[0], STEP = 60 / trk.bpm / 2;
   let bgmGain = null, bgmT = null, bgmNext = 0, bgmI = 0, bgmWant = false;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -216,8 +227,25 @@ window.SFX = (() => {
   }
   // soft: 대기실처럼 잔잔하게 깔 때는 소리를 40%로
   let bgmSoft = false, bgmKey = '';
-  function bgmLevel() { return on && bon ? ((bgmSoft ? wvol : bvol) / 100) * 0.6 : 0; }
+  function bgmLevel() { if (moodK && MOODS[moodK]) return on && bon ? (bvol / 100) * 0.6 * MOODS[moodK].lvl : 0; return on && bon ? ((bgmSoft ? wvol : bvol) / 100) * 0.6 : 0; }
+  // 마피아 분위기 곡: 바뀔 때 천천히 줄였다가 새 곡을 천천히 키워요
+  function mood(k) {
+    k = MOODS[k] ? k : '';
+    if (k === moodK) { if (k && bgmGain && ctx) bgmGain.gain.setTargetAtTime(bgmLevel(), ctx.currentTime, 0.5); return; }
+    const prev = moodK; moodK = k; clearTimeout(moodT); bgmKey = '';
+    const c = ac(); if (!c) return;
+    if (!bgmGain) { bgmGain = c.createGain(); bgmGain.gain.value = 0; bgmGain.connect(master); }
+    bgmGain.gain.cancelScheduledValues(c.currentTime); bgmGain.gain.setTargetAtTime(0, c.currentTime, prev ? 0.6 : 0.1);
+    moodT = setTimeout(() => {
+      if (!moodK) { if (!bgmWant && bgmT) { clearInterval(bgmT); bgmT = null; } return; }
+      trk = MOODS[moodK]; STEP = 60 / trk.bpm / 2; bgmI = 0;
+      if (!(on && bon && bvol > 0)) return;
+      bgmGain.gain.cancelScheduledValues(c.currentTime); bgmGain.gain.setTargetAtTime(bgmLevel(), c.currentTime, 0.9);
+      if (!bgmT) { bgmNext = c.currentTime + 0.1; bgmT = setInterval(bgmTick, 100); bgmTick(); }
+    }, prev ? 1800 : 200);
+  }
   function bgm(play, soft, room) {   // room: 방장이 고른 대기실 곡 번호 (없으면 내 설정)
+    if (moodK) return;   // 마피아 분위기 곡이 나오는 동안은 그대로
     const key = (play ? 1 : 0) + ':' + (soft ? 1 : 0) + ':' + on + bon + bvol + wvol + bt + wt + ':' + room + ':' + !!bgmT;
     if (key === bgmKey && (!play || bgmT)) return;   // 자주 불려도 같은 상태면 그대로
     bgmKey = key; bgmSoft = !!soft;
@@ -246,7 +274,7 @@ window.SFX = (() => {
   }
 
   return {
-    unlock: ac,
+    unlock: ac, mood,
     get on() { return on; }, get vol() { return vol; }, get fvol() { return fvol; },
     setFvol(v) { fvol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); },
     setOn(v) { on = !!v; save(); bgm(bgmWant, bgmSoft); },
