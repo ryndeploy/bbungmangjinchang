@@ -299,7 +299,10 @@ window.Net = (() => {
       else if (k === 'skit') { r.skitOwn = !!v; sysSet(r, '상황극 역할: ' + (v ? '내 캐릭터로' : '상황 역할 받기')); }
       else if (k === 'sgen' && Game.SKIT_GENRE[v]) { r.skitGenre = v; sysSet(r, '상황극 장르: ' + Game.SKIT_GENRE[v]); }
       else if (k === 'mafev') { r.mafEv = !!v; sysSet(r, '랜덤 밤 이벤트: ' + (v ? '켜기' : '끄기')); }
-      else if (k === 'mafcode') { r.mafCode = !!v; sysSet(r, '마피아 암호 단어: ' + (v ? '켜기' : '끄기')); } }); },
+      else if (k === 'mafcode') { r.mafCode = !!v; sysSet(r, '마피아 암호 단어: ' + (v ? '켜기' : '끄기')); }
+      else if (k === 'bsize' && [3, 4, 5].includes(+v)) { r.bingoN = +v; r.bingoLines = 0; sysSet(r, `빙고판: ${+v}×${+v}`); }
+      else if (k === 'blines' && +v >= 0 && +v <= 6) { r.bingoLines = +v; sysSet(r, '빙고 이기는 줄 수: ' + (+v ? +v + '줄' : '칸 수에 맞춤')); }
+      else if (k === 'bgen' && (v === 'random' || (Game.n5Info({ mode: 'bingo', d: {} }) || {}).BINGO_GEN[v])) { r.bingoGen = v === 'random' ? '' : v; sysSet(r, '빙고 장르: ' + (v === 'random' ? '랜덤' : Game.n5Info({ mode: 'bingo', d: {} }).BINGO_GEN[v][0])); } }); },
     setWhoFree(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); } }); },
     setBanPickSecs(n) { mutate(() => { const r = store.rooms[myRoom]; n = Math.round(+n); if (r && r.host === myId && r.status !== 'play' && n >= 10 && n <= 300) { r.banPickSecs = n; sysSet(r, '금칙어 정하는 시간: ' + n + '초'); } }); },
     setBanPick(v) { mutate(() => { const r = store.rooms[myRoom]; if (r && r.host === myId && r.status !== 'play') { r.banPick = !!v; sysSet(r, '금칙어: ' + (v ? '우리가 정하기' : '랜덤')); } }); },

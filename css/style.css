@@ -1446,3 +1446,28 @@ html.mob .fanq-pair{grid-template-columns:1fr}
 html.mob .kbal-btn{font-size:14px;padding:12px 6px}
 .fanq-pair .lbl{grid-column:1/-1;margin:0}
 html.mob .fanq-pair{grid-template-columns:minmax(0,1fr) 34%}
+/* 새 모드 5개 (룡 요청 12-29) */
+.dop-cands{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.dop-cands .btn{width:100%;text-align:left;justify-content:flex-start;white-space:normal;line-height:1.35;font-weight:600}
+.dop-cands .btn b{margin-right:6px}
+.truth-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.truth-row input{width:100%;box-sizing:border-box;padding:10px 12px;border:3px solid var(--line);font:inherit;font-size:16px}
+.assoc-hints{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.assoc-hints li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:3px solid var(--line);background:#f2f4f8;color:#9aa3b5;font-weight:800;font-size:17px}
+.assoc-hints li.on{background:#fff;color:var(--ink)}
+.assoc-hints li span{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:var(--ink);color:#fff;font-size:13px;flex:none}
+.assoc-hints li b{margin-left:auto;font-size:13px;opacity:.6}
+.bingo-grid{display:grid;gap:6px;margin:10px 0}
+.bingo-grid input{width:100%;min-width:0;box-sizing:border-box;aspect-ratio:1/1;padding:4px;border:3px solid var(--line);font:inherit;font-size:14px;font-weight:700;text-align:center}
+.bcell{aspect-ratio:1/1;min-width:0;padding:4px;border:3px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:800;font-size:14px;line-height:1.2;word-break:keep-all;overflow:hidden}
+.bcell:not(:disabled){cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+.bcell:not(:disabled):hover{background:#fff6c7}
+.bcell:disabled{opacity:1}
+.bcell.hit{background:var(--ink);color:#ffe66d;text-decoration:line-through}
+html.mob .bingo-grid input,html.mob .bcell{font-size:12px}
+.rp-box{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.rp-box textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:3px solid var(--line);font:inherit;font-size:16px;resize:vertical}
+.rp-box .btn{align-self:flex-end}
+.rp-paper{background:#fff8e7;color:var(--ink)}
+.rp-paper .lbl{color:#9a7b3c}
+.rp-paper .q,.rp-paper p{color:var(--ink)}

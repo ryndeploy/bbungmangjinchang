@@ -3169,6 +3169,7 @@ window.Game = (() => {
   // 라운드 수를 고를 수 있는 모드. unit: 라운드 / 바퀴(모두 한 번씩) / 판(게임 전체를 이어서 다시)
   // 0 = 기본(사람 수에 맞춰 자동)
   const ROUND_OPTS = {
+    dopple: { opts: [2, 3, 5], unit: '판', def: '2' }, assoc: { opts: [5, 8, 10], unit: '문제', def: '8' }, rpaper: { opts: [1, 2, 3], unit: '장씩', def: '1' },
     kquiz: { opts: [8, 10, 15], unit: '문제', def: '10' }, kbal: { opts: [5, 7, 10], unit: '문제', def: '7' }, fanq: { opts: [2, 3, 4], unit: '문제씩', def: '3' },
     tele: { opts: [3, 5, 7], unit: '라운드', def: '5' }, bid: { opts: [3, 5, 7], unit: '라운드', def: '5' }, worst: { opts: [3, 5, 7], unit: '라운드', def: '3' },
     court: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' }, fake: { opts: [1, 2, 3, 5], unit: '라운드', def: '최대 3' },
@@ -3201,6 +3202,7 @@ window.Game = (() => {
     duel: { label: '한 차례 시간', opts: [20, 30, 45, 60], def: 30 },
     board: { label: '미션 시간', opts: [20, 30, 40, 60], def: 40 },
     letter: { label: '편지 쓰는 시간', opts: [120, 180, 240, 300, 420], def: 240 },
+    dopple: { label: '수다 시간', opts: [60, 90, 120, 180], def: 120 }, truth: { label: '고르는 시간', opts: [20, 30, 45], def: 30 }, assoc: { label: '힌트 간격', opts: [3, 5, 8], def: 5 }, bingo: { label: '한 차례 시간', opts: [10, 15, 20, 30], def: 20 }, rpaper: { label: '쓰는 시간', opts: [60, 90, 120, 180], def: 120 },
     kquiz: { label: '푸는 시간', opts: [10, 15, 20, 30], def: 20 }, kbal: { label: '고르는 시간', opts: [10, 15, 20], def: 15 }, fanq: { label: '맞히는 시간', opts: [20, 30, 45, 60], def: 30 },
     chain: { label: '한 사람 시간', opts: [5, 7, 10, 15, 20], def: 10 },
     mafia: { label: '낮 토론 시간', opts: [60, 90, 120, 180, 240], def: 120 },
@@ -3258,6 +3260,12 @@ window.Game = (() => {
     { id: 'kquiz', name: '덕질 상식 퀴즈', desc: '팬덤 용어, 티켓팅, 음방, 앨범·포카 같은 덕질 문화 퀴즈! 4지선다와 초성 문제를 빨리 맞혀요', min: 2, secs: 0 },
     { id: 'fanq', name: '최애 영업 퀴즈', desc: '각자 최애 문제를 쓰고 서로 맞혀요. 마지막에 제일 영업 잘한 사람이 영업왕', min: 2, secs: 0 },
     { id: 'kbal', name: '덕후 밸런스 눈치', desc: '덕질 밸런스 질문에서 다수가 고를 쪽을 맞혀요. 내 취향 말고 눈치 싸움', min: 3, secs: 0 },
+    // 룡 요청(12-29): 새 모드 5개
+    { id: 'dopple', name: '도플갱어', desc: '한 명이 몰래 다른 사람 이름으로 채팅해요. 수다가 끝나면 가짜 말과 도플갱어를 찾아요', min: 4, secs: 0 },
+    { id: 'truth', name: '두 개의 진실', desc: '내 이야기 3개 중 하나만 거짓말! 서로의 거짓말을 찾아요', min: 3, secs: 0 },
+    { id: 'assoc', name: '연상 퀴즈', desc: '힌트가 하나씩 열려요. 적은 힌트로 빨리 맞힐수록 점수가 커요', min: 2, secs: 0 },
+    { id: 'bingo', name: '단어 빙고', desc: '주제에 맞는 단어로 빙고판을 채우고, 돌아가며 불러서 먼저 줄을 만들어요. 칸 수와 장르를 골라요', min: 2, secs: 0 },
+    { id: 'rpaper', name: '익명 롤링페이퍼', desc: '서로에게 익명으로 칭찬을 써요. 한 장씩 열어 보며 누가 썼는지 맞혀요', min: 2, secs: 0 },
     // 룡 요청(12-24): 게임 없이 이야기만 나누는 방
     { id: 'chat', name: '수다방', desc: '게임 없이 친구들이랑 편하게 수다만 떨어요. 뿡과 반응 버튼은 그대로 써요', min: 1, secs: 0, noGame: true }
   ];
@@ -3443,6 +3451,19 @@ window.Game = (() => {
       secs.push({ h: '안 보고 그린 그림', rows: (d.hist || []).map(x => ({ t: `${x.nick}: ${x.word}`, s: x.by ? x.by + ' 님이 맞힘' : '아무도 못 맞힘', hl: !!x.by })) });
     } else if (g.mode === 'relay') {
       (d.chains || []).forEach((c, i) => secs.push({ h: `${i + 1}. 처음 제시어 '${c.start}'`, rows: c.items.map(x => ({ t: x.kind === 'text' ? `${x.nick}: "${x.text}"` : `${x.nick}: (그림)`, s: '' })) }));
+    } else if (g.mode === 'dopple') {
+      secs.push({ h: '도플갱어 기록', rows: (d.hist || []).map((h, i) => ({ t: `${i + 1}판 ${h.topic} · 도플갱어 ${h.dop}`, s: (h.caught ? '들킴' : '안 들킴') + (h.fakes.length ? ` · 가짜 말 ${h.fakes.join(', ')}` : ' · 가짜 말 없음'), hl: !h.caught })) });
+      const F = d.found || {}; secs.push({ h: '가짜 말 탐지왕', rows: Object.keys(g.pts).sort((a, b) => (F[b] || 0) - (F[a] || 0)).map((id, i) => ({ t: N(id), s: `가짜 말 ${F[id] || 0}개 찾음`, hl: i === 0 && F[id] > 0 })) });
+    } else if (g.mode === 'truth') {
+      (d.hist || []).forEach(h => secs.push({ h: `${h.who}의 이야기`, rows: h.lines.map((l, i) => ({ t: `${i + 1}. ${l}`, s: i === h.lie ? '거짓말!' + (h.ok.length ? ` · 맞힘 ${h.ok.join(', ')}` : ' · 아무도 못 맞힘') : '진실', hl: i === h.lie })) }));
+    } else if (g.mode === 'assoc') {
+      secs.push({ h: '문제와 정답', rows: (d.hist || []).map((h, i) => ({ t: `${i + 1}. ${h.a}`, s: h.by ? `${h.by} · 힌트 ${h.open}개` : '아무도 못 맞힘', hl: !!h.by })) });
+    } else if (g.mode === 'bingo') {
+      secs.push({ h: `빙고판 (${d.n}×${d.n} · ${d.genName} · ${d.topic})`, rows: (d.boards || []).map(b => ({ t: `${b.nick} · ${b.lines}줄`, s: b.board.map(c => (c.hit ? '■' : '') + (c.w || '빈칸')).join(', '), hl: b.lines >= d.need })) });
+      secs.push({ h: '부른 단어', rows: [{ t: (d.called || []).map(c => c.w).join(', ') || '없음', s: `${(d.called || []).length}개`, hl: false }] });
+    } else if (g.mode === 'rpaper') {
+      const by = {}; (d.hist || []).forEach(h => { (by[h.to] = by[h.to] || []).push(h); });
+      Object.entries(by).forEach(([to, list]) => secs.push({ h: `${to} 님의 롤링페이퍼`, rows: list.map(h => ({ t: h.text, s: '- ' + h.from, hl: false })) }));
     } else if (g.mode === 'kquiz') {
       const R = d.right || {};
       secs.push({ h: '덕력 순위', rows: Object.keys(g.pts).sort((a, b) => (R[b] || 0) - (R[a] || 0)).map((id, i) => ({ t: N(id), s: `${g.rounds}문제 중 ${R[id] || 0}개 맞힘`, hl: i === 0 && R[id] > 0 })) });
@@ -5991,6 +6012,303 @@ window.Game = (() => {
     return { d: g.d, FANQ_EX, FAST: KQUIZ_FAST };
   }
 
+  /* ================= 새 모드 5개 (룡 요청 12-29) ================= */
+  const N5 = ['dopple', 'truth', 'assoc', 'bingo', 'rpaper'];
+
+  /* 도플갱어: 한 명이 몰래 남의 이름으로 말해요 */
+  const DOP_TOPICS = ['어제 저녁 뭐 먹었어?', '요즘 꽂힌 것', '겨울에 꼭 하는 일', '최근에 웃겼던 일', '제일 좋아하는 간식', '주말에 뭐 할 거야?', '요즘 듣는 노래 분위기',
+    '어릴 때 꿈', '제일 무서운 것', '인생 첫 기억', '최근에 산 물건', '자기 전에 하는 일', '내 방에서 제일 아끼는 물건', '여행 가고 싶은 곳', '최악의 알람 소리',
+    '가장 많이 쓰는 이모티콘', '편의점 최애 조합', '못 참는 습관', '초능력 하나 고르면?', '무인도에 가져갈 세 가지', '오늘 기분 날씨로', '제일 싫은 날씨', '라면 끓이는 나만의 방법',
+    '학교·회사에서 웃긴 일', '요즘 하는 게임', '최근에 본 꿈', '좋아하는 냄새', '싫어하는 음식', '나만 아는 맛집 메뉴', '새해 목표', '버킷리스트 하나', '최근에 운 일',
+    '내가 제일 잘하는 것', '친구한테 들은 칭찬', '갖고 싶은 반려동물', '가장 오래된 물건', '가장 최근 검색어 분위기', '카페 가면 시키는 것', '하루가 48시간이면?', '로또 되면 할 일',
+    '제일 기억에 남는 선물', '엉뚱한 고민', '오늘 입은 옷 색깔', '좋아하는 계절과 이유', '휴대폰 배경 화면', '자주 하는 말버릇', '산책 코스', '가장 자신 있는 요리', '내 별명', '요즘 빠진 영상 장르',
+    '최고의 야식', '아침형 vs 저녁형', '혼자 하는 취미', '최근에 배운 것', '가장 부끄러웠던 순간', '시험 전날 하는 일', '노래방 18번 분위기', '좋아하는 색과 이유', '피자 토핑 취향', '겨울 간식 최애'];
+  const DOP_FAKES = 3, DOP_MARKS = 3;
+  SETUP.dopple = (room, g, ps, now) => {
+    g.rounds = roundsFor(room, 'dopple', 2);
+    g.d = { topics: freshTake(room, 'dopple', DOP_TOPICS, g.rounds), used: [], hist: [], fakes: [], marks: {}, dv: {}, cands: [], dop: '', found: {} };
+    sys(room, '도플갱어! 매 판 한 명이 몰래 도플갱어가 돼요. 도플갱어는 다른 사람 이름으로 3번까지 말할 수 있어요', 'case');
+    sys(room, '수다가 끝나면 가짜 말을 골라요 (3개까지). 맞히면 +30, 틀리면 -10. 도플갱어도 찾아요 (+20). 안 들킨 가짜 말은 도플갱어 +20');
+    dopTalk(room, g, now);
+  };
+  function dopTalk(room, g, now) {
+    const ids = players(room).map(p => p.id), fresh = ids.filter(id => !g.d.used.includes(id));
+    const dop = pick(fresh.length ? fresh : ids); g.d.used.push(dop);
+    g.d.dop = dop; g.d.fakes = []; g.d.marks = {}; g.d.dv = {}; g.d.cands = []; g.d.t0 = now;
+    ids.forEach(id => { g.sec[id] = id === dop ? { dop: true, left: DOP_FAKES } : {}; });
+    g.phase = 'talk'; g.ends = now + T(room, 120) * S;
+    sys(room, `${g.round}/${g.rounds}판 수다 주제: ${g.d.topics[g.round - 1]} · 이 중에 도플갱어가 있어요 (${fmtS(T(room, 120))})`, 'q');
+  }
+  function dopSay(room, g, pid, as, text, now) {
+    const s = g.sec[pid], p = room.players[as]; if (!s || !s.dop || s.left <= 0 || !p || as === pid) return;
+    const t = String(text || '').trim().slice(0, 100); if (!t || badWord(t)) return;
+    const msg = { id: uid(), from: as, nick: p.nick, color: p.color, text: t, t: now, ch: 'game' };
+    if (p.acc) msg.acc = p.acc; if (p.face) msg.face = p.face;
+    room.chat.push(msg); g.d.fakes.push(msg.id); s.left--;
+  }
+  function dopVoteStart(room, g, now) {
+    g.d.cands = room.chat.filter(m => !m.sys && !m.only && m.ch === 'game' && m.t >= g.d.t0 && m.from && room.players[m.from] && !/^\[\[[ei]:/.test(String(m.text)))
+      .slice(-30).map(m => ({ id: m.id, nick: m.nick, text: String(m.text).slice(0, 60) }));
+    g.phase = 'dvote'; g.ends = now + 40 * S;
+    sys(room, '컷! 내 카드에서 가짜 말을 3개까지 고르고, 도플갱어도 찍어요 (40초)', 'vote');
+  }
+  function dopReveal(room, g, now) {
+    const dop = g.d.dop, fk = g.d.fakes, lines = [];
+    players(room).forEach(p => { if (p.id === dop) return;
+      const m = g.d.marks[p.id] || [], hit = m.filter(x => fk.includes(x)).length, miss = m.length - hit;
+      if (hit || miss) addPts(g, p.id, hit * 30 - miss * 10); g.d.found[p.id] = (g.d.found[p.id] || 0) + hit; });
+    const seen = new Set(); Object.entries(g.d.marks).forEach(([id, m]) => { if (id !== dop) m.forEach(x => seen.add(x)); });
+    const hidden = fk.filter(x => !seen.has(x)).length; if (room.players[dop] && hidden) addPts(g, dop, hidden * 20);
+    const c = {}; Object.entries(g.d.dv).forEach(([v, t]) => { if (v !== dop && room.players[v]) c[t] = (c[t] || 0) + 1; });
+    const top = Math.max(0, ...Object.values(c)), caught = top > 0 && c[dop] === top && Object.values(c).filter(n => n === top).length === 1;
+    Object.entries(g.d.dv).forEach(([v, t]) => { if (v !== dop && t === dop) addPts(g, v, 20); });
+    if (!caught && room.players[dop]) addPts(g, dop, 30);
+    const fakeTexts = g.d.cands.filter(x => fk.includes(x.id)).map(x => `${x.nick} "${x.text}"`);
+    lines.push(`도플갱어는 ${nick(room, dop)} 님!` + (caught ? ' 들켰어요' : ' 안 들켰어요 +30'));
+    lines.push(fk.length ? `가짜 말 ${fk.length}개: ${fakeTexts.join(', ') || '(지워진 말)'}` + (hidden ? ` · 아무도 못 찾은 ${hidden}개 +${hidden * 20}` : '') : '가짜 말은 하나도 없었어요!');
+    sys(room, lines.join(' / '), 'reveal');
+    g.d.hist.push({ topic: g.d.topics[g.round - 1], dop: nick(room, dop), caught, fakes: fakeTexts, hidden });
+    g.phase = 'reveal'; g.ends = now + 8 * S;
+  }
+
+  /* 두 개의 진실: 이야기 3개 중 하나만 거짓 */
+  const TRUTH_WRITE = 120;
+  const TRUTH_BOT = [[['어릴 때 개한테 쫓긴 적 있다', '라면을 하루에 세 개 먹은 적 있다', '비행기를 한 번도 안 타 봤다'], 2],
+    [['수영을 못 한다', '고양이를 두 마리 키운다', '김치를 직접 담근 적 있다'], 1], [['밤새 게임한 적 있다', '피아노를 5년 쳤다', '번지점프를 해 봤다'], 2],
+    [['눈 오는 날 태어났다', '왼손잡이다', '매운 걸 잘 먹는다'], 0], [['길에서 연예인을 봤다', '휴대폰을 변기에 빠뜨렸다', '상을 10개 넘게 받았다'], 2]];
+  SETUP.truth = (room, g, ps, now) => {
+    g.d = { order: shuffle(ps.map(p => p.id)), queue: [], cur: null, ans: {}, hist: [], fooled: {}, right: {} };
+    ps.forEach(p => { g.sec[p.id] = {}; });
+    g.phase = 'twrite'; g.ends = now + TRUTH_WRITE * S; g.rounds = 1;
+    sys(room, `두 개의 진실! 내 카드에 내 이야기 3개를 쓰고, 그중 거짓말 하나를 표시해요 (${fmtS(TRUTH_WRITE)})`, 'case');
+    sys(room, '한 명씩 공개되면 나머지가 거짓말을 골라요. 맞히면 +20, 아무도 못 맞히면 쓴 사람 +40');
+  };
+  function truthStart(room, g, now) {
+    g.d.queue = g.d.order.filter(id => room.players[id] && g.sec[id] && g.sec[id].tl);
+    g.rounds = Math.max(1, g.d.queue.length); g.round = 1;
+    if (!g.d.queue.length) { sys(room, '아무도 이야기를 안 써서 게임을 끝내요', 'verdict'); finish(room, g, now); return; }
+    truthAsk(room, g, now);
+  }
+  function truthAsk(room, g, now) {
+    const id = g.d.queue[g.round - 1], tl = g.sec[id] && g.sec[id].tl;
+    g.d.ans = {};
+    if (!room.players[id] || !tl) { g.d.cur = null; g.phase = 'reveal'; g.ends = now + 1 * S; return; }
+    g.d.cur = { p: id, lines: tl.lines.slice(), lie: -1 };
+    g.phase = 'tguess'; g.ends = now + T(room, 30) * S;
+    sys(room, `${g.round}/${g.rounds} ${nick(room, id)} 님의 이야기! 거짓말은 몇 번? 1) ${tl.lines[0]} 2) ${tl.lines[1]} 3) ${tl.lines[2]}`, 'q');
+  }
+  function truthReveal(room, g, now) {
+    const c = g.d.cur; if (!c) { g.phase = 'reveal'; g.ends = now + 1 * S; return; }
+    const lie = g.sec[c.p].tl.lie; c.lie = lie;
+    const gs = Object.entries(g.d.ans).filter(([id]) => id !== c.p && room.players[id]);
+    const ok = gs.filter(([, v]) => +v === lie).map(([id]) => id);
+    ok.forEach(id => { addPts(g, id, 20); g.d.right[id] = (g.d.right[id] || 0) + 1; });
+    if (gs.length && !ok.length) { addPts(g, c.p, 40); g.d.fooled[c.p] = true; }
+    sys(room, `거짓말은 ${lie + 1}번 "${c.lines[lie]}"! ` + (ok.length ? `맞힌 사람: ${ok.map(id => nick(room, id)).join(', ')} +20` : gs.length ? `아무도 못 맞혔어요! ${nick(room, c.p)} +40` : '고른 사람이 없어요'), 'reveal');
+    g.d.hist.push({ who: nick(room, c.p), lines: c.lines, lie, ok: ok.map(id => nick(room, id)), n: gs.length });
+    g.phase = 'reveal'; g.ends = now + 5 * S;
+  }
+
+  /* 연상 퀴즈: 힌트가 하나씩 열려요 */
+  const ASSOC_PTS = [50, 40, 30, 20, 10];
+  const ASSOC = [
+    [['눈사람'], ['차갑다', '당근', '목도리', '굴려서 만든다', '겨울에 마당에 세운다']], [['붕어빵'], ['틀', '꼬리부터 vs 머리부터', '팥', '길거리 간식', '물고기 모양 빵']],
+    [['우산'], ['손잡이', '접는다', '펼친다', '비 오는 날', '머리 위에 쓰는 것']], [['자전거'], ['체인', '바퀴 두 개', '페달', '안장', '타고 달리는 탈것']],
+    [['라면'], ['봉지', '스프', '꼬불꼬불', '3분', '끓이는 면']], [['선풍기'], ['날개', '회전', '강풍', '여름', '바람 나오는 가전']],
+    [['냉장고'], ['문', '자석', '반찬통', '차갑다', '음식을 넣어 두는 가전']], [['칫솔'], ['손잡이', '모', '치약', '아침저녁', '이 닦을 때 쓴다']],
+    [['펭귄'], ['남극', '뒤뚱뒤뚱', '흑백', '날개는 있는데 못 난다', '얼음 위의 새']], [['기린'], ['얼룩무늬', '긴 혀', '아프리카', '나뭇잎', '목이 아주 긴 동물']],
+    [['코끼리'], ['상아', '큰 귀', '회색', '코로 물을 뿜는다', '육지에서 제일 큰 동물']], [['고양이'], ['수염', '꾹꾹이', '야옹', '집사', '털 날리는 반려동물']],
+    [['도서관'], ['조용히', '대출', '열람실', '반납', '책을 빌리는 곳']], [['병원'], ['접수', '진료', '처방', '흰 가운', '아플 때 가는 곳']],
+    [['놀이공원'], ['자유이용권', '줄 서기', '퍼레이드', '롤러코스터', '놀이기구 타러 가는 곳']], [['편의점'], ['24시간', '삼각김밥', '1+1', '알바', '동네 작은 가게']],
+    [['크리스마스'], ['12월', '트리', '선물', '산타', '25일']], [['설날'], ['한복', '떡국', '세배', '세뱃돈', '1월의 명절']],
+    [['생일'], ['1년에 한 번', '케이크', '촛불', '축하 노래', '태어난 날']], [['졸업식'], ['꽃다발', '학사모', '사진', '앨범', '학교를 마치는 날']],
+    [['피자'], ['조각', '치즈', '도우', '토핑', '동그란 이탈리아 음식']], [['김밥'], ['단무지', '김', '소풍', '말아서 썬다', '김으로 싼 밥']],
+    [['떡볶이'], ['어묵', '분식', '빨간 양념', '길쭉한 떡', '매콤한 떡 요리']], [['아이스크림'], ['콘', '녹는다', '여름', '차갑다', '얼린 디저트']],
+    [['치킨'], ['반반', '후라이드', '양념', '배달', '닭 튀김']], [['수박'], ['씨', '줄무늬', '빨간 속', '여름 과일', '크고 둥근 과일']],
+    [['바나나'], ['껍질', '노란색', '원숭이', '미끄러짐', '길쭉한 과일']], [['계란'], ['노른자', '껍데기', '프라이', '닭', '삶으면 반숙']],
+    [['비행기'], ['날개', '좌석 벨트', '창가 자리', '공항', '하늘을 나는 탈것']], [['지하철'], ['환승', '노선도', '카드 찍기', '역', '땅속을 달리는 열차']],
+    [['택시'], ['미터기', '기사님', '뒷자리', '손 흔들기', '돈 내고 타는 자동차']], [['엘리베이터'], ['버튼', '층수', '문 닫힘', '정원 초과', '위아래로 움직이는 상자']],
+    [['거울'], ['반사', '화장', '좌우 반대', '유리', '내 얼굴을 비춰 보는 것']], [['시계'], ['초침', '알람', '똑딱', '손목', '시간을 알려 주는 것']],
+    [['안경'], ['렌즈', '코받침', '시력', '닦는다', '눈에 쓰는 것']], [['베개'], ['솜', '침대', '베개 싸움', '잠', '머리를 대고 자는 것']],
+    [['이불'], ['솜', '덮는다', '발 시려', '겨울엔 두껍게', '잘 때 덮는 것']], [['양말'], ['한 짝', '구멍', '발목', '빨래', '발에 신는 것']],
+    [['장갑'], ['다섯 손가락', '털실', '한 짝 잃어버림', '겨울', '손에 끼는 것']], [['목도리'], ['털실', '두르다', '목', '겨울', '목에 감는 것']],
+    [['연필'], ['흑연', '깎는다', '지우개', '나무', '글씨 쓰는 도구']], [['지우개'], ['가루', '말랑', '연필', '틀린 글씨', '지울 때 쓰는 것']],
+    [['가위'], ['날 두 개', '손잡이 구멍', '종이', '자른다', '바위보 중 하나']], [['풍선'], ['고무', '바람', '터진다', '헬륨', '불어서 부풀리는 것']],
+    [['비누'], ['거품', '미끄럽다', '향기', '손 씻기', '씻을 때 쓰는 덩어리']], [['수건'], ['흡수', '샤워 후', '보송보송', '말린다', '물기 닦는 천']],
+    [['컵라면'], ['뚜껑', '뜨거운 물', '3분', '편의점', '컵에 든 라면']], [['카페'], ['아메리카노', '진동벨', '테이크아웃', '공부', '커피 마시는 곳']],
+    [['노래방'], ['마이크', '탬버린', '점수', '1시간', '노래 부르는 방']], [['영화관'], ['팝콘', '예매', '스크린', '불 꺼짐', '영화 보는 곳']],
+    [['바다'], ['파도', '모래사장', '짠물', '수영', '여름 휴가지']], [['산'], ['정상', '등산화', '메아리', '단풍', '올라가는 높은 땅']],
+    [['무지개'], ['일곱', '비 갠 뒤', '하늘', '빨주노초파남보', '알록달록한 띠']], [['달'], ['보름', '토끼', '밤하늘', '초승', '지구의 위성']],
+    [['별'], ['반짝', '별자리', '밤', '소원', '밤하늘에 빛나는 것']], [['태양'], ['뜨겁다', '해돋이', '선크림', '낮', '하늘의 큰 불덩이']],
+    [['눈'], ['하얗다', '눈싸움', '썰매', '겨울', '하늘에서 내리는 얼음 꽃']], [['번개'], ['번쩍', '천둥', '구름', '비 오는 날', '하늘의 전기']],
+    [['소방관'], ['헬멧', '사다리', '사이렌', '119', '불 끄는 사람']], [['경찰'], ['순찰', '수갑', '112', '제복', '도둑 잡는 사람']],
+    [['의사'], ['청진기', '진료', '처방전', '흰 가운', '병을 고치는 사람']], [['선생님'], ['출석부', '칠판', '숙제', '수업', '학교에서 가르치는 사람']],
+    [['요리사'], ['칼질', '앞치마', '주방', '모자', '음식 만드는 사람']], [['우체부'], ['편지', '소포', '오토바이', '빨간 통', '우편 배달하는 사람']],
+    [['축구'], ['골키퍼', '페널티킥', '11명', '공을 찬다', '세계에서 인기 많은 공놀이']], [['농구'], ['드리블', '골대', '덩크', '3점', '공을 링에 넣는 경기']],
+    [['수영'], ['물안경', '자유형', '수영모', '풀장', '물에서 하는 운동']], [['스키'], ['리프트', '슬로프', '폴', '눈', '겨울 눈 위 스포츠']],
+    [['줄넘기'], ['2단 뛰기', '손잡이', '줄', '체육 시간', '줄을 넘는 운동']], [['피아노'], ['건반', '흰색 검은색', '페달', '88개', '치는 악기']],
+    [['기타'], ['줄 여섯 개', '피크', '코드', '튕긴다', '줄을 튕기는 악기']], [['드럼'], ['스틱', '심벌', '쿵쿵', '밴드 뒤쪽', '두드리는 악기']],
+    [['스마트폰'], ['충전', '앱', '알림', '액정', '손안의 작은 컴퓨터']], [['컴퓨터'], ['모니터', '키보드', '마우스', '부팅', '책상 위 기계']],
+    [['텔레비전'], ['리모컨', '채널', '예능', '거실', '방송을 보는 기계']], [['카메라'], ['렌즈', '셔터', '찰칵', '사진', '찍는 기계']],
+    [['이어폰'], ['줄', '귀', '노이즈 캔슬링', '음악', '귀에 꽂고 듣는 것']], [['충전기'], ['케이블', '콘센트', '배터리', '고속', '전기를 채우는 것']],
+    [['배달'], ['오토바이', '앱', '도착 알림', '문 앞', '음식을 집으로 가져다 줌']], [['택배'], ['송장', '상자', '문 앞', '배송 조회', '물건이 집으로 오는 것']],
+    [['숙제'], ['내일까지', '공책', '선생님', '밤샘', '집에서 해 가는 공부']], [['시험'], ['벼락치기', '시험지', '점수', 'OMR', '실력을 보는 것']],
+    [['방학'], ['늦잠', '일기', '여름·겨울', '학교 안 감', '학생의 긴 휴가']], [['소풍'], ['도시락', '김밥', '보물찾기', '봄·가을', '학교에서 놀러 가는 날']],
+    [['캠핑'], ['텐트', '모닥불', '마시멜로', '랜턴', '밖에서 자는 여행']], [['여권'], ['사진', '도장', '출국', '공항', '해외여행 필수품']],
+    [['신호등'], ['빨강', '초록', '횡단보도', '깜빡', '길 건널 때 보는 것']], [['횡단보도'], ['흰 줄', '신호', '좌우 확인', '건너다', '길 위의 줄무늬']],
+    [['놀이터'], ['미끄럼틀', '그네', '모래', '시소', '아이들이 노는 곳']], [['동물원'], ['우리', '사육사', '먹이 주기', '사자', '동물을 보러 가는 곳']],
+    [['수족관'], ['유리', '해파리', '상어', '터널', '물고기 보는 곳']], [['박물관'], ['유물', '전시', '관람', '조용히', '옛날 물건 보는 곳']],
+    [['모자'], ['챙', '머리', '햇빛', '눌러쓰다', '머리에 쓰는 것']], [['운동화'], ['끈', '밑창', '달리기', '사이즈', '신발']],
+    [['가방'], ['지퍼', '어깨끈', '책', '메다', '물건을 넣어 드는 것']], [['지갑'], ['카드', '영수증', '동전', '주머니', '돈을 넣는 것']],
+    [['열쇠'], ['열쇠고리', '구멍', '돌리다', '현관', '문을 여는 것']], [['초콜릿'], ['카카오', '녹는다', '달다', '밸런타인데이', '갈색 단 과자']],
+    [['사탕'], ['막대', '달다', '포장지', '할로윈', '입에서 녹여 먹는 것']], [['팝콘'], ['옥수수', '버터', '영화관', '톡톡', '튀긴 옥수수 간식']],
+    [['호떡'], ['기름', '설탕', '누르개', '겨울 길거리', '꿀 든 납작한 간식']], [['군고구마'], ['드럼통', '노란 속', '호호', '겨울', '구운 고구마']],
+    [['핫팩'], ['흔든다', '주머니', '따뜻', '일회용', '손 녹이는 것']], [['썰매'], ['언덕', '눈', '끈', '미끄럼', '눈 위에서 타는 것']],
+    [['산타'], ['빨간 옷', '수염', '루돌프', '굴뚝', '선물 주는 할아버지']], [['트리'], ['전구', '별', '오너먼트', '크리스마스', '장식하는 나무']],
+    [['달력'], ['12장', '날짜', '빨간 날', '넘긴다', '날짜를 보는 종이']], [['일기'], ['오늘', '날씨', '비밀', '자물쇠', '하루를 적는 글']],
+    [['방귀'], ['뿡', '냄새', '소리', '참는다', '이 게임의 상징']], [['하품'], ['졸리다', '입을 크게', '전염', '아침', '피곤할 때 나오는 것']],
+    [['딸꾹질'], ['멈추지 않음', '물 마시기', '깜짝', '꾹', '갑자기 나는 소리']], [['재채기'], ['에취', '코', '감기', '먼지', '갑자기 터지는 것']],
+    [['꿈'], ['잠', '깨면 잊어버림', '악몽', '밤', '자면서 보는 이야기']], [['알람'], ['5분만', '휴대폰', '아침', '끄기', '깨워 주는 소리']]];
+
+  SETUP.assoc = (room, g, ps, now) => {
+    g.rounds = roundsFor(room, 'assoc', 8);
+    g.d = { list: freshTake(room, 'assoc', ASSOC, g.rounds).map(x => ({ a: x[0], h: x[1] })), open: 0, win: '', hist: [], right: {} };
+    g.rounds = g.d.list.length;
+    sys(room, `연상 퀴즈! 힌트가 ${fmtS(T(room, 5))}마다 하나씩 열려요. 정답을 채팅에 쓰면 돼요`, 'case');
+    sys(room, '힌트가 적게 열렸을 때 맞힐수록 점수가 커요: 1개 +50, 2개 +40, 3개 +30, 4개 +20, 5개 +10');
+    assocAsk(room, g, now);
+  };
+  function assocAsk(room, g, now) { g.d.open = 0; g.d.win = ''; g.phase = 'hint'; assocOpen(room, g, now); }
+  function assocOpen(room, g, now) {
+    const q = g.d.list[g.round - 1]; g.d.open++; g.ends = now + T(room, 5) * S;
+    sys(room, `${g.round}/${g.rounds}번 힌트 ${g.d.open}: ${q.h[g.d.open - 1]}`, g.d.open === 1 ? 'q' : 'case');
+  }
+  function assocReveal(room, g, now, by) {
+    const q = g.d.list[g.round - 1], p = ASSOC_PTS[g.d.open - 1] || 10;
+    if (by) { addPts(g, by, p); g.d.win = by; g.d.right[by] = (g.d.right[by] || 0) + 1; }
+    sys(room, by ? `정답! ${nick(room, by)} 님이 '${q.a[0]}'를 맞혔어요 (힌트 ${g.d.open}개 · +${p})` : `아무도 못 맞혔어요. 정답은 '${q.a[0]}'`, by ? 'verdict' : 'reveal');
+    g.d.hist.push({ a: q.a[0], h: q.h, open: g.d.open, by: by ? nick(room, by) : '' });
+    g.phase = 'reveal'; g.ends = now + 4 * S;
+  }
+  function assocChat(room, g, msg, now) {
+    if (g.phase !== 'hint' || !room.players[msg.from]) return;
+    const q = g.d.list[g.round - 1]; if (!q || !answerOk(msg.text, q.a)) return;
+    room.chat.push(msg); msg.pushed = true; assocReveal(room, g, now, msg.from);
+  }
+
+  /* 단어 빙고: 칸 수와 장르를 골라요 */
+  const BINGO_GEN = {
+    food: ['음식', ['편의점 간식', '빨간 음식', '분식집 메뉴', '겨울 간식', '야식 메뉴']],
+    animal: ['동물', ['바다에 사는 동물', '날개 있는 동물', '농장 동물', '귀여운 동물', '정글 동물']],
+    place: ['장소', ['학교 안의 장소', '동네에 있는 가게', '여행 가고 싶은 장소', '데이트 장소', '비 오는 날 가는 곳']],
+    job: ['직업', ['병원에서 일하는 사람', '옷 입는 게 특별한 직업', '아이들이 꿈꾸는 직업', '밤에 일하는 직업', '사람 앞에 서는 직업']],
+    school: ['학교', ['필통 속 물건', '교실에 있는 것', '학교 행사', '과목 이름', '급식 반찬']],
+    fan: ['덕질', ['덕질 용어', '굿즈 종류', '콘서트에 가져가는 것', '아이돌 포지션', '앨범 구성품']],
+    gameword: ['게임 용어', ['게임 장르', '게임 속 아이템', 'RPG 직업', '게임에서 하는 말', '보스 공략 준비물']],
+    winter: ['겨울', ['겨울에 입는 것', '겨울 놀이', '눈 오는 날 하는 일', '크리스마스에 보이는 것', '따뜻한 음료']],
+    trip: ['여행', ['캐리어에 넣는 것', '공항에서 보는 것', '바다 여행 준비물', '여행지 기념품', '숙소에 있는 것']],
+    thing: ['물건', ['방에 있는 물건', '욕실에 있는 것', '주방 도구', '가방 속 물건', '책상 위 물건']],
+    color: ['색깔', ['빨간색인 것', '노란색인 것', '초록색인 것', '하얀색인 것', '검은색인 것']],
+    body: ['몸·마음', ['얼굴에 있는 것', '기분을 나타내는 말', '아플 때 하는 말', '잠과 관련된 것', '운동할 때 쓰는 몸']]};
+  const BINGO_BOT = { food: ['떡볶이', '라면', '김밥', '삼각김밥', '젤리', '초콜릿', '어묵', '호떡', '붕어빵', '치킨', '피자', '순대', '튀김', '군고구마', '컵라면', '우유', '과자', '아이스크림', '만두', '떡', '고추', '딸기', '사과', '토마토', '김치'],
+    animal: ['고래', '상어', '문어', '돌고래', '펭귄', '독수리', '참새', '닭', '오리', '소', '돼지', '양', '토끼', '햄스터', '고양이', '강아지', '사자', '호랑이', '원숭이', '뱀', '앵무새', '거북이', '해파리', '말', '판다'],
+    any: ['사과', '연필', '바다', '노래', '의자', '모자', '시계', '거울', '가방', '우산', '책', '컵', '눈', '별', '달', '꽃', '나무', '빵', '물', '불', '돌', '구름', '바람', '하늘', '편지', '열쇠', '공', '신발', '창문', '침대']};
+  const BINGO_FILL = { 3: 40, 4: 60, 5: 90 }, BINGO_MAX_CALL = 45;
+  const bingoN = room => [3, 4, 5].includes(room.bingoN) ? room.bingoN : 5;
+  const bingoNeed = room => { const n = bingoN(room), v = room.bingoLines; return v >= 1 && v <= n + 1 ? v : { 3: 1, 4: 2, 5: 3 }[n]; };
+  function bingoLines(b, n) {
+    if (!b) return 0; const hit = i => b[i] && b[i].hit; let c = 0;
+    for (let r = 0; r < n; r++) { if ([...Array(n)].every((_, k) => hit(r * n + k))) c++; if ([...Array(n)].every((_, k) => hit(k * n + r))) c++; }
+    if ([...Array(n)].every((_, k) => hit(k * n + k))) c++; if ([...Array(n)].every((_, k) => hit(k * n + n - 1 - k))) c++;
+    return c;
+  }
+  SETUP.bingo = (room, g, ps, now) => {
+    const n = bingoN(room), need = bingoNeed(room);
+    const gk = BINGO_GEN[room.bingoGen] ? room.bingoGen : pick(Object.keys(BINGO_GEN));
+    const topic = freshTake(room, 'bingo_' + gk, BINGO_GEN[gk][1], 1)[0];
+    g.d = { n, need, gen: gk, genName: BINGO_GEN[gk][0], topic, order: shuffle(ps.map(p => p.id)), turn: 0, called: [], lines: {}, done: {}, hist: [], calls: 0 };
+    ps.forEach(p => { g.sec[p.id] = {}; });
+    g.phase = 'fill'; g.ends = now + BINGO_FILL[n] * S; g.rounds = 1;
+    sys(room, `단어 빙고! ${n}×${n} 판 · ${need}줄 먼저 만들면 승리 · 장르 ${g.d.genName}`, 'case');
+    sys(room, `주제: ${topic} · 내 카드에서 ${n * n}칸을 채워요 (${fmtS(BINGO_FILL[n])}). 같은 단어는 한 번만, 빈칸은 지울 수 없어요`, 'q');
+  };
+  function bingoStart(room, g, now) {
+    players(room).forEach(p => { const s = g.sec[p.id]; if (s && !s.board) s.board = [...Array(g.d.n * g.d.n)].map(() => ({ w: '', hit: false })); g.d.lines[p.id] = 0; });
+    sys(room, '빙고 시작! 차례대로 단어를 하나씩 불러요. 내 판에 있는 단어는 자동으로 지워져요', 'start');
+    bingoTurn(room, g, now);
+  }
+  const bingoCur = g => g.d.order[g.d.turn % g.d.order.length];
+  function bingoTurn(room, g, now) {
+    let k = 0; while (!room.players[bingoCur(g)] && k++ < g.d.order.length) g.d.turn++;
+    if (!room.players[bingoCur(g)] || g.d.calls >= BINGO_MAX_CALL || players(room).length < 2) { bingoEnd(room, g, now, []); return; }
+    g.phase = 'call'; g.ends = now + T(room, 20) * S; g.round = g.d.calls + 1;
+    sys(room, `${nick(room, bingoCur(g))} 님이 단어를 부를 차례 (${fmtS(T(room, 20))})`, 'q');
+  }
+  function bingoCall(room, g, pid, word, now) {
+    const w = String(word || '').trim().slice(0, 12), x = norm(w); if (!x || badWord(w)) return;
+    if (g.d.called.some(c => norm(c.w) === x)) { sys(room, `'${w}'는 이미 불렀어요`); return; }
+    let hits = 0;
+    players(room).forEach(p => { const b = (g.sec[p.id] || {}).board; if (b) b.forEach(c => { if (!c.hit && c.w && norm(c.w) === x) { c.hit = true; if (p.id !== pid) hits++; } }); });
+    g.d.called.push({ w, by: nick(room, pid), hits }); g.d.calls++;
+    players(room).forEach(p => { g.d.lines[p.id] = bingoLines((g.sec[p.id] || {}).board, g.d.n); });
+    sys(room, `${nick(room, pid)}: '${w}'` + (hits ? ` · ${hits}명 판에도 있었어요` : ''), 'case');
+    const win = players(room).map(p => p.id).filter(id => g.d.lines[id] >= g.d.need);
+    if (win.length) { bingoEnd(room, g, now, win); return; }
+    g.d.turn++; bingoTurn(room, g, now);
+  }
+  function bingoEnd(room, g, now, win) {
+    if (win.length) { win.forEach(id => addPts(g, id, 50)); sys(room, `빙고! ${win.map(id => nick(room, id)).join(', ')} 님이 ${g.d.need}줄 완성 +50`, 'verdict'); }
+    else {
+      const top = Math.max(0, ...players(room).map(p => g.d.lines[p.id] || 0)), w2 = players(room).map(p => p.id).filter(id => top && g.d.lines[id] === top);
+      w2.forEach(id => addPts(g, id, 30));
+      sys(room, `부를 수 있는 횟수가 끝났어요. ` + (w2.length ? `제일 많이 지운 ${w2.map(id => nick(room, id)).join(', ')} (${top}줄) +30` : '아무도 줄을 못 만들었어요'), 'verdict');
+    }
+    players(room).forEach(p => { const b = (g.sec[p.id] || {}).board; if (b) addPts(g, p.id, b.filter(c => c.hit).length * 2); });
+    g.d.boards = players(room).map(p => ({ nick: p.nick, board: ((g.sec[p.id] || {}).board || []).map(c => ({ w: c.w, hit: c.hit })), lines: g.d.lines[p.id] || 0 }));
+    finish(room, g, now);
+  }
+
+  /* 익명 롤링페이퍼 */
+  const RP_BOT = ['너랑 있으면 늘 웃게 돼! 고마워', '말 한마디 한마디가 다정해서 좋아', '같이 게임하면 제일 재밌는 사람', '센스가 진짜 좋아. 배우고 싶어', '힘들 때 먼저 연락해 줘서 고마웠어',
+    '웃음소리가 너무 좋아', '너는 아이디어 뱅크야', '항상 응원해! 올해도 화이팅', '너의 취향을 믿어', '같이 놀아 줘서 고마워. 앞으로도 잘 부탁해'];
+  SETUP.rpaper = (room, g, ps, now) => {
+    const ids = shuffle(ps.map(p => p.id)), laps = Math.min(roundsFor(room, 'rpaper', 1), ids.length - 1);
+    g.d = { papers: [], queue: [], cur: null, ans: {}, hist: [], laps, done: {}, right: {} };
+    ids.forEach((id, i) => { g.sec[id] = { to: [...Array(laps)].map((_, k) => ids[(i + k + 1) % ids.length]), sent: [] }; });
+    g.phase = 'rwrite'; g.ends = now + T(room, 120) * S; g.rounds = 1;
+    sys(room, `익명 롤링페이퍼! 내 카드에 적힌 사람에게 익명으로 칭찬을 써요 (${laps > 1 ? `한 사람당 ${laps}명 · ` : ''}${fmtS(T(room, 120))})`, 'case');
+    sys(room, ids.length > 2 ? '한 장씩 공개되면 누가 썼는지 맞혀요. 맞히면 +20, 아무도 못 맞히면 쓴 사람 +20' : '둘이서는 누가 썼는지 뻔하니까 바로 읽어요. 쓰면 +20');
+  };
+  function rpStart(room, g, now) {
+    const list = [];
+    Object.entries(g.sec).forEach(([id, s]) => (s.sent || []).forEach(x => { if (room.players[x.to]) list.push({ from: id, to: x.to, text: x.text }); }));
+    g.d.queue = shuffle(list); g.rounds = Math.max(1, list.length); g.round = 1;
+    if (!list.length) { sys(room, '아무도 안 써서 게임을 끝내요', 'verdict'); finish(room, g, now); return; }
+    rpAsk(room, g, now);
+  }
+  function rpAsk(room, g, now) {
+    const p = g.d.queue[g.round - 1]; g.d.ans = {};
+    g.d.cur = { to: p.to, toNick: nick(room, p.to), text: p.text, from: '' };
+    const guessers = players(room).filter(x => x.id !== p.to).length;
+    if (players(room).length <= 2 || guessers < 2) { addPts(g, p.from, 20); rpShow(room, g, now, true); return; }
+    g.phase = 'rguess'; g.ends = now + 20 * S;
+    sys(room, `${g.round}/${g.rounds} ${nick(room, p.to)} 님에게 온 롤링페이퍼: "${p.text}" · 누가 썼을까요? 내 카드에서 골라요 (20초)`, 'q');
+  }
+  function rpShow(room, g, now, skip) {
+    const p = g.d.queue[g.round - 1], c = g.d.cur;
+    if (!skip) {
+      const gs = Object.entries(g.d.ans).filter(([id]) => id !== p.from && id !== p.to && room.players[id]);
+      const ok = gs.filter(([, v]) => v === p.from).map(([id]) => id);
+      ok.forEach(id => { addPts(g, id, 20); g.d.right[id] = (g.d.right[id] || 0) + 1; });
+      if (gs.length && !ok.length) addPts(g, p.from, 20);
+      sys(room, `쓴 사람은 ${nick(room, p.from)} 님! ` + (ok.length ? `맞힌 사람: ${ok.map(id => nick(room, id)).join(', ')} +20` : gs.length ? `아무도 못 맞혔어요. ${nick(room, p.from)} +20` : ''), 'reveal');
+    } else sys(room, `${nick(room, p.to)} 님에게 온 롤링페이퍼: "${p.text}" (${nick(room, p.from)} 님이 썼어요)`, 'reveal');
+    c.from = nick(room, p.from);
+    g.d.hist.push({ to: nick(room, p.to), from: nick(room, p.from), text: p.text });
+    g.phase = 'reveal'; g.ends = now + (skip ? 5 : 5) * S;
+  }
+  function n5Info(g) { return g && g.d && N5.includes(g.mode) ? { d: g.d, BINGO_GEN, DOP_MARKS, cur: g.mode === 'bingo' && g.d.order ? bingoCur(g) : '' } : null; }
+
   function teleAsk(room, g, now) {
     g.phase = 'answer'; g.ends = now + T(room, 30) * S; g.d.ans = {};
     sys(room, `텔레파시 ${g.round}/${g.rounds}: ${g.d.qs[g.round - 1][0]}`, 'q');
@@ -6289,6 +6607,7 @@ window.Game = (() => {
     if (room.mode === 'taboo') tabooCheck(room, g, msg, now);
     if (room.mode === 'chain') chainCheck(room, g, msg, now);
     if (room.mode === 'blind') blindCheck(room, g, msg, now);
+    if (room.mode === 'assoc') assocChat(room, g, msg, now);
     if (room.mode === 'liar' || room.mode === 'draw') liarCheck(room, g, msg);
     if (room.mode === 'skit' && g.phase === 'talk' && g.d.lines && g.d.opts && g.d.opts[msg.from]) g.d.lines.push({ nick: msg.nick, role: g.d.roles[msg.from] || '', text: String(msg.text).slice(0, 150) });
     // 라이어: 내 차례에 한 마디 하면 바로 다음 사람 차례
@@ -6388,6 +6707,50 @@ window.Game = (() => {
     }
     if (type === 'kjudge' && (room.mode === 'know' || room.mode === 'fanq') && g.phase === 'judge' && pid === g.d.main && g.d.show && data && g.d.show.list[data.i]) g.d.show.list[data.i].ok = !!data.ok;
     if (type === 'kdone' && room.mode === 'know' && g.phase === 'judge' && pid === g.d.main) knowScore(room, g, now);
+    // 새 모드 5개 (룡 요청 12-29)
+    if (type === 'dsay' && room.mode === 'dopple' && g.phase === 'talk' && data && typeof data === 'object') { dopSay(room, g, pid, data.as, data.text, now); return; }
+    if (type === 'dmark' && room.mode === 'dopple' && g.phase === 'dvote' && room.players[pid] && pid !== g.d.dop && g.d.cands.some(c => c.id === data)) {
+      const m = (g.d.marks[pid] || []).slice(), i = m.indexOf(data);
+      if (i >= 0) m.splice(i, 1); else if (m.length < DOP_MARKS) m.push(data); else return;
+      g.d.marks = Object.assign({}, g.d.marks, { [pid]: m }); return;
+    }
+    if (type === 'ddop' && room.mode === 'dopple' && g.phase === 'dvote' && room.players[pid] && pid !== g.d.dop && room.players[data] && data !== pid) { g.d.dv = Object.assign({}, g.d.dv, { [pid]: data }); return; }
+    if (type === 'tw' && room.mode === 'truth' && g.phase === 'twrite' && g.sec[pid] && data && Array.isArray(data.lines)) {
+      const lines = data.lines.slice(0, 3).map(x => String(x || '').trim().slice(0, 60)), lie = data.lie | 0;
+      if (lines.length < 3 || lines.some(x => !x || badWord(x)) || lie < 0 || lie > 2) return;
+      const first = !g.sec[pid].tl; g.sec[pid].tl = { lines, lie }; g.d.done = Object.assign({}, g.d.done, { [pid]: true });
+      if (first) sys(room, `${nick(room, pid)} 님이 이야기를 다 썼어요 (${Object.keys(g.d.done).filter(id => room.players[id]).length}/${players(room).length})`);
+      if (players(room).every(p => g.sec[p.id] && g.sec[p.id].tl)) g.ends = Math.min(g.ends, now + 2 * S);
+      return;
+    }
+    if (type === 'tg' && room.mode === 'truth' && g.phase === 'tguess' && g.d.cur && pid !== g.d.cur.p && room.players[pid] && [0, 1, 2].includes(+data)) {
+      g.d.ans = Object.assign({}, g.d.ans, { [pid]: String(+data) });
+      if (players(room).every(p => p.id === g.d.cur.p || g.d.ans[p.id] != null)) g.ends = Math.min(g.ends, now + 1 * S);
+      return;
+    }
+    if (type === 'bfill' && room.mode === 'bingo' && g.phase === 'fill' && g.sec[pid] && data && Array.isArray(data.cells)) {
+      const n = g.d.n, seen = new Set(), cells = data.cells.slice(0, n * n).map(x => String(x || '').trim().slice(0, 12)).map(w => { const k = norm(w); if (!k || seen.has(k) || badWord(w)) return ''; seen.add(k); return w; });
+      while (cells.length < n * n) cells.push('');
+      if (!cells.some(Boolean)) return;
+      const first = !g.sec[pid].board; g.sec[pid].board = cells.map(w => ({ w, hit: false })); g.d.done = Object.assign({}, g.d.done, { [pid]: true });
+      if (first) sys(room, `${nick(room, pid)} 님이 빙고판을 다 채웠어요 (${Object.keys(g.d.done).filter(id => room.players[id]).length}/${players(room).length})`);
+      if (players(room).every(p => g.sec[p.id] && g.sec[p.id].board)) g.ends = Math.min(g.ends, now + 2 * S);
+      return;
+    }
+    if (type === 'bcall' && room.mode === 'bingo' && g.phase === 'call' && bingoCur(g) === pid) { bingoCall(room, g, pid, data, now); return; }
+    if (type === 'rp' && room.mode === 'rpaper' && g.phase === 'rwrite' && g.sec[pid] && data && typeof data === 'object') {
+      const s2 = g.sec[pid], i = data.i | 0, to = (s2.to || [])[i], t = String(data.text || '').trim().slice(0, 200); if (!to || !t || badWord(t)) return;
+      const first = !s2.sent.length; s2.sent = s2.sent.filter(x => x.to !== to).concat([{ to, text: t }]);
+      if (s2.sent.length >= s2.to.length) g.d.done = Object.assign({}, g.d.done, { [pid]: true });
+      if (first) sys(room, `${nick(room, pid)} 님이 롤링페이퍼를 썼어요`);
+      if (players(room).every(p => g.sec[p.id] && g.sec[p.id].sent && g.sec[p.id].sent.length >= g.sec[p.id].to.length)) g.ends = Math.min(g.ends, now + 2 * S);
+      return;
+    }
+    if (type === 'rg' && room.mode === 'rpaper' && g.phase === 'rguess' && g.d.cur && pid !== g.d.cur.to && room.players[pid] && room.players[data] && data !== g.d.cur.to) {
+      g.d.ans = Object.assign({}, g.d.ans, { [pid]: data });
+      if (players(room).every(p => p.id === g.d.cur.to || g.d.ans[p.id])) g.ends = Math.min(g.ends, now + 1 * S);
+      return;
+    }
     // 케이팝 덕후 퀴즈 3종 (룡 요청 12-28)
     if (type === 'kdone' && room.mode === 'fanq' && g.phase === 'judge' && pid === g.d.main) { fanqScore(room, g, now); return; }
     if (type === 'kq' && room.mode === 'kquiz' && g.phase === 'answer' && room.players[pid] && !(pid in g.d.ans)) {
@@ -6735,6 +7098,8 @@ window.Game = (() => {
     if ((room.mode === 'spyteam' && g.phase === 'quiz') || (room.mode === 'tbid' && g.phase === 'tbid')) {
       ['R', 'B'].forEach(t => { if (g.d.rep && g.d.rep[t] && !room.players[g.d.rep[t]]) { g.d.rep[t] = teamRep(room, g, t, g.round - 1); changed = true; } });
     }
+    if (room.mode === 'bingo' && g.phase === 'call' && !room.players[bingoCur(g)]) { g.d.turn++; bingoTurn(room, g, now); return true; }
+    if (room.mode === 'truth' && g.phase === 'tguess' && g.d.cur && !room.players[g.d.cur.p]) { sys(room, '이야기를 쓴 사람이 나가서 다음으로 넘어가요'); g.d.cur = null; g.phase = 'reveal'; g.ends = now; return true; }
     if (room.mode === 'land' && g.phase === 'pick' && g.d.rep && !room.players[g.d.rep]) { g.d.rep = teamRep(room, g, g.d.team, Math.floor(g.d.turn / 2)); changed = true; }
     const early = (g.phase === 'answer' && Object.keys(g.d.ans || {}).length >= needAns) ||
       (g.phase === 'vote' && g.vote && Object.keys(g.votes).length >= g.vote.voters.length);
@@ -6779,6 +7144,29 @@ window.Game = (() => {
       else doodleNext(room, g, now);
     } else if (m === 'blind') blindTimeout(room, g, now);
     else if (m === 'relay') { if (g.phase === 'relay') relayStep(room, g, now); else relayShow(room, g, now); }
+    else if (m === 'dopple') {
+      if (g.phase === 'talk') dopVoteStart(room, g, now);
+      else if (g.phase === 'dvote') dopReveal(room, g, now);
+      else if (g.round < g.rounds && players(room).length >= 3) { g.round++; dopTalk(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'truth') {
+      if (g.phase === 'twrite') truthStart(room, g, now);
+      else if (g.phase === 'tguess') truthReveal(room, g, now);
+      else if (g.round < g.rounds) { g.round++; truthAsk(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'assoc') {
+      if (g.phase === 'hint') { if (g.d.open < 5) assocOpen(room, g, now); else assocReveal(room, g, now, ''); }
+      else if (g.round < g.rounds) { g.round++; assocAsk(room, g, now); }
+      else finish(room, g, now);
+    } else if (m === 'bingo') {
+      if (g.phase === 'fill') bingoStart(room, g, now);
+      else if (g.phase === 'call') { sys(room, `${nick(room, bingoCur(g))} 님 시간 끝! 다음 사람 차례`); g.d.turn++; g.d.calls++; bingoTurn(room, g, now); }   // 시간 끝도 한 번으로 쳐요 (끝없이 안 돌게)
+    } else if (m === 'rpaper') {
+      if (g.phase === 'rwrite') rpStart(room, g, now);
+      else if (g.phase === 'rguess') rpShow(room, g, now, false);
+      else if (g.round < g.rounds) { g.round++; rpAsk(room, g, now); }
+      else finish(room, g, now);
+    }
     else if (m === 'kquiz') {
       if (g.phase === 'answer') kqReveal(room, g, now);
       else if (g.round < g.rounds) { g.round++; kqAsk(room, g, now); }
@@ -6910,6 +7298,29 @@ window.Game = (() => {
     if ((room.mode === 'doodle' || room.mode === 'blind') && g.phase === 'draw' && !g.d.pics[b.id] && Math.random() < 0.08) { if (room.mode === 'doodle') act(room, b.id, 'ptext', pick(['외계인 고양이', '화난 감자', '우주 라면', '내 얼굴']), now); act(room, b.id, 'pic', botPic(), now); return true; }
     if (room.mode === 'blind' && g.phase === 'guess' && g.d.show && g.d.show.id !== b.id && !g.d.solved && Math.random() < 0.05) { chatAs(room, b, Math.random() < 0.3 ? (g.sec[g.d.show.id] || {}).word || '몰라' : pick(DRAW_POOL), now, 'game'); return true; }
     if (room.mode === 'relay' && g.phase === 'relay' && g.d.task[b.id] && !g.d.sub[b.id] && Math.random() < 0.1) { if (g.d.task[b.id].kind === 'draw') act(room, b.id, 'pic', botPic(), now); else act(room, b.id, 'ptext', pick(DRAW_POOL.concat(['모르겠다', '이상한 감자', '날아가는 무언가'])), now); return true; }
+    if (room.mode === 'dopple') {
+      const sb = g.sec[b.id] || {};
+      if (g.phase === 'talk' && Math.random() < 0.04) { const L = ['나는 그거 좋아', 'ㅋㅋㅋ 진짜?', '나도 그런 적 있어', '그건 좀 의외다', '헐 대박']; const o = players(room).filter(p => p.id !== b.id);
+        if (sb.dop && sb.left > 0 && o.length && Math.random() < 0.5) act(room, b.id, 'dsay', { as: pick(o).id, text: pick(L) }, now); else chatAs(room, b, pick(L), now); return true; }
+      if (g.phase === 'dvote' && b.id !== g.d.dop) {
+        if (!g.d.dv[b.id] && Math.random() < 0.15) { const o = players(room).filter(p => p.id !== b.id); if (o.length) { act(room, b.id, 'ddop', pick(o).id, now); return true; } }
+        if ((g.d.marks[b.id] || []).length < 1 && g.d.cands.length && Math.random() < 0.15) { act(room, b.id, 'dmark', pick(g.d.cands).id, now); return true; }
+      }
+    }
+    if (room.mode === 'truth') {
+      if (g.phase === 'twrite' && g.sec[b.id] && !g.sec[b.id].tl && Math.random() < 0.1) { const t = pick(TRUTH_BOT); act(room, b.id, 'tw', { lines: t[0], lie: t[1] }, now); return true; }
+      if (g.phase === 'tguess' && g.d.cur && g.d.cur.p !== b.id && g.d.ans[b.id] == null && Math.random() < 0.15) { act(room, b.id, 'tg', rnd(3), now); return true; }
+    }
+    if (room.mode === 'assoc' && g.phase === 'hint' && Math.random() < 0.02 * g.d.open) { const q = g.d.list[g.round - 1]; chatAs(room, b, Math.random() < 0.35 ? q.a[0] : pick(['사과', '겨울', '모자', '고양이', '라면', '몰라', '음…']), now); return true; }
+    if (room.mode === 'bingo') {
+      if (g.phase === 'fill' && g.sec[b.id] && !g.sec[b.id].board && Math.random() < 0.15) { const pool = shuffle((BINGO_BOT[g.d.gen] || BINGO_BOT.any).concat(BINGO_BOT.any)); act(room, b.id, 'bfill', { cells: pool.slice(0, g.d.n * g.d.n) }, now); return true; }
+      if (g.phase === 'call' && bingoCur(g) === b.id && Math.random() < 0.3) { const left = ((g.sec[b.id] || {}).board || []).filter(c => c.w && !c.hit), fresh = BINGO_BOT.any.filter(w => !g.d.called.some(c => norm(c.w) === norm(w))); act(room, b.id, 'bcall', left.length ? pick(left).w : pick(fresh.length ? fresh : ['뿡' + rnd(999)]), now); return true; }
+    }
+    if (room.mode === 'rpaper') {
+      const sb = g.sec[b.id];
+      if (g.phase === 'rwrite' && sb && sb.sent.length < sb.to.length && Math.random() < 0.12) { act(room, b.id, 'rp', { i: sb.sent.length, text: pick(RP_BOT) }, now); return true; }
+      if (g.phase === 'rguess' && g.d.cur && g.d.cur.to !== b.id && !g.d.ans[b.id] && Math.random() < 0.15) { const o = players(room).filter(p => p.id !== g.d.cur.to && p.id !== b.id); if (o.length) { act(room, b.id, 'rg', pick(o).id, now); return true; } }
+    }
     if (room.mode === 'kquiz' && g.phase === 'answer' && !(b.id in g.d.ans) && Math.random() < 0.12) {
       const q = g.d.list[g.round - 1], right = Math.random() < 0.6;
       act(room, b.id, 'kq', q.o ? (right ? q.a : rnd(4)) : (right ? q.a[0] : pick(['입덕', '포카', '직캠', '컴백', '몰라'])), now); return true;
@@ -7149,5 +7560,5 @@ window.Game = (() => {
       mine: g.d.lines.filter(l => l.by === my).length, typing: g.d.typing || 0, myGuess: (g.d.guess || {})[my] || '', shown: g.d.shown || 0, reacts: g.d.reacts || {}, REACTS: NOVEL_REACTS };
   }
 
-  return { TEAM_MODES, teamInfo, kpopInfo, ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, chatLock, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, novelGuessBad, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
+  return { N5, n5Info, TEAM_MODES, teamInfo, kpopInfo, ROLE_TEAM, BOARD_MODES: ['b31', 'duel', 'board'], B31_MAX, B31_SP, DUEL_CARDS, DUEL_HP, DUEL_TARGET, BOARD_CELLS, BOARD_INFO, goalText, AU_NAME, CREAD_LV, SKIT_GENRE, SKIT_SIT, SKIT_GOAL, WHO_LV, roomBad, ROOM_ERR, LOOK_COLORS, LOOK_ACCS, LOOK_FACES, lookOk, COURT_LINES, nickErr, PEN_COLORS, chatSeen, chatLock, mafiaInfo, chainInfo, courtInfo, secsOk, MSG_REACTS, badWord, kick, KICK_ERR, BAD_ERR, TEAM_NAME, balanceTeams, teamOf, MODES, EVENTS, TIME_OPTS, ROUND_OPTS, BAN_PICK_SECS, NOVEL_KINDS, novelHas, novelGuessBad, gameChatOk, secsFor, turnSecs, novelInfo, speakInfo, whoInfo, bidInfo, worstQ, drawInfo, tabooInfo, start, onChat, act, tick, chatAs, botLine, missionText, teleQ, finish };
 })();
