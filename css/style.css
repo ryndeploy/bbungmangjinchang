@@ -1471,3 +1471,5 @@ html.mob .bingo-grid input,html.mob .bcell{font-size:12px}
 .rp-paper{background:#fff8e7;color:var(--ink)}
 .rp-paper .lbl{color:#9a7b3c}
 .rp-paper .q,.rp-paper p{color:var(--ink)}
+html.mob .bingo-grid.n6 input,html.mob .bingo-grid.n6 .bcell{font-size:10px;padding:2px}
+.bingo-grid.n6{gap:4px}

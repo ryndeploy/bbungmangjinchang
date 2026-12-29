@@ -655,7 +655,7 @@ window.makePeerNet = function (joinRoom, opt) {
       else if (k === 'sgen' && Game.SKIT_GENRE[v]) { r.skitGenre = v; sysSet(r, '상황극 장르: ' + Game.SKIT_GENRE[v]); }
       else if (k === 'mafev') { r.mafEv = !!v; sysSet(r, '랜덤 밤 이벤트: ' + (v ? '켜기' : '끄기')); }
       else if (k === 'mafcode') { r.mafCode = !!v; sysSet(r, '마피아 암호 단어: ' + (v ? '켜기' : '끄기')); }
-      else if (k === 'bsize' && [3, 4, 5].includes(+v)) { r.bingoN = +v; r.bingoLines = 0; sysSet(r, `빙고판: ${+v}×${+v}`); }
+      else if (k === 'bsize' && [3, 4, 5, 6].includes(+v)) { r.bingoN = +v; r.bingoLines = 0; sysSet(r, `빙고판: ${+v}×${+v}`); }
       else if (k === 'blines' && +v >= 0 && +v <= 6) { r.bingoLines = +v; sysSet(r, '빙고 이기는 줄 수: ' + (+v ? +v + '줄' : '칸 수에 맞춤')); }
       else if (k === 'bgen' && (v === 'random' || (Game.n5Info({ mode: 'bingo', d: {} }) || {}).BINGO_GEN[v])) { r.bingoGen = v === 'random' ? '' : v; sysSet(r, '빙고 장르: ' + (v === 'random' ? '랜덤' : Game.n5Info({ mode: 'bingo', d: {} }).BINGO_GEN[v][0])); } }); },
     setWhoFree(v) { hostDo(r => { if (r.status === 'play') return; r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); }); },

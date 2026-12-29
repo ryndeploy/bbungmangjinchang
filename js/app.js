@@ -469,11 +469,11 @@
       '틀려도 벌점이 없어요. 생각나는 대로 마구 던져 보세요.',
       '힌트: 차갑다 → 당근 → 목도리 → "눈사람!" 힌트 3개에 맞혀서 +30.'],
     bingo: ['table', '주제에 맞는 단어로 빙고판을 채우고, 돌아가며 단어를 불러서 먼저 줄을 만들어요.', [
-      '방장이 판 크기(3×3, 4×4, 5×5), 이기는 줄 수, 장르를 골라요. 장르를 랜덤으로 두면 무작위예요.',
-      '주제가 나오면 내 카드의 칸을 단어로 채워요 (3×3 40초 · 4×4 1분 · 5×5 1분 30초).',
+      '방장이 판 크기(3×3, 4×4, 5×5, 6×6), 이기는 줄 수, 장르를 골라요. 장르를 랜덤으로 두면 무작위예요.',
+      '주제가 나오면 내 카드의 칸을 단어로 채워요 (3×3 40초 · 4×4 1분 · 5×5 1분 30초 · 6×6 2분).',
       '차례대로 단어를 하나씩 불러요 (기본 20초). 누구 판이든 그 단어가 있으면 칸이 지워져요.',
       '가로·세로·대각선 줄을 정해진 수만큼 먼저 만든 사람이 이겨요. 동시에 만들면 같이 이겨요.'],
-      '빙고를 만들면 +50, 지운 칸 하나마다 +2. 45번을 불러도 끝이 안 나면 줄이 제일 많은 사람 +30.',
+      '빙고를 만들면 +50, 지운 칸 하나마다 +2. 45번(6×6은 60번)을 불러도 끝이 안 나면 줄이 제일 많은 사람 +30.',
       '남들도 쓸 법한 단어를 넣으면 잘 지워져요. 내 차례엔 남 판에 없을 것 같은 내 단어를 불러 보세요.',
       '주제 "편의점 간식"에 떡볶이·삼각김밥·젤리를 넣었는데, 친구가 "삼각김밥"을 불러서 내 칸도 지워졌어요!'],
     rpaper: ['comm', '서로에게 익명으로 칭찬을 쓰고, 한 장씩 열어 보며 누가 썼는지 맞혀요.', [
@@ -1310,11 +1310,11 @@
         <div class="opt-row"><span>랜덤 밤 이벤트</span><div class="seg2"><button type="button" data-mafopt="ev" data-v="1" class="${r.mafEv === false ? '' : 'on'}" ${isHost ? '' : 'disabled'}>켜기</button><button type="button" data-mafopt="ev" data-v="0" class="${r.mafEv === false ? 'on' : ''}" ${isHost ? '' : 'disabled'}>끄기</button></div></div>
         <div class="opt-row"><span>마피아 암호 단어</span><div class="seg2"><button type="button" data-mafopt="code" data-v="1" class="${r.mafCode === false ? '' : 'on'}" ${isHost ? '' : 'disabled'}>켜기</button><button type="button" data-mafopt="code" data-v="0" class="${r.mafCode === false ? 'on' : ''}" ${isHost ? '' : 'disabled'}>끄기</button></div></div>
         <button type="button" class="btn tiny ghost" data-mafguide="1">역할 설명 보기</button></div>` : ''}
-      ${r.mode === 'bingo' ? (() => { const n = [3, 4, 5].includes(r.bingoN) ? r.bingoN : 5, auto = { 3: 1, 4: 2, 5: 3 }[n], GEN = Game.n5Info({ mode: 'bingo', d: {} }).BINGO_GEN; return `<div class="opt-row"><span>빙고판 크기</span>
-        <div class="seg2">${[3, 4, 5].map(k => `<button type="button" data-whoopt="bsize" data-v="${k}" class="${n === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${k}×${k}</button>`).join('')}</div></div>
-        <div class="opt-row"><span>이기는 줄 수</span><div class="seg2">${[0, 1, 2, 3, 4, 5].filter(k => k <= n + 1).map(k => `<button type="button" data-whoopt="blines" data-v="${k}" class="${(r.bingoLines || 0) === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${k ? k + '줄' : `자동 (${auto}줄)`}</button>`).join('')}</div></div>
+      ${r.mode === 'bingo' ? (() => { const n = [3, 4, 5, 6].includes(r.bingoN) ? r.bingoN : 5, auto = { 3: 1, 4: 2, 5: 3, 6: 4 }[n], GEN = Game.n5Info({ mode: 'bingo', d: {} }).BINGO_GEN; return `<div class="opt-row"><span>빙고판 크기</span>
+        <div class="seg2">${[3, 4, 5, 6].map(k => `<button type="button" data-whoopt="bsize" data-v="${k}" class="${n === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${k}×${k}</button>`).join('')}</div></div>
+        <div class="opt-row"><span>이기는 줄 수</span><div class="seg2">${[0, 1, 2, 3, 4, 5, 6].filter(k => k <= n + 1).map(k => `<button type="button" data-whoopt="blines" data-v="${k}" class="${(r.bingoLines || 0) === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${k ? k + '줄' : `자동 (${auto}줄)`}</button>`).join('')}</div></div>
         <div class="opt-row"><span>장르</span><div class="seg2 sgen"><button type="button" data-whoopt="bgen" data-v="random" class="${r.bingoGen ? '' : 'on'}" ${isHost ? '' : 'disabled'}>랜덤</button>${Object.entries(GEN).map(([k, v]) => `<button type="button" data-whoopt="bgen" data-v="${k}" class="${r.bingoGen === k ? 'on' : ''}" ${isHost ? '' : 'disabled'}>${v[0]}</button>`).join('')}</div></div>
-        <p class="muted small">장르마다 주제가 5개씩 있어요. 판이 클수록 채우는 시간이 길어요 (3×3 40초 · 4×4 1분 · 5×5 1분 30초)</p>`; })() : ''}
+        <p class="muted small">장르마다 주제가 5개씩 있어요. 판이 클수록 채우는 시간이 길어요 (3×3 40초 · 4×4 1분 · 5×5 1분 30초 · 6×6 2분)</p>`; })() : ''}
       ${r.mode === 'skit' ? `<div class="opt-row"><span>역할</span>
         <div class="seg2"><button type="button" data-whoopt="skit" data-v="0" class="${r.skitOwn ? '' : 'on'}" ${isHost ? '' : 'disabled'}>상황 역할 받기</button><button type="button" data-whoopt="skit" data-v="1" class="${r.skitOwn ? 'on' : ''}" ${isHost ? '' : 'disabled'}>내 캐릭터로</button></div></div>
         <p class="muted small">${r.skitOwn ? '역할 없이 각자 자기 캐릭터(자캐)로 상황에 들어가요' : '상황에 맞는 역할이 랜덤으로 정해져요 (예: 졸린 알바생, 라면 사러 온 손님)'}</p>
@@ -1403,13 +1403,13 @@
       if (g.phase === 'fill') {
         const b = s.board, done = Object.keys(d.done || {}).filter(id => r.players[id]).length;
         return `<div class="secret"><span class="lbl">단어 빙고 · ${info}</span><b class="q">주제: ${esc(d.topic)}</b><p class="small">${n * n}칸을 채워요. 같은 단어는 한 번만 들어가요</p></div>
-          <form id="bfForm" autocomplete="off"><div class="bingo-grid fill" style="grid-template-columns:repeat(${n},1fr)">${[...Array(n * n)].map((_, i) => `<input id="bf${i}" data-keep maxlength="12" value="${esc(b && b[i] ? b[i].w : '')}" aria-label="${i + 1}번 칸">`).join('')}</div>
+          <form id="bfForm" autocomplete="off"><div class="bingo-grid fill n${n}" style="grid-template-columns:repeat(${n},1fr)">${[...Array(n * n)].map((_, i) => `<input id="bf${i}" data-keep maxlength="12" value="${esc(b && b[i] ? b[i].w : '')}" aria-label="${i + 1}번 칸">`).join('')}</div>
           <button class="btn" type="submit">${b ? '고쳐서 다시 내기' : '다 채웠어'}</button></form>
           <p class="muted small">${b ? '냈어요! 시간 안에는 고칠 수 있어요. ' : ''}${done}/${Object.keys(r.players).length}명 다 채움 · 시간이 끝나면 빈칸은 빈칸으로 남아요</p>`;
       }
       const b = s.board || [], cur = Game.n5Info(g).cur, myTurn = g.phase === 'call' && cur === my;
       return `<div class="secret ${myTurn ? 'bad' : ''}"><span class="lbl">단어 빙고 · ${info} · ${esc(d.topic)}</span><b class="q">${myTurn ? '내 차례! 칸을 누르거나 단어를 써서 불러요' : N(cur) + ' 님이 부르는 중'}</b></div>
-        <div class="bingo-grid" style="grid-template-columns:repeat(${n},1fr)">${b.map(c => `<button type="button" class="bcell ${c.hit ? 'hit' : ''}" ${myTurn && c.w && !c.hit ? `data-bcall="${esc(c.w)}"` : 'disabled'}>${esc(c.w || '빈칸')}</button>`).join('')}</div>
+        <div class="bingo-grid n${n}" style="grid-template-columns:repeat(${n},1fr)">${b.map(c => `<button type="button" class="bcell ${c.hit ? 'hit' : ''}" ${myTurn && c.w && !c.hit ? `data-bcall="${esc(c.w)}"` : 'disabled'}>${esc(c.w || '빈칸')}</button>`).join('')}</div>
         ${myTurn ? '<form class="tele-form" id="bcForm" autocomplete="off"><input id="bcInput" data-keep maxlength="12" placeholder="내 판에 없는 단어도 부를 수 있어요" aria-label="부를 단어"><button class="btn" type="submit">부르기</button></form>' : ''}
         <p class="small">줄 수: ${Object.keys(r.players).map(id => `${N(id)} <b>${(d.lines || {})[id] || 0}</b>`).join(' · ')}</p>
         <p class="muted small">부른 단어: ${(d.called || []).slice(-12).map(c => esc(c.w)).join(', ') || '아직 없어요'}</p>`;

@@ -6213,9 +6213,9 @@ window.Game = (() => {
   const BINGO_BOT = { food: ['떡볶이', '라면', '김밥', '삼각김밥', '젤리', '초콜릿', '어묵', '호떡', '붕어빵', '치킨', '피자', '순대', '튀김', '군고구마', '컵라면', '우유', '과자', '아이스크림', '만두', '떡', '고추', '딸기', '사과', '토마토', '김치'],
     animal: ['고래', '상어', '문어', '돌고래', '펭귄', '독수리', '참새', '닭', '오리', '소', '돼지', '양', '토끼', '햄스터', '고양이', '강아지', '사자', '호랑이', '원숭이', '뱀', '앵무새', '거북이', '해파리', '말', '판다'],
     any: ['사과', '연필', '바다', '노래', '의자', '모자', '시계', '거울', '가방', '우산', '책', '컵', '눈', '별', '달', '꽃', '나무', '빵', '물', '불', '돌', '구름', '바람', '하늘', '편지', '열쇠', '공', '신발', '창문', '침대']};
-  const BINGO_FILL = { 3: 40, 4: 60, 5: 90 }, BINGO_MAX_CALL = 45;
-  const bingoN = room => [3, 4, 5].includes(room.bingoN) ? room.bingoN : 5;
-  const bingoNeed = room => { const n = bingoN(room), v = room.bingoLines; return v >= 1 && v <= n + 1 ? v : { 3: 1, 4: 2, 5: 3 }[n]; };
+  const BINGO_FILL = { 3: 40, 4: 60, 5: 90, 6: 120 }, BINGO_MAX_CALL = 45;
+  const bingoN = room => [3, 4, 5, 6].includes(room.bingoN) ? room.bingoN : 5;
+  const bingoNeed = room => { const n = bingoN(room), v = room.bingoLines; return v >= 1 && v <= n + 1 ? v : { 3: 1, 4: 2, 5: 3, 6: 4 }[n]; };
   function bingoLines(b, n) {
     if (!b) return 0; const hit = i => b[i] && b[i].hit; let c = 0;
     for (let r = 0; r < n; r++) { if ([...Array(n)].every((_, k) => hit(r * n + k))) c++; if ([...Array(n)].every((_, k) => hit(k * n + r))) c++; }
@@ -6240,7 +6240,7 @@ window.Game = (() => {
   const bingoCur = g => g.d.order[g.d.turn % g.d.order.length];
   function bingoTurn(room, g, now) {
     let k = 0; while (!room.players[bingoCur(g)] && k++ < g.d.order.length) g.d.turn++;
-    if (!room.players[bingoCur(g)] || g.d.calls >= BINGO_MAX_CALL || players(room).length < 2) { bingoEnd(room, g, now, []); return; }
+    if (!room.players[bingoCur(g)] || g.d.calls >= (g.d.n >= 6 ? 60 : BINGO_MAX_CALL) || players(room).length < 2) { bingoEnd(room, g, now, []); return; }
     g.phase = 'call'; g.ends = now + T(room, 20) * S; g.round = g.d.calls + 1;
     sys(room, `${nick(room, bingoCur(g))} 님이 단어를 부를 차례 (${fmtS(T(room, 20))})`, 'q');
   }
@@ -7313,7 +7313,7 @@ window.Game = (() => {
     }
     if (room.mode === 'assoc' && g.phase === 'hint' && Math.random() < 0.02 * g.d.open) { const q = g.d.list[g.round - 1]; chatAs(room, b, Math.random() < 0.35 ? q.a[0] : pick(['사과', '겨울', '모자', '고양이', '라면', '몰라', '음…']), now); return true; }
     if (room.mode === 'bingo') {
-      if (g.phase === 'fill' && g.sec[b.id] && !g.sec[b.id].board && Math.random() < 0.15) { const pool = shuffle((BINGO_BOT[g.d.gen] || BINGO_BOT.any).concat(BINGO_BOT.any)); act(room, b.id, 'bfill', { cells: pool.slice(0, g.d.n * g.d.n) }, now); return true; }
+      if (g.phase === 'fill' && g.sec[b.id] && !g.sec[b.id].board && Math.random() < 0.15) { const pool = shuffle([...new Set((BINGO_BOT[g.d.gen] || []).concat(BINGO_BOT.any, BINGO_BOT.food, BINGO_BOT.animal))]); act(room, b.id, 'bfill', { cells: pool.slice(0, g.d.n * g.d.n) }, now); return true; }
       if (g.phase === 'call' && bingoCur(g) === b.id && Math.random() < 0.3) { const left = ((g.sec[b.id] || {}).board || []).filter(c => c.w && !c.hit), fresh = BINGO_BOT.any.filter(w => !g.d.called.some(c => norm(c.w) === norm(w))); act(room, b.id, 'bcall', left.length ? pick(left).w : pick(fresh.length ? fresh : ['뿡' + rnd(999)]), now); return true; }
     }
     if (room.mode === 'rpaper') {
