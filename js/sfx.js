@@ -108,6 +108,7 @@ window.SFX = (() => {
     if (k === 'ding') { [784, 988, 1175].forEach((f, i) => tone(c, t + i * 0.13, f, f, i === 2 ? 0.5 : 0.2, 'sine', 0.22)); }
     else if (k === 'buzz') { tone(c, t, 150, 140, 0.45, 'square', 0.09); tone(c, t, 151, 141, 0.45, 'sawtooth', 0.06); }
     else if (k === 'bell') { [0, 0.25].forEach(dt => { tone(c, t + dt, 1320, 1320, 0.9, 'sine', 0.15); tone(c, t + dt, 2640, 2640, 0.5, 'sine', 0.05); }); }
+    else if (k === 'pop') { tone(c, t, 620, 1500, 0.12, 'sine', 0.2); tone(c, t + 0.05, 1200, 1800, 0.08, 'triangle', 0.06); }   // 뿅 (빙고 칸 지워질 때)
     else if (k === 'coin') { tone(c, t, 988, 988, 0.08, 'square', 0.07); tone(c, t + 0.08, 1319, 1319, 0.3, 'square', 0.07); }
     else if (k === 'fanfare') { [[523, 0], [659, 0.14], [784, 0.28], [1047, 0.44]].forEach(([f, dt], i) => { tone(c, t + dt, f, f, i === 3 ? 0.8 : 0.16, 'square', 0.07); tone(c, t + dt, f / 2, f / 2, i === 3 ? 0.8 : 0.16, 'triangle', 0.12); }); }
   }

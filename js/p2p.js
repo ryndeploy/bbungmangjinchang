@@ -215,8 +215,8 @@ window.makePeerNet = function (joinRoom, opt) {
           if (g.mode === 'spyteam' && g.phase === 'quiz' && g.d.pick) Object.keys(g.d.pick).forEach(t => { if (t !== myT) g.d.pick[t] = -1; });
           if (g.mode === 'tbid' && g.phase === 'tbid' && g.d.bids) Object.keys(g.d.bids).forEach(t => { if (t !== myT) g.d.bids[t] = -1; }); }
         // 새 모드 5개 (룡 요청 12-29): 비밀은 공개 전까지 안 보여요
-        if (g.mode === 'dopple' && g.phase !== 'reveal' && g.phase !== 'done') { delete g.d.dop; g.d.fakes = []; if (g.d.marks) g.d.marks = g.d.marks[pid] ? { [pid]: g.d.marks[pid] } : {}; if (g.d.dv) g.d.dv = g.d.dv[pid] ? { [pid]: g.d.dv[pid] } : {}; }
-        if (g.mode === 'assoc' && Array.isArray(g.d.list)) g.d.list = g.d.list.map((q, i) => (i < g.round - 1 || g.phase === 'done' || (i === g.round - 1 && g.phase !== 'hint')) ? q : i === g.round - 1 ? { a: [], h: q.h.slice(0, g.d.open) } : null);
+        if (g.mode === 'dopple' && g.phase !== 'reveal' && g.phase !== 'done') { delete g.d.dops; delete g.d.fakeBy; delete g.d.pen; g.d.fakes = []; if (g.d.marks) g.d.marks = g.d.marks[pid] ? { [pid]: g.d.marks[pid] } : {}; if (g.d.dv) g.d.dv = g.d.dv[pid] ? { [pid]: g.d.dv[pid] } : {}; }
+        if (g.mode === 'assoc' && Array.isArray(g.d.list)) g.d.list = g.d.list.map((q, i) => (i < g.round - 1 || g.phase === 'done' || (i === g.round - 1 && g.phase !== 'hint')) ? q : i === g.round - 1 ? { a: [], h: q.h.slice(0, g.d.open), c: q.c } : null);
         if (g.mode === 'rpaper') delete g.d.queue;
         // 덕질 상식 퀴즈: 지금 문제의 정답과 다음 문제는 공개 전까지 안 보여요
         if (g.mode === 'kquiz' && Array.isArray(g.d.list)) g.d.list = g.d.list.map((q, i) => (i < g.round - 1 || g.phase === 'done' || (i === g.round - 1 && g.phase !== 'answer')) ? q : i === g.round - 1 ? { q: q.q, o: q.o, a: null } : null);
@@ -657,6 +657,9 @@ window.makePeerNet = function (joinRoom, opt) {
       else if (k === 'mafcode') { r.mafCode = !!v; sysSet(r, '마피아 암호 단어: ' + (v ? '켜기' : '끄기')); }
       else if (k === 'bsize' && [3, 4, 5, 6].includes(+v)) { r.bingoN = +v; r.bingoLines = 0; sysSet(r, `빙고판: ${+v}×${+v}`); }
       else if (k === 'blines' && +v >= 0 && +v <= 6) { r.bingoLines = +v; sysSet(r, '빙고 이기는 줄 수: ' + (+v ? +v + '줄' : '칸 수에 맞춤')); }
+      else if (k === 'bfree') { r.bingoFree = !!v; sysSet(r, '빙고 뿡 칸: ' + (r.bingoFree ? '켜기' : '끄기')); }
+      else if (k === 'ttopic') { r.truthTopic = !!v; sysSet(r, '두 개의 진실 주제: ' + (r.truthTopic ? '켜기' : '끄기 (자유)')); }
+      else if (k === 'acat' && (v === 'all' || ((Game.n5Info({ mode: 'assoc', d: {} }) || {}).ASSOC_CATS || {})[v])) { r.assocCat = v === 'all' ? '' : v; sysSet(r, '연상 퀴즈 분야: ' + (v === 'all' ? '전부' : Game.n5Info({ mode: 'assoc', d: {} }).ASSOC_CATS[v])); }
       else if (k === 'bgen' && (v === 'random' || (Game.n5Info({ mode: 'bingo', d: {} }) || {}).BINGO_GEN[v])) { r.bingoGen = v === 'random' ? '' : v; sysSet(r, '빙고 장르: ' + (v === 'random' ? '랜덤' : Game.n5Info({ mode: 'bingo', d: {} }).BINGO_GEN[v][0])); } }); },
     setWhoFree(v) { hostDo(r => { if (r.status === 'play') return; r.whoFree = !!v; sysSet(r, '질문 방식: ' + (v ? '자유' : '차례대로')); }); },
     setBanPickSecs(n) { hostDo(r => { n = Math.round(+n); if (r.status === 'play' || !(n >= 10 && n <= 300)) return; r.banPickSecs = n; sysSet(r, '금칙어 정하는 시간: ' + n + '초'); }); },
