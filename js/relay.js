@@ -23,6 +23,9 @@ export function steadyEvery(fn, ms) {
   } catch (e) { const t = setInterval(fn, ms); return { stop() { clearInterval(t); } }; }
 }
 if (typeof window !== 'undefined') window.bbungSteady = steadyEvery;
+// 룡 요청(1-1): 휴대폰 시계가 1~2분 늦은 사람이 방을 만들면 중계 서버가 그 사람 메시지를 '옛날 것'으로 버려서 아무도 못 들어왔어요. 3분까지 봐줘요
+// (이 종류는 중계 서버가 저장하지 않아서 옛날 메시지가 다시 오지는 않아요)
+const CLOCK_SLACK = 180;
 const CHUNK = 28000;           // 큰 메시지는 이 크기로 나눠 보내요
 
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -124,10 +127,10 @@ export function makeJoinRoom(opt) {
       topic = hex(await sha('topic|' + ns)).slice(0, 40);
       myTopic = await topicOf(selfId);
       if (left) return;
-      subId = pool.sub({ kinds: [KIND], '#t': [topic, myTopic], since: Math.floor(Date.now() / 1000) - 15 }, onEvent);
+      subId = pool.sub({ kinds: [KIND], '#t': [topic, myTopic], since: Math.floor(Date.now() / 1000) - CLOCK_SLACK }, onEvent);
       hello();
     })();
-    const started = Math.floor(Date.now() / 1000) - 30;
+    const started = Math.floor(Date.now() / 1000) - CLOCK_SLACK - 15;
 
     async function post(payload, target) {
       await ready; if (left && payload.a !== '_bye') return;

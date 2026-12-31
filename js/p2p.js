@@ -80,6 +80,9 @@ window.makePeerNet = function (joinRoom, opt) {
   let pending = null;          // 들어가는 중: { pass, resolve, timer }
   let kicked = '';             // 강퇴되거나 방이 없어졌을 때 한 번 보여 줄 안내
   let hostGoneAt = 0, lastState = 0, skip = [], hostBrb = false;
+  // 룡 요청(1-1): 방장 넘기기가 중계에서 사라지면 아무도 방장이 아니게 돼서 멈췄어요. 새 방장이 상태를 보낼 때까지 몇 번 다시 보내고, 끝내 안 되면 되돌려요
+  let handoff = null;   // { to, peer, room, tries, at }
+  let tookAt = 0;       // (새 방장) 넘겨받은 때
   const peerOf = {};           // (방장) peerId → 참가자 id
   const isHost = () => !!room && room.host === myId;
 
@@ -250,6 +253,12 @@ window.makePeerNet = function (joinRoom, opt) {
     }, 40);
     emit();
   }
+  // 방장을 넘기는 순간 한 번: 다른 사람들에게 "이제 방장은 누구" 상태를 보내요 (새 방장 상태가 오기 전까지 거기로 말을 보내게)
+  function broadcast0(full) {
+    const keep = room; room = full;
+    try { Object.values(full.players).forEach(p => { if (p.bot || p.id === myId || p.id === full.host || !p.peer || p.away) return; send({ t: 'state', room: viewFor(p.id), now: Date.now(), seq: ++stateSeq }, p.peer); }); }
+    finally { room = keep; }
+  }
   function hostDo(fn) {
     if (!isHost()) return;
     const before = room.status + room.isPublic;
@@ -265,6 +274,11 @@ window.makePeerNet = function (joinRoom, opt) {
     // 방장이 받는 것
     if (isHost()) {
       if (d.t === 'hello') return onHello(d, from);
+      if (d.t === 'become' && d.room && d.room.code === code) { broadcast(); return; }   // 이미 넘겨받았어요: 다시 온 건 무시하고 상태만 보내요
+      if (d.t === 'unbecome' && d.code === code && Date.now() - tookAt < 90000) {   // 넘겨준 사람이 되돌렸어요 (내 상태가 그쪽에 안 닿았어요)
+        const pid0 = peerOf[from]; if (pid0 && room.players[pid0]) { room.host = pid0; hostPeer = from; hostGoneAt = 0; lastState = Date.now(); tookAt = 0; emit(); }
+        return;
+      }
       const pid = peerOf[from];
       const p = pid && room.players[pid];
       if (!p) return;
@@ -293,6 +307,7 @@ window.makePeerNet = function (joinRoom, opt) {
     // 참가자가 받는 것
     if (d.t === 'state' && d.room && d.room.code === code) {
       if (typeof d.seq === 'number') { if (d.seq <= (lastSeq[from] || 0)) return; lastSeq[from] = d.seq; }
+      if (handoff && from === handoff.peer) handoff = null;   // 새 방장이 잘 받았어요
       room = d.room;
       const h = room.players[room.host];
       hostPeer = (h && h.peer) || from;
@@ -315,9 +330,10 @@ window.makePeerNet = function (joinRoom, opt) {
       done.resolve({ ok: false, err: String(d.err || '들어갈 수 없어요') });
     } else if (d.t === 'become' && d.room && d.room.code === code) {
       // 방장을 넘겨받았어요
-      room = d.room; room.host = myId;
+      room = d.room; room.host = myId; tookAt = Date.now(); handoff = null;
       if (room.players[myId]) { room.players[myId].peer = myPeer; room.players[myId].ready = false; }
-      rebuildPeers();
+      Object.values(room.players).forEach(p => { if (!p.bot) p.away = 0; });
+      rebuildPeers(); hostGoneAt = 0; skip = [];
       broadcast(); announce();
     } else if (d.t === 'kicked' && from === hostPeer && room) {
       kicked = d.why === 'report' ? '신고가 많이 들어와서 방에서 나가게 됐어요' : '방장이 방에서 내보냈어요';
@@ -446,6 +462,19 @@ window.makePeerNet = function (joinRoom, opt) {
       });
       if (room.status === 'play' && Game.tick(room, now)) { trim(room); changed = true; }
       if (changed) { broadcast(); announce(); }
+    } else if (handoff) {
+      const h = handoff, p = room.players[h.to];
+      if (!p || !p.peer) h.tries = 99;
+      if (h.tries < 6 && now - h.at >= 2500 * h.tries) { h.tries++; send({ t: 'become', room: h.room }, h.peer); }
+      else if (h.tries >= 6 && now - h.at >= 18000) {   // 끝내 못 넘겼어요: 내가 다시 방장
+        handoff = null;
+        send({ t: 'unbecome', code }, h.peer);
+        room.host = myId; if (room.players[myId]) room.players[myId].peer = myPeer;
+        Object.values(room.players).forEach(q => { if (!q.bot) q.away = 0; });
+        sys(room, `${p ? p.nick + ' 님에게 ' : ''}방장을 넘기지 못해서 ${me.nick} 님이 다시 방장이에요. 잠시 뒤 다시 넘겨 보세요`, 'leave');
+        rebuildPeers(); hostGoneAt = 0; skip = [];
+        broadcast(); announce();
+      }
     } else if (hostGoneAt && now - hostGoneAt >= (hostBrb ? RELOAD_MS : HOST_GONE_MS)) {
       // 방장 연결이 끊기면 방이 없어져요 (방장을 넘기고 나간 게 아니면 방은 방장 것)
       kicked = '방장 연결이 끊겨서 방이 없어졌어요';
@@ -475,7 +504,7 @@ window.makePeerNet = function (joinRoom, opt) {
     const r = rt;
     room = null; code = null;
     if (r) setTimeout(() => { try { r.leave(); } catch (e) {} }, 300);
-    rt = null; msgAct = null; hostPeer = null; hostGoneAt = 0; hostBrb = false; skip = [];
+    rt = null; msgAct = null; hostPeer = null; hostGoneAt = 0; hostBrb = false; skip = []; handoff = null; tookAt = 0;
     Object.keys(peerOf).forEach(k => delete peerOf[k]);
   }
 
@@ -697,8 +726,11 @@ window.makePeerNet = function (joinRoom, opt) {
       if (room.players[myId]) room.players[myId].ready = false;
       sys(room, p.nick + ' 님이 방장이 됐어요');
       const full = clone(room);
+      if (full.chat.length > 120) full.chat = full.chat.slice(-120);   // 넘기는 짐을 가볍게 (잘 닿게)
       send({ t: 'become', room: full }, p.peer);
+      handoff = { to: id, peer: p.peer, room: full, tries: 1, at: Date.now() };
       hostPeer = p.peer; hostGoneAt = 0; lastState = Date.now();
+      broadcast0(full);   // 다른 사람들도 방장이 바뀐 걸 바로 알게
       emit();
     }
   };
