@@ -96,8 +96,10 @@ window.Net = (() => {
     mutate(() => {
       const r = store.rooms[myRoom];
       if (!r) return;   // 방이 없어졌으면 checkKicked가 알려 줘요
-      if (!r.players[myId]) { myRoom = null; return; }
-      r.players[myId].seen = Date.now();
+      const mw = (r.waits || {})[myId];
+      if (!r.players[myId] && !mw) { myRoom = null; return; }
+      (r.players[myId] || mw).seen = Date.now();
+      seatWaits(r);
       // 오래 응답 없는 사람(창 닫은 탭) 정리
       Object.values(r.players).forEach(p => {
         if (!p.bot && p.id !== myId && Date.now() - p.seen > 20000) {
@@ -133,6 +135,14 @@ window.Net = (() => {
     if (!r || r.host !== myId || r.status !== 'play') return;
     if (Game.tick(r, Date.now())) { trim(r); save(); }
   }, 1000);
+  // 룡 요청(1-1): 게임 중에 들어온 사람은 대기석. 판이 끝나거나 대기실이면 참가자로 옮겨요
+  function seatWaits(r) {
+    const ws = Object.values(r.waits || {}); if (!ws.length) return;
+    if (r.status === 'play' && r.game && r.game.phase !== 'done') return;
+    ws.forEach(w => { delete r.waits[w.id]; if (r.players[w.id]) return; delete w.wait; r.players[w.id] = Object.assign(w, { ready: false, joined: Date.now() }); });
+    if (r.teams) Game.balanceTeams(r, false);
+    sys(r, ws.map(w => w.nick).join(', ') + ' 님이 대기석에서 참가자가 됐어요', 'join');
+  }
   function trim(r) { if (r.chat.length > 250) r.chat.splice(0, r.chat.length - 250); }
   const ro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };
 
@@ -188,11 +198,18 @@ window.Net = (() => {
       load();
       const r = store.rooms[code];
       if (!r) return { ok: false, err: '그런 코드의 방이 없어요' };
-      if (r.players[myId]) { myRoom = code; emit(); return { ok: true }; }
+      if (r.players[myId] || (r.waits || {})[myId]) { myRoom = code; emit(); return { ok: true }; }
       if ((r.banned || []).includes(myId)) return { ok: false, err: Game.KICK_ERR };
-      if (r.status === 'play') return { ok: false, err: '이미 게임 중인 방이에요' };
-      if (Object.keys(r.players).length >= r.max) return { ok: false, err: '방이 꽉 찼어요' };
+      if (Object.keys(r.players).length + Object.keys(r.waits || {}).length >= r.max) return { ok: false, err: '방이 꽉 찼어요' };
       if (r.pass && r.pass !== pass) return { ok: false, err: pass ? '비밀번호가 달라요' : 'pass' };
+      if (r.status === 'play' && r.game && r.game.phase !== 'done') {   // 게임 중이면 대기석
+        mutate(() => {
+          const rr = store.rooms[code]; rr.waits = rr.waits || {};
+          rr.waits[myId] = { id: myId, nick: me.nick, color: (me.look && me.look.c) || pickColor(rr), acc: (me.look && me.look.a) || '', face: (me.look && me.look.f) || '', joined: Date.now(), seen: Date.now(), wait: true };
+          sys(rr, me.nick + ' 님이 대기석에 앉았어요. 이번 판이 끝나면 같이 해요', 'join');
+        });
+        myRoom = code; emit(); return { ok: true };
+      }
       mutate(() => {
         const rr = store.rooms[code];
         rr.players[myId] = { id: myId, nick: me.nick, ready: false, color: (me.look && me.look.c) || pickColor(rr), acc: (me.look && me.look.a) || '', face: (me.look && me.look.f) || '', joined: Date.now(), seen: Date.now() };
@@ -211,6 +228,7 @@ window.Net = (() => {
         const r = store.rooms[code]; if (!r) return;
         // 방장이 나가면 방이 없어져요 (방장을 넘기고 나가면 남아요)
         if (r.host === myId && !r.sample) { delete store.rooms[code]; return; }
+        if (r.waits && r.waits[myId]) { delete r.waits[myId]; sys(r, me.nick + ' 님이 대기석에서 나갔어요', 'leave'); return; }
         delete r.players[myId];
         const humans = Object.values(r.players).filter(p => !p.bot);
         if (!humans.length && !r.sample) { delete store.rooms[code]; return; }
@@ -237,6 +255,7 @@ window.Net = (() => {
       if (!myRoom) return;
       mutate(() => {
         const r = store.rooms[myRoom]; if (!r) return;
+        const w = (r.waits || {})[myId]; if (w && !r.players[myId]) { Game.chatAs(r, w, text, Date.now(), 'free'); trim(r); return; }
         const p = r.players[myId]; if (!p) return;
         Game.chatAs(r, p, text, Date.now(), ch === 'game' || ch === 'team' ? ch : 'free');
         trim(r);

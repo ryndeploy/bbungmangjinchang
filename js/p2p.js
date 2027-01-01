@@ -57,7 +57,7 @@ window.makePeerNet = function (joinRoom, opt) {
   function summary(r) {
     // 비공개방은 코드를 빼고 이름만 알려요. 코드를 아는 사람만 들어와요
     const h = r.players[r.host];
-    const base = { name: r.name, host: h ? h.nick : '', max: r.max, n: Object.keys(r.players).length, mode: r.mode, status: r.status, created: r.created };
+    const base = { name: r.name, host: h ? h.nick : '', max: r.max, n: Object.keys(r.players).length + Object.keys(r.waits || {}).length, mode: r.mode, status: r.status, created: r.created };
     return r.isPublic ? Object.assign(base, { code: r.code }) : Object.assign(base, { priv: true, aid: r.aid });
   }
   function announce(target) {
@@ -246,7 +246,7 @@ window.makePeerNet = function (joinRoom, opt) {
     if (!bcastT) bcastT = setTimeout(() => {
       bcastT = null;
       if (!room || !isHost()) return;
-      Object.values(room.players).forEach(p => {
+      Object.values(room.players).concat(Object.values(room.waits || {})).forEach(p => {
         if (p.bot || p.id === myId || !p.peer || p.away) return;
         send({ t: 'state', room: viewFor(p.id), now: Date.now(), seq: ++stateSeq }, p.peer);
       });
@@ -256,7 +256,7 @@ window.makePeerNet = function (joinRoom, opt) {
   // 방장을 넘기는 순간 한 번: 다른 사람들에게 "이제 방장은 누구" 상태를 보내요 (새 방장 상태가 오기 전까지 거기로 말을 보내게)
   function broadcast0(full) {
     const keep = room; room = full;
-    try { Object.values(full.players).forEach(p => { if (p.bot || p.id === myId || p.id === full.host || !p.peer || p.away) return; send({ t: 'state', room: viewFor(p.id), now: Date.now(), seq: ++stateSeq }, p.peer); }); }
+    try { Object.values(full.players).concat(Object.values(full.waits || {})).forEach(p => { if (p.bot || p.id === myId || p.id === full.host || !p.peer || p.away) return; send({ t: 'state', room: viewFor(p.id), now: Date.now(), seq: ++stateSeq }, p.peer); }); }
     finally { room = keep; }
   }
   function hostDo(fn) {
@@ -281,7 +281,17 @@ window.makePeerNet = function (joinRoom, opt) {
       }
       const pid = peerOf[from];
       const p = pid && room.players[pid];
-      if (!p) return;
+      if (!p) {   // 룡 요청(1-1): 대기석 사람은 수다 채팅, 뿡·반응, 나가기만 돼요
+        const w = pid && room.waits && room.waits[pid]; if (!w) return;
+        const now = Date.now();
+        if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, w, d.text.trim().slice(0, 300), now, 'free'); trim(room); }
+        else if (d.t === 'fart') sys(room, w.nick + ' 님이 뿡!', 'bbung', pid);
+        else if (d.t === 'leave') { delete room.waits[pid]; delete peerOf[from]; sys(room, w.nick + ' 님이 대기석에서 나갔어요', 'leave'); announce(); }
+        else if (d.t === 'brb') { w.away = now; w.brb = true; }
+        else if (d.t === 'look' && d.look && Game.lookOk(d.look.c, d.look.a, d.look.f)) { w.color = d.look.c; w.acc = d.look.a || ''; w.face = d.look.f || ''; }
+        else return;
+        broadcast(); return;
+      }
       const now = Date.now();
       if (d.t === 'chat' && typeof d.text === 'string' && d.text.trim()) { Game.chatAs(room, p, d.text.trim().slice(0, 300), now, d.ch === 'game' || d.ch === 'team' ? d.ch : 'free'); trim(room); }
       else if (d.t === 'act' && typeof d.type === 'string') Game.act(room, pid, d.type, d.data, now);
@@ -312,7 +322,7 @@ window.makePeerNet = function (joinRoom, opt) {
       const h = room.players[room.host];
       hostPeer = (h && h.peer) || from;
       hostGoneAt = 0; hostBrb = false; lastState = Date.now(); skip = [];
-      if (!room.players[myId]) { // 내가 방에서 빠졌어요
+      if (!room.players[myId] && !(room.waits || {})[myId]) { // 내가 방에서 빠졌어요
         if (!pending && (room.banned || []).includes(myId)) kicked = '방장이 방에서 내보냈어요';
         const done = pending; pending = null;
         leaveRoom(true);
@@ -368,6 +378,12 @@ window.makePeerNet = function (joinRoom, opt) {
       broadcast(); announce();
       return;
     }
+    const ow = r.waits && r.waits[pid];
+    if (ow) {   // 대기석에서 새로고침하고 돌아왔어요
+      Object.keys(peerOf).forEach(k => { if (peerOf[k] === pid) delete peerOf[k]; });
+      ow.peer = from; ow.away = 0; ow.brb = false; ow.seen = now; peerOf[from] = pid;
+      broadcast(); return;
+    }
     const back = r.left && r.left[pid];
     if (back && r.status === 'play' && r.game && back.g === r.game.startedAt) {   // 게임 중에 빠졌던 사람이 돌아왔어요
       delete r.left[pid]; delete back.g;
@@ -377,9 +393,17 @@ window.makePeerNet = function (joinRoom, opt) {
       broadcast(); announce();
       return;
     }
-    if (r.status === 'play') return send({ t: 'err', err: '이미 게임 중인 방이에요' }, from);
-    if (Object.keys(r.players).length >= r.max) return send({ t: 'err', err: '방이 꽉 찼어요' }, from);
+    if (Object.keys(r.players).length + Object.keys(r.waits || {}).length >= r.max) return send({ t: 'err', err: '방이 꽉 찼어요' }, from);
     if (r.pass && r.pass !== d.pass) return send({ t: 'err', err: d.pass ? '비밀번호가 달라요' : 'pass' }, from);
+    if (r.status === 'play' && r.game && r.game.phase !== 'done') {   // 룡 요청(1-1): 게임 중이면 대기석에 앉아서 이번 판이 끝나길 기다려요
+      r.waits = r.waits || {};
+      r.waits[pid] = { id: pid, nick, color: pickColor(r), joined: now, seen: now, peer: from, wait: true };
+      if (d.look && Game.lookOk(d.look.c, d.look.a, d.look.f)) { r.waits[pid].color = d.look.c; r.waits[pid].acc = d.look.a || ''; r.waits[pid].face = d.look.f || ''; }
+      peerOf[from] = pid;
+      sys(r, nick + ' 님이 대기석에 앉았어요. 이번 판이 끝나면 같이 해요', 'join');
+      broadcast(); announce();
+      return;
+    }
     r.players[pid] = { id: pid, nick, ready: false, color: pickColor(r), joined: now, seen: now, peer: from };
     if (d.look && Game.lookOk(d.look.c, d.look.a, d.look.f)) { r.players[pid].color = d.look.c; r.players[pid].acc = d.look.a || ''; r.players[pid].face = d.look.f || ''; }
     if (r.teams) Game.balanceTeams(r, false);
@@ -395,14 +419,14 @@ window.makePeerNet = function (joinRoom, opt) {
     if (pending && me) send({ t: 'hello', pid: myId, nick: me.nick, pass: pending.pass || '', look: me.look || null }, peerId);
     // (방장) 새로고침하고 돌아왔을 때: 그대로 남아 있던 사람을 다시 알아봐요
     if (isHost()) {
-      const p = peerOf[peerId] && room.players[peerOf[peerId]];
+      const p = peerOf[peerId] && (room.players[peerOf[peerId]] || (room.waits || {})[peerOf[peerId]]);
       if (p && p.away) { p.away = 0; p.brb = false; if (p.awaySaid) { p.awaySaid = false; } broadcast(); }
     }
   }
   function onPeerLeave({ peerId }) {
     if (isHost()) {
       const pid = peerOf[peerId]; delete peerOf[peerId];
-      const p = pid && room.players[pid];
+      const p = pid && (room.players[pid] || (room.waits || {})[pid]);
       if (p) { p.away = Date.now(); broadcast(); }
     } else if (room && peerId === hostPeer) {
       hostGoneAt = Date.now();
@@ -410,9 +434,18 @@ window.makePeerNet = function (joinRoom, opt) {
   }
   function rebuildPeers() {
     Object.keys(peerOf).forEach(k => delete peerOf[k]);
-    Object.values(room.players).forEach(p => { if (p.peer && p.id !== myId) peerOf[p.peer] = p.id; });
+    Object.values(room.players).concat(Object.values(room.waits || {})).forEach(p => { if (p.peer && p.id !== myId) peerOf[p.peer] = p.id; });
   }
 
+  // 판이 끝나면(또는 대기실이면) 대기석 사람을 참가자로 옮겨요
+  function seatWaits() {
+    const ws = Object.values(room.waits || {}); if (!ws.length) return false;
+    if (room.status === 'play' && room.game && room.game.phase !== 'done') return false;
+    ws.forEach(w => { delete room.waits[w.id]; if (room.players[w.id]) return; delete w.wait; room.players[w.id] = Object.assign(w, { ready: false, joined: Date.now() }); });
+    if (room.teams) Game.balanceTeams(room, false);
+    sys(room, ws.map(w => w.nick).join(', ') + ' 님이 대기석에서 참가자가 됐어요', 'join');
+    return true;
+  }
   function removePlayer(pid) {
     const p = room.players[pid]; if (!p) return;
     if (room.status === 'play' && room.game) { room.left = room.left || {}; room.left[pid] = Object.assign({}, p, { g: room.game.startedAt }); }
@@ -437,6 +470,7 @@ window.makePeerNet = function (joinRoom, opt) {
       if (room.status === 'play') {
         room.status = 'wait'; room.game = null;
         sys(room, '방장 연결이 끊겨서 이번 판은 끝났어요. 대기실로 돌아왔어요');
+        seatWaits();
       }
       Object.values(room.players).forEach(p => { if (!p.bot) p.ready = false; p.away = 0; });
       sys(room, (gone ? gone.nick + ' 님이 나가서 ' : '') + me.nick + ' 님이 새 방장이 됐어요');
@@ -460,7 +494,9 @@ window.makePeerNet = function (joinRoom, opt) {
         if (p.away && now - p.away > Math.max(p.brb ? RELOAD_MS : AWAY_MS, room.status === 'play' ? PLAY_AWAY_MS : 0)) { removePlayer(p.id); changed = true; }
         else if (p.away && !p.awaySaid && now - p.away > 2500) { p.awaySaid = true; sys(room, p.nick + ' 님 연결이 끊겼어요. 잠시 기다려요'); changed = true; }
       });
+      Object.values(room.waits || {}).forEach(w => { if (w.away && now - w.away > (w.brb ? RELOAD_MS : AWAY_MS)) { delete room.waits[w.id]; sys(room, w.nick + ' 님이 대기석에서 나갔어요', 'leave'); changed = true; } });
       if (room.status === 'play' && Game.tick(room, now)) { trim(room); changed = true; }
+      if (seatWaits()) changed = true;
       if (changed) { broadcast(); announce(); }
     } else if (handoff) {
       const h = handoff, p = room.players[h.to];
@@ -557,6 +593,8 @@ window.makePeerNet = function (joinRoom, opt) {
     takeKicked() { const k = kicked; kicked = ''; return k; },
     kick(id) {
       if (!isHost() || id === myId) return;
+      const w = room.waits && room.waits[id];
+      if (w) { if (w.peer) { send({ t: 'kicked' }, w.peer); delete peerOf[w.peer]; } delete room.waits[id]; room.banned = (room.banned || []).concat([id]); sys(room, w.nick + ' 님을 방장이 내보냈어요', 'leave'); broadcast(); announce(); emit(); return; }
       const p = room.players[id]; if (!p) return;
       if (p.peer) send({ t: 'kicked' }, p.peer);
       Game.kick(room, id);
@@ -672,7 +710,7 @@ window.makePeerNet = function (joinRoom, opt) {
     shuffleTeams() { hostDo(r => { if (r.status === 'play' || !r.teams) return; Game.balanceTeams(r, true); sysSet(r, '팀을 다시 섞었어요'); }); },
     setRounds(n) { hostDo(r => { const o = Game.ROUND_OPTS[r.mode]; if (r.status === 'play' || !o || !(n === 0 || o.opts.includes(n))) return; r.rounds = Object.assign({}, r.rounds, { [r.mode]: n }); sysSet(r, (o.unit === '판' ? '판 수: ' : o.unit === '바퀴' ? '바퀴 수: ' : '라운드 수: ') + (n ? n + o.unit : '기본')); }); },
     // 룡 요청(12-24): 방장이 방에서 최대 인원을 바꿔요 (지금 인원보다 적게는 못 해요)
-    setMax(n) { hostDo(r => { n = n | 0; if (n < 2 || n > 12 || n < Object.keys(r.players).length) return; r.max = n; sysSet(r, '최대 인원: ' + n + '명'); }); },
+    setMax(n) { hostDo(r => { n = n | 0; if (n < 2 || n > 12 || n < Object.keys(r.players).length + Object.keys(r.waits || {}).length) return; r.max = n; sysSet(r, '최대 인원: ' + n + '명'); }); },
     setMusic(i) { hostDo(r => { i = i | 0; if (i < 0 || i > 20) return; r.music = i; sysSet(r, '대기실 배경음: ' + ((window.SFX && SFX.TRACKS[i]) || (i + 1) + '번 곡')); }); },
     setMafRoles(list) { hostDo(r => { if (r.status === 'play' || !Array.isArray(list)) return; const all = ['암살자', '스파이', '사기꾼', '군인', '방귀쟁이', '기자', '정치인', '영매', '탐정', '겁쟁이', '연인']; r.mafRoles = all.filter(x => list.includes(x)); sysSet(r, '마피아 특수 역할: ' + (r.mafRoles.join(', ') || '없음')); }); },
     // 친구 건의(12-25): 나는 누구일까 설정 (초성 힌트 / 난이도 / 서로 정해 주기)
@@ -702,11 +740,12 @@ window.makePeerNet = function (joinRoom, opt) {
         r.status = 'wait'; r.lastGame = r.game; r.game = null;
         Object.values(r.players).forEach(p => { if (!p.bot) p.ready = false; });
         sys(r, '대기실로 돌아왔어요');
+        seatWaits();
       });
     },
     addBot() {
       hostDo(r => {
-        if (Object.keys(r.players).length >= r.max) return;
+        if (Object.keys(r.players).length + Object.keys(r.waits || {}).length >= r.max) return;
         const used = Object.values(r.players).map(p => p.nick);
         const nick = BOT_NAMES.find(n => !used.includes(n)) || ('봇' + Math.floor(Math.random() * 99));
         const id = 'b' + rid();

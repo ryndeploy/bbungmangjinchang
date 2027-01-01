@@ -1522,3 +1522,10 @@ html.mob .rec-boards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rec-board .bcell{white-space:nowrap;word-break:normal;overflow:hidden;text-overflow:clip;padding:0 1px;font-size:9px;letter-spacing:-.5px}
 html.mob .rec-board .bcell{font-size:8px;border-width:1px}
 html.mob .rec-board{padding:5px}
+/* 대기석 (룡 요청 1-1) */
+#playerList li.wait-h{list-style:none;margin:10px 0 4px;padding:6px 10px;background:#fff6c7;border:2px dashed var(--line);font-weight:800;font-size:13px}
+#playerList li.waiting{opacity:.8}
+#playerList li.waiting .st{background:#ffe66d;color:var(--ink)}
+.wait-seat{background:#fff6c7;color:var(--ink)}
+.wait-seat .lbl{color:#7a5a00}.wait-seat .q,.wait-seat p{color:var(--ink)}
+.secret.wait-seat p,.secret.wait-seat .small{color:#3a3f55}.secret.wait-seat .q{color:var(--ink)}

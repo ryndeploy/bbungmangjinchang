@@ -347,7 +347,7 @@
       const n = Object.keys(r.players).length, full = n >= r.max, play = r.status === 'play';
       const dots = Array.from({ length: r.max }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('');
       return `<button class="room ${full ? 'full' : ''} ${play ? 'playing' : ''}" ${r.isPublic ? `data-code="${esc(r.code)}"` : `data-priv="1" data-name="${esc(r.name)}"`} type="button">
-        <span class="r-name">${esc(r.name)}${play ? '<span class="tag play">게임 중</span>' : ''}</span>
+        <span class="r-name">${esc(r.name)}${play ? `<span class="tag play">게임 중${full ? '' : ' · 대기로 들어가기'}</span>` : ''}</span>
         <span class="r-host">방장 ${esc(hostOf(r) || '?')}</span>
         <span class="r-meta"><span class="r-mode">${esc(modeName(r.mode))}</span><span class="dots">${dots}</span><span class="r-n">${n}/${r.max}${full ? ' 꽉 참' : ''}</span></span>
       </button>`;
@@ -385,6 +385,7 @@
     ['반응', '채팅 위 뿡!, 우우우, 좋다, ㅋㅋㅋ, 박수 버튼을 누르면 채팅엔 안 뜨고 내 프로필 위에 글자가 떠오르고 소리가 나요.'],
     ['뿡과 흑역사', '뿡! 버튼을 누르면 내 프로필 위로 뿡이 떠요. 웃긴 말풍선을 눌러 박제하면 흑역사로 남아요.'],
     ['결과', '판 점수 1등은 오늘의 MVP, 꼴찌는 오늘의 뿡. 결과 화면에 이번 판 기록이 나와요. 소설 이어쓰기, 최악의 답변, 입 털기 대회는 결과를 이미지로 저장할 수 있어요 (점수는 빼고).'],
+    ['대기석', '게임 중인 방에 들어가면 대기석에 앉아요. 수다 채팅을 하고 게임을 구경하다가, 판이 끝나면 자동으로 참가자가 돼요. 최대 인원은 참가자와 대기석을 합쳐서 세요.'],
     ['방장', '방장은 대기실에서 모드와 시간을 고르고, 게임 중에는 게임을 끝낼 수 있어요. 참가자 목록에서 방장을 넘길 수 있어요. 방장이 나가거나 방장 연결이 끊기면 방이 없어지고 모두 로비로 가요. 방을 남기려면 먼저 방장을 넘기고 나가요.'],
     ['강퇴', '방장은 참가자 목록의 "강퇴"로 사람을 내보낼 수 있어요. 대기실에서도 게임 중에도 돼요. 내보낸 사람은 그 방이 없어질 때까지 다시 못 들어오고, 게임 중이었다면 그 사람의 이번 판 점수는 지워져요.'],
     ['설정', '소리, 뿡 소리 크기, 닉네임, 화면 방식(자동, PC, 모바일), 글자 크기를 바꿀 수 있어요.']];
@@ -787,7 +788,7 @@
     const res0 = Net.join(code);
     const done = res => {
       joining = false;
-      if (res.ok) { $('codeInput').value = ''; enterRoom(); return; }
+      if (res.ok) { $('codeInput').value = ''; enterRoom(); const rr = Net.room(); if (rr && (rr.waits || {})[Net.myId]) toast('게임 중이라 대기석에 앉았어요. 이번 판이 끝나면 같이 해요'); return; }
       toast(res.err);
     };
     if (res0 && typeof res0.then === 'function') { joining = true; toast('방을 찾는 중이에요...'); res0.then(done); }
@@ -844,6 +845,7 @@
   // 내 카드 한 줄 요약 (휴대폰 화면 위쪽)
   function stripText(r) {
     const g = r.game, my = Net.myId;
+    if (isPlaying(r) && (r.waits || {})[my] && g && g.phase !== 'done') return `대기석이에요 · 이번 판이 끝나면 같이 해요 (${modeName(r.mode)} 구경 중)`;   // 룡 요청(1-1)
     if (!isPlaying(r)) return `대기 중 · ${modeName(r.mode)}` + (r.host === my ? ' · 내 카드 탭에서 모드 고르고 시작' : '');
     if (g.phase === 'done') return '게임 끝! 내 카드 탭에서 결과 보기';
     const s = g.sec[my] || {};
@@ -1030,7 +1032,8 @@
     $('roomCode').textContent = r.code;
     $('gameName').textContent = modeName(r.mode);
     $('gamePhase').textContent = playing ? (r.mode === 'dopple' && g.phase === 'talk' ? '수다 중' : r.mode === 'fanq' && g.phase === 'write' ? '최애 문제 쓰는 중' : r.mode === 'kbal' && g.phase === 'answer' ? '고르는 중' : r.mode === 'land' && g.phase === 'pick' ? '칸 고르는 중' : r.mode === 'court' && g.phase === 'pick' ? '변호사 고르는 중' : r.mode === 'who' && g.phase === 'pick' ? '정체 정하는 중' : PHASE[g.phase] || '진행 중') : r.mode === 'chat' ? '수다 중' : '시작 전';
-    $('roundInfo').textContent = `현재 참가자 ${players.length}명` + (playing ? ` · 라운드 ${g.round}/${g.rounds}` : '');
+    const waits = Object.values(r.waits || {}).sort((a, b) => a.joined - b.joined);
+    $('roundInfo').textContent = `현재 참가자 ${players.length}명` + (waits.length ? ` · 대기석 ${waits.length}명` : '') + (playing ? ` · 라운드 ${g.round}/${g.rounds}` : '');
     updateTimer(r);
 
     const roles = playing && r.mode === 'court' && g.d.roles ? g.d.roles : {};
@@ -1053,7 +1056,13 @@
       return `<li class="${p.id === myId ? 'me' : ''} ${tm ? 'tm-' + tm : ''}" data-pid="${esc(p.id)}">${avatar(p.color, p.id === r.host ? 'smug' : 'smile', false, p.acc, p.face)}
         <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub">${sub.join('')}</span>${acts.length ? `<span class="acts">${acts.join('')}</span>` : ''}</div>
         ${talk ? '' : `<b class="pt">${score(r, p.id)} P</b>`}</li>`;
-    }).join('') + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length) }, () => '<li class="slot">빈 자리</li>').join(''));
+    }).join('') + (waits.length ? `<li class="wait-h">대기석 ${waits.length}명 · 이번 판이 끝나면 같이 해요</li>` + waits.map(p => {
+      const acts = [];
+      if (isHost && p.id !== myId) acts.push(`<button class="linkbtn kick" data-id="${p.id}" type="button">강퇴</button>`);
+      if (p.id !== myId) acts.push(`<button class="linkbtn block" data-id="${p.id}" type="button">${isBlocked(p.id) ? '차단 풀기' : '차단'}</button>`);
+      return `<li class="waiting ${p.id === myId ? 'me' : ''}" data-pid="${esc(p.id)}">${avatar(p.color, 'smile', false, p.acc, p.face)}
+        <div class="pinfo"><span class="nm">${esc(p.nick)}${p.id === myId ? ' (나)' : ''}</span><span class="sub"><span class="st">대기석</span></span>${acts.length ? `<span class="acts">${acts.join('')}</span>` : ''}</div></li>`; }).join('') : '')
+      + (playing ? '' : Array.from({ length: Math.max(0, r.max - players.length - waits.length) }, () => '<li class="slot">빈 자리</li>').join(''));
     $('addBot').hidden = !Net.botTest || players.length >= r.max || playing;
 
     const meP = r.players[myId], waitReady = !playing && r.mode !== 'chat' && r.host !== myId && meP;
@@ -1241,7 +1250,8 @@
 
   /* 오른쪽 칸: 대기실 / 내 비밀 카드 / 결과 */
   function renderSide(r) {
-    const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : sideGame(r, r.game)) : sideWait(r);
+    const iWait = !!(r.waits || {})[Net.myId];
+    const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : iWait ? sideWaitSeat(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
     const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'asInput' || ae.id === 'dsInput' || ae.id === 'tyInput' || ae.id === 'tbInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput' || ae.id === 'bpSecsInput') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
@@ -1251,6 +1261,13 @@
     if (keep !== null && $(kid)) { $(kid).value = keep; $(kid).focus(); if ($(kid).tagName === 'TEXTAREA') growTa($(kid)); if (kid === 'novelInput') $(kid).dispatchEvent(new Event('input', { bubbles: true })); }
   }
 
+  // 룡 요청(1-1): 게임 중에 들어온 사람은 대기석. 판이 끝나면 자동으로 참가자가 돼요
+  function sideWaitSeat(r, g) {
+    const n = Object.keys(r.waits || {}).length;
+    return `<h3>대기석</h3><div class="secret wait-seat"><span class="lbl">지금 게임: ${esc(modeName(r.mode))}</span><b class="q">이번 판이 끝나면 같이 해요</b>
+      <p class="small">기다리는 동안 채팅으로 수다를 떨고 게임을 구경해요. 답, 투표, 비밀 카드는 다음 판부터 있어요</p></div>
+      <p class="muted small">진행: ${esc(PHASE[g.phase] || '진행 중')}${g.rounds > 1 ? ` · 라운드 ${g.round}/${g.rounds}` : ''} · 대기석 ${n}명</p>`;
+  }
   let modeTab = 'word', modeTabFor = '';
   function sideWait(r) {
     const myId = Net.myId, isHost = r.host === myId;
@@ -2315,7 +2332,7 @@
   $('playerList').addEventListener('click', e => {
     const bl = e.target.closest('.block');
     if (bl) {
-      const r = Net.room(); const p = r && r.players[bl.dataset.id]; if (!p) return;
+      const r = Net.room(); const p = r && (r.players[bl.dataset.id] || (r.waits || {})[bl.dataset.id]); if (!p) return;
       if (isBlocked(p.id)) { setBlocked(blocked().filter(x => x.id !== p.id)); toast(p.nick + ' 님 차단을 풀었어요'); renderRoom(); return; }
       const host = r.host === Net.myId;
       ask(p.nick + ' 님을 차단할까요?', '차단', '내 화면에서 이 사람 채팅이 안 보여요.' + (host ? '\n방장이라서 방에서도 내보내고, 앞으로 내가 만드는 방에 못 들어와요.' : '\n설정에서 언제든 풀 수 있어요.')).then(ok => {
@@ -2331,7 +2348,7 @@
     if (rp) { const r = Net.room(), p = r && r.players[rp.dataset.id]; if (p) showReport(p); return; }
     const k = e.target.closest('.kick');
     if (k) {
-      const r = Net.room(); const p = r && r.players[k.dataset.id]; if (!p) return;
+      const r = Net.room(); const p = r && (r.players[k.dataset.id] || (r.waits || {})[k.dataset.id]); if (!p) return;
       ask(p.nick + ' 님을 내보낼까요?', '내보내기', '이 방에는 다시 못 들어와요.' + (r.status === 'play' ? '\n이번 판 점수도 지워져요.' : '')).then(ok => {
         if (!ok) return;
         SFX.click(); Net.kick(p.id); toast(p.nick + ' 님을 내보냈어요');
