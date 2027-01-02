@@ -209,7 +209,7 @@ window.makePeerNet = function (joinRoom, opt) {
         if (!open) {
           if (!(Game.TEAM_MODES || []).includes(g.mode)) delete g.d.rep;   // 팀전 대표는 모두 알아야 해요
           delete g.d.liar; delete g.d.topics;
-          if ((g.mode === 'worst' || g.mode === 'fake' || g.mode === 'au') && Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text }));
+          if ((g.mode === 'worst' || g.mode === 'fake' || g.mode === 'au' || g.mode === 'ad' || g.mode === 'inner') && Array.isArray(g.d.items)) g.d.items = g.d.items.map(x => ({ id: x.id, text: x.text, price: x.price }));
         }
         // 팀전 (룡 요청 12-28): 스파이 정체, 경매 물건 가치, 땅따먹기 답은 가려요
         if (g.mode === 'spyteam' && g.phase !== 'done') delete g.d.spy;
@@ -221,6 +221,9 @@ window.makePeerNet = function (joinRoom, opt) {
         if (g.mode === 'dopple' && g.phase !== 'reveal' && g.phase !== 'done') { delete g.d.dops; delete g.d.fakeBy; delete g.d.pen; g.d.fakes = []; if (g.d.marks) g.d.marks = g.d.marks[pid] ? { [pid]: g.d.marks[pid] } : {}; if (g.d.dv) g.d.dv = g.d.dv[pid] ? { [pid]: g.d.dv[pid] } : {}; }
         if (g.mode === 'assoc' && Array.isArray(g.d.list)) g.d.list = g.d.list.map((q, i) => (i < g.round - 1 || g.phase === 'done' || (i === g.round - 1 && g.phase !== 'hint')) ? q : i === g.round - 1 ? { a: [], h: q.h.slice(0, g.d.open), c: q.c } : null);
         if (g.mode === 'rpaper') delete g.d.queue;
+        // 새 모드 6개 (룡 요청 01-03): 폭탄 터지는 시간, 뽑기판 숨은 칸은 아무도 몰라요
+        if (g.mode === 'bomb') delete g.d.boom;
+        if (g.mode === 'luck') delete g.d.hid;
         // 덕질 상식 퀴즈: 지금 문제의 정답과 다음 문제는 공개 전까지 안 보여요
         if (g.mode === 'kquiz' && Array.isArray(g.d.list)) g.d.list = g.d.list.map((q, i) => (i < g.round - 1 || g.phase === 'done' || (i === g.round - 1 && g.phase !== 'answer')) ? q : i === g.round - 1 ? { q: q.q, o: q.o, a: null } : null);
         if (g.mode === 'land' && Array.isArray(g.d.cells)) g.d.cells = g.d.cells.map((c, i) => c.o ? c : { k: c.k, v: c.v, q: i === g.d.cur ? c.q : '', a: [], o: '' });

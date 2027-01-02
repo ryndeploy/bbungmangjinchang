@@ -478,6 +478,55 @@
       '빙고를 만들면 +50, 지운 칸 하나마다 +2. 45번(6×6은 60번)을 불러도 끝이 안 나면 줄이 제일 많은 사람 +30.',
       '남들도 쓸 법한 단어를 넣으면 잘 지워져요. 내 차례엔 남 판에 없을 것 같은 내 단어를 불러 보세요.',
       '주제 "편의점 간식"에 떡볶이·삼각김밥·젤리를 넣었는데, 친구가 "삼각김밥"을 불러서 내 칸도 지워졌어요!'],
+    // 룡 요청(01-03): 새 모드 6개
+    bomb: ['word', '폭탄을 든 사람이 주제에 맞는 단어를 쓰면 다음 사람에게 넘어가요. 언제 터질지는 아무도 몰라요.', [
+      '판마다 주제가 나와요 (예: 빨간 것, 편의점에 있는 것). 폭탄을 든 사람 카드에만 입력칸이 열려요.',
+      '두 글자 이상, 이번 판에 안 나온 단어를 쓰면 폭탄이 다음 사람에게 넘어가요.',
+      '주제에 안 맞는 단어는 나머지 사람의 절반 이상이 [땡]을 누르면 폭탄이 되돌아가요.',
+      '폭탄은 20초에서 방장이 정한 최대 시간 사이에 랜덤으로 터져요. 남은 시간은 안 보이고 째깍 소리만 나요.'],
+      '넘길 때마다 +2, 땡을 맞으면 그 +2는 빠져요. 터질 때 들고 있으면 뿡 -20.',
+      '어려운 단어를 고민하다 보면 터져요. 쉬운 단어부터 빨리!',
+      '주제 "빨간 것": 감자 "사과" → 고구마 "딸기" → 단무지 "소방차" → 💥 펑! 단무지 님 뿡'],
+    twenty: ['mind', '출제자가 정한 정답을 예/아니오 질문 20번 안에 맞혀요. 한 명씩 돌아가며 출제자가 돼요.', [
+      '출제자는 분야(사람·동물·물건·음식·장소·기타)를 고르고 정답을 직접 쓰거나 랜덤 제시어를 받아요 (30초).',
+      '나머지는 채팅에 질문을 써요. 출제자 카드에 질문이 뜨고, 출제자가 예·아니오·애매를 눌러요.',
+      '출제자가 대답한 질문만 20번에서 빠져요. 질문이 아닌 말은 [질문 아님]으로 빼요.',
+      '정답은 내 카드의 [정답 찍기]로 한 사람 3번까지 찍어요. "혹시 고래야?"에 출제자가 예를 눌러도 맞힌 걸로 쳐요.'],
+      '맞힌 사람 +10과 남은 질문 수만큼 더, 출제자 +10. 20번 안에 아무도 못 맞히면 출제자 +30, 시간이 끝나면 출제자 +10.',
+      '처음에는 큰 질문(살아 있어? 먹을 수 있어?)부터 하면 빨리 좁혀져요.',
+      '분야 동물 · "물에 살아?" 예 · "다리가 있어?" 아니오 · "엄청 커?" 예 → 찍기 "고래" 정답! (+27)'],
+    ad: ['make', '이상한 물건이 나오면 제일 사고 싶어지는 광고 문구를 써요. 가격도 붙일 수 있어요.', [
+      '라운드마다 모두 같은 물건이 나와요 (예: 방귀 나오는 우산).',
+      '내 카드에 광고 문구를 40자까지 써요 (기본 90초). 가격은 써도 되고 안 써도 돼요.',
+      '누가 썼는지 모르게 공개되면 제일 사고 싶은 광고에 투표해요 (내 것은 빼고).',
+      '투표가 끝나면 쓴 사람이 공개돼요. 결과 화면에서 이미지로 저장할 수 있어요.'],
+      '받은 표마다 +10, 1등 +50 (동점이면 모두).',
+      '진지한 척할수록 웃겨요. 가격도 웃음 포인트!',
+      '방귀 나오는 우산 → "비 오는 날, 당신의 존재감을 지켜 드립니다" (뿡 3번에 9,900원)'],
+    inner: ['make', '상황과 겉으로 한 말이 나오면, 그 사람의 진짜 속마음 자막을 써요.', [
+      '라운드마다 상황과 겉 대사가 나와요 (예: 친구가 만든 요리를 먹고 "와 진짜 맛있다!").',
+      '내 카드에 속마음 자막을 60자까지 써요 (기본 60초).',
+      '누가 썼는지 모르게 공개되면 제일 찰떡인 자막에 투표해요 (내 것은 빼고).',
+      '투표가 끝나면 쓴 사람이 공개돼요. 결과 화면에서 이미지로 저장할 수 있어요.'],
+      '받은 표마다 +10, 1등 +50 (동점이면 모두).',
+      '괄호 ( ) 안에 쓰면 진짜 자막 같아요.',
+      '친구 요리 "와 진짜 맛있다!" → "(소금이랑 설탕 바꿔 넣은 거 맞지…?)"'],
+    island: ['talk', '배가 난파됐어요! 각자 맡은 물건을 변호하고, 투표로 무인도에 가져갈 3개만 골라요.', [
+      '물건 10개가 나오고 각자 한 개씩 랜덤으로 맡아요 (사람이 10명보다 적으면 주인 없는 물건도 있어요).',
+      '한 명씩 차례로 채팅으로 내 물건이 왜 꼭 필요한지 변호해요 (기본 30초). [다 말했어]로 일찍 넘길 수 있어요.',
+      '변호가 끝나면 모두 3표씩 가져갈 물건을 골라요 (내 물건은 못 골라요, 30초).',
+      '가장 많이 받은 3개를 가져가요. 3등이 동점이면 같이 가져가요.'],
+      '내 물건이 뽑히면 +50, 받은 표마다 +10.',
+      '쓸모없어 보이는 물건일수록 변호가 재밌어요. 곰 인형으로도 살아남을 수 있어요!',
+      '🧸 곰 인형: "밤에 외로우면 끝이에요. 그리고 안에 솜이 있어서 불쏘시개도 돼요!"'],
+    luck: ['table', '20칸짜리 뽑기판을 차례대로 한 칸씩 열어요. 뭐가 나올지는 열어 봐야 알아요.', [
+      '내 차례에 판에서 닫힌 칸을 눌러요 (기본 15초). 시간이 끝나면 아무 칸이나 열려요.',
+      '점수 +10~30 (8칸), 뿡 -10~20 (4칸), 채팅 미션 (4칸), 점수 바꾸기 (2칸), 한 번 더 (2칸)가 숨어 있어요.',
+      '채팅 미션은 채팅으로 하고, 다른 사람이 👍/👎를 눌러요. 👍가 많으면 +30.',
+      '점수 바꾸기는 고른 사람과 이번 게임 점수를 통째로 바꿔요. 20칸을 다 열면 끝나요.'],
+      '점수는 칸에서 나온 만큼. 미션 성공 +30.',
+      '점수 바꾸기는 꼴찌일 때 나오면 역전 기회!',
+      '감자가 7번 칸을 열었더니 🔄 점수 바꾸기 → 1등 고구마와 점수를 바꿨어요!'],
     rpaper: ['comm', '서로에게 익명으로 칭찬을 쓰고, 한 장씩 열어 보며 누가 썼는지 맞혀요.', [
       '내 카드에 적힌 사람에게 칭찬을 써요 (기본 2분). 편지지 색과 스티커도 골라요. 몇 장씩 쓸지는 방장이 골라요.',
       '다 쓰면 롤링페이퍼가 한 장씩 공개돼요. 받는 사람 빼고 나머지가 누가 썼는지 골라요 (20초).',
@@ -886,6 +935,15 @@
     if (r.mode === 'truth') return g.phase === 'twrite' ? ((g.sec[my] || {}).tl ? '이야기 냄 · 다른 사람 기다리는 중' : '내 카드에서 이야기 3개 쓰기') : g.d.cur ? `${nick(r, g.d.cur.p)} 님의 이야기 · ${g.phase === 'tqa' ? '캐묻는 시간 (채팅으로 질문)' : '거짓말 찾기'}` : '곧 다음 이야기';
     if (r.mode === 'assoc') return g.phase === 'hint' ? `힌트 ${g.d.open}개 열림 · 정답은 채팅에!` : '정답 공개 · 곧 다음 문제';
     if (r.mode === 'bingo') return g.phase === 'fill' ? `빙고판 채우기 · 주제 ${g.d.topic}` : (Game.n5Info(g).cur === my ? '내 차례! 내 카드에서 단어 부르기' : `${nick(r, Game.n5Info(g).cur)} 님이 부르는 중`) + ` · 내 줄 ${(g.d.lines || {})[my] || 0}/${g.d.need}`;
+    if (Game.N6.includes(r.mode)) {
+      const I = Game.n6Info(g), d = g.d, c = I.cur;
+      if (r.mode === 'bomb') return `주제: ${I.topic}` + (g.phase === 'hold' ? (c === my ? ' · 💣 내가 들고 있어요! 빨리 단어를 써요' : ` · 💣 ${nick(r, c)} 님이 들고 있어요`) : ' · 펑!');
+      if (r.mode === 'twenty') return g.phase === 'tset' ? (c === my ? '내가 출제자! 내 카드에서 정답 정하기' : `${nick(r, c)} 님이 정답을 정하는 중`) : g.phase === 'tplay' ? `분야 ${I.TWENTY_CATS[d.cat] || ''} · 질문 ${d.n}/${I.TW_MAX}` + (c === my ? ' · 내 카드에서 대답하기' : ' · 채팅으로 질문!') : `정답: ${d.word || ''}`;
+      if (r.mode === 'ad') return `상품: ${I.q || ''}` + (g.phase === 'cwrite' ? ((g.sec[my] || {}).w ? ' · 냈어요' : ' · 내 카드에서 광고 쓰기') : g.phase === 'vote' ? ' · 투표 중' : '');
+      if (r.mode === 'inner') return `"${(I.q || [])[1] || ''}"의 속마음` + (g.phase === 'cwrite' ? ((g.sec[my] || {}).w ? ' · 냈어요' : ' · 내 카드에서 쓰기') : g.phase === 'vote' ? ' · 투표 중' : '');
+      if (r.mode === 'island') return g.phase === 'idef' ? (c === my ? '내 차례! 채팅으로 내 물건 변호하기' : `${nick(r, c)} 님이 변호하는 중`) : g.phase === 'ivote' ? '내 카드에서 가져갈 물건 3개 고르기' : '무인도에 가져갈 물건 공개';
+      if (r.mode === 'luck') return `${d.opened || 0}/${I.LUCK_N}칸 열림 · ` + (g.phase === 'lpick' ? (c === my ? '내 차례! 칸 열기' : `${nick(r, c)} 님 차례`) : g.phase === 'lmis' ? '채팅 미션 중' : g.phase === 'lswap' ? '점수 바꿀 사람 고르는 중' : '결과!');
+    }
     if (r.mode === 'rpaper') return g.phase === 'rwrite' ? '내 카드에서 롤링페이퍼 쓰기' : g.d.cur ? `${g.d.cur.toNick} 님에게 온 롤링페이퍼` + (g.phase === 'rguess' ? ' · 누가 썼을까?' : '') : '곧 다음 롤링페이퍼';
     if (r.mode === 'kquiz') { const q = (g.d.list || [])[g.round - 1] || {}; return `${g.round}/${g.rounds} ${q.q || ''}` + ((g.d.ans || {})[my] != null ? ' · 냈어요' : g.phase === 'answer' ? ' · 내 카드에서 답하기' : ''); }
     if (r.mode === 'kbal') { const q = (g.d.qs || [])[g.round - 1] || ['', '']; return `다수는? ${q[0]} vs ${q[1]}` + ((g.d.ans || {})[my] != null ? ' · 골랐어요' : g.phase === 'answer' ? ' · 내 카드에서 고르기' : ''); }
@@ -939,7 +997,7 @@
   });
 
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중', final: '마지막 찍기', night: '밤', defense: '최후 변론', prep: '작전 회의', will: '유언', dawn: '아침', quiz: '팀 상의 중', svote: '스파이 찾는 중', show: '결과 보는 중', type: '타자 치는 중', solve: '문제 푸는 중', steal: '가로채기', tbid: '팀 상의 중', dump: '떠넘기기 고민 중', judge: '채점 중', pvote: '영업왕 투표 중', dvote: '가짜 말 찾는 중', twrite: '이야기 쓰는 중', tguess: '거짓말 찾는 중', hint: '힌트 공개 중', fill: '빙고판 채우는 중', call: '단어 부르는 중', rwrite: '롤링페이퍼 쓰는 중', rguess: '누가 썼을까', tqa: '캐묻는 중' };
+  const PHASE = { talk: '대화 중', answer: '답 쓰는 중', vote: '투표 중', reveal: '결과 공개', done: '게임 끝', write: '이어 쓰는 중', story: '소설 공개 중', guess: '정답 맞히는 중', pick: '금칙어 정하는 중', side: '찬성·반대 고르는 중', final: '마지막 찍기', night: '밤', defense: '최후 변론', prep: '작전 회의', will: '유언', dawn: '아침', quiz: '팀 상의 중', svote: '스파이 찾는 중', show: '결과 보는 중', type: '타자 치는 중', solve: '문제 푸는 중', steal: '가로채기', tbid: '팀 상의 중', dump: '떠넘기기 고민 중', judge: '채점 중', pvote: '영업왕 투표 중', dvote: '가짜 말 찾는 중', twrite: '이야기 쓰는 중', tguess: '거짓말 찾는 중', hint: '힌트 공개 중', fill: '빙고판 채우는 중', call: '단어 부르는 중', rwrite: '롤링페이퍼 쓰는 중', rguess: '누가 썼을까', tqa: '캐묻는 중', hold: '폭탄 돌리는 중', tset: '정답 정하는 중', tplay: '질문하는 중', cwrite: '쓰는 중', idef: '변호 중', ivote: '물건 고르는 중', lpick: '칸 고르는 중', lswap: '바꿀 사람 고르는 중', lmis: '채팅 미션 중', lshow: '결과 보는 중' };
   // 점수가 바뀌면 바로 보여 줘요: 채팅 위 한 줄 + 프로필 위 +점수
   let lastPts = null, lastPtsGame = null, scoreBarT = null;
   function showScoreChanges(r) {
@@ -961,10 +1019,21 @@
   const score = (r, id) => ((r.total || {})[id] || 0) + (r.game && r.game.phase !== 'done' ? (r.game.pts[id] || 0) : 0);
   const isPlaying = r => r.status === 'play' && !!r.game;
 
+  // 새 모드 6개 (룡 요청 01-03): 폭탄 째깍 소리는 빨라졌다 느려졌다 해요. 터지면 뿡, 뽑기판 뿡 칸도 뿡
+  let bombTickAt = 0, boomSeen = 0, luckSeen = '';
+  function n6Fx(r, now) {
+    const g = r.game; if (!isPlaying(r) || !g || !g.d) return;
+    if (r.mode === 'bomb') {
+      if (g.phase === 'hold' && now >= bombTickAt) { SFX.tick(false); bombTickAt = now + 300 + Math.random() * 900; }
+      const bt = g.d.boomAt || 0; if (bt !== boomSeen) { if (bt && now - bt < 5000) { SFX.fx('buzz'); SFX.fart(); } boomSeen = bt; }
+    }
+    if (r.mode === 'luck' && g.d.ev) { const k = g.startedAt + ':' + g.round + ':' + g.d.ev.i; if (k !== luckSeen) { if (now - (g.d.ev.at || 0) < 4000) { if (g.d.ev.k === 'bbung') SFX.fart(); else if (g.d.ev.k === 'pts') SFX.fx('coin'); else SFX.fx('pop'); } luckSeen = k; } }
+  }
   let tickKey = '', autoTextKey = '';
   function updateTimer(r) {
     const g = r.game, now = Date.now();
-    $('timer').textContent = isPlaying(r) && g.ends ? fmt(g.ends - now) : r.mode === 'chat' ? '' : '--:--';
+    $('timer').textContent = isPlaying(r) && r.mode === 'bomb' && g.phase === 'hold' ? '💣 ??' : isPlaying(r) && g.ends ? fmt(g.ends - now) : r.mode === 'chat' ? '' : '--:--';
+    n6Fx(r, now);
     // 그림 게임: 시간이 거의 끝나면 그린 데까지 저절로 내요
     const sn = sketchNow(r);
     if (sn && SK.key === sn.key && !SK.sent && g.ends && g.ends - now < 1500) sendSketch();
@@ -1253,7 +1322,7 @@
     const iWait = !!(r.waits || {})[Net.myId];
     const html = r.status === 'play' && r.game ? (r.game.phase === 'done' ? sideResult(r, r.game) : iWait ? sideWaitSeat(r, r.game) : sideGame(r, r.game)) : sideWait(r);
     if (html === sideHtml) return;
-    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'asInput' || ae.id === 'dsInput' || ae.id === 'tyInput' || ae.id === 'tbInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput' || ae.id === 'bpSecsInput') ? ae.id : '', keep = kid ? ae.value : null;
+    const ae = document.activeElement, kid = ae && (ae.id === 'teleInput' || ae.id === 'asInput' || ae.id === 'dsInput' || ae.id === 'tyInput' || ae.id === 'tbInput' || ae.id === 'novelInput' || ae.id === 'textInput' || ae.id === 'guessInput' || ae.id === 'bidInput' || ae.id === 'banInput' || ae.id === 'novelKeyInput' || ae.id === 'nguessInput' || ae.id === 'secsInput' || ae.id === 'bpSecsInput' || ae.id === 'bpInput' || ae.id === 'twWord' || ae.id === 'twgInput' || ae.id === 'cwText' || ae.id === 'cwPrice') ? ae.id : '', keep = kid ? ae.value : null;
     if (sideHtml && isMob() && tab !== 'side') $('dotSide').hidden = false;
     const kept = [...$('sidePanel').querySelectorAll('[data-keep]')].map(x => [x.id, x.value]);   // 여러 칸 쓰는 카드(최애 영업)는 쓰던 글을 지켜요
     sideHtml = html; $('sidePanel').innerHTML = html;
@@ -1496,6 +1565,104 @@
     }
     return '';
   }
+  // 새 모드 6개 (룡 요청 01-03)
+  let TWCAT = '';
+  function n6Card(r, g, my, s) {
+    const d = g.d, info = Game.n6Info(g), N = id => esc(nick(r, id)), cur = info.cur, pl = Object.keys(r.players);
+    if (r.mode === 'bomb') {
+      const mine = cur === my && g.phase === 'hold', L = d.last;
+      let h = `<div class="secret ${mine ? 'bad' : ''}"><span class="lbl">폭탄 돌리기 ${g.round}/${g.rounds}판 · 주제</span><b class="q">${esc(info.topic)}</b></div>`;
+      if (g.phase === 'hold') {
+        h += `<div class="bomb-box ${mine ? 'hot' : ''}"><span class="bomb-ic">💣</span><b>${mine ? '내가 폭탄을 들고 있어요!' : N(cur) + ' 님이 들고 있어요'}</b><span class="tsm">${mine ? '주제에 맞는 단어를 쓰면 다음 사람에게 넘어가요' : '언제 터질지 아무도 몰라요…'}</span></div>`;
+        if (mine) h += '<form class="tele-form" id="bpForm" autocomplete="off"><input id="bpInput" data-keep maxlength="15" placeholder="주제에 맞는 단어 (두 글자 이상)" aria-label="넘길 단어"><button class="btn" type="submit">넘기기</button></form>';
+        if (L && L.by !== my) {
+          const need = Math.max(1, Math.ceil(pl.filter(id => id !== L.by).length / 2)), n = Object.keys(d.ng || {}).filter(id => r.players[id]).length, did = (d.ng || {})[my];
+          h += `<div class="bomb-last"><span>방금 ${N(L.by)}: <b>'${esc(L.w)}'</b></span><button type="button" class="btn tiny ${did ? '' : 'ghost'}" data-bng="1" ${did ? 'disabled' : ''}>🔔 땡! ${n}/${need}</button></div>
+            <p class="muted small">주제에 안 맞으면 [땡]! 절반 이상 누르면 폭탄이 ${N(L.by)} 님에게 돌아가요</p>`;
+        } else if (L) h += `<p class="muted small">방금 낸 단어 '${esc(L.w)}' · 주제에 안 맞으면 다른 사람들이 [땡]을 누를 수 있어요</p>`;
+      } else if (g.phase === 'reveal') h += `<div class="bomb-box boom"><span class="bomb-ic">💥</span><b>펑! ${esc(d.boomBy || '')} 님 손에서 터졌어요</b><span class="tsm">뿡 -20 · 곧 다음 판!</span></div>`;
+      const said = (d.said || []).slice(-24);
+      h += `<span class="lbl">이번 판에 나온 단어 ${said.filter(x => !x.ng).length}개</span><div class="bomb-words">${said.map(x => `<span class="${x.ng ? 'ng' : ''}" title="${esc(x.nick)}">${esc(x.w)}</span>`).join('') || '<i class="muted small">아직 없어요</i>'}</div>`;
+      return h;
+    }
+    if (r.mode === 'twenty') {
+      const isMain = cur === my, C = info.TWENTY_CATS;
+      if (g.phase === 'tset') {
+        if (!isMain) return `<div class="secret"><span class="lbl">스무고개 ${g.round}/${g.rounds}</span><b class="q">${N(cur)} 님이 정답을 정하는 중이에요</b><p class="small">곧 분야가 공개돼요. 채팅으로 예/아니오 질문을 준비해요</p></div>`;
+        if (!C[TWCAT]) TWCAT = 'thing';
+        return `<div class="secret bad"><span class="lbl">스무고개 ${g.round}/${g.rounds} · 내가 출제자!</span><b class="q">분야를 고르고 정답을 정해요</b><p class="small">정답은 나만 봐요. 직접 쓰거나 [랜덤 제시어]를 받아요</p></div>
+          <div class="maf-pick">${Object.entries(C).map(([k, v]) => `<button type="button" class="btn ${TWCAT === k ? '' : 'ghost'}" data-twcat="${k}">${v}</button>`).join('')}</div>
+          <form class="tele-form" id="twsForm" autocomplete="off"><input id="twWord" data-keep maxlength="15" placeholder="정답 (예: 고래)" aria-label="정답"><button class="btn" type="submit">이걸로 정하기</button></form>
+          <div class="who-btns"><button type="button" class="btn ghost" data-twrand="1">🎲 ${esc(C[TWCAT])} 랜덤 제시어</button></div>
+          <p class="muted small">30초 안에 안 정하면 랜덤으로 정해져요</p>`;
+      }
+      const L = { y: '예', n: '아니오', m: '애매' }, done = (d.qs || []).filter(q => q.a && q.a !== 'x'), wait = (d.qs || []).filter(q => !q.a), left = info.TW_TRIES - ((d.tries || {})[my] || 0);
+      let h = `<div class="secret ${isMain && g.phase === 'tplay' ? 'bad' : ''}"><span class="lbl">스무고개 ${g.round}/${g.rounds} · 출제자 ${N(cur)}${isMain ? ' (나)' : ''}</span><b class="q">분야: ${esc(C[d.cat] || '?')} · 질문 ${d.n || 0}/${info.TW_MAX}</b>
+        ${isMain && s.word ? `<p class="small">정답: <b>${esc(s.word)}</b> (나만 보여요)</p>` : ''}${g.phase === 'reveal' && d.word ? `<p class="small">정답: <b>${esc(d.word)}</b>${d.win ? ` · ${N(d.win)} 님이 맞혔어요!` : ''}</p>` : ''}</div>
+        <div class="tw-meter"><div style="width:${Math.min(100, (d.n || 0) * 100 / info.TW_MAX)}%"></div></div>`;
+      if (g.phase === 'tplay') {
+        if (isMain) h += `<span class="lbl">대답할 질문 ${wait.length}개</span><ul class="tw-wait">${wait.slice(-8).map(q => `<li><span><b>${esc(q.nick)}</b> ${esc(q.text)}</span><span class="assn-btns">${['y', 'n', 'm'].map(a => `<button type="button" class="btn tiny" data-twa="${esc(q.id)}:${a}">${L[a]}</button>`).join('')}<button type="button" class="btn tiny ghost" data-twa="${esc(q.id)}:x" title="질문이 아니면 빼요">질문 아님</button></span></li>`).join('') || '<li class="muted small">채팅에 질문이 올라오면 여기에 떠요</li>'}</ul>
+          <p class="muted small">대답한 질문만 ${info.TW_MAX}번에서 빠져요. ${info.TW_MAX}번 안에 아무도 못 맞히면 +30</p>`;
+        else h += `<p class="small">채팅에 예/아니오로 답할 수 있는 질문을 써요. 출제자가 대답하면 질문 수가 줄어요</p>
+          ${left > 0 ? `<form class="tele-form" id="twgForm" autocomplete="off"><input id="twgInput" maxlength="20" placeholder="정답 찍기 (남은 기회 ${left}번)" aria-label="정답 찍기"><button class="btn" type="submit">찍기</button></form>` : '<p class="muted small">정답 찍기 기회를 다 썼어요. 질문으로 다른 사람을 도와요</p>'}
+          <p class="muted small">지금 맞히면 +${10 + Math.max(0, info.TW_MAX - (d.n || 0))}</p>`;
+      }
+      h += `<span class="lbl">대답한 질문</span><ol class="tw-log">${done.slice(-10).reverse().map(q => `<li><span>${q.no || ''}. ${esc(q.text)} <i>${esc(q.nick)}</i></span><b class="a-${q.a}">${L[q.a]}</b></li>`).join('') || '<li class="muted small">아직 없어요</li>'}</ol>`;
+      return h;
+    }
+    if (r.mode === 'ad' || r.mode === 'inner') {
+      const q = info.q, ad = r.mode === 'ad', len = info.CAP_LEN;
+      let h = ad ? `<div class="secret"><span class="lbl">한 줄 광고 ${g.round}/${g.rounds} · 오늘의 상품</span><b class="q">${esc(q || '')}</b></div>`
+        : `<div class="secret"><span class="lbl">속마음 자막 ${g.round}/${g.rounds}</span><p class="small">${esc((q || [])[0] || '')}</p><b class="q">겉으로: "${esc((q || [])[1] || '')}"</b></div>`;
+      if (g.phase === 'cwrite') {
+        const n = Object.keys(d.done || {}).filter(id => r.players[id]).length;
+        h += `<form class="fanq-form" id="cwForm" autocomplete="off"><div class="${ad ? 'ad-card' : 'inner-card'}">
+          <textarea id="cwText" data-keep maxlength="${len}" rows="2" placeholder="${ad ? '예: 비 오는 날, 당신의 존재감을 지켜 드립니다' : '예: (아 짜다… 물 어디 있지)'}" aria-label="${ad ? '광고 문구' : '속마음 자막'}">${esc(s.w || '')}</textarea>
+          ${ad ? `<input id="cwPrice" data-keep maxlength="12" placeholder="가격 (선택) 예: 9,900원" value="${esc(s.pr || '')}" aria-label="가격">` : ''}</div>
+          <button class="btn" type="submit">${s.w ? '고쳐서 다시 내기' : '내기'}</button></form>
+          <p class="muted small">${s.w ? '냈어요! 시간 안에는 고칠 수 있어요. ' : ''}${n}/${pl.length}명 냄 · ${len}자까지 · 누가 썼는지는 투표 끝나고 공개</p>`;
+      } else if (g.phase === 'vote') h += `<p class="small">${ad ? '제일 사고 싶은 광고' : '제일 찰떡인 속마음'}에 투표해요 (내 것은 빼고). 표마다 +10, 1등 +50</p>`;
+      else {
+        const last = (d.hist || [])[(d.hist || []).length - 1];
+        if (last && last.items.length) h += `<ul class="cap-res">${last.items.map(x => `<li class="${x.win ? 'win' : ''}"><span>${x.win ? '👑 ' : ''}${esc(x.text)}${x.price ? ` <i>${esc(x.price)}</i>` : ''}</span><b>${esc(x.nick)} · ${x.votes}표</b></li>`).join('')}</ul>`;
+        h += '<p class="muted small">곧 다음 라운드!</p>';
+      }
+      return h;
+    }
+    if (r.mode === 'island') {
+      const mineIt = (d.goods || []).find(x => x.own === my), iv = ((d.iv || {})[my]) || [], spk = cur;
+      let h = `<div class="secret ${g.phase === 'idef' && spk === my ? 'bad' : ''}"><span class="lbl">무인도 생존 회의 ${g.round}/${g.rounds}판</span><b class="q">${g.phase === 'idef' ? (spk === my ? '내 차례! 채팅으로 내 물건을 변호해요' : `${N(spk)} 님이 변호하는 중`) : g.phase === 'ivote' ? `가져갈 물건 3개를 골라요 (${iv.length}/3)` : '무인도에 가져갈 물건 결정!'}</b>
+        ${mineIt ? `<p class="small">내가 맡은 물건: <b>${mineIt.ic} ${esc(mineIt.name)}</b> · 뽑히면 +50, 받은 표마다 +10</p>` : ''}</div>`;
+      if (g.phase === 'idef' && spk === my) h += '<div class="who-btns"><button type="button" class="btn" data-idone="1">다 말했어 (다음 사람)</button></div>';
+      const keep = d.keep || [], cnt = d.cnt || {};
+      h += `<div class="isl-grid">${(d.goods || []).map(x => { const on = iv.includes(x.id), own = x.own === my, k = g.phase === 'reveal' && keep.includes(x.id), now = g.phase === 'idef' && x.own && x.own === spk;
+        return `<button type="button" class="isl ${on ? 'on' : ''} ${own ? 'own' : ''} ${k ? 'keep' : ''} ${now ? 'now' : ''}" ${g.phase === 'ivote' && !own ? `data-iv="${esc(x.id)}"` : 'disabled'}><i>${x.ic}</i><b>${esc(x.name)}</b><span>${x.own ? N(x.own) : '주인 없음'}${g.phase === 'reveal' ? ` · ${cnt[x.id] || 0}표` : ''}</span>${k ? '<em>가져감!</em>' : on ? '<em>✓</em>' : ''}</button>`; }).join('')}</div>`;
+      h += `<p class="muted small">${g.phase === 'idef' ? '변호가 끝나면 모두 3표씩 투표해요' : g.phase === 'ivote' ? '내 물건은 못 골라요. 다시 누르면 취소돼요' : '곧 다음으로!'}</p>`;
+      return h;
+    }
+    return '';
+  }
+  function luckView(r, g) {
+    const my = Net.myId, d = g.d, info = Game.n6Info(g), LN = info.LUCK_NAME, cur = info.cur, e = d.ev, myTurn = g.phase === 'lpick' && cur === my;
+    const rc = i => i <= 5 ? [1, i + 1] : i <= 9 ? [i - 4, 6] : i <= 15 ? [6, 6 - (i - 10)] : [6 - (i - 15), 1];
+    const cells = (d.cells || []).map((c, i) => { const [rr, cc] = rc(i), col = c.by ? esc((r.players[c.by] || {}).color || '#ccc') : '';
+      return c.o ? `<div class="lcell open k-${c.k} ${e && e.i === i ? 'now' : ''}" style="grid-row:${rr};grid-column:${cc}"><i>${LN[c.k][1]}</i><b>${c.k === 'pts' ? '+' + c.v : c.k === 'bbung' ? '-' + c.v : esc(LN[c.k][0])}</b><span class="ldot" style="background:${col}"></span></div>`
+        : `<button type="button" class="lcell" style="grid-row:${rr};grid-column:${cc}" ${myTurn ? `data-lopen="${i}"` : 'disabled'}><b>${i + 1}</b></button>`; }).join('');
+    let mid = '';
+    if (g.phase === 'lpick') mid = myTurn ? '<p class="bturn">내 차례! 칸을 하나 눌러서 열어요</p><p class="tsmall">시간이 끝나면 아무 칸이나 열려요</p>' : `<p class="bturn">${esc(nick(r, cur))} 님이 칸을 고르는 중</p>`;
+    else if (e) {
+      const head = `<small>${e.i + 1}번 칸 · ${esc(nick(r, e.by))} 님</small><b>${LN[e.k][1]} ${e.k === 'mis' ? '채팅 미션' : esc(e.text)}</b>`;
+      if (g.phase === 'lswap') mid = `<div class="bev">${head}${e.by === my ? `<div class="trow">${Object.keys(r.players).filter(id => id !== my).map(id => `<button type="button" class="btn tiny" data-lswap="${esc(id)}">${esc(nick(r, id))} ${(g.pts || {})[id] || 0}점</button>`).join('')}</div>` : '<p class="tsmall">바꿀 사람을 고르는 중이에요</p>'}</div>`;
+      else if (g.phase === 'lmis') { const y = Object.keys(e.yes || {}).length, n = Object.keys(e.no || {}).length;
+        mid = `<div class="bev">${head}<p class="lmis">${esc(e.text)}</p><p class="tsmall">채팅으로 해요! 다른 사람 👍가 많으면 +30</p>${e.by === my ? `<p class="tsmall">👍 ${y} · 👎 ${n}</p>` : `<div class="trow"><button type="button" class="btn ${(e.yes || {})[my] ? '' : 'ghost'}" data-lmv="1">👍 성공 ${y}</button><button type="button" class="btn ${(e.no || {})[my] ? '' : 'ghost'}" data-lmv="0">👎 실패 ${n}</button></div>`}</div>`; }
+      else mid = `<div class="bev">${head}${e.res ? `<p class="small">${esc(e.res)}</p>` : ''}</div>`;
+    }
+    const board = `<div class="tbl luck"><div class="lgrid">${cells}<div class="lmid"><p class="lcount">${d.opened || 0}/${info.LUCK_N}칸 열림</p>${mid}<p class="tsmall blog">${esc((d.log || []).slice(-1)[0] || '')}</p></div></div></div>`;
+    const rank = Object.keys(r.players).sort((a, b) => ((g.pts || {})[b] || 0) - ((g.pts || {})[a] || 0));
+    return `<div class="tbl-wrap">${board}${tInfo(r, g, `<h3>복불복 뽑기판 · ${g.round}/${g.rounds}판</h3>
+      <span class="lbl">이번 게임 점수</span><ul class="trank">${rank.map(id => `<li class="${id === cur ? 'on' : ''}"><span><i class="bdot" style="background:${esc((r.players[id] || {}).color || '#ccc')}"></i>${esc(nick(r, id))}</span><b>${(g.pts || {})[id] || 0}</b></li>`).join('')}</ul>
+      <span class="lbl">숨은 칸 (20칸)</span><ul class="tlegend"><li>🪙 <b>점수</b> +10~30 (8칸)</li><li>💨 <b>뿡</b> -10~20 (4칸)</li><li>🎤 <b>채팅 미션</b> 👍가 많으면 +30 (4칸)</li><li>🔄 <b>점수 바꾸기</b> 고른 사람과 이번 게임 점수를 통째로 (2칸)</li><li>🔁 <b>한 번 더</b> 한 칸 더 열어요 (2칸)</li></ul>`)}</div>`;
+  }
   function sideGame(r, g) {
     const myId = Net.myId, s = g.sec[myId] || {}, isHost = r.host === myId;
     if (Game.BOARD_MODES.includes(r.mode)) return tableView(r, g);   // 룡 요청(12-26): 판 게임은 판 화면
@@ -1626,6 +1793,8 @@
       }
     } else if (Game.N5.includes(r.mode)) {
       card = n5Card(r, g, myId, s);
+    } else if (Game.N6.includes(r.mode)) {
+      card = n6Card(r, g, myId, s);
     } else if (r.mode === 'tele') {
       const mine = g.d.ans && g.d.ans[myId];
       card = `<div class="secret"><span class="lbl">질문 ${g.round}/${g.rounds}</span><b class="q">${esc(Game.teleQ(g))}</b></div>
@@ -1995,6 +2164,7 @@
   function tCard(k, ic, name, desc, attrs, cls) { return `<button type="button" class="tcard ${k} ${cls || ''}" ${attrs || ''}><span class="ic">${ic}</span><b>${esc(name)}</b><span class="ds">${esc(desc)}</span></button>`; }
   function tableView(r, g) {
     const my = Net.myId, s = g.sec[my] || {}, d = g.d || {};
+    if (r.mode === 'luck') return luckView(r, g);
     if (r.mode === 'b31') {
       const cur = d.order[d.turn], mine = cur === my && g.phase === 'play', pct = Math.min(100, Math.round(d.total * 100 / Game.B31_MAX));
       const nextId = d.order[(((d.turn + d.dir) % d.order.length) + d.order.length) % d.order.length];
@@ -2197,6 +2367,15 @@
     else if (b.dataset.rpc) { const [i, k] = b.dataset.rpc.split(':'); RPC[i] = k; SFX.click(); sideHtml = ''; renderSide(Net.room()); }
     else if (b.dataset.rps) { const [i, k] = b.dataset.rps.split(':'); RPS[i] = RPS[i] === k ? '' : k; SFX.click(); sideHtml = ''; renderSide(Net.room()); }
     else if (b.dataset.rheart) { SFX.click(); Net.act('rheart', 1); }
+    else if (b.dataset.bng) { SFX.click(); Net.act('bng', 1); }
+    else if (b.dataset.twcat) { TWCAT = b.dataset.twcat; SFX.click(); sideHtml = ''; renderSide(Net.room()); }
+    else if (b.dataset.twrand) { SFX.click(); Net.act('twset', { cat: TWCAT, word: '' }); }
+    else if (b.dataset.twa) { const [id, a] = b.dataset.twa.split(':'); SFX.click(); Net.act('twans', { id, a }); }
+    else if (b.dataset.idone) { SFX.click(); Net.act('idone', 1); }
+    else if (b.dataset.iv) { SFX.click(); Net.act('iv', b.dataset.iv); }
+    else if (b.dataset.lopen) { SFX.click(); Net.act('lopen', +b.dataset.lopen); }
+    else if (b.dataset.lswap) { SFX.click(); Net.act('lswap', b.dataset.lswap); }
+    else if (b.dataset.lmv) { SFX.click(); Net.act('lmv', +b.dataset.lmv); }
     else if (b.dataset.myrp) { const r = Net.room(); if (r && r.game) saveRpImage(r, b.dataset.myrp === '1'); }
     else if (b.dataset.kq) { SFX.click(); Net.act('kq', +b.dataset.kq); }
     else if (b.dataset.kb) { SFX.click(); Net.act('kb', +b.dataset.kb); }
@@ -2313,6 +2492,10 @@
       if (new Set(filled.map(x => x.replace(/\s+/g, '').toLowerCase())).size < filled.length) { toast('같은 단어가 두 번 들어갔어요'); return; }
       SFX.click(); Net.act('bfill', { cells }); toast(filled.length < n * n ? `${n * n - filled.length}칸은 빈칸으로 냈어요` : '빙고판을 냈어요'); return;
     }
+    if (e.target.id === 'bpForm') { e.preventDefault(); const inp = $('bpInput'), v = inp.value.trim(); if (v.replace(/[^0-9a-zA-Z가-힣ㄱ-ㅎ]/g, '').length < 2) { toast('두 글자 이상 써 주세요'); return; } inp.value = ''; SFX.click(); Net.act('bpass', v); return; }
+    if (e.target.id === 'twsForm') { e.preventDefault(); const v = ($('twWord').value || '').trim(); if (!v) { toast('정답을 쓰거나 랜덤 제시어를 눌러요'); return; } SFX.click(); Net.act('twset', { cat: TWCAT || 'thing', word: v }); return; }
+    if (e.target.id === 'twgForm') { e.preventDefault(); const inp = $('twgInput'), v = inp.value.trim(); if (!v) return; inp.value = ''; SFX.click(); Net.act('twguess', v); return; }
+    if (e.target.id === 'cwForm') { e.preventDefault(); const t = ($('cwText').value || '').trim(); if (!t) { toast('먼저 써 주세요'); return; } SFX.click(); Net.act('cw', { text: t, price: (($('cwPrice') || {}).value || '').trim() }); toast('냈어요'); return; }
     if (e.target.id === 'bcForm') { e.preventDefault(); const inp = $('bcInput'), v = inp.value.trim(); if (!v) return; inp.value = ''; SFX.click(); Net.act('bcall', v); return; }
     if (e.target.id === 'kqForm') { e.preventDefault(); const inp = $('kqInput'), v = inp.value.trim(); if (!v) return; inp.value = ''; SFX.click(); Net.act('kq', v); return; }
     if (e.target.id === 'fwForm') {
@@ -2564,7 +2747,7 @@
     if (r.mode === 'mafia' && g.phase === 'will' && (Game.mafiaInfo(g, my) || {}).willFor === my) return { act: 'mwill', label: '유언', max: 40 };
     return null;
   }
-  const ONE_CHAT = ['dopple', 'truth', 'assoc', 'bingo', 'rpaper', 'kquiz', 'kbal', 'fanq', 'spyteam', 'typing', 'land', 'tbid', 'tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];
+  const ONE_CHAT = ['bomb', 'twenty', 'ad', 'inner', 'island', 'luck', 'dopple', 'truth', 'assoc', 'bingo', 'rpaper', 'kquiz', 'kbal', 'fanq', 'spyteam', 'typing', 'land', 'tbid', 'tele', 'worst', 'fake', 'bid', 'novel', 'know', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];
   // 지금 내 카드에서 써야 하는 게 있으면 그 안내 문구, 없으면 ''
   function cardTurn(r) {
     const g = r.game, my = Net.myId; if (!g || !g.d) return '';
@@ -2578,6 +2761,18 @@
     if (r.mode === 'bingo' && g.phase === 'fill' && !(g.sec[my] || {}).board && r.players[my]) return '빙고판 채울 차례!';
     if (r.mode === 'bingo' && g.phase === 'call' && Game.n5Info(g).cur === my) return '단어 부를 차례!';
     if (r.mode === 'rpaper' && g.phase === 'rwrite' && r.players[my] && (g.sec[my] || {}).sent && g.sec[my].sent.length < g.sec[my].to.length) return '롤링페이퍼 쓸 차례!';
+    if (Game.N6.includes(r.mode) && r.players[my]) {
+      const c = Game.n6Info(g).cur;
+      if (r.mode === 'bomb' && g.phase === 'hold' && c === my) return '💣 폭탄을 넘겨요!';
+      if (r.mode === 'twenty' && g.phase === 'tset' && c === my) return '정답 정할 차례!';
+      if (r.mode === 'twenty' && g.phase === 'tplay' && c === my && (g.d.qs || []).some(q => !q.a)) return '질문에 대답할 차례!';
+      if ((r.mode === 'ad' || r.mode === 'inner') && g.phase === 'cwrite' && !(g.sec[my] || {}).w) return r.mode === 'ad' ? '광고 쓸 차례!' : '속마음 쓸 차례!';
+      if (r.mode === 'island' && g.phase === 'idef' && c === my) return '변호할 차례!';
+      if (r.mode === 'island' && g.phase === 'ivote' && ((g.d.iv || {})[my] || []).length < 3) return '물건 고를 차례!';
+      if (r.mode === 'luck' && g.phase === 'lpick' && c === my) return '칸 열 차례!';
+      if (r.mode === 'luck' && g.phase === 'lswap' && g.d.ev && g.d.ev.by === my) return '점수 바꿀 사람 고르기!';
+      if (r.mode === 'luck' && g.phase === 'lmis' && g.d.ev && g.d.ev.by !== my && !g.d.ev.yes[my] && !g.d.ev.no[my]) return '미션 👍/👎 누르기!';
+    }
     if (r.mode === 'rpaper' && g.phase === 'rguess' && g.d.cur && g.d.cur.to !== my && !ans[my] && r.players[my]) return '누가 썼는지 고를 차례!';
     if (r.mode === 'fanq' && g.phase === 'write' && !(g.sec[my] || {}).fq && r.players[my]) return '최애 문제 쓸 차례!';
     if (r.mode === 'fanq' && g.phase === 'answer' && g.d.main !== my && !(my in ans) && r.players[my]) return '답 쓸 차례!';
@@ -2825,7 +3020,7 @@
   /* ---------- 결과 기록, 이미지 저장 ---------- */
   const nick = (r, id) => (r.players[id] || {}).nick || '누군가';
   // 룡 요청(12-24): 기록이 남는 게임은 다 이미지로 저장 (그림 게임 3개는 그림 저장이 따로 있어요)
-  const IMG_MODES = ['dopple', 'truth', 'assoc', 'bingo', 'rpaper', 'kquiz', 'kbal', 'fanq', 'spyteam', 'typing', 'land', 'tbid', 'novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
+  const IMG_MODES = ['bomb', 'twenty', 'ad', 'inner', 'island', 'luck', 'dopple', 'truth', 'assoc', 'bingo', 'rpaper', 'kquiz', 'kbal', 'fanq', 'spyteam', 'typing', 'land', 'tbid', 'novel', 'worst', 'debate', 'plead', 'fake', 'court', 'tele', 'chain', 'mafia', 'mission', 'liar', 'draw', 'ban', 'taboo', 'who', 'bid', 'know', 'skit', 'cread', 'au', 'letter', 'b31', 'duel', 'board'];   // 이미지로 저장할 수 있는 게임 (점수는 이미지에 안 넣어요)
   function recordBody(rec, skip) {
     skip = skip || [];
     return `<b class="story-title">${esc(rec.title)}</b>` + rec.sections.filter(sec => !skip.includes(sec.h)).map(sec => sec.grid ?

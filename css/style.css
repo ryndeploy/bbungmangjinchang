@@ -1529,3 +1529,56 @@ html.mob .rec-board{padding:5px}
 .wait-seat{background:#fff6c7;color:var(--ink)}
 .wait-seat .lbl{color:#7a5a00}.wait-seat .q,.wait-seat p{color:var(--ink)}
 .secret.wait-seat p,.secret.wait-seat .small{color:#3a3f55}.secret.wait-seat .q{color:var(--ink)}
+
+/* 새 모드 6개 (룡 요청 01-03) */
+.bomb-box{margin:12px 0;border:4px solid var(--ink);background:#fff;box-shadow:5px 5px 0 var(--ink);padding:14px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.bomb-box b{font-size:20px}.bomb-box .tsm{font-size:14px;color:var(--muted)}
+.bomb-ic{font-size:54px;line-height:1;animation:bombWob 1s infinite}
+.bomb-box.hot{background:#ffe2e2;border-color:#e5484d;box-shadow:5px 5px 0 #e5484d}.bomb-box.hot .bomb-ic{animation:bombWob .35s infinite}
+.bomb-box.boom{background:#fff3c4}.bomb-box.boom .bomb-ic{animation:boomPop .5s}
+@keyframes bombWob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.06)}}
+@keyframes boomPop{from{transform:scale(.3)}60%{transform:scale(1.4)}to{transform:none}}
+.bomb-last{display:flex;align-items:center;justify-content:space-between;gap:8px;border:3px solid var(--ink);padding:8px 10px;background:var(--dim);margin-bottom:4px}
+.bomb-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bomb-words span{border:2px solid var(--ink);background:#fff;padding:3px 9px;font-weight:700;font-size:14px}
+.bomb-words span.ng{text-decoration:line-through;opacity:.5}
+.tw-meter{height:10px;border:2px solid var(--ink);background:#fff;margin:8px 0}.tw-meter div{height:100%;background:#e5484d;transition:width .3s}
+.tw-wait,.tw-log{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.tw-wait li{border:3px solid var(--ink);background:#fff;padding:8px;display:flex;flex-direction:column;gap:6px}
+.tw-wait li .assn-btns{display:flex;flex-wrap:wrap;gap:6px}
+.tw-log li{display:flex;justify-content:space-between;gap:8px;border-bottom:2px dashed var(--dim);padding:4px 2px;font-size:15px}
+.tw-log li i{font-style:normal;color:var(--muted);font-size:13px;margin-left:4px}
+.tw-log b{flex:none}.tw-log .a-y{color:#1a9b5f}.tw-log .a-n{color:#e5484d}.tw-log .a-m{color:#b07a00}
+.ad-card,.inner-card{border:4px solid var(--ink);padding:10px;display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.ad-card{background:#fff8d6;box-shadow:5px 5px 0 #ff9f1c}.inner-card{background:#1c1c28;box-shadow:5px 5px 0 var(--ink)}
+.ad-card textarea,.inner-card textarea,.ad-card input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;border:3px solid var(--ink);padding:8px;resize:none}
+.inner-card textarea{background:transparent;color:#ffe45c;border-color:#ffe45c;text-align:center;font-weight:800}
+.cap-res{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cap-res li{border:3px solid var(--ink);background:#fff;padding:8px;display:flex;justify-content:space-between;gap:8px}
+.cap-res li.win{background:#fff3c4;box-shadow:4px 4px 0 #ff9f1c}.cap-res li i{font-style:normal;color:var(--muted);font-size:13px}
+.cap-res li b{flex:none;font-size:13px}
+.isl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:10px 0}
+.isl{position:relative;border:3px solid var(--ink);background:#fff;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font:inherit;cursor:pointer;color:var(--ink)}
+.isl:disabled{cursor:default;opacity:1}.isl i{font-style:normal;font-size:30px;line-height:1.1}.isl b{font-size:14px;line-height:1.2}.isl span{font-size:12px;color:var(--muted)}
+.isl.own{background:#e6f0ff}.isl.now{outline:4px solid #5ee7ff}.isl.on{background:#d9f7e8;box-shadow:4px 4px 0 #1a9b5f}
+.isl.keep{background:#fff3c4;box-shadow:4px 4px 0 #ff9f1c}.isl em{position:absolute;top:3px;right:5px;font-style:normal;font-weight:800;font-size:12px;color:#1a9b5f}.isl.keep em{color:#b07a00}
+/* 복불복 뽑기판: 네모난 판, 판 안에 다 들어가요 (룡 요청 12-26 판 탭 규칙) */
+.tbl.luck{background:#fff;flex:none;height:100%;aspect-ratio:1/1;max-width:100%}
+.lgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:6px}
+.lcell{border:3px solid var(--ink);background:#1846e0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-weight:800;position:relative;min-height:0;min-width:0;padding:0}
+.lcell b{font-size:24px}.lcell:not(:disabled){cursor:pointer;animation:lPulse 1.2s infinite}.lcell:not(:disabled):hover{background:#5ee7ff;color:var(--ink)}
+.lcell:disabled{cursor:default}
+@keyframes lPulse{50%{transform:scale(.94)}}
+.lcell.open{background:#fff;color:var(--ink)}.lcell.open i{font-style:normal;font-size:26px;line-height:1}.lcell.open b{font-size:15px}
+.lcell.k-pts{background:#d9f7e8}.lcell.k-bbung{background:#ffd9dd}.lcell.k-mis{background:#e6f0ff}.lcell.k-swap{background:#ffe9d6}.lcell.k-again{background:#f1e2ff}
+.lcell.now{outline:4px solid #5ee7ff;z-index:1;animation:boomPop .5s}
+.ldot{position:absolute;right:4px;bottom:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.lmid{grid-row:2/6;grid-column:2/6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:8px;min-height:0;overflow:hidden}
+.lcount{margin:0;font-weight:800;font-size:15px;color:var(--muted)}.lmis{margin:0;font-size:18px;font-weight:800}
+.tbl.luck .tsmall{color:#5b6b8c}
+html.mob .tbl.luck{height:auto;width:100%;aspect-ratio:1/1}
+html.mob .lgrid{gap:3px}html.mob .lcell{border-width:2px}html.mob .lcell b{font-size:15px}html.mob .lcell.open i{font-size:17px}html.mob .lcell.open b{font-size:10px}
+html.mob .ldot{width:8px;height:8px;border-width:1px;right:2px;bottom:2px}
+html.mob .lmid{gap:5px;padding:2px}html.mob .lmid .bev{padding:6px}html.mob .lmid .bev b{font-size:13px}html.mob .lmis{font-size:13px}html.mob .lmid .btn{padding:3px 8px;font-size:12px}
+html.mob .lmid .bturn{font-size:14px}html.mob .lcount{font-size:12px}
+html:not(.mob) .tbl.luck~.tbl-info{flex:1;width:auto;max-width:640px}

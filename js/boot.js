@@ -59,7 +59,7 @@ if (V && !/(^|\.)claude(usercontent)?\.(ai|site|com)$/.test(location.hostname)) 
 
 // 공지 (룡 요청 12-24): 정해진 날까지 화면 위쪽에 띄워요. ✕를 누르면 그 사람한테는 다시 안 떠요
 (() => {
-  const N = { id: 'new-1229', until: Date.UTC(2026, 11, 31, 14, 30), text: '새 모드 5개! 도플갱어·두 개의 진실(추리), 연상 퀴즈(말장난), 단어 빙고(판, 칸 수·장르 고르기), 익명 롤링페이퍼(커뮤). 안 보이면 새로고침해 주세요' };
+  const N = { id: 'new-0103', until: Date.UTC(2027, 0, 4, 16, 30), text: '새 모드 6개! 폭탄 돌리기(말장난), 스무고개(추리), 한 줄 광고·속마음 자막(창작), 무인도 생존 회의(토론), 복불복 뽑기판(판). 안 보이면 새로고침해 주세요' };
   try { if (Date.now() > N.until || localStorage.getItem('bbung-notice-' + N.id) === '1') return; } catch (e) {}
   const bar = document.createElement('div'); bar.id = 'notice';
   bar.innerHTML = '<i class="ntag">오늘의 공지</i><span></span><button type="button" class="nb">새로고침</button><button type="button" class="nb x" aria-label="공지 닫기">✕</button>';
